@@ -1,6 +1,10 @@
 {
   "scope": "Current project publication input map; exact native, hosted and original qualification scopes are recorded separately. No current-source gameplay claim.",
   "source_files": {
+    "scripts/development/run_test_shard.py": {
+      "bytes": 2655,
+      "sha256": "3a37b85b57042a26a71b0c1d0fc60f2510406f52732788acd8cd85e39bcf9f06"
+    },
     ".clang-format": {
       "bytes": 374,
       "sha256": "0081591e56fb3455123fcaa3a97e0b1fcf1c8f01e41e6b0806da11434ddcc364"
@@ -10,8 +14,8 @@
       "sha256": "c0719ef06076577f5399a709546bfabb17f46f57278fddca0a17b39a4a3da92d"
     },
     ".github/workflows/ci.yml": {
-      "bytes": 18837,
-      "sha256": "e698261aabbb4e85670a795bf973ff0f001255547a57b7624831a10ecedd4221"
+      "bytes": 19918,
+      "sha256": "0bcdeb0a14b924ce59df9ee4968563a8dcbc54b669b9826b88544365bbc5aa81"
     },
     ".gitignore": {
       "bytes": 282,

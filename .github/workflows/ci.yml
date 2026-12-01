@@ -12,6 +12,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Keep both shard matrices in sync with this count.
+  CTEST_SHARD_COUNT: 5
+
 jobs:
   formatting:
     runs-on: ubuntu-24.04
@@ -21,8 +25,10 @@ jobs:
           persist-credentials: false
       - name: Install formatter
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang-format-18
+          if ! command -v clang-format-18 >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y clang-format-18
+          fi
       - name: Check C formatting
         run: python3 scripts/development/format_code.py --check --clang-format clang-format-18
 
@@ -35,6 +41,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        compiler: [gcc, clang]
+        shard: [1, 2, 3, 4, 5]
         include:
           - compiler: gcc
             cxx: g++
@@ -52,17 +60,22 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Validate current source bindings
+        if: matrix.shard == 1
         run: python -B scripts/development/check_source_bindings.py
       - name: Select dependency download cache
         id: apt-cache
         run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
       - name: Restore dependency downloads
-        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        id: apt-downloads
+        uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
         with:
           path: ${{ runner.temp }}/mc-apt-archives/*.deb
-          key: linux-ubuntu24.04-client-apt-v1-${{ hashFiles('.github/workflows/ci.yml') }}-${{ steps.apt-cache.outputs.week }}
-          restore-keys: linux-ubuntu24.04-client-apt-v1-
+          key: linux-ubuntu24.04-client-apt-v2-${{ steps.apt-cache.outputs.week }}
+          restore-keys: |
+            linux-ubuntu24.04-client-apt-v2-
+            linux-ubuntu24.04-client-apt-v1-
       - name: Install client build and software graphics dependencies
+        id: apt-install
         run: |
           mkdir -p "$RUNNER_TEMP/mc-apt-archives"
           sudo apt-get update
@@ -90,6 +103,15 @@ jobs:
             build/_deps/*-subbuild/*-populate-prefix/src/*.zip
           key: ${{ runner.os }}-fetchcontent-archives-v1-${{ hashFiles('CMakeLists.txt', 'cmake/*dependencies.cmake') }}
           restore-keys: ${{ runner.os }}-fetchcontent-archives-v1-
+      # Timing data affects only CTest's scheduling within a shard.
+      - name: Restore test timing estimates
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: build/Testing/Temporary/CTestCostData.txt
+          key: linux-ubuntu24.04-${{ matrix.compiler }}-ctest-costs-v2-${{ matrix.shard }}-${{ github.sha }}
+          restore-keys: |
+            linux-ubuntu24.04-${{ matrix.compiler }}-ctest-costs-v2-${{ matrix.shard }}-
+            linux-ubuntu24.04-${{ matrix.compiler }}-ctest-costs-v1-
       # Keep sanitizer file/line traces without full type data in every test ELF.
       # Compress final DWARF sections; keep code, instrumentation and line tables.
       - name: Configure and make space for sanitizer executables
@@ -142,45 +164,17 @@ jobs:
             exit "$configure_status"
           fi
           exit "$cleanup_status"
-      - name: Save pinned dependency archives
-        if: steps.configure.outcome == 'success' && steps.dependency-archives.outputs.cache-hit != 'true'
-        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
-        with:
-          path: |
-            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.gz
-            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.xz
-            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.bz2
-            build/_deps/*-subbuild/*-populate-prefix/src/*.zip
-          key: ${{ runner.os }}-fetchcontent-archives-v1-${{ hashFiles('CMakeLists.txt', 'cmake/*dependencies.cmake') }}
       - name: Build
         id: build
         run: |
           ccache --zero-stats
           cmake --build build
-      - name: Report compiler cache
-        if: always() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')
-        run: ccache --show-stats
-      - name: Report runner and build storage
-        if: always() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')
-        run: |
-          df -h "$GITHUB_WORKSPACE"
-          du -sh build "$CCACHE_DIR"
-      - name: Save compiler cache
-        if: steps.build.outcome == 'success' && steps.compiler-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
-        with:
-          path: ${{ env.CCACHE_DIR }}
-          key: linux-ubuntu24.04-${{ matrix.compiler }}-ccache-v1-${{ github.sha }}
-      # Preserve only scheduling estimates. Every test still runs from this build.
-      - name: Restore test timing estimates
-        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
-        with:
-          path: build/Testing/Temporary/CTestCostData.txt
-          key: linux-ubuntu24.04-${{ matrix.compiler }}-ctest-costs-v1-${{ github.sha }}
-          restore-keys: linux-ubuntu24.04-${{ matrix.compiler }}-ctest-costs-v1-
       - name: Test
         id: test
-        run: xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" env LIBGL_ALWAYS_SOFTWARE=1 ctest --test-dir build --parallel 4 --output-on-failure
+        run: >-
+          xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" env LIBGL_ALWAYS_SOFTWARE=1
+          python -B scripts/development/run_test_shard.py
+          --build build --count "$CTEST_SHARD_COUNT" --shard ${{ matrix.shard }} --parallel 4
       - name: Report terrain test scopes and failures
         if: always()
         run: |
@@ -190,7 +184,7 @@ jobs:
         if: always() && steps.test.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: failed-native-linux-${{ matrix.compiler }}-${{ github.run_attempt }}
+          name: failed-native-linux-${{ matrix.compiler }}-shard-${{ matrix.shard }}-${{ github.run_attempt }}
           path: |
             build/Testing/Temporary/LastTest.log
             build/Testing/Temporary/LastTestsFailed.log
@@ -214,12 +208,44 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Check controller mirror identities
+        if: matrix.shard == 1
         run: python tests/tools/cache/check_controller_mirrors.py --work-dir build/controller-mirrors
       - name: Check lifecycle interval bounds
+        if: matrix.shard == 1
         run: python tests/tools/cache/check_lifecycle_intervals.py
+      - name: Report compiler cache
+        if: always() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')
+        run: ccache --show-stats
+      - name: Save compiler cache
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.build.outcome == 'success' && steps.compiler-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.compiler-cache.outputs.cache-primary-key }}
+      # One Linux job writes each shared download cache.
+      - name: Save dependency downloads
+        if: ${{ !cancelled() && matrix.compiler == 'gcc' && matrix.shard == 1 && steps.apt-install.outcome == 'success' && steps.apt-downloads.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ${{ runner.temp }}/mc-apt-archives/*.deb
+          key: ${{ steps.apt-downloads.outputs.cache-primary-key }}
+      - name: Save pinned dependency archives
+        if: ${{ !cancelled() && matrix.compiler == 'gcc' && matrix.shard == 1 && steps.configure.outcome == 'success' && steps.dependency-archives.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: |
+            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.gz
+            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.xz
+            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.bz2
+            build/_deps/*-subbuild/*-populate-prefix/src/*.zip
+          key: ${{ steps.dependency-archives.outputs.cache-primary-key }}
 
   windows:
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
     env:
       SCCACHE_DIR: ${{ github.workspace }}/.local/sccache
       SCCACHE_CACHE_SIZE: 512M
@@ -236,6 +262,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Validate current source bindings
+        if: matrix.shard == 1
         run: python -B scripts/development/check_source_bindings.py
       - name: Select x64 MSVC for Ninja
         shell: pwsh
@@ -256,9 +283,9 @@ jobs:
         uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
         with:
           path: ${{ env.SCCACHE_DIR }}
-          key: windows-2022-msvc-x64-sccache-v0.19.0-v1-${{ hashFiles('.github/workflows/ci.yml') }}-${{ github.sha }}
+          key: windows-2022-msvc-x64-sccache-v0.19.0-v2-${{ github.sha }}
           restore-keys: |
-            windows-2022-msvc-x64-sccache-v0.19.0-v1-${{ hashFiles('.github/workflows/ci.yml') }}-
+            windows-2022-msvc-x64-sccache-v0.19.0-v2-
             windows-2022-msvc-x64-sccache-v0.19.0-v1-
       - name: Set up sccache
         id: sccache
@@ -288,6 +315,14 @@ jobs:
             build/_deps/*-subbuild/*-populate-prefix/src/*.zip
           key: ${{ runner.os }}-fetchcontent-archives-v1-${{ hashFiles('CMakeLists.txt', 'cmake/*dependencies.cmake') }}
           restore-keys: ${{ runner.os }}-fetchcontent-archives-v1-
+      - name: Restore test timing estimates
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: build/Testing/Temporary/CTestCostData.txt
+          key: windows-2022-msvc-ctest-costs-v2-${{ matrix.shard }}-${{ github.sha }}
+          restore-keys: |
+            windows-2022-msvc-ctest-costs-v2-${{ matrix.shard }}-
+            windows-2022-msvc-ctest-costs-v1-
       - name: Configure
         id: configure
         run: >-
@@ -303,16 +338,6 @@ jobs:
           -DMC_ENABLE_APPLICATION_CONSTRUCTOR_TESTS=ON
           -DMC_ENABLE_APPLICATION_STARTUP_TESTS=ON
           -DMC_ENABLE_RESOURCE_LOOKUP_OBSERVERS=ON
-      - name: Save pinned dependency archives
-        if: steps.configure.outcome == 'success' && steps.dependency-archives.outputs.cache-hit != 'true'
-        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
-        with:
-          path: |
-            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.gz
-            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.xz
-            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.bz2
-            build/_deps/*-subbuild/*-populate-prefix/src/*.zip
-          key: ${{ runner.os }}-fetchcontent-archives-v1-${{ hashFiles('CMakeLists.txt', 'cmake/*dependencies.cmake') }}
       - name: Build
         id: build
         run: |
@@ -321,29 +346,11 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           cmake --build build --config Debug --parallel 4
-      - name: Report compiler cache
-        if: always() && steps.sccache.outcome == 'success' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')
-        run: sccache --show-stats
-      - name: Stop compiler cache
-        id: stop-compiler-cache
-        if: always() && steps.sccache.outcome == 'success' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')
-        run: sccache --stop-server
-      - name: Save compiler cache
-        if: always() && steps.build.outcome == 'success' && steps.stop-compiler-cache.outcome == 'success' && steps.compiler-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
-        with:
-          path: ${{ env.SCCACHE_DIR }}
-          key: windows-2022-msvc-x64-sccache-v0.19.0-v1-${{ hashFiles('.github/workflows/ci.yml') }}-${{ github.sha }}
-      # Preserve only scheduling estimates. Every test still runs from this build.
-      - name: Restore test timing estimates
-        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
-        with:
-          path: build/Testing/Temporary/CTestCostData.txt
-          key: windows-2022-msvc-ctest-costs-v1-${{ github.sha }}
-          restore-keys: windows-2022-msvc-ctest-costs-v1-
       - name: Test
         id: test
-        run: ctest --test-dir build -C Debug --parallel 4 --output-on-failure
+        run: >-
+          python -B scripts/development/run_test_shard.py
+          --build build --config Debug --count $env:CTEST_SHARD_COUNT --shard ${{ matrix.shard }} --parallel 4
       - name: Report terrain test scopes and failures
         if: always()
         run: python -B scripts/development/report_terrain_tests.py --build build --retain-failures
@@ -351,7 +358,7 @@ jobs:
         if: always() && steps.test.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: failed-native-windows-${{ github.run_attempt }}
+          name: failed-native-windows-shard-${{ matrix.shard }}-${{ github.run_attempt }}
           path: |
             build/Testing/Temporary/LastTest.log
             build/Testing/Temporary/LastTestsFailed.log
@@ -375,6 +382,31 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Check controller mirror identities
+        if: matrix.shard == 1
         run: python tests/tools/cache/check_controller_mirrors.py --work-dir build/controller-mirrors
       - name: Check lifecycle interval bounds
+        if: matrix.shard == 1
         run: python tests/tools/cache/check_lifecycle_intervals.py
+      - name: Report compiler cache
+        if: always() && steps.sccache.outcome == 'success' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')
+        run: sccache --show-stats
+      - name: Stop compiler cache
+        id: stop-compiler-cache
+        if: always() && steps.sccache.outcome == 'success'
+        run: sccache --stop-server
+      - name: Save compiler cache
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.build.outcome == 'success' && steps.stop-compiler-cache.outcome == 'success' && steps.compiler-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: ${{ steps.compiler-cache.outputs.cache-primary-key }}
+      - name: Save pinned dependency archives
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.configure.outcome == 'success' && steps.dependency-archives.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: |
+            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.gz
+            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.xz
+            build/_deps/*-subbuild/*-populate-prefix/src/*.tar.bz2
+            build/_deps/*-subbuild/*-populate-prefix/src/*.zip
+          key: ${{ steps.dependency-archives.outputs.cache-primary-key }}
