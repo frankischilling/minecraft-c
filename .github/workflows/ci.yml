@@ -285,6 +285,8 @@ jobs:
           if (-not $installation) { throw 'MSVC x64 tools not found' }
           Import-Module (Join-Path $installation 'Common7/Tools/Microsoft.VisualStudio.DevShell.dll')
           Enter-VsDevShell -VsInstallPath $installation -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          lld-link --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           foreach ($name in 'PATH', 'INCLUDE', 'LIB', 'LIBPATH') {
             $value = [Environment]::GetEnvironmentVariable($name)
             if ([string]::IsNullOrEmpty($value)) { throw "Missing MSVC variable: $name" }
@@ -341,7 +343,9 @@ jobs:
           python -B scripts/development/configure_with_retry.py -- cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
           -DCMAKE_POLICY_DEFAULT_CMP0141=NEW
           -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded
-          "-DCMAKE_EXE_LINKER_FLAGS_DEBUG=/debug /INCREMENTAL:NO"
+          -DCMAKE_LINKER_TYPE=LLD
+          "-DCMAKE_EXE_LINKER_FLAGS_DEBUG=/debug /INCREMENTAL:NO /threads:1"
+          "-DCMAKE_SHARED_LINKER_FLAGS_DEBUG=/debug /INCREMENTAL:NO /threads:1"
           "-DCMAKE_C_COMPILER_LAUNCHER=$env:MC_COMPILER_CACHE_LAUNCHER"
           "-DCMAKE_CXX_COMPILER_LAUNCHER=$env:MC_COMPILER_CACHE_LAUNCHER"
           "-DJava_JAVA_EXECUTABLE=$env:JAVA_HOME/bin/java.exe"

@@ -23,7 +23,12 @@ the available observations.
 
 These sums redistribute the same logged test durations. Tests run in parallel,
 and their durations can vary with the other tests running on the same host.
-The sums estimate workload balance. Hosted job logs measure elapsed time.
+The sums estimate workload balance. In the
+[weighted run](https://github.com/frankischilling/minecraft-c/actions/runs/46554864326),
+the slowest test step fell from 198 to 144 seconds on GCC, 198 to 135 seconds
+on Clang and 150 to 146 seconds on Windows. Each run passed the same 1,382
+Windows tests and 1,441 tests per Linux compiler. Total workflow elapsed time
+was 8m 57s before and 8m 31s after. Runner load and build times varied.
 
 ## SDK cleanup
 
@@ -79,6 +84,20 @@ pair was faster with `/INCREMENTAL:NO`. The eight builds produced PDBs in
 both modes, and the setting eliminated 35.1 MB of incremental link databases
 per batch. The sample measures local clean links. Hosted runtime also depends
 on runner load, compiler cache restoration and test execution.
+
+Hosted Windows Debug builds now use LLVM's `lld-link` with the MSVC compiler.
+Ninja runs up to four jobs and each LLD process uses one thread. Executable
+and shared library links keep `/debug` and disable incremental linking.
+
+On a Windows x64 host limited to four logical CPUs, two alternating pairs
+relinked the same 731 executables and shared libraries from MSVC 19.51 Debug
+objects without recompiling. MSVC's linker took 111.08 and 110.05 seconds.
+LLD 22.1.0 took 88.95 and 82.52 seconds. Median time for the full build's
+link steps fell from 110.57 to 85.74 seconds. A separate clean LLD build
+passed 12 focused CTests. All eight sampled executables from each linker had
+matching PDB identifiers and retained debug information. These are local
+link measurements.
+[CMake linker selection](https://cmake.org/cmake/help/latest/variable/CMAKE_LINKER_TYPE.html)
 
 ## Hex output in storage and population tests
 
