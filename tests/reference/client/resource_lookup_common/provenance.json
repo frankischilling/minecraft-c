@@ -14,8 +14,8 @@
       "sha256": "c0719ef06076577f5399a709546bfabb17f46f57278fddca0a17b39a4a3da92d"
     },
     ".github/workflows/ci.yml": {
-      "bytes": 19918,
-      "sha256": "0bcdeb0a14b924ce59df9ee4968563a8dcbc54b669b9826b88544365bbc5aa81"
+      "bytes": 20295,
+      "sha256": "ddc732ad433ba2650e8ca765e67c86ac1b71fb0cce6897b1c5b0824f6bede3c6"
     },
     ".gitignore": {
       "bytes": 282,

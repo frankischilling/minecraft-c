@@ -78,12 +78,21 @@ jobs:
         id: apt-install
         run: |
           mkdir -p "$RUNNER_TEMP/mc-apt-archives"
-          sudo apt-get update
-          sudo apt-get -o "Dir::Cache::archives=$RUNNER_TEMP/mc-apt-archives" \
-            -o APT::Keep-Downloaded-Packages=true install -y --no-install-recommends \
-            ccache lld pkg-config libfontconfig-dev fonts-dejavu-core libasound2-dev libpulse-dev \
-            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev \
+          network_options=(-o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=1)
+          packages=(
+            ccache lld pkg-config libfontconfig-dev fonts-dejavu-core libasound2-dev libpulse-dev
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev
             libxi-dev libxss-dev libxtst-dev libgl1-mesa-dev libgl1-mesa-dri xvfb xauth
+          )
+          install_dependencies() {
+            sudo apt-get "${network_options[@]}" \
+              -o "Dir::Cache::archives=$RUNNER_TEMP/mc-apt-archives" \
+              -o APT::Keep-Downloaded-Packages=true install -y --no-install-recommends "$@" "${packages[@]}"
+          }
+          if ! install_dependencies --no-download; then
+            sudo apt-get "${network_options[@]}" update
+            install_dependencies
+          fi
       - name: Restore compiler cache
         id: compiler-cache
         uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
