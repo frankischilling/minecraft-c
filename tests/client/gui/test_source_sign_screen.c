@@ -241,6 +241,31 @@ static int fresh(fixture *f) {
     return fresh_with_input(f, NULL);
 }
 
+static int occupied_allocation_output(fixture *f) {
+    CHECK(fresh(f) == 0);
+    mc_client_source_yc *original = f->screen;
+    mc_client_screen_class_state classes_before, classes_after;
+    mc_client_sign_screen_state before, after;
+    CHECK(mc_client_screen_classes_inspect(f->classes, &classes_before, NULL) ==
+              MC_CLIENT_SCREEN_OK &&
+          mc_client_screen_sign_inspect(original, &before, NULL) == MC_CLIENT_SCREEN_OK);
+    const mc_client_sign_screen_dependencies dependencies = {.mapping = f->mapping,
+                                                             .literal_classes = f->worlds};
+    mc_client_screen_error error;
+    CHECK(mc_client_screen_sign_allocate(f->classes, &dependencies, NULL, &f->screen, &error) ==
+              MC_CLIENT_SCREEN_INVALID_ARGUMENT &&
+          error.native_policy && !error.source_returned && f->screen == original);
+    CHECK(mc_client_screen_classes_inspect(f->classes, &classes_after, NULL) ==
+              MC_CLIENT_SCREEN_OK &&
+          classes_after.holds == classes_before.holds &&
+          mc_client_screen_sign_inspect(original, &after, NULL) == MC_CLIENT_SCREEN_OK &&
+          after.phase == before.phase && after.holds == before.holds &&
+          after.source_calls == before.source_calls && after.tile == before.tile &&
+          after.title == before.title && after.tile_held && after.literal_classes_held &&
+          unchanged_tile(f) == 0);
+    return 0;
+}
+
 static int key(fixture *f, uint16_t character, int32_t code) {
     mc_client_screen_error error;
     CHECK(mc_client_screen_sign_key(f->screen, character, code, &error) == MC_CLIENT_SCREEN_OK &&
@@ -778,7 +803,9 @@ int main(int argc, char **argv) {
     fixture f = {0};
     if (setup(&f, SIZE_MAX) != 0)
         return 1;
-    int result = text_and_navigation(&f);
+    int result = occupied_allocation_output(&f);
+    if (result == 0)
+        result = text_and_navigation(&f);
     if (result == 0)
         result = utf16_and_identity(&f);
     if (result == 0)

@@ -113,6 +113,11 @@ actual original cold-input null failure has not been observed.
 
 ## Done, close and native lifetime
 
+The native allocator requires an empty output handle. It rejects an occupied
+handle before acquiring a class or TileEntity hold. The CPU control checks
+that the live editor, its TileEntity and the class hold count survive that
+refusal.
+
 Done calls the actual detailed TileEntity dirty body before reading the current
 App operand and requesting display of a null screen. The old screen's close
 method disables keyboard repeat first, then reads App and World. Its local

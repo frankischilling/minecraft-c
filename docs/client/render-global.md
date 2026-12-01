@@ -63,6 +63,11 @@ update scheduling or `dk.a()` terrain compilation. World cell/range callbacks
 now mark the actual DK owners and dirty List. Appearance callbacks use the same
 graph; see [image downloads](image-downloads.md).
 
+Cell and range callbacks check that each reached section belongs to the current
+renderer before reading its dirty flag. A section with a missing or foreign
+owner stops the scan. Earlier marks stay queued, and the rejected section and
+the rest of the range stay untouched.
+
 ## List replacement on OpenGL 3.3
 
 The source-list bridge stores commands behind the original reserved logical

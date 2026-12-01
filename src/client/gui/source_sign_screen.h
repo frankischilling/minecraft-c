@@ -66,6 +66,7 @@ mc_client_screen_status mc_client_screen_sign_class_inspect(mc_client_screen_cla
  * Existing YC instances keep their separately retained m/class dependency. */
 mc_client_screen_status mc_client_screen_sign_class_terminal_prepare(mc_client_screen_classes *,
                                                                      mc_client_screen_error *);
+/* Allocate into an empty handle. An occupied output is rejected before any holds are acquired. */
 mc_client_screen_status mc_client_screen_sign_allocate(mc_client_screen_classes *,
                                                        const mc_client_sign_screen_dependencies *,
                                                        const mc_client_screen_options *,

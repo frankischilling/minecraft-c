@@ -588,6 +588,32 @@ static bool raw_pair(fixture *f, int32_t x, int32_t y, int32_t z, int32_t expect
     return true;
 }
 
+static bool raw_admission_refusal(fixture *f, mc_world_storage_status status,
+                                  const char *operation) {
+    mc_world_chunk_tick_error error[2];
+    const mc_world_storage_error world_error = f->world[0]->last_error;
+    const size_t calls = f->world[0]->active_calls, leases = f->world[0]->local_leases;
+    for (size_t i = 0; i < COUNT(f->capture); ++i) {
+        unsigned char before[sizeof(*f->capture[i])];
+        memcpy(before, f->capture[i], sizeof(before));
+        int32_t value = 777;
+        const mc_world_storage_status returned =
+            i == 0
+                ? mc_world_chunk_tick_raw_block(f->capture[i], 0, 0, 0, &value, &error[i])
+                : mc_world_chunk_tick_raw_block_failure(f->capture[i], 0, 0, 0, &value, &error[i]);
+        CHECK(returned == status && value == 777 && error[i].status == status &&
+              raw_text_equal(error[i].operation, operation) && error[i].site.pc == -1 &&
+              error[i].native_policy && !error[i].source_exception &&
+              !memcmp(before, f->capture[i], sizeof(before)));
+    }
+    CHECK(raw_error_equal(&error[0], &error[1]) && f->world[0]->active_calls == calls &&
+          f->world[0]->local_leases == leases &&
+          f->world[0]->last_error.status == world_error.status &&
+          f->world[0]->last_error.operation == world_error.operation &&
+          f->world[0]->last_error.system_error == world_error.system_error);
+    return true;
+}
+
 static bool failure_only_contracts(fixture *f) {
     const mc_world_storage_status ok = MC_WORLD_STORAGE_OK;
     const mc_world_storage_status bad = MC_WORLD_STORAGE_UNSUPPORTED_STATE;
@@ -601,6 +627,32 @@ static bool failure_only_contracts(fixture *f) {
         for (size_t i = 0; i < COUNT(f->capture); ++i)
             CHECK(mc_world_chunk_tick_capture_begin(f->world[0], chunk, &f->capture[i], NULL) ==
                   ok);
+        for (size_t i = 0; i < COUNT(f->capture); ++i)
+            f->capture[i]->state.active = true;
+        CHECK(raw_admission_refusal(f, MC_WORLD_STORAGE_BUSY, "Captured Chunk active read"));
+        for (size_t i = 0; i < COUNT(f->capture); ++i) {
+            f->capture[i]->state.active = false;
+            f->capture[i]->state.ready = false;
+        }
+        CHECK(raw_admission_refusal(f, bad, "Captured Chunk incomplete ownership"));
+        for (size_t i = 0; i < COUNT(f->capture); ++i) {
+            f->capture[i]->state.ready = true;
+            f->capture[i]->state.world_held = false;
+        }
+        CHECK(raw_admission_refusal(f, bad, "Captured Chunk incomplete ownership"));
+        for (size_t i = 0; i < COUNT(f->capture); ++i) {
+            f->capture[i]->state.world_held = true;
+            f->capture[i]->state.chunk_held = false;
+        }
+        CHECK(raw_admission_refusal(f, bad, "Captured Chunk incomplete ownership"));
+        for (size_t i = 0; i < COUNT(f->capture); ++i) {
+            f->capture[i]->state.chunk_held = true;
+            f->capture[i]->state.reads = SIZE_MAX;
+        }
+        CHECK(
+            raw_admission_refusal(f, MC_WORLD_STORAGE_LIMIT, "Captured Chunk native read counter"));
+        for (size_t i = 0; i < COUNT(f->capture); ++i)
+            f->capture[i]->state.reads = 0;
         CHECK(raw_pair(f, 0, 0, 0, 0, 173, ok, 948, NULL, NULL, false, false));
         CHECK(raw_pair(f, 0, 0, 0, 0, 173, ok, 948, NULL, NULL, false, true));
         CHECK(raw_pair(f, 0, 0, 0, 0, 777, MC_WORLD_STORAGE_INVALID_ARGUMENT, -1,

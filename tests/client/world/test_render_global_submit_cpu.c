@@ -246,6 +246,8 @@ static bool dirty_range_marking(void) {
     owner.fields.o = spatial;
     owner.o_length = 4;
     owner.fields.m = &queue;
+    for (size_t i = 0; i < 4; ++i)
+        actors[i].owner = &owner;
     CHECK(mc_render_global_mark_range(&owner, -16, 7, -16, 16, 7, 16, &error) ==
               MC_CLIENT_RENDER_GLOBAL_OK &&
           error.source_returned && queue.count == 4 && queue.mod_count == 4 &&
@@ -267,6 +269,50 @@ static bool dirty_range_marking(void) {
     CHECK(mc_render_global_mark_cell(&owner, 2, 7, 40, &error) ==
               MC_CLIENT_RENDER_GLOBAL_UNIMPLEMENTED_DEPENDENCY &&
           error.source_pc == 179 && error.parent.pc == 19 && queue.count == 3);
+    return true;
+}
+
+static bool dirty_range_ownership(void) {
+    mc_client_render_global owner = {0}, foreign = {0};
+    mc_client_source_dk actors[] = {
+        {.owner = &owner},
+        {.owner = &foreign, .source_pc = 37, .last_store_pc = 53},
+        {.owner = &owner, .source_pc = 91, .last_store_pc = 92},
+    };
+    mc_client_source_dk *spatial[] = {&actors[0], &actors[1], &actors[2]};
+    void *entries[3] = {0};
+    mc_client_render_list queue = {.entries = entries, .capacity = 3, .mod_count = 11};
+    mc_client_render_global_error error;
+    owner.fields.p = 3;
+    owner.fields.q = owner.fields.r = 1;
+    owner.fields.o = spatial;
+    owner.o_length = 3;
+    owner.fields.m = &queue;
+
+    CHECK(mc_render_global_mark_range(&owner, 1, 7, 1, 46, 7, 1, &error) ==
+              MC_CLIENT_RENDER_GLOBAL_INVALID_ARGUMENT &&
+          error.source_pc == 184 && error.native_policy && !error.source_returned &&
+          queue.count == 1 && queue.mod_count == 12 && entries[0] == &actors[0] &&
+          entries[1] == NULL && entries[2] == NULL && actors[0].fields.u && !actors[1].fields.u &&
+          actors[1].owner == &foreign && actors[1].source_pc == 37 &&
+          actors[1].last_store_pc == 53 && !actors[2].fields.u && actors[2].source_pc == 91 &&
+          actors[2].last_store_pc == 92);
+
+    /* An already-dirty foreign entry must still fail before the range continues. */
+    actors[1].fields.u = true;
+    CHECK(mc_render_global_mark_range(&owner, 1, 7, 1, 46, 7, 1, &error) ==
+              MC_CLIENT_RENDER_GLOBAL_INVALID_ARGUMENT &&
+          error.source_pc == 184 && error.native_policy && !error.source_returned &&
+          queue.count == 1 && queue.mod_count == 12 && entries[1] == NULL && actors[1].fields.u &&
+          actors[1].source_pc == 37 && actors[1].last_store_pc == 53 && !actors[2].fields.u &&
+          actors[2].source_pc == 91 && actors[2].last_store_pc == 92);
+
+    actors[1].owner = NULL;
+    CHECK(mc_render_global_mark_cell(&owner, 20, 7, 1, &error) ==
+              MC_CLIENT_RENDER_GLOBAL_INVALID_ARGUMENT &&
+          error.source_pc == 184 && error.native_policy && !error.source_returned &&
+          queue.count == 1 && queue.mod_count == 12 && actors[1].owner == NULL &&
+          actors[1].source_pc == 37 && actors[1].last_store_pc == 53);
     return true;
 }
 
@@ -503,8 +549,8 @@ int main(int argc, char **argv) {
     f->app->entities = f->base.entities;
     f->app->source_math_classes = f->math;
     if (!run(f, argv[2]) || !dirty_queue_polls(f) || !dirty_range_marking() ||
-        !subset_selection() || !subset_span_controls() || !live_camera_distance(f->base.entities) ||
-        !picking_close(f))
+        !dirty_range_ownership() || !subset_selection() || !subset_span_controls() ||
+        !live_camera_distance(f->base.entities) || !picking_close(f))
         return 1;
     free(f);
     printf("Source submission CPU: %u checks; 12 pre-U prefixes\n", checks);

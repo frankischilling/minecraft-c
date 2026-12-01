@@ -62,6 +62,10 @@ static mc_client_render_global_status mark(mc_client_render_global *o, int32_t x
                     return mc_render_global_source_fail(e, MC_CLIENT_RENDER_GLOBAL_NULL_REFERENCE,
                                                         "actual DK.u range receiver", "n", "a",
                                                         "(IIIIII)V", 184, false);
+                if (chunk->owner != o)
+                    return mc_render_global_source_fail(e, MC_CLIENT_RENDER_GLOBAL_INVALID_ARGUMENT,
+                                                        "range DK belongs to another native owner",
+                                                        "n", "a", "(IIIIII)V", 184, true);
                 if (!chunk->fields.u) {
                     if (!mc_render_global_pointer_append(
                             o, o->fields.m, chunk,

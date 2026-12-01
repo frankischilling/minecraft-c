@@ -341,6 +341,36 @@ object. All 15 controls and all timed sample work matched.
 
 The trial was reverted after p95 rose in both workloads.
 
+#### Scheduler raw reads
+
+The scheduler and the public Chunk accessor share the private raw-read body.
+The scheduler keeps the live array load, admission checks and capture updates
+in its sampling loop. Failure still goes through the full diagnostic builder.
+MSVC retained a per-sample call with ordinary `inline`. The forced-inline
+Release build retained calls to the diagnostic builder and eliminated calls
+to the raw reader in the scheduler object.
+
+Two Windows MSVC Release cohorts on the i9-10900F ran 12 alternating pairs per
+workload, with 168 measured ticks per build in each cohort. Each tick visited
+361 Chunks and read 28,880 positions. The benchmark matched scheduled work
+and passed all 15 native controls on both builds. The baseline was `b10ab929`.
+
+| Workload | Median before / after | p95 before / after |
+| --- | ---: | ---: |
+| Air, unpinned | 1.972 / 1.891 ms | 2.403 / 2.424 ms |
+| Stone, unpinned | 1.866 / 1.698 ms | 2.306 / 2.439 ms |
+| Air, one logical CPU | 1.804 / 1.711 ms | 2.403 / 2.079 ms |
+| Stone, one logical CPU | 1.824 / 1.620 ms | 2.267 / 2.092 ms |
+
+Median tick time fell in both cohorts. Tail times improved on one logical CPU
+and rose in the unpinned run. These figures measure the random block scheduler
+under fixed work.
+
+Foreground loss paused simulation in the settled Far frame comparison and
+disqualified its timing. The Windows MSVC and Linux Clang builds both passed
+the Chunk capture, random tick and World tick tests. The Linux run enabled
+ASan and UBSan.
+
 ### Random tick coordinates and packed Chunk keys
 
 Each random sample advances the live World coordinate generator using 32-bit

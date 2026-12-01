@@ -139,7 +139,7 @@ mc_client_screen_status mc_client_screen_sign_allocate(mc_client_screen_classes 
                                                        mc_client_source_yc **out,
                                                        mc_client_screen_error *error) {
     mc_client_screen_error e = {0};
-    if (out == NULL || d == NULL)
+    if (out == NULL || *out != NULL || d == NULL)
         mc_screen_fail(&e, MC_CLIENT_SCREEN_INVALID_ARGUMENT, "YC native output/dependencies", NULL,
                        NULL, NULL, 0);
     else if (mc_screen_lock(c, &e)) {
