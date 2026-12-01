@@ -1,5 +1,30 @@
 # Hosted build performance
 
+## CTest shard balance
+
+The five jobs for each compiler use the same checked-in cost table. The
+shard runner keeps CTest dependencies and fixtures together, assigns the
+heaviest groups first, and places each group on the shard with the lowest
+estimated load. It gives unlisted tests one unit of cost and keeps CTest's
+registration order within each shard. CTest still schedules tests inside each
+job and enforces its resource locks.
+
+The table uses the median reported duration for each test across MSVC, GCC
+and Clang in [the baseline run](https://github.com/frankischilling/minecraft-c/actions/runs/46552585519).
+It lists the 100 tests with medians of at least six seconds, rounded up to
+whole seconds. For tests present on only one or two hosts, the median uses
+the available observations.
+
+| Job | Largest shard sum with striping | Largest shard sum with costs |
+| --- | ---: | ---: |
+| Windows MSVC | 590.8 s | 448.1 s |
+| Linux GCC | 774.0 s | 652.0 s |
+| Linux Clang | 778.2 s | 483.8 s |
+
+These sums redistribute the same logged test durations. Tests run in parallel,
+and their durations can vary with the other tests running on the same host.
+The sums estimate workload balance. Hosted job logs measure elapsed time.
+
 ## SDK cleanup
 
 The native Linux jobs remove the hosted Android and .NET SDKs while CMake

@@ -31,6 +31,8 @@ jobs:
           fi
       - name: Check C formatting
         run: python3 scripts/development/format_code.py --check --clang-format clang-format-18
+      - name: Check CTest shard selection
+        run: python3 -B tests/tools/development/test_run_test_shard.py
 
   linux:
     runs-on: ubuntu-24.04
@@ -184,6 +186,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" env LIBGL_ALWAYS_SOFTWARE=1
           python -B scripts/development/run_test_shard.py
           --build build --count "$CTEST_SHARD_COUNT" --shard ${{ matrix.shard }} --parallel 4
+          --costs scripts/development/ctest_shard_costs.json
       - name: Report terrain test scopes and failures
         if: always()
         run: |
@@ -360,6 +363,7 @@ jobs:
         run: >-
           python -B scripts/development/run_test_shard.py
           --build build --config Debug --count $env:CTEST_SHARD_COUNT --shard ${{ matrix.shard }} --parallel 4
+          --costs scripts/development/ctest_shard_costs.json
       - name: Report terrain test scopes and failures
         if: always()
         run: python -B scripts/development/report_terrain_tests.py --build build --retain-failures

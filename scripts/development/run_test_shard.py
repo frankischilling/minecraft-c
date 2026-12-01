@@ -6,9 +6,11 @@ from pathlib import Path
 import subprocess
 
 
-def partition_tests(tests, shard_count):
+def partition_tests(tests, shard_count, costs=None):
     names = [test["name"] for test in tests]
     parents = dict.fromkeys(names)
+    if len(parents) != len(names):
+        raise ValueError("CTest reported duplicate test names")
     fixtures = {}
 
     def find(name):
@@ -33,12 +35,26 @@ def partition_tests(tests, shard_count):
                 for fixture in values:
                     join(name, fixtures.setdefault(fixture, name))
 
-    # Stripe in registration order so nearby variants of a test spread out.
-    shards = [[] for _ in range(shard_count)]
     assignments = {}
-    for index, name in enumerate(names):
-        shard = assignments.setdefault(find(name), index % shard_count)
-        shards[shard].append(name)
+    groups = [find(name) for name in names]
+    if costs is None:
+        # Spread nearby variants in registration order without timing data.
+        for index, group in enumerate(groups):
+            assignments.setdefault(group, index % shard_count)
+    else:
+        group_costs = {}
+        for name, group in zip(names, groups):
+            group_costs[group] = group_costs.get(group, 0) + costs.get(name, 1)
+
+        loads = [0] * shard_count
+        for group in sorted(group_costs, key=group_costs.__getitem__, reverse=True):
+            shard = min(range(shard_count), key=loads.__getitem__)
+            assignments[group] = shard
+            loads[shard] += group_costs[group]
+
+    shards = [[] for _ in range(shard_count)]
+    for name, group in zip(names, groups):
+        shards[assignments[group]].append(name)
     return shards
 
 
@@ -49,6 +65,7 @@ def main():
     parser.add_argument("--count", type=int, required=True)
     parser.add_argument("--shard", type=int, required=True)
     parser.add_argument("--parallel", type=int, required=True)
+    parser.add_argument("--costs", type=Path, help="JSON object of test names and positive integer costs")
     args = parser.parse_args()
     if not 1 <= args.shard <= args.count:
         parser.error("--shard must be between 1 and --count")
@@ -59,8 +76,15 @@ def main():
         ctest.extend(["-C", args.config])
     inventory = subprocess.check_output(ctest + ["--show-only=json-v1"], encoding="utf-8")
     tests = json.loads(inventory)["tests"]
-    selected = partition_tests(tests, args.count)[args.shard - 1]
-    selection = build / "test-shard.txt"
+    costs = None
+    if args.costs is not None:
+        costs = json.loads(args.costs.read_text(encoding="utf-8"))
+        if not isinstance(costs, dict) or any(
+            type(cost) is not int or cost < 1 for cost in costs.values()
+        ):
+            parser.error("--costs must contain a JSON object of positive integer costs")
+    selected = partition_tests(tests, args.count, costs)[args.shard - 1]
+    selection = build / f"test-shard-{args.shard}-of-{args.count}.txt"
     selection.write_text("".join(name + "\n" for name in selected), encoding="utf-8")
     print(f"Shard {args.shard}/{args.count}: {len(selected)} of {len(tests)} tests", flush=True)
     return subprocess.call(ctest + [
