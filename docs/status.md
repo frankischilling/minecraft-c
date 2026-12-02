@@ -32,6 +32,12 @@ from 51.45 to 56.89. In the three pairs with equal tick counts, median FPS rose
 from 53.18 to 54.88 and the 99th-percentile frame interval increased from
 29.20 to 31.73 ms. [Frame timings and individual runs](performance/noise-sampling.md#integrated-client-frames)
 
+With all 784 Chunks loaded, two further pairs held the same 200 World ticks
+with zero new Chunk loads or compilations. Median FPS rose from 122.42 to
+133.73, and the median 99th-percentile frame interval fell from 21.31 to
+17.98 ms. Aggregate host CPU usage was 98.3% to 99.5%.
+[Warmed client measurements](performance/noise-sampling.md#fully-warmed-client-frames)
+
 ### Dispenser placement, storage and screens
 
 [Dispenser gameplay](client/dispensers.md) now includes client placement and

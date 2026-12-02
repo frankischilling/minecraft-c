@@ -22,8 +22,8 @@
       "sha256": "c0719ef06076577f5399a709546bfabb17f46f57278fddca0a17b39a4a3da92d"
     },
     ".github/workflows/ci.yml": {
-      "bytes": 20742,
-      "sha256": "f8dafe4fec4c00f5f5acaa8759594b50d2adfbd74a8e1cde68b9c07fd1947390"
+      "bytes": 20763,
+      "sha256": "fc0e1aebc375c9c8ec9d8c416c185ea060ff1b6f0afa1bf76e1f4d65e0a58038"
     },
     ".gitignore": {
       "bytes": 282,
@@ -814,8 +814,8 @@
       "sha256": "7b326a80035ebe9fca109d58eaf7140a1c7eca3c624288cc06730b6da87c096e"
     },
     "docs/status.md": {
-      "bytes": 26942,
-      "sha256": "2303f5a20a26b6850a8ddcfc43ad0e557f00ecacc5814f87389b348316161df4"
+      "bytes": 27308,
+      "sha256": "1db51f6e57c899f53f3a4c913328287a9a21c3bd87fc7ac6fdd240d01c2b4a5a"
     },
     "docs/storage/compression.md": {
       "bytes": 3162,
@@ -846,8 +846,8 @@
       "sha256": "300e43921d1f8d97660629f6839d12c9e0676304b95da6aace3f9f2520d39116"
     },
     "docs/wiki/Build-and-tests.md": {
-      "bytes": 156064,
-      "sha256": "8ca0e8967434378dcc04c6e4bd4fe728686c68d1ba4eefeeab2345cc32cde171"
+      "bytes": 156661,
+      "sha256": "df45d7a4900c8bdb3285ceba6bcade80bed73bde89091c3e23f93645191512cb"
     },
     "docs/wiki/History.md": {
       "bytes": 91421,

@@ -12,6 +12,17 @@ Median FPS across four runs per build rose from 51.45 to 56.89. Three pairs had 
 Their median 99th-percentile frame interval rose from 29.20 to 31.73 ms.
 [Full measurements and individual runs](../performance/noise-sampling.md#integrated-client-frames)
 
+With all 784 Chunks loaded, two further pairs advanced 200 World ticks without
+loading or compiling another Chunk. Median FPS rose from 122.42 to 133.73.
+Aggregate host CPU usage was 98.3% to 99.5%.
+[Warmed client timings](../performance/noise-sampling.md#fully-warmed-client-frames)
+
+On Linux, 15 client and World checks passed under Clang 21.1.8 with ASan,
+UBSan and leak detection. The Creature-distance mob tick passed separately.
+Eight additional lighting tests require a matching reference driver. They
+passed under software-rendered Mesa 25.2.8 with LLVM 20.1.2.
+The same tests reported a missing reference profile under Mesa 26.0.8.
+
 ## Player sleep packet checks
 
 Each packet mutation test now decodes a fresh tree from one serialized copy
@@ -24,8 +35,8 @@ job spent 33.28 and 34.24 test-seconds on those cases, respectively.
 ## Chunk lighting query measurements
 
 Two fixed-work Windows comparisons measured 42 samples per build and query.
-Median brightness query time fell by 42Ã¢â‚¬â€œ56% and minimum-brightness query time
-fell by 41Ã¢â‚¬â€œ43%. Material-query medians rose and several other getters varied
+Median brightness query time fell by 42–56% and minimum-brightness query time
+fell by 41–43%. Material-query medians rose and several other getters varied
 between runs. All 24 benchmark processes passed their state and ownership checks.
 
 Four of six frame runs lost the fixed camera pose, invalidating the FPS
@@ -199,7 +210,7 @@ returns and 437,184 checks. Each process retains two warmups, 21 measurements
 and 64 separate raw clock pairs; complete observations and checked cleanup pass.
 Independent retained-data replay and source/product guards verify. Eighteen
 affected regressions pass in 26.42 seconds. The eight-Arrow process medians
-range 8.0175Ã¢â‚¬â€œ8.2700 ms per eight-call interval. This is a local baseline,
+range 8.0175–8.2700 ms per eight-call interval. This is a local baseline,
 without allocator attribution, an optimized comparison or FPS/Linux-workload
 qualification. [Hosted run 42691268404](https://github.com/frankischilling/minecraft-c/actions/runs/42691268404)
 passes Windows 883, GCC 942, Clang 942 and formatting 2316. No tests are

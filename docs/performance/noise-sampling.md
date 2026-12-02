@@ -122,5 +122,41 @@ FPS increased in three rounds. Round 2 lowered FPS and raised frame interval
 p99. The three 200-tick pairs raised median p99 and longest-frame
 intervals. Median process CPU time during measurement rose from 9.766 to
 9.867 seconds across all four pairs. These results measure the combined changes
-during loading in one stationary scene. A fully warmed comparison, attribution
-to an individual change and effects during unrestricted play remain unverified.
+during loading in one stationary scene. Attribution to an individual change and
+effects during unrestricted play remain unverified.
+
+## Fully warmed client frames
+
+Two further alternating pairs used the frozen `a0291b2f` and `31d314ab` runtime
+archives, with the same Far scene, camera, resources, 854x480 window and NVIDIA
+OpenGL 3.3 settings. The later Creature reach correction falls outside this
+comparison. A private passive counter tracked successful Chunk compilation
+statistic increments across the ordinary FPS counter resets.
+
+Each process advanced ordinary frames to World time 1600. Admission required
+784 cached Chunks, an empty actual RenderGlobal dirty list and at least two
+seconds without compilation. Warmup took 79.52 to 80.12 seconds. Every process
+had compiled exactly 5,408 sections before measurement. Cache counts, misses,
+generic loads and compilation totals stayed fixed during all four measured
+intervals. World time and the cloud counter advanced from 1600 to 1800, with
+200 World ticks, 5,776,000 random Block samples and 200,000 display samples per
+process. All existing scene, focus, cleanup and source/resource guards passed.
+
+The [compact Windows receipt](../../tests/benchmarks/client_frames_warmed_windows.json)
+retains each process's frame distributions, work endpoints, timed CPU load and
+frozen build/observation hashes. It includes both completed pairs and zero
+rejected attempts. Each table cell gives before / after, with durations in
+milliseconds and host load as an aggregate percentage across 20 logical CPUs.
+
+| Round | FPS | Frame interval p99 | Longest frame interval | Host CPU busy |
+| --- | --- | --- | --- | --- |
+| 0 | 122.74 / 132.48 | 20.429 / 17.891 | 25.270 / 22.229 | 99.52% / 98.27% |
+| 1 | 122.09 / 134.98 | 22.193 / 18.064 | 60.420 / 42.860 | 99.53% / 98.65% |
+
+The medians were 122.42 and 133.73 FPS, 21.311 and 17.977 ms for frame interval
+p99, and 42.845 and 32.544 ms for the longest interval. Both pairs improved all
+three measures. Independent WSL compute continued during this cohort. Timed
+GetSystemTimes endpoints showed saturated host CPU, with lower aggregate load
+in both candidate intervals. Two pairs under this contention establish a finite
+comparison of the combined frozen changes. Individual component effects and
+behavior on an otherwise idle host remain unverified.
