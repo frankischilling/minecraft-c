@@ -280,8 +280,11 @@ static bool literal_and_dispatch(fixture *f) {
     mc_item_stack_release(stack);
     CHECK(use_stack(261, 0, 0, &stack)); /* QZ's actual in-air override. */
     CHECK(mc_item_use_in_air_begin(f->registry, stack, NULL, NULL, &call, &e) ==
-          MC_ITEM_USE_UNSUPPORTED);
-    CHECK(e.site.pc == 7 && strcmp(e.child.class_name, "qz") == 0 && use_retire(&call));
+          MC_ITEM_USE_SOURCE_NULL);
+    CHECK(e.site.pc == 1 && strcmp(e.site.class_name, "qz") == 0 && e.source_exception &&
+          strcmp(e.exception_class, "java/lang/NullPointerException") == 0 &&
+          mc_item_use_inspect(call, &s) && s.bow.entered && !s.bow.consumed &&
+          !s.bow.item_random_captured && use_retire(&call));
     mc_item_stack_release(stack);
     return true;
 }

@@ -368,8 +368,9 @@ static bool in_air(mc_singleplayer_use_call *c) {
         return false;
     c->state.item_entered = true;
     if (!item_result(c,
-                     mc_item_use_in_air_begin(c->registry, c->state.stack, c->state.world,
-                                              c->state.player, &c->item, &c->item_error),
+                     mc_item_use_in_air_with_context_begin(
+                         c->registry, c->state.stack, c->state.world, c->state.player,
+                         &c->item_context, &c->item, &c->item_error),
                      9))
         return false;
     mc_item_stack *result = c->item_state.result_stack;
@@ -489,7 +490,14 @@ mc_singleplayer_use_status mc_client_singleplayer_use_on_block_with_sources_begi
 mc_singleplayer_use_status mc_client_singleplayer_use_in_air_begin(
     mc_client_singleplayer_controller *c, mc_entity *p, mc_world_runtime *w, mc_item_stack *s,
     mc_singleplayer_use_call **out, mc_singleplayer_use_error *e) {
-    return begin(c, p, w, s, false, 0, 0, 0, 0, NULL, out, e);
+    return mc_client_singleplayer_use_in_air_with_sources_begin(c, p, w, s, NULL, out, e);
+}
+
+mc_singleplayer_use_status mc_client_singleplayer_use_in_air_with_sources_begin(
+    mc_client_singleplayer_controller *c, mc_entity *p, mc_world_runtime *w, mc_item_stack *s,
+    const mc_singleplayer_use_context *context, mc_singleplayer_use_call **out,
+    mc_singleplayer_use_error *e) {
+    return begin(c, p, w, s, false, 0, 0, 0, 0, context, out, e);
 }
 
 bool mc_client_singleplayer_use_inspect(const mc_singleplayer_use_call *c,

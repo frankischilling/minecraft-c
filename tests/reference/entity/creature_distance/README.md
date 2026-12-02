@@ -37,7 +37,9 @@ python -B tests/tools/entity/test_mob_tick.py --executable build-release/mc_test
 python -B tests/reference/entity/creature_distance/capture.py --jar C:/Users/admin/minecraft/b1.7.3.jar --libraries "$env:APPDATA/.minecraft/libraries" --work-dir .local/creature-distance/original --native-run <printed-native-run.json>
 ```
 
-The capture checks original JAR/class hashes and actual class origins, runs
+The capture selects the four pinned Beta dependency archives from the launcher
+library tree or a directory containing those four JARs. It checks original
+JAR/class hashes and actual class origins, runs
 default and interpreted JVMs with verification, compares both against the
 native records, and rejects deliberately wrong distance and hurt-entry
 records. Its manifest retains command outputs and before/after hashes of

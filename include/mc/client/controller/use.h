@@ -109,6 +109,9 @@ mc_singleplayer_use_status
 mc_client_singleplayer_use_in_air_begin(mc_client_singleplayer_controller *, mc_entity *player,
                                         mc_world_runtime *, mc_item_stack *,
                                         mc_singleplayer_use_call **, mc_singleplayer_use_error *);
+mc_singleplayer_use_status mc_client_singleplayer_use_in_air_with_sources_begin(
+    mc_client_singleplayer_controller *, mc_entity *player, mc_world_runtime *, mc_item_stack *,
+    const mc_singleplayer_use_context *, mc_singleplayer_use_call **, mc_singleplayer_use_error *);
 bool mc_client_singleplayer_use_inspect(const mc_singleplayer_use_call *,
                                         mc_singleplayer_use_state *);
 mc_singleplayer_use_status mc_client_singleplayer_use_retire(mc_singleplayer_use_call **,

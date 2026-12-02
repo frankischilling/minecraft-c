@@ -30,8 +30,8 @@
       "sha256": "9eeb3e87dcdbb494450261c081496b816be8980fa131fb49ec93c63b53db6ba5"
     },
     "CMakeLists.txt": {
-      "bytes": 353068,
-      "sha256": "0b7de66516378ebe1377991c08f12e7d8829985da784bd45ed459d1c1e01fd2c"
+      "bytes": 353140,
+      "sha256": "663a454c722a40c06bf8ecf3545da3ec7ef4ad8b90c6495aca56bbcac6920767"
     },
     "CONTEXT.md": {
       "bytes": 2107,
@@ -478,8 +478,8 @@
       "sha256": "743689a573ab229b843dca24d5390ad58557334d5e0bbbb530ef4e8da9b4b766"
     },
     "docs/parity.md": {
-      "bytes": 263099,
-      "sha256": "bae452cd421e287579e0a63630d400373bc440524bb705b5d18a8b25c2002807"
+      "bytes": 263533,
+      "sha256": "d887fbf880fedadabbc7b43c342bf3e669de1504f8618a1309681f087c9c8e65"
     },
     "docs/reference/binaries.md": {
       "bytes": 8482,
@@ -814,8 +814,8 @@
       "sha256": "7b326a80035ebe9fca109d58eaf7140a1c7eca3c624288cc06730b6da87c096e"
     },
     "docs/status.md": {
-      "bytes": 28150,
-      "sha256": "4211b4ec38ac84cc21b4bb006016e9a552533ea704d94715dda3c6c99d98cc8f"
+      "bytes": 28518,
+      "sha256": "fd9ec11db084e465a0f51ecb0e5203c0e3f4ea9606fe55118caef3a16bc10a13"
     },
     "docs/storage/compression.md": {
       "bytes": 3162,
@@ -846,16 +846,16 @@
       "sha256": "300e43921d1f8d97660629f6839d12c9e0676304b95da6aace3f9f2520d39116"
     },
     "docs/wiki/Build-and-tests.md": {
-      "bytes": 156661,
-      "sha256": "df45d7a4900c8bdb3285ceba6bcade80bed73bde89091c3e23f93645191512cb"
+      "bytes": 157434,
+      "sha256": "b1041061a0daeddd5f782b63aef50ee9e7807f11863763cd9d3c0c1997d4be73"
     },
     "docs/wiki/History.md": {
       "bytes": 91421,
       "sha256": "1a6e3102bb80cb5dd798b7f389a94cd3308ecf7fd7315c052eb8496a61e38c79"
     },
     "docs/wiki/Home.md": {
-      "bytes": 4394,
-      "sha256": "f8ce10590dd06609b06adeb8bc448b2bfae5e04f2d89f2d51f8a1dc12f99816e"
+      "bytes": 4528,
+      "sha256": "a8713238e713d1b93ebe3c9d69835907533ec17364ef24ead1ce45377c4e2f43"
     },
     "docs/wiki/Startup.md": {
       "bytes": 7992,
@@ -2018,8 +2018,8 @@
       "sha256": "fce091d46c9648c32fdd0580355ca3a255730f8b65ca8d87211668207cefd196"
     },
     "scripts/development/format_code.py": {
-      "bytes": 8750,
-      "sha256": "be0f63d1ee48c7ad2a5bdd097befbe8046bcf3012ecfdf6197d0c9ca38a0a1af"
+      "bytes": 8909,
+      "sha256": "a6b6187eb5ccb9d3c7d911cebdea0af304e7606905cb807e0b5cac242aeac86d"
     },
     "scripts/reference/binaries/inspect_jars.py": {
       "bytes": 7826,
@@ -6446,8 +6446,8 @@
       "sha256": "df3e4ce91744dd141a3ba7adc7c350db01070f4c569a41e1089b282803f70acf"
     },
     "tests/reference/client/display_sdk/provenance.json": {
-      "bytes": 938513,
-      "sha256": "4e23ce1107ae591ea65dd95a346507ef61e8791a71ada96cd931b001a9c240a4"
+      "bytes": 938514,
+      "sha256": "2767be1ad6513015eab41682c1ccc53830067cd7db38d5fa9237b9e1f0dd62ac"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6510,8 +6510,8 @@
       "sha256": "98ee546c3177f76a9987ed6d990a4fbea8748ad0c9472863a54d442bca5685be"
     },
     "tests/reference/client/loading_draw/provenance.json": {
-      "bytes": 1068774,
-      "sha256": "e0ff8201ed750debe995eaef6688747e8788129c30002acd24bd582e8bc76b27"
+      "bytes": 1068775,
+      "sha256": "da1f227421899fc35ee281b0dff42ee994db1bfce87ea7557042c52e32a5d611"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6642,8 +6642,8 @@
       "sha256": "42333feb1adca2f4e69b5cf78b3289d13914261faceb7b679e4847ae7f52ef25"
     },
     "tests/reference/client/render_resources/provenance.json": {
-      "bytes": 935338,
-      "sha256": "0685a8aa1291298af8ba54b79c7bffb1cd9aa46f6de7d0187d6bcf798193aab8"
+      "bytes": 935339,
+      "sha256": "4e97c0be32f85961917eb0052a1371520b9dce10012656c6a19d62c5a0b8f02e"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -9966,8 +9966,8 @@
       "sha256": "ea581749e0c3963b68166362d6da3593f7dde6de3524745a2750578c4278db64"
     },
     "tests/client/startup/test_world_selection_loop.c": {
-      "bytes": 411935,
-      "sha256": "e6e77a2609e4283cf7a4ca7b4c7a3e4cd597c04f216f5b336d30c638142985c8"
+      "bytes": 412423,
+      "sha256": "2a22f2a3dcff83a477296181e44729047c404a34f7118079d8e3177e5982f66f"
     },
     "tests/platform/time/test_date_format.c": {
       "bytes": 9460,
@@ -10502,8 +10502,8 @@
       "sha256": "e6a2a5c24e712a61178ec29dc2bca195e24a96d15b89608279f92f07a909813b"
     },
     "src/client/runtime/gameplay_input.c": {
-      "bytes": 42764,
-      "sha256": "f84d5b7daaec0cf0fd2b037e76fd75ecaabe4f5dbdec38a6e9b1917a2f3c8f92"
+      "bytes": 42783,
+      "sha256": "5899c56ad1195a4e4068773e492cb2e203f72604edd7652dbf519f24815fe44e"
     },
     "src/client/runtime/gameplay_input.h": {
       "bytes": 4436,
@@ -10662,8 +10662,8 @@
       "sha256": "427cbc44bedfc16d0309b9b1abc46a4ca4f5fbf162422cbf6a1a80d85191c553"
     },
     "src/inventory/player_current.c": {
-      "bytes": 2537,
-      "sha256": "9221d820bcdf981c9bd0c8a135ae575c2e4a2fb71da4713b12adda16cdb71200"
+      "bytes": 6481,
+      "sha256": "ffd73850e59571a03d1bc955fa22cec9148e16ecd8a1e02a2d84fd07b012f0c7"
     },
     "src/world/runtime/brightness.c": {
       "bytes": 8602,
@@ -15534,24 +15534,24 @@
       "sha256": "341575033a177b543c4fb6f828e515182eb5195f21975a9570e998964c469f8c"
     },
     "include/mc/client/controller/use.h": {
-      "bytes": 5861,
-      "sha256": "d54eae1ce32a95a76b2541cec9ebac00f6e94317a3d777f06af17a82d7032861"
+      "bytes": 6139,
+      "sha256": "fe57c4123cd5c6e02f0364a59b9cf3863e722692216582df69170928da4e3431"
     },
     "include/mc/item/use/use.h": {
-      "bytes": 9439,
-      "sha256": "e6846a22e71c48b9deac8a3d0d6ae6d742de932b6ca33187d36a447d1d50e9b2"
+      "bytes": 11465,
+      "sha256": "52b49e5abc09fd0c5a13ff3826baae2eaa939b1fe75fd6449c38cb29b8766435"
     },
     "include/mc/world/runtime/placement.h": {
       "bytes": 13853,
       "sha256": "aab26bc7f434fd5e84780b3028f7f60c59adcf1d40ba059fc2956abe32379df7"
     },
     "src/client/controller/use.c": {
-      "bytes": 25543,
-      "sha256": "cae51af67f6663e260c577512b7befead39aea56b7ca280654d8e7cf248a6c59"
+      "bytes": 25968,
+      "sha256": "097b04f34281acd7a4038a15be568c02eff1265cded9332d32083373fa4042e5"
     },
     "src/item/use/use.c": {
-      "bytes": 60034,
-      "sha256": "f7e0030d953c98c6438c4ba9c8fc495bbe4fed5e5a2d73b4457c1f5b698bfdcf"
+      "bytes": 61070,
+      "sha256": "8d71e63f8dcd4a3a5a610432d36f840977fea028a7cad34d36e00acb1af9c36c"
     },
     "src/world/runtime/placement.c": {
       "bytes": 63299,
@@ -15570,8 +15570,8 @@
       "sha256": "5c55ea3b011d9a19abf571652985a687e646e1e2e6c41f99cadb349d6357ec37"
     },
     "tests/item/use/test_use.c": {
-      "bytes": 41812,
-      "sha256": "237f8b62633de3f154bd314e01bff0c5151418351c34e9cc2361f9ddfdd81819"
+      "bytes": 42031,
+      "sha256": "dcef8d8c4cdee51144226cd73cd58afc3ac3b47f53b0f7f100e36000d0715c99"
     },
     "tests/reference/client/placement/README.md": {
       "bytes": 2679,
@@ -16254,8 +16254,8 @@
       "sha256": "3e06acf401d00a1fb8e844030fc0937f244969d0adeb8cc7d5da0644a219aa15"
     },
     "src/inventory/player/source_internal.h": {
-      "bytes": 2113,
-      "sha256": "68ad401587468e3d79a28a427f0f6d8e7de1ee22dd3e8c94db02ec55dd66f85a"
+      "bytes": 3127,
+      "sha256": "bcd4d9e3ad39099c4cf6f6ac3814de73634c58671e5545040d3c9e6b51dad404"
     },
     "src/item/combat/combat.c": {
       "bytes": 28885,
@@ -21351,7 +21351,7 @@
     },
     "tests/client/gameplay/current_scene_inputs.json": {
       "bytes": 3669,
-      "sha256": "4a463924cc5b73a21dc5e8328dba147d7ecc3f70ffc224874733a5a2b0872205"
+      "sha256": "f4c2e7e8fc1f4be683a80a55b4229a22a9d9dd5ec25b8bc806c97fdef2f0f658"
     },
     "tests/client/gui/test_death_screen.c": {
       "bytes": 9609,
@@ -21403,7 +21403,7 @@
     },
     "tests/tools/client/scene_inputs.py": {
       "bytes": 3861,
-      "sha256": "15bec8a534d6b96d6513dcbf206fb10b22fa85cdc9bd75dfd71f8718c37c8d31"
+      "sha256": "2e8d69e9f82effdcb705e2afdd0ff60af5f40b5d3cc19d6e319fea36fcd96f69"
     },
     "tests/tools/client/test_death_respawn.py": {
       "bytes": 4935,
@@ -23591,11 +23591,11 @@
     },
     "tests/tools/client/arrow_world_tick_cleanup_bundle.json": {
       "bytes": 9794,
-      "sha256": "01b7160be878eecdd811d8ba16ddc4da089155df87eca00ac358ff418038454f"
+      "sha256": "f8a4bbe9dac7baa735c70a22ddffe665a7ac4ae51956389cc52248504d429854"
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "077df036b8628c9487328af14a647d433a47bc98ef3fdedada390774e72c5232"
+      "sha256": "215eff5500e6906e3c5aaad8578d300260777090ae76aca7c885242ae5c4c463"
     },
     "docs/entity/arrow-flight.md": {
       "bytes": 12048,
@@ -23607,11 +23607,11 @@
     },
     "tests/tools/entity/damage_native_close_bundle.json": {
       "bytes": 13161,
-      "sha256": "3f3c1d692c8aad5fe021064803a4f3230da2c239f2c7010ddf64029c5acc9dc8"
+      "sha256": "f00f99d02128566b285203a6a124672f25f6dd4ee8d51434406621cbf8d0316d"
     },
     "tests/tools/entity/test_damage_native_close.py": {
       "bytes": 17605,
-      "sha256": "21ac86bfddcd1df4ba7116cebff5d05d493b9b3545bcd6361431d7db86ebb917"
+      "sha256": "092c9b86f0112dbe073d09499876517a9544ea5c1dccd14251c60168900d07bf"
     },
     "tests/world/runtime/world_access/test_damage_close_execution.c": {
       "bytes": 30398,

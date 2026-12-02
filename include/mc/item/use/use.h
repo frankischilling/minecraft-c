@@ -2,6 +2,7 @@
 #define MC_ITEM_USE_USE_H
 
 #include "mc/block/registry/runtime.h"
+#include "mc/core/java/java.h"
 #include "mc/core/math/classes.h"
 #include "mc/item/stack/stack.h"
 #include "mc/world/runtime/runtime.h"
@@ -21,6 +22,27 @@ typedef struct mc_player_statistic_error mc_player_statistic_error;
 typedef struct mc_item_combat_error mc_item_combat_error;
 typedef struct mc_world_solid_support_error mc_world_solid_support_error;
 typedef struct mc_world_nearby_error mc_world_nearby_error;
+typedef struct mc_inventory_consume_error mc_inventory_consume_error;
+typedef struct mc_arrow_error mc_arrow_error;
+typedef struct mc_entity_error mc_entity_error;
+typedef struct mc_world_entity_error mc_world_entity_error;
+typedef struct mc_world_movement_error mc_world_movement_error;
+
+/* Passive reached QZ.a observations. arrow borrows the actual NEW allocation,
+ * including RAW/failed constructor prefixes, through checked call retirement.
+ * Publication acquires its separate ordinary World occurrence. */
+typedef struct mc_item_use_bow_state {
+    bool entered, inventory_returned, consumed;
+    bool item_random_captured, sound_invoked, sound_returned, remote_read, remote;
+    bool allocated, constructor_invoked, constructor_returned;
+    bool publication_invoked, publication_returned, publication_result;
+    bool count_stored, slot_cleared;
+    int32_t arrow_id, slot, count_before, count_after;
+    uintptr_t inventory_identity;
+    mc_java_random item_random_before, item_random_after;
+    float item_random_value;
+    mc_entity *arrow;
+} mc_item_use_bow_state;
 
 typedef enum mc_item_use_status {
     MC_ITEM_USE_OK,
@@ -94,6 +116,12 @@ typedef struct mc_item_use_error {
      * These borrow this call; no ambient World error is consulted. */
     const mc_world_solid_support_error *support;
     const mc_world_nearby_error *support_access;
+    /* Exact entered Bow children, owned by this retained use call. */
+    const mc_inventory_consume_error *bow_inventory;
+    const mc_arrow_error *bow_arrow;
+    const mc_entity_error *bow_entity;
+    const mc_world_entity_error *bow_publication;
+    const mc_world_movement_error *bow_sound;
     /* A separate native retention/retirement cause never overwrites the
      * reached Source failure. Views borrow the retained call until retire. */
     mc_world_storage_error cleanup;
@@ -141,6 +169,7 @@ typedef struct mc_item_use_state {
     bool sign_material_returned, sign_solid, sign_standing;
     bool sign_tile_entered, sign_tile_returned, sign_cast_returned;
     bool sign_callback_entered, sign_callback_returned;
+    mc_item_use_bow_state bow;
     mc_item_use_status status;
 } mc_item_use_state;
 
@@ -180,6 +209,13 @@ mc_item_use_on_block_with_context_begin(mc_registry_classes *, mc_item_stack *, 
 mc_item_use_status mc_item_use_in_air_begin(mc_registry_classes *, mc_item_stack *,
                                             mc_world_runtime *, mc_entity *, mc_item_use_call **out,
                                             mc_item_use_error *);
+/* The Bow's living-shooter Arrow constructor uses this Math namespace on a
+ * local shot. Other use-in-air paths can still be called without a context. */
+mc_item_use_status mc_item_use_in_air_with_context_begin(mc_registry_classes *, mc_item_stack *,
+                                                         mc_world_runtime *, mc_entity *,
+                                                         const mc_item_use_context *,
+                                                         mc_item_use_call **out,
+                                                         mc_item_use_error *);
 bool mc_item_use_inspect(const mc_item_use_call *, mc_item_use_state *out);
 /* Busy/failure leaves remaining ownership in *call and reports cleanup
  * separately from the immutable Source error. Success consumes and NULLs it. */

@@ -6,10 +6,12 @@ playability remain incomplete; multiplayer and the dedicated server follow
 the client work. Account authentication is the only approved gameplay exception.
 
 Stone Buttons power redstone dust from either mouse button and survive a
-save and reload. Charged Creepers draw their scrolling shell. Size-one
-Slimes can touch the Player without interrupting the nearby-Entity loop.
-[Stone Buttons](../world/buttons.md), [charged Creepers](../client/powered-creeper.md)
-and [Slime contact](../entity/player-action.md)
+save and reload. Charged Creepers draw their scrolling shell. A size-one
+Slime can bump into the Player, and a larger Slime can deal damage when it
+has a clear view and is in reach. Right-clicking a Bow with ammunition
+fires an Arrow immediately. [Stone Buttons](../world/buttons.md),
+[charged Creepers](../client/powered-creeper.md), [Slime contact](../entity/player-action.md)
+and [Bow use](../item/bow-use.md)
 
 [MobSpawner previews](Spawner-rendering) now draw a cached Pig through the actual
 Chunk, TileEntity and Entity renderer paths. A monitor-2 scene returns sixteen

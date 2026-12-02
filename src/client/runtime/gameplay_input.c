@@ -384,12 +384,12 @@ static bool use(client_application *app, mc_client_gameplay_input *call, bool on
                                                  .sign_context = call,
                                                  .sign = sign_editor};
     const mc_singleplayer_use_status status =
-        on_block
-            ? mc_client_singleplayer_use_on_block_with_sources_begin(
-                  app->controller, app->h, app->active_world, stack, x, y, z, face, &sources,
-                  &call->use_call, &call->use_error)
-            : mc_client_singleplayer_use_in_air_begin(app->controller, app->h, app->active_world,
-                                                      stack, &call->use_call, &call->use_error);
+        on_block ? mc_client_singleplayer_use_on_block_with_sources_begin(
+                       app->controller, app->h, app->active_world, stack, x, y, z, face, &sources,
+                       &call->use_call, &call->use_error)
+                 : mc_client_singleplayer_use_in_air_with_sources_begin(
+                       app->controller, app->h, app->active_world, stack, &sources, &call->use_call,
+                       &call->use_error);
     if (call->use_call != NULL)
         (void)mc_client_singleplayer_use_inspect(call->use_call, &call->use_state);
     if (status != MC_SINGLEPLAYER_USE_OK) {

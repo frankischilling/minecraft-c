@@ -1058,9 +1058,14 @@ static int light_batch_controls(fixture *f) {
 
 static int ticks(fixture *f, uint64_t count) {
     const uint64_t started = SDL_GetTicks(), initial_frames = f->state.frames,
-                   initial_ticks = f->state.ticks, target = initial_ticks + count,
-                   deadline = started + 3000;
+                   initial_ticks = f->state.ticks, target = initial_ticks + count;
     const int64_t initial_wall = f->app->timer->last_wall_millis;
+    /* The source Timer samples before rendering. A slow first frame can use
+     * the old polling budget before the next real update resets its clock.
+     * Keep the same three-second budget after that first frame returns. */
+    if (f->state.ticks < target)
+        CHECK(frame(f) == 0);
+    const uint64_t deadline = SDL_GetTicks() + 3000;
     while (f->state.ticks < target && SDL_GetTicks() < deadline)
         CHECK(frame(f) == 0);
     if (f->state.ticks < target) {
@@ -1241,6 +1246,9 @@ static int open_selection(fixture *f, mc_client_source_da *initial, mc_client_so
      * dependency. These trailing real keyboard events must drain on FU even
      * after its Singleplayer call synchronously publishes RQ. */
     CHECK(push_escape(f, true) == 0 && push_escape(f, false) == 0 && transfer(f) == 0);
+    /* Give the same real Timer/input polling budget after the first frame. */
+    if (f->app->r == initial || f->state.keyboard_events < keyboard_before + 2)
+        CHECK(frame(f) == 0);
     const uint64_t deadline = SDL_GetTicks() + 3000;
     while ((f->app->r == initial || f->state.keyboard_events < keyboard_before + 2) &&
            SDL_GetTicks() < deadline)

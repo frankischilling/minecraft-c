@@ -12,6 +12,13 @@ release through World ticking and survive save/reselection. The component
 comparison covers 480 cases. Three consecutive Windows runs exercised the
 graphical circuit. [Stone Button evidence](world/buttons.md)
 
+Right-clicking a Bow consumes the first Arrow in the Player’s main inventory
+and fires immediately. The Bow keeps its count and damage. The original and
+native methods agree on 28 calls, including five failure paths. A Windows
+single-player shot reduced ammunition from two to one and saved the new
+Arrow. An empty Bow saved zero Arrows.
+[Bow use](item/bow-use.md)
+
 Slimes check visibility and reach before damaging the Player. In three Windows
 single-player scenes, a nearby size-two Slime reduced health from 20 to 18.
 Health stayed at 20 with a nearby size-one Slime and a more distant size-two

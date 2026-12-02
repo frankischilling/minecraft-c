@@ -29,4 +29,22 @@ mc_inventory_status mc_inventory_player_source_cursor_store(mc_inventory_player 
                                                             mc_entity **notify_player,
                                                             mc_inventory_error *);
 
+typedef struct mc_inventory_consume_error {
+    mc_inventory_error cause;
+    mc_inventory_site site;
+    bool native_policy, source_entered, source_returned, found, count_stored, slot_cleared;
+    int32_t slot, count_before, count_after;
+    size_t searched;
+} mc_inventory_consume_error;
+
+/* Actual client IX.c(I)Z and its private f(I)I search. Scan the live main36
+ * array in ascending order, ignoring selected/armor/count/damage. Decrement
+ * the first matching ID with Java wrap, clearing its owning array occurrence
+ * when the result is <=0. No changed flag, notification or statistic store.
+ * NULL main array reaches f7; native owner/active/side refusals have no Source
+ * frame. Keep the actual owner/arrays/Stacks live and exclusive; outputs are
+ * disjoint. Error is optional and is a value, with no pending ownership. */
+mc_inventory_status mc_inventory_player_consume(mc_inventory_player *, int32_t item_id, bool *out,
+                                                mc_inventory_consume_error *);
+
 #endif

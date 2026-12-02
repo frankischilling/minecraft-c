@@ -56,8 +56,15 @@ def main():
     with zipfile.ZipFile(jar) as source:
         need(all(hashlib.sha256(source.read(name + ".class")).hexdigest() == sha
                  for name, sha in pins["classes"].items()), "original class byte hashes")
-    libraries = sorted(args.libraries.resolve(strict=True).rglob("*.jar"))
-    need(libraries, "original runtime dependency JARs")
+    library_root = args.libraries.resolve(strict=True)
+    libraries = []
+    for relative, expected in pins["libraries"].items():
+        archive = library_root / relative
+        if not archive.is_file():
+            archive = library_root / archive.name
+        need(archive.is_file() and digest(archive) == expected,
+             "pinned Beta runtime archive: " + relative)
+        libraries.append(archive)
     native_run_path = args.native_run.resolve(strict=True)
     native_run = json.loads(native_run_path.read_text(encoding="utf-8"))
     need(native_run["status"] == "PASS" and
@@ -82,7 +89,7 @@ def main():
         classes = out / "classes"
         classes.mkdir()
         classpath = os.pathsep.join(map(str, [classes, jar, *libraries]))
-        commands = [[str(javac), "-encoding", "UTF-8", "-classpath", classpath,
+        commands = [[str(javac), "-proc:none", "-encoding", "UTF-8", "-classpath", classpath,
                      "-d", str(classes), str(helper)]]
         commands += [[str(java), *mode, "-Xverify:all", "-classpath", classpath,
                       "CreatureDistanceObservation", str(jar)]

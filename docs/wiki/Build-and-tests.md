@@ -2,6 +2,18 @@
 
 ## Single-player checks and frame timings
 
+Four original runs covered the Bow’s 28 prepared calls. The native
+comparison matched 23 returns and five exception prefixes. The Windows
+Slime contact scenes separately checked HUD and saved health at 20, 18
+and 20 for a small Slime, a larger Slime in reach and one out of reach.
+[Bow comparison](../item/bow-use.md) and [Slime contact](../entity/player-action.md#slime-contact)
+
+Perlin gradient selection used 16.8% fewer median CPU cycles per generated
+Chunk across eight Windows pairs. In two Far-view pairs that generated
+terrain during play, median FPS went from 31.67 to 31.10 and frame p99
+from 98.59 to 137.80 ms. The runs advanced different numbers of ticks
+under heavy host load. [Individual pairs](../performance/noise-sampling.md#perlin-gradient-selection)
+
 Stone Button placement, activation, release and neighbor changes matched
 480 original cases. Three consecutive Windows client runs placed the Button,
 powered redstone dust and reloaded the released circuit.

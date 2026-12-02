@@ -1,5 +1,6 @@
 #include "mc/item/use/use.h"
 #include "bed_internal.h"
+#include "bow/bow_internal.h"
 #include "flint_and_steel/flint_and_steel_internal.h"
 #include "sign_internal.h"
 
@@ -7,6 +8,8 @@
 #include "../../block/registry/runtime_internal.h"
 #include "../../entity/entity_internal.h"
 #include "../../entity/living/fields_internal.h"
+#include "../../entity/player/player_internal.h"
+#include "../../inventory/player/source_internal.h"
 #include "../../world/runtime/acquisition_internal.h"
 #include "../../world/runtime/block_queries_internal.h"
 #include "../../world/runtime/construction_internal.h"
@@ -17,12 +20,15 @@
 #include "../stack/source_internal.h"
 #include "mc/block/registry/step_sound.h"
 #include "mc/core/java/java.h"
+#include "mc/entity/arrow/construction.h"
 #include "mc/entity/entity.h"
 #include "mc/entity/player/statistics.h"
 #include "mc/item/combat/combat.h"
 #include "mc/item/registry/runtime.h"
 #include "mc/statistics/registry/registry.h"
 #include "mc/world/runtime/blocks.h"
+#include "mc/world/runtime/entities.h"
+#include "mc/world/runtime/movement.h"
 #include "mc/world/runtime/mutations.h"
 #include "mc/world/runtime/placement.h"
 #include "mc/world/runtime/presentation.h"
@@ -59,6 +65,7 @@ struct mc_item_use_call {
     mc_world_solid_support_detail *bed_support[2];
     mc_world_mutation_error *mutation, *sound;
     mc_item_combat_error *durability;
+    struct mc_item_use_bow_work *bow;
     mc_step_sound_name name;
     mc_world_access_failure receipts[USE_RECEIPTS];
     mc_world_access_failure *extra_receipts;
@@ -72,7 +79,16 @@ static const char *const use_block_descriptor = "(Liz;Lgs;Lfd;IIII)Z";
 static const char *const wrapper_block_descriptor = "(Lgs;Lfd;IIII)Z";
 static const char *const use_air_descriptor = "(Liz;Lfd;Lgs;)Liz;";
 
-typedef enum item_use_entry { ITEM_USE_IZ, ITEM_USE_LP, ITEM_USE_YE, ITEM_USE_VC } item_use_entry;
+typedef enum item_use_entry {
+    ITEM_USE_IZ,
+    ITEM_USE_LP,
+    ITEM_USE_YE,
+    ITEM_USE_VC,
+    ITEM_USE_QZ
+} item_use_entry;
+
+static bool bow_capture(mc_item_use_call *);
+static void bow_dispose(mc_item_use_call *);
 
 static mc_item_use_site site(const char *owner, const char *method, const char *descriptor,
                              unsigned int pc) {
@@ -255,7 +271,7 @@ static bool capture(mc_item_use_call *c) {
     if (c->sign_tile != NULL && !publication(c, &c->sign_tile->batch, c->sign_tile,
                                              c->sign_tile->status != MC_WORLD_STORAGE_OK))
         return false;
-    return mutation_capture(c, c->mutation) && mutation_capture(c, c->sound);
+    return mutation_capture(c, c->mutation) && mutation_capture(c, c->sound) && bow_capture(c);
 }
 
 static bool captured(mc_item_use_call *c) {
@@ -353,56 +369,18 @@ static bool block_item(mc_item_kind k) {
     return k >= MC_ITEM_BLOCK && k <= MC_ITEM_PISTON_BLOCK;
 }
 
-static const char *block_override(mc_item_kind k) {
+static const char *unsupported_block_override(mc_item_kind k) {
     switch (k) {
         case MC_ITEM_DOOR:
             return "hu";
-        case MC_ITEM_REDSTONE:
-            return "ie";
-        case MC_ITEM_DYE:
-            return "km";
-        case MC_ITEM_HOE:
-            return "la";
-        case MC_ITEM_BED:
-            return "lp";
         case MC_ITEM_BLOCK_PLACER:
             return "lv";
-        case MC_ITEM_SEEDS:
-            return "rk";
         case MC_ITEM_MINECART:
             return "rl";
         case MC_ITEM_RECORD:
             return "tr";
-        case MC_ITEM_SIGN:
-            return "vc";
-        case MC_ITEM_FLINT_AND_STEEL:
-            return "ye";
         case MC_ITEM_PAINTING:
             return "ym";
-        default:
-            return NULL;
-    }
-}
-
-static const char *air_override(mc_item_kind k) {
-    switch (k) {
-        case MC_ITEM_BUCKET:
-            return "bc";
-        case MC_ITEM_SOUP:
-            return "bz";
-        case MC_ITEM_FISHING_ROD:
-            return "cs";
-        case MC_ITEM_SNOWBALL:
-            return "dm";
-        case MC_ITEM_EGG:
-            return "mo";
-        case MC_ITEM_BOW:
-            return "qz";
-        case MC_ITEM_BOAT:
-            return "vd";
-        case MC_ITEM_FOOD:
-        case MC_ITEM_COOKIE:
-            return "yw";
         default:
             return NULL;
     }
@@ -412,6 +390,17 @@ static bool unsupported(mc_item_use_call *c, const char *owner, const char *meth
                         const char *descriptor) {
     c->error.child = site(owner, method, descriptor, 0);
     return fail(c, MC_ITEM_USE_UNSUPPORTED, "Item use reached distinct virtual override", true);
+}
+
+static bool return_same_stack(mc_item_use_call *c, const char *operation) {
+    if (c->state.stack != NULL) {
+        c->error.stack = mc_item_stack_retain(c->state.stack);
+        if (c->error.stack != MC_ITEM_STACK_OK)
+            return fail(c, MC_ITEM_USE_LIMIT, operation, true);
+        c->result_held = true;
+    }
+    c->state.result_stack = c->state.stack;
+    return true;
 }
 
 static bool food(mc_item_use_call *c) {
@@ -447,12 +436,7 @@ static bool food_result(mc_item_use_call *c, bool soup) {
         return false;
     if (!soup) {
         at(c, "yw", use_air_descriptor, 19);
-        c->error.stack = mc_item_stack_retain(c->state.stack);
-        if (c->error.stack != MC_ITEM_STACK_OK)
-            return fail(c, MC_ITEM_USE_LIMIT, "Food same-Stack return occurrence", true);
-        c->result_held = true;
-        c->state.result_stack = c->state.stack;
-        return true;
+        return return_same_stack(c, "Food same-Stack return occurrence");
     }
     at(c, "bz", use_air_descriptor, 8);
     c->error.stack = mc_item_stack_allocate(&c->state.allocated_stack);
@@ -1006,6 +990,7 @@ static bool seeds(mc_item_use_call *c) {
 }
 
 #include "bed.inc"
+#include "bow/bow.inc"
 #include "dye.inc"
 #include "sign.inc"
 
@@ -1057,26 +1042,36 @@ static bool used_statistic(mc_item_use_call *c) {
     return true;
 }
 
+static bool use_in_air(mc_item_use_call *c, mc_item_kind kind) {
+    switch (kind) {
+        case MC_ITEM_BOW:
+            return bow(c);
+        case MC_ITEM_FOOD:
+        case MC_ITEM_COOKIE:
+        case MC_ITEM_SOUP:
+            return food_result(c, kind == MC_ITEM_SOUP);
+        case MC_ITEM_BUCKET:
+            return unsupported(c, "bc", "a", use_air_descriptor);
+        case MC_ITEM_FISHING_ROD:
+            return unsupported(c, "cs", "a", use_air_descriptor);
+        case MC_ITEM_SNOWBALL:
+            return unsupported(c, "dm", "a", use_air_descriptor);
+        case MC_ITEM_EGG:
+            return unsupported(c, "mo", "a", use_air_descriptor);
+        case MC_ITEM_BOAT:
+            return unsupported(c, "vd", "a", use_air_descriptor);
+        default:
+            return return_same_stack(c, "GM same-Stack return occurrence");
+    }
+}
+
 static bool execute(mc_item_use_call *c) {
     if (!resolve_item(c))
         return false;
     const mc_item_kind k = c->state.item->kind;
     if (c->state.in_air) {
-        if (k == MC_ITEM_FOOD || k == MC_ITEM_COOKIE || k == MC_ITEM_SOUP) {
-            if (!food_result(c, k == MC_ITEM_SOUP))
-                return false;
-            at(c, "iz", "(Lfd;Lgs;)Liz;", 10);
-            return true;
-        }
-        const char *owner = air_override(k);
-        if (owner != NULL)
-            return unsupported(c, owner, "a", use_air_descriptor);
-        /* Actual GM.a returns the very same Stack, even count0/RAW/FAILED. */
-        c->error.stack = mc_item_stack_retain(c->state.stack);
-        if (c->error.stack != MC_ITEM_STACK_OK)
-            return fail(c, MC_ITEM_USE_LIMIT, "GM same-Stack return occurrence", true);
-        c->result_held = true;
-        c->state.result_stack = c->state.stack;
+        if (!use_in_air(c, k))
+            return false;
         at(c, "iz", "(Lfd;Lgs;)Liz;", 10);
         return true;
     }
@@ -1105,7 +1100,7 @@ static bool execute(mc_item_use_call *c) {
         if (!ck(c))
             return false;
     } else {
-        const char *owner = block_override(k);
+        const char *owner = unsupported_block_override(k);
         if (owner != NULL)
             return unsupported(c, owner, "a", use_block_descriptor);
         /* Every other known receiver inherits GM's literal false body. */
@@ -1177,11 +1172,15 @@ static mc_item_use_status begin(mc_registry_classes *r, mc_item_stack *stack, mc
     *out = c;
     if (entry != ITEM_USE_IZ) {
         c->state.item = direct_receiver;
-        const char *owner = entry == ITEM_USE_LP ? "lp" : entry == ITEM_USE_VC ? "vc" : "ye";
+        const char *owner = entry == ITEM_USE_LP   ? "lp"
+                            : entry == ITEM_USE_VC ? "vc"
+                            : entry == ITEM_USE_QZ ? "qz"
+                                                   : "ye";
         const mc_item_kind kind = entry == ITEM_USE_LP   ? MC_ITEM_BED
                                   : entry == ITEM_USE_VC ? MC_ITEM_SIGN
+                                  : entry == ITEM_USE_QZ ? MC_ITEM_BOW
                                                          : MC_ITEM_FLINT_AND_STEEL;
-        at(c, owner, use_block_descriptor, 0);
+        at(c, owner, entry == ITEM_USE_QZ ? use_air_descriptor : use_block_descriptor, 0);
         if (direct_receiver == NULL)
             c->state.returned =
                 fail(c, MC_ITEM_USE_ARGUMENT, "Canonical entered Item receiver", true);
@@ -1190,6 +1189,7 @@ static mc_item_use_status begin(mc_registry_classes *r, mc_item_stack *stack, mc
         else
             c->state.returned = entry == ITEM_USE_LP   ? bed(c)
                                 : entry == ITEM_USE_VC ? sign(c)
+                                : entry == ITEM_USE_QZ ? bow(c)
                                                        : flint_and_steel(c);
     } else
         c->state.returned = execute(c);
@@ -1246,7 +1246,21 @@ mc_item_use_status mc_item_use_sign_begin(mc_registry_classes *r, const mc_item 
 mc_item_use_status mc_item_use_in_air_begin(mc_registry_classes *r, mc_item_stack *stack,
                                             mc_world_runtime *world, mc_entity *player,
                                             mc_item_use_call **out, mc_item_use_error *error) {
-    return begin(r, stack, player, world, 0, 0, 0, 0, true, NULL, NULL, ITEM_USE_IZ, out, error);
+    return mc_item_use_in_air_with_context_begin(r, stack, world, player, NULL, out, error);
+}
+
+mc_item_use_status mc_item_use_bow_begin(mc_registry_classes *r, const mc_item *receiver,
+                                         mc_item_stack *stack, mc_world_runtime *world,
+                                         mc_entity *player, const mc_item_use_context *context,
+                                         mc_item_use_call **out, mc_item_use_error *error) {
+    return begin(r, stack, player, world, 0, 0, 0, 0, true, context, receiver, ITEM_USE_QZ, out,
+                 error);
+}
+
+mc_item_use_status mc_item_use_in_air_with_context_begin(
+    mc_registry_classes *r, mc_item_stack *stack, mc_world_runtime *world, mc_entity *player,
+    const mc_item_use_context *context, mc_item_use_call **out, mc_item_use_error *error) {
+    return begin(r, stack, player, world, 0, 0, 0, 0, true, context, NULL, ITEM_USE_IZ, out, error);
 }
 
 bool mc_item_use_inspect(const mc_item_use_call *c, mc_item_use_state *out) {
@@ -1318,6 +1332,7 @@ mc_item_use_status mc_item_use_retire(mc_item_use_call **slot, mc_item_use_error
     }
     if (c->result_held)
         mc_item_stack_release(c->state.result_stack);
+    bow_dispose(c);
     mc_item_stack_release(c->state.allocated_stack);
     if (c->stack_held)
         mc_item_stack_release(c->state.stack);

@@ -62,6 +62,9 @@ def main():
         return 77
     root = Path(__file__).resolve().parents[2]
     fragments = {"tests/item/use/redstone/statistics_setup.inc",
+                 "src/item/use/bow/bow.inc",
+                 "tests/item/use/bow/controller_cases.inc",
+                 "tests/item/use/bow/projection.inc",
                  "tests/entity/action/slime_contact_cases.inc",
                  "src/core/java/string_lower_hex_ccc_partition.inc",
                  "tests/client/startup/death_respawn_controls.inc",
