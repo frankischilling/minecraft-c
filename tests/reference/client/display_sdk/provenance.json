@@ -2042,8 +2042,8 @@
       "sha256": "09aadf1b39d8c91c280657c470744321a571d6a47436cc3f84e88ebe68aa9e46"
     },
     "cmake/resource_download_dependencies.cmake": {
-      "bytes": 2022,
-      "sha256": "96ba5b208540ce99989f864d25d3fa4e25419671691280a98613997acb0b10f8"
+      "bytes": 2050,
+      "sha256": "f129225bbf211430c3e4882b0d931d0da059300caafb5db43454bc90b18f8a35"
     },
     "cmake/tests/application_resource_services.cmake": {
       "bytes": 669,

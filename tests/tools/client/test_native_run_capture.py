@@ -58,6 +58,8 @@ class NativeRunCaptureTests(unittest.TestCase):
     def test_display_launcher_retains_native_client(self):
         with tempfile.TemporaryDirectory() as temporary:
             executable, evidence, saves = self.fixture(Path(temporary))
+            # Keep the caller's path spelling in argv and the resolved product in the receipt.
+            executable = evidence / ".." / executable.name
             command = ["display-launcher", "--", str(executable)]
             result = subprocess.CompletedProcess(command, 0, "", "")
             with patch.object(WORLD.subprocess, "run", return_value=result) as launch, \
@@ -68,7 +70,8 @@ class NativeRunCaptureTests(unittest.TestCase):
             self.assertEqual(launch.call_args.args[0], command)
             execution = self.receipt(evidence)
             self.assertEqual(execution["command"], command)
-            self.assertEqual(Path(execution["native_products"]["command_executable"]), executable)
+            self.assertEqual(execution["native_products"]["command_executable"],
+                             str(executable.resolve(strict=True)))
 
     def test_launch_error_keeps_product_and_original_error(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -6,6 +6,12 @@ The Windows Release build compiled the same four gameplay test support files for
 
 The CMake object library now compiles the four sources once. In the same configuration, Ninja generated four compile rules for them, down from 168. All 1,490 CTest names, commands and runtime properties matched before and after the change. Each executable keeps its own test entry point, compile definitions and link dependencies. The Windows frame observer obtains its support objects from the generated link rule and checks their filenames before linking.
 
+## libcurl example targets
+
+The resource downloader links the pinned libcurl library. CMake now disables libcurl’s optional examples when configuring that dependency. In a Windows Debug Ninja build, this removed 128 example executable targets and 256 example compile rules. The generated Ninja file shrank from 8,290,891 to 7,694,367 bytes.
+
+All 3,089 default build commands and the full CTest descriptions for all 1,406 configured tests matched before and after. The examples were already excluded from the default build. One warm configuration took 24.05 seconds with the examples and 26.65 seconds without them.
+
 ## CTest shard balance
 
 The five jobs for each compiler use the same checked-in cost table. The
