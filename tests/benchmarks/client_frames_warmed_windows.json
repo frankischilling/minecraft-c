@@ -172,7 +172,15 @@
         "mc_platform_text.lib": "9b8d1832dcbb95d4c65fe568d5a95597fda6729da34d2cc06662cc0a651622ac",
         "mc_platform_files.lib": "c1ca240cc589ee3b16a826a0ab5240b11d99aca997cc1727623f02c6171605c6",
         "libcurl.lib": "6f1c8dd43a96ec193351b3cb06b15c322e548d577b653f7c32017e1cfa24c233"
-      }
+      },
+      "sdk_support_object_sha256": {
+        "0": "4c077adbc995620b9a92d350cfb6dae585927aaca60c8ed27debf8e5a27d6c2e",
+        "1": "c24cd797346cac4472130ca7ffa0c713a9b9518b734eede0c627d41830d0d211",
+        "2": "3cf9f684f089bff66d238fdb400144b2c42b8d0c5bd1aa79f329215d43a9acc5",
+        "3": "e135e28f87a80a434aff55dbec0b085ae3116b034c054910362fdd876205118e"
+      },
+      "openal_dll_sha256": "ad35b06de7b6e6f0a4cc85adbb917fa245416228e8eeee65dae3f21762cd1e5b",
+      "compilation_counter_object_sha256": "27e48bedddd324c7e8dec07d29bac6e4d8f4395969cc60acd09d85db59f84430"
     },
     "after": {
       "runtime_commit": "31d314ab6112ab5909892997462675a93a9c3881",
@@ -274,7 +282,15 @@
         "mc_platform_text.lib": "9b8d1832dcbb95d4c65fe568d5a95597fda6729da34d2cc06662cc0a651622ac",
         "mc_platform_files.lib": "c1ca240cc589ee3b16a826a0ab5240b11d99aca997cc1727623f02c6171605c6",
         "libcurl.lib": "6f1c8dd43a96ec193351b3cb06b15c322e548d577b653f7c32017e1cfa24c233"
-      }
+      },
+      "sdk_support_object_sha256": {
+        "0": "4c077adbc995620b9a92d350cfb6dae585927aaca60c8ed27debf8e5a27d6c2e",
+        "1": "c24cd797346cac4472130ca7ffa0c713a9b9518b734eede0c627d41830d0d211",
+        "2": "e89729624f16fdb0a95b5b52032bb1c420f5908fb9f2af7f130a8244a95ad2cb",
+        "3": "e135e28f87a80a434aff55dbec0b085ae3116b034c054910362fdd876205118e"
+      },
+      "openal_dll_sha256": "ad35b06de7b6e6f0a4cc85adbb917fa245416228e8eeee65dae3f21762cd1e5b",
+      "compilation_counter_object_sha256": "dd95062ce95d565ec218b70e436cabcdc47544adb07bb31f9354216439f24ae9"
     }
   },
   "summary_units": "milliseconds for frame distributions, percent for aggregate host busy, seconds for process CPU",

@@ -160,3 +160,10 @@ GetSystemTimes endpoints showed saturated host CPU, with lower aggregate load
 in both candidate intervals. Two pairs under this contention establish a finite
 comparison of the combined frozen changes. Individual component effects and
 behavior on an otherwise idle host remain unverified.
+
+The receipt binds the linked support objects and runtime DLLs for each build.
+This command prints each round from the repository root.
+
+```sh
+jq '.profiles[] | {round, label, measured_fps, p99_ms: .frame_interval.p99_ms, max_ms: .frame_interval.max_ms}' tests/benchmarks/client_frames_warmed_windows.json
+```
