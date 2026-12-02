@@ -1777,8 +1777,71 @@ static bool following_controls(mob_fixture *f) {
     return true;
 }
 
+static bool distance_controls(mob_fixture *f, size_t sample) {
+    static const double deltas[][2] = {{1.9999999049240009, 0.00054799998766305873},
+                                       {1.9999962612772380, 0.0038359975329896258},
+                                       {2.0, 0.0},
+                                       {1.5, 0.0}};
+    static const uint32_t distances[] = {UINT32_C(0x3fffffff), UINT32_C(0x40000000),
+                                         UINT32_C(0x40000000), UINT32_C(0x3fc00000)};
+    CHECK(sample < COUNT(deltas) && construct_mob(f, "wh", &f->other));
+    f->other_owned = true;
+    CHECK(mc_entity_set_position(f->actor, 0.0, 0.0, 0.0) == MC_ENTITY_OK &&
+          mc_entity_set_position(f->other, deltas[sample][0], deltas[sample][1], 0.0) ==
+              MC_ENTITY_OK);
+    bool inserted = false;
+    mc_world_entity_error publication;
+    bool removed = false;
+    CHECK(mc_world_runtime_remove_world_access(f->base.world, f->observer, &removed, NULL) ==
+              MC_WORLD_STORAGE_OK &&
+          removed);
+    f->observer_registered = false;
+    CHECK(mc_world_runtime_insert_entity(f->base.world, f->other, &inserted, &publication) ==
+              MC_WORLD_STORAGE_OK &&
+          inserted && mc_mob_creature_target_store(f->actor, f->other, NULL) == MC_ENTITY_OK &&
+          mc_world_runtime_add_world_access(f->base.world, f->observer, NULL) ==
+              MC_WORLD_STORAGE_OK);
+    f->observer_registered = true;
+    mc_math_class_state math;
+    CHECK(mc_math_classes_state(f->base.math, &math, NULL) == MC_MATH_CLASS_OK);
+    f->actor_holds = f->actor->holds;
+    f->registry_holds = f->base.registry->runtime_borrows;
+    f->math_holds = math.holds;
+    /* A reached LS.a reads World.B before changing health. The deliberate null
+     * target World distinguishes actual hurt entry from admission alone. The
+     * actor's genuine World still performs the visibility ray. */
+    mc_world_runtime *const target_world = f->other->base.world;
+    f->other->base.world = NULL;
+    const mc_entity_status status =
+        mc_mob_tick(f->actor, f->base.registry, f->base.math, NULL, f->error);
+    f->other->base.world = target_world;
+    const bool admitted = sample == 0 || sample == 3;
+    const mc_mob_tick_state *const state = &f->error->state;
+    CHECK(fbits(state->attack.distance) == distances[sample] && state->ray_calls == 1 &&
+          state->ray_returned && state->attack.hurt_invoked == admitted &&
+          f->actor->mob->living.ae == (admitted ? 20 : 0) && f->other->mob->living.Y == 10 &&
+          !f->callback_bad && !f->sounds && !f->particles);
+    CHECK(admitted ? status == MC_ENTITY_STATE_ERROR && f->error->source_exception &&
+                         f->error->exception_class &&
+                         !strcmp(f->error->exception_class, "java/lang/NullPointerException")
+                   : status == MC_ENTITY_OK && state->returned);
+    fprintf(output,
+            "{\"event\":\"native_control\",\"case\":%u,\"scene\":\"creature_distance_rounding\","
+            "\"sample\":%zu,\"x\":\"%016" PRIx64 "\",\"y\":\"%016" PRIx64 "\","
+            "\"distance\":\"%08" PRIx32 "\",\"below_two\":%s,\"cooldown\":%d,"
+            "\"hurt_entered\":%s,\"returned\":%s,\"target_health\":%d}\n",
+            f->input.id, sample, dbits(deltas[sample][0]), dbits(deltas[sample][1]),
+            fbits(state->attack.distance), state->attack.distance < 2.f ? "true" : "false",
+            f->actor->mob->living.ae, state->attack.hurt_invoked ? "true" : "false",
+            status == MC_ENTITY_OK ? "true" : "false", f->other->mob->living.Y);
+    CHECK(cleanup_checks(f));
+    return true;
+}
+
 static bool native_control(mob_fixture *f, size_t control) {
-    CHECK(control < 13);
+    CHECK(control < 17);
+    if (control >= 13)
+        return distance_controls(f, control - 13);
     if (control == 5)
         return target_controls(f);
     if (control == 6)
@@ -1862,7 +1925,7 @@ int main(int argc, char **argv) {
     FILE *events = open_file(argv[4], "wb");
     if (!output || !events)
         return 2;
-    for (size_t index = 0; index < count + 13; ++index) {
+    for (size_t index = 0; index < count + 17; ++index) {
         mob_fixture *f = calloc(1, sizeof(*f));
         if (!f)
             return 2;
@@ -1884,6 +1947,11 @@ int main(int argc, char **argv) {
         }
         if (f->native_only && index - count == 11)
             memcpy(f->input.scene, "native_facing_limit", sizeof("native_facing_limit"));
+        if (f->native_only && index - count >= 13) {
+            memcpy(f->input.kind, "uz", 3);
+            memcpy(f->input.scene, "creature_distance_rounding",
+                   sizeof("creature_distance_rounding"));
+        }
         f->events = events;
         f->error = calloc(1, sizeof(*f->error));
         char directory[8192];

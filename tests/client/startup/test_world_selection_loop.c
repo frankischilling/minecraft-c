@@ -1056,9 +1056,29 @@ static int light_batch_controls(fixture *f) {
 }
 
 static int ticks(fixture *f, uint64_t count) {
-    const uint64_t target = f->state.ticks + count, deadline = SDL_GetTicks() + 3000;
+    const uint64_t started = SDL_GetTicks(), initial_frames = f->state.frames,
+                   initial_ticks = f->state.ticks, target = initial_ticks + count,
+                   deadline = started + 3000;
+    const int64_t initial_wall = f->app->timer->last_wall_millis;
     while (f->state.ticks < target && SDL_GetTicks() < deadline)
         CHECK(frame(f) == 0);
+    if (f->state.ticks < target) {
+        const mc_timer *timer = f->app->timer;
+        native_focus_receipt(f, "tick-timeout");
+        fprintf(stderr,
+                "WORLD_TICK_TIMEOUT elapsed-ms=%" PRIu64 " frames=%" PRIu64
+                " initial-ticks=%" PRIu64 " target=%" PRIu64 " actual=%" PRIu64
+                " running=%d failed=%d paused=%d screen=%d timer-ticks=%d timer-speed=%.9g "
+                "remainder=%.9g adjustment=%.17g initial-wall=%" PRId64 " last-wall=%" PRId64
+                " last-high=%.17g accumulated-wall=%" PRId64 " run137=%" PRId64 " run203=%" PRId64
+                " run387=%" PRId64 " last-tick-returns=%d\n",
+                SDL_GetTicks() - started, f->state.frames - initial_frames, initial_ticks, target,
+                f->state.ticks, f->state.running, f->state.failed, atomic_load(&f->app->o),
+                f->app->r == NULL ? -1 : (int)f->app->r->kind, timer->ticks, (double)timer->speed,
+                (double)timer->remainder, timer->adjustment, initial_wall, timer->last_wall_millis,
+                timer->last_high_seconds, timer->accumulated_wall_millis, f->state.clocks.run_137,
+                f->state.clocks.run_203, f->state.clocks.run_387, f->state.clocks.tick_returns);
+    }
     CHECK(f->state.ticks >= target);
     return 0;
 }
@@ -3652,6 +3672,38 @@ static int remaining_controls(fixture *f, const creature_profile *profile,
     return 0;
 }
 
+static bool save_title_native_focus(const mc_client_frame_state *host,
+                                    mc_client_frame_error *error) {
+#ifdef _WIN32
+    if (SDL_GetKeyboardFocus() == NULL) {
+        const HWND parent = SDL_GetPointerProperty(SDL_GetWindowProperties(host->frame_window),
+                                                   SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+        const HWND child = SDL_GetPointerProperty(SDL_GetWindowProperties(host->canvas_window),
+                                                  SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+        if (parent != NULL && child != NULL && GetForegroundWindow() == parent &&
+            GetFocus() == child && GetParent(child) == parent &&
+            GetAncestor(child, GA_ROOT) == parent &&
+            GetWindowThreadProcessId(child, NULL) == GetCurrentThreadId()) {
+            /* SetFocus on the already focused Canvas need not send a new
+             * WM_SETFOCUS. Use the existing native Frame-to-Canvas convention
+             * only for this witnessed mismatch, while this host owns focus. */
+            focus_trace_mark("recovery-frame-before", host, 0, false, NULL);
+            SetFocus(parent);
+            const bool still_owned = GetFocus() == parent && GetForegroundWindow() == parent;
+            focus_trace_mark("recovery-frame-after", host, still_owned ? 1 : 0, true, NULL);
+            if (!still_owned) {
+                *error = (mc_client_frame_error){
+                    .status = MC_CLIENT_CANVAS_NATIVE_PLATFORM,
+                    .operation = "Fixture Frame/Canvas focus recovery owner changed",
+                    .system_error = GetLastError()};
+                return false;
+            }
+        }
+    }
+#endif
+    return mc_client_frame_native_focus(host->canvas_window, error);
+}
+
 /* The ordinary executable owns the Frame before App construction. Observe
  * that same host here; request actual native focus without authoring a focus
  * event or changing App.N. Frame/App borrows end at the first bootstrap close. */
@@ -3675,7 +3727,7 @@ static int save_title_focus(fixture *f) {
             focus_trace_mark("raise-after", &host, requested ? 1 : 0, true, NULL);
             if (requested) {
                 focus_trace_mark("native-focus-before", &host, 0, false, NULL);
-                requested = mc_client_frame_native_focus(host.canvas_window, &native);
+                requested = save_title_native_focus(&host, &native);
                 focus_trace_mark("native-focus-after", &host, requested ? 1 : 0, true, NULL);
             }
             if (requested) {
@@ -3697,8 +3749,7 @@ static int save_title_focus(fixture *f) {
 #endif
         {
             requested =
-                SDL_RaiseWindow(host.frame_window) &&
-                mc_client_frame_native_focus(host.canvas_window, &native) &&
+                SDL_RaiseWindow(host.frame_window) && save_title_native_focus(&host, &native) &&
                 mc_client_sdk_display_process_messages(update, &error) == MC_CLIENT_SDK_UPDATE_OK &&
                 mc_client_sdk_display_active(update, &active, &error) == MC_CLIENT_SDK_UPDATE_OK;
         }

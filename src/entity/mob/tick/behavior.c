@@ -364,11 +364,13 @@ bool mt_creature(mc_mob_tick_scope *s) {
             mt_at(s, "ii", "f_", "()V", 76);
             if (!mt_math(s) || !mt_fp(s))
                 return false;
-            const double dx = at_sub(s->entity->base.x, target->base.x);
-            const double dy = at_sub(s->entity->base.y, target->base.y);
-            const double dz = at_sub(s->entity->base.z, target->base.z);
-            const float distance =
-                at_root(at_add(at_add(at_mul(dx, dx), at_mul(dy, dy)), at_mul(dz, dz)));
+            /* SN.f narrows each double delta before its float squares/sum;
+             * IN.c widens only that rounded sum for Math.sqrt. */
+            const float dx = at_narrow(at_sub(target->base.x, s->entity->base.x));
+            const float dy = at_narrow(at_sub(target->base.y, s->entity->base.y));
+            const float dz = at_narrow(at_sub(target->base.z, s->entity->base.z));
+            const float distance = at_root(
+                at_widen(at_fadd(at_fadd(at_fmul(dx, dx), at_fmul(dy, dy)), at_fmul(dz, dz))));
             mt_at(s, "ii", "f_", "()V", 85);
             bool visible;
             if (!mt_visible(s, target, &visible))

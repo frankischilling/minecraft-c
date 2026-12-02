@@ -604,7 +604,7 @@ def read_native(path, profiles):
         if profiles[index]["scene"] in ("peaceful_remote", "peaceful_ambient"):
             need(after["fields"]["sn.be"] is False, "remote guard or prior ambient failure prevents later removal")
     native_results = [row for row in controls if row["event"] == "native_control"]
-    need(len(native_results) == 13, "all thirteen native ownership/null/limit/eye-height/deep-chain/Piston/class/Math/facing/following controls")
+    need(len(native_results) == 17, "all seventeen native ownership/null/limit/eye-height/deep-chain/Piston/class/Math/facing/following/distance controls")
     following = [row for row in native_results if row["scene"] == "shared_path_following"]
     need(len(following) == 1 and following[0]["actual_World_loops"] == 1 and
          following[0]["actual_World_entity_ticks"] == 2 and following[0]["finished_cursor"] == 5 and
@@ -663,7 +663,7 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     worlds = out / "worlds"
-    for index in range(len(profiles) + 13):
+    for index in range(len(profiles) + 17):
         authored_world(worlds / f"case{index}")
     executable = args.executable.resolve(strict=True)
     paths = {executable, Path(__file__).resolve(), Path(__file__).with_name("test_mob_construction.py"),

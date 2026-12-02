@@ -478,8 +478,8 @@
       "sha256": "743689a573ab229b843dca24d5390ad58557334d5e0bbbb530ef4e8da9b4b766"
     },
     "docs/parity.md": {
-      "bytes": 262743,
-      "sha256": "80caae57ca6beb01fc1a75b2034ddd7b2338d0d73885d4114afc5c4ceb0efc16"
+      "bytes": 262997,
+      "sha256": "fe26d87ee1c88512d5ac091751a61568330592500bc5ef9af170a17d2a492a06"
     },
     "docs/reference/binaries.md": {
       "bytes": 8482,
@@ -814,8 +814,8 @@
       "sha256": "7b326a80035ebe9fca109d58eaf7140a1c7eca3c624288cc06730b6da87c096e"
     },
     "docs/status.md": {
-      "bytes": 26377,
-      "sha256": "cdadc3f3251bcc799f0b3abbd4448225cea033a17c7028d2e27b28442d02971a"
+      "bytes": 26942,
+      "sha256": "2303f5a20a26b6850a8ddcfc43ad0e557f00ecacc5814f87389b348316161df4"
     },
     "docs/storage/compression.md": {
       "bytes": 3162,
@@ -846,16 +846,16 @@
       "sha256": "300e43921d1f8d97660629f6839d12c9e0676304b95da6aace3f9f2520d39116"
     },
     "docs/wiki/Build-and-tests.md": {
-      "bytes": 155357,
-      "sha256": "257084638bfd69189552c99180cc93f2abfd2f12c1a0c59558aee2e9f0272ba1"
+      "bytes": 156064,
+      "sha256": "8ca0e8967434378dcc04c6e4bd4fe728686c68d1ba4eefeeab2345cc32cde171"
     },
     "docs/wiki/History.md": {
       "bytes": 91421,
       "sha256": "1a6e3102bb80cb5dd798b7f389a94cd3308ecf7fd7315c052eb8496a61e38c79"
     },
     "docs/wiki/Home.md": {
-      "bytes": 4041,
-      "sha256": "8de7053eaffe2d02ede252d325f1bffa2827a968cae69e82beffe009b976e1da"
+      "bytes": 4394,
+      "sha256": "f8ce10590dd06609b06adeb8bc448b2bfae5e04f2d89f2d51f8a1dc12f99816e"
     },
     "docs/wiki/Startup.md": {
       "bytes": 7992,
@@ -6447,7 +6447,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938513,
-      "sha256": "59c8b839343a00996b59fd0f680060559ff71dd76e555efcb172d91e8b903fa0"
+      "sha256": "0555c23d0374600afce66fa0d27355af615cedc8a64046475eb6659afe5abdf2"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6511,7 +6511,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1068773,
-      "sha256": "b68fa1e6ad943085e4c8a8a73a6fa4db6d972262648b7da0c82e578cfddddf3d"
+      "sha256": "4ee8746b1f48ab1318c67defbc66a51cb2f0672c2101cb775aa24910f42d57be"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6643,7 +6643,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935338,
-      "sha256": "72bfb923535424722aee3bef6a3578341214f866d0f13d1800f5303202ebb61f"
+      "sha256": "417b6e17f559cbc7d0956917937873253225703fc615c0e75208e46e1d5d6ca7"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -9966,8 +9966,8 @@
       "sha256": "ea581749e0c3963b68166362d6da3593f7dde6de3524745a2750578c4278db64"
     },
     "tests/client/startup/test_world_selection_loop.c": {
-      "bytes": 401533,
-      "sha256": "ebd224c0bb3b1326acfdeb80011668b5fffa7b8ae0e15e71ad0a1e11b09779ba"
+      "bytes": 404722,
+      "sha256": "8f6779d18f47e33079f34afebe7308a11297ca365a275d2cf681886c3391b4c9"
     },
     "tests/platform/time/test_date_format.c": {
       "bytes": 9460,
@@ -13598,8 +13598,8 @@
       "sha256": "7f9cd3c5a8ddf0a1968fd571f4e5b06958446226d91158d05ec096b87625b91b"
     },
     "src/entity/mob/tick/behavior.c": {
-      "bytes": 19663,
-      "sha256": "29186a88779692c81a10299075c6e0d8e69f8492a99caea00e3104b7c6fcc2b0"
+      "bytes": 19852,
+      "sha256": "c454846d05585089c98d66eb6ec2d0b7d0c7eab263794a84dd6e00e4bdf50604"
     },
     "src/entity/mob/tick/common.c": {
       "bytes": 25924,
@@ -13638,8 +13638,8 @@
       "sha256": "027cc8739d4f005628b98f2f9e8236c9ed1d7fbccff9685a99fb9ce71ffb6227"
     },
     "tests/entity/test_mob_tick.c": {
-      "bytes": 94408,
-      "sha256": "0e07f7cb54070c4e89a8453dc38e2f8ae6d7a70164b9fd186b2a9a32e8071522"
+      "bytes": 98366,
+      "sha256": "98485a2901567ace3f0dab545acaa9675ff0ab63167eebe68f7e1378267adb02"
     },
     "tests/reference/entity/mob_tick/ConstructorJson.java": {
       "bytes": 1571,
@@ -13694,8 +13694,8 @@
       "sha256": "02601ecaa22efa60f66de5e15866d6ebf0dbce143d610fb0b3f3f672805a3bb4"
     },
     "tests/tools/entity/test_mob_tick.py": {
-      "bytes": 43211,
-      "sha256": "bb6eb306bde26000752b01331e3ed0c694824c549a3eacdca21fb5dcc17161e7"
+      "bytes": 43221,
+      "sha256": "27178751d684d17fda89d01fb9defce34390951671d26f49e4bc4d5f021b7cc7"
     },
     "cmake/world_path.cmake": {
       "bytes": 1772,
@@ -21351,7 +21351,7 @@
     },
     "tests/client/gameplay/current_scene_inputs.json": {
       "bytes": 3669,
-      "sha256": "addcc86a0f91eb064c9368dd444f7939b129f16b529e3748ada7eec5544eeff4"
+      "sha256": "0b2f0dfa8b85038059f68ee835ac8233add53613fe2b754daacd8b7d67bffc38"
     },
     "tests/client/gui/test_death_screen.c": {
       "bytes": 9609,
@@ -21403,7 +21403,7 @@
     },
     "tests/tools/client/scene_inputs.py": {
       "bytes": 3861,
-      "sha256": "2accfce167b4603614a54f6383e33ae774a3691f72084e0420bb7bbdcdbb43bb"
+      "sha256": "77f618ed8d10bfe987ed65071a598f3ead8b2b53ad2b4fa8eecd4063c08beaee"
     },
     "tests/tools/client/test_death_respawn.py": {
       "bytes": 4935,

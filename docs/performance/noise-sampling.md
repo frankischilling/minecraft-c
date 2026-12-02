@@ -68,13 +68,20 @@ sides of the stack cache boundary.
 
 ## Integrated client frames
 
-A separate Windows cohort compared `a0291b2f` with the combined Button, Player,
+A separate Windows cohort measured frame times during Chunk loading. It compared `a0291b2f` with the combined Button, Player,
 rendering and noise changes. Four alternating pairs used the same authored
 seed-123 save, camera rotation 180/-30, Far distance, 854x480 window and disabled
 swap interval. Each process warmed up naturally for 30 seconds and measured
 at least 10 seconds. The host used an Intel Core i9-10900F and NVIDIA GeForce
 RTX 3060, driver 581.42, with the same OpenGL 3.3 core context and Source
 performance mode 1. Both executables used MSVC Release with strict floating point.
+
+`WORKBENCH_WORLD_READY` verifies connected World/entity-render-manager views and
+a returned entity frame. Warmup qualification verifies elapsed time. Every
+interval continued adding cached Chunks after warmup. Timed-entry cache counts
+ranged from 533 to 597 and final counts from 606 to 710. Cache misses and entry counts increased by the additional Chunk counts in
+the table. The timings include this
+continuing loading and rendering work.
 
 All eight runs passed scene, focus, input, cache, cleanup and per-process
 source/resource guards. All 2,468 common project input hashes matched across
@@ -87,6 +94,9 @@ performing 5,804,880 random Block samples and 201,000 display samples. Each
 200-tick interval performed 5,776,000 and 200,000 respectively. Warmup advanced
 naturally, so timed-entry World times varied. The three pairs with 200 ticks in
 both builds form a separate subset.
+
+Those three pairs match the stated tick/sample counts. Their additional Chunk
+work differs, as shown below.
 
 The following values are medians of per-process results. Durations use milliseconds.
 
@@ -101,16 +111,16 @@ The following values are medians of per-process results. Durations use milliseco
 
 Each raw cell below gives before / after. Round numbers follow capture order.
 
-| Round | World ticks | FPS | Frame interval p99 | Longest frame interval |
-| --- | --- | --- | --- | --- |
-| 0 | 200 / 200 | 49.34 / 54.88 | 39.777 / 31.731 | 49.990 / 51.895 |
-| 1 | 201 / 200 | 49.73 / 59.01 | 32.815 / 28.243 | 41.080 / 33.954 |
-| 2 | 200 / 200 | 53.18 / 48.28 | 29.196 / 33.108 | 32.658 / 50.490 |
-| 3 | 200 / 200 | 57.77 / 58.90 | 27.286 / 27.466 | 41.614 / 29.734 |
+| Round | World ticks | Additional cached Chunks | FPS | Frame interval p99 | Longest frame interval |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 200 / 200 | 78 / 87 | 49.34 / 54.88 | 39.777 / 31.731 | 49.990 / 51.895 |
+| 1 | 201 / 200 | 73 / 102 | 49.73 / 59.01 | 32.815 / 28.243 | 41.080 / 33.954 |
+| 2 | 200 / 200 | 78 / 74 | 53.18 / 48.28 | 29.196 / 33.108 | 32.658 / 50.490 |
+| 3 | 200 / 200 | 106 / 113 | 57.77 / 58.90 | 27.286 / 27.466 | 41.614 / 29.734 |
 
 FPS increased in three rounds. Round 2 lowered FPS and raised frame interval
 p99. The three 200-tick pairs raised median p99 and longest-frame
 intervals. Median process CPU time during measurement rose from 9.766 to
 9.867 seconds across all four pairs. These results measure the combined changes
-in one stationary scene. Attribution to an individual change and effects during
-unrestricted play remain unverified.
+during loading in one stationary scene. A fully warmed comparison, attribution
+to an individual change and effects during unrestricted play remain unverified.

@@ -12,6 +12,7 @@ The inventory expands the broad gameplay rows into concrete child behaviors.
 
 | Client behavior | Verified scope | Open work |
 | --- | --- | --- |
+| [Creature attack distance](../tests/reference/entity/creature_distance/README.md) | Four original/native cases cover rounded distance and the Monster attack decision below, at and near two blocks. | Other distances and the complete Creature AI loop. |
 | [Stone Button](world/buttons.md) | 480 original/native cases cover wall placement, both press methods, scheduled release and neighbor support. A Windows single-player save restores the Button and adjacent redstone dust after two pulses. | More circuits, natural acquisition and server behavior. |
 | [Charged Creeper shell](client/powered-creeper.md) | Direct original render-pass state and native shell draws, texture scrolling and state restoration. | Matched original pixels and a natural charged encounter. |
 | [Slime contact](entity/player-action.md) | Signed watcher sizes at or below one return before damage. The nearby-Entity comparison includes a published size-one Slime. | Larger Slimes need visibility, damage and sound. |

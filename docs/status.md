@@ -17,14 +17,18 @@ the Player without stopping the nearby-Entity loop. Harmful Slime contact
 still stops at the visibility check. [Charged Creeper rendering](client/powered-creeper.md)
 and [Player contact](entity/player-action.md)
 
+Creature attack distance now follows the original float rounding. Two cases
+near two blocks previously gave opposite attack decisions from Java.
+[Attack distance checks](../tests/reference/entity/creature_distance/README.md)
+
 Reusing Y coordinates during terrain generation reduced median generation
 time from 2.898 to 2.790 ms per Chunk in eight paired Windows runs. Reading
 the six current movement key codes directly reduced median dispatch time
 from 66.47 to 24.39 ns per event. [Terrain measurements](performance/noise-sampling.md)
 and [keyboard measurements](client/movement-input.md)
 
-Across four matched Windows client runs per build, median FPS rose from
-51.45 to 56.89. In the three pairs with equal tick counts, median FPS rose
+During Chunk loading, median FPS across four Windows runs per build rose
+from 51.45 to 56.89. In the three pairs with equal tick counts, median FPS rose
 from 53.18 to 54.88 and the 99th-percentile frame interval increased from
 29.20 to 31.73 ms. [Frame timings and individual runs](performance/noise-sampling.md#integrated-client-frames)
 

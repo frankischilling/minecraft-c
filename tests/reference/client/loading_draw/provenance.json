@@ -5802,8 +5802,8 @@
       "sha256": "ea581749e0c3963b68166362d6da3593f7dde6de3524745a2750578c4278db64"
     },
     "tests/client/startup/test_world_selection_loop.c": {
-      "bytes": 401533,
-      "sha256": "ebd224c0bb3b1326acfdeb80011668b5fffa7b8ae0e15e71ad0a1e11b09779ba"
+      "bytes": 404722,
+      "sha256": "8f6779d18f47e33079f34afebe7308a11297ca365a275d2cf681886c3391b4c9"
     },
     "tests/platform/time/test_date_format.c": {
       "bytes": 9460,
@@ -7446,8 +7446,8 @@
       "sha256": "7f9cd3c5a8ddf0a1968fd571f4e5b06958446226d91158d05ec096b87625b91b"
     },
     "src/entity/mob/tick/behavior.c": {
-      "bytes": 19663,
-      "sha256": "29186a88779692c81a10299075c6e0d8e69f8492a99caea00e3104b7c6fcc2b0"
+      "bytes": 19852,
+      "sha256": "c454846d05585089c98d66eb6ec2d0b7d0c7eab263794a84dd6e00e4bdf50604"
     },
     "src/entity/mob/tick/common.c": {
       "bytes": 25924,
@@ -7486,8 +7486,8 @@
       "sha256": "027cc8739d4f005628b98f2f9e8236c9ed1d7fbccff9685a99fb9ce71ffb6227"
     },
     "tests/entity/test_mob_tick.c": {
-      "bytes": 94408,
-      "sha256": "0e07f7cb54070c4e89a8453dc38e2f8ae6d7a70164b9fd186b2a9a32e8071522"
+      "bytes": 98366,
+      "sha256": "98485a2901567ace3f0dab545acaa9675ff0ab63167eebe68f7e1378267adb02"
     },
     "cmake/world_path.cmake": {
       "bytes": 1772,
@@ -10491,7 +10491,7 @@
     },
     "tests/tools/client/scene_inputs.py": {
       "bytes": 3861,
-      "sha256": "2accfce167b4603614a54f6383e33ae774a3691f72084e0420bb7bbdcdbb43bb"
+      "sha256": "77f618ed8d10bfe987ed65071a598f3ead8b2b53ad2b4fa8eecd4063c08beaee"
     },
     "tests/tools/client/test_death_respawn.py": {
       "bytes": 4935,
