@@ -225,11 +225,6 @@ done:
     return true;
 }
 
-static bool travel_effects_retire(mc_player_travel_error *travel) {
-    return mc_entity_effect_error_retire(&travel->effect) &&
-           mc_entity_effect_error_retire(&travel->movement.effect);
-}
-
 bool mc_mob_tick_error_retire(mc_mob_tick_error *error) {
     if (error == NULL)
         return false;
@@ -249,8 +244,7 @@ bool mc_mob_tick_error_retire(mc_mob_tick_error *error) {
         case MC_MOB_TICK_CHILD_ENVIRONMENT:
             return mc_entity_effect_error_retire(&error->detail.environment.effect);
         case MC_MOB_TICK_CHILD_ACTION:
-            return error->detail.action.child_kind == MC_PLAYER_ACTION_CHILD_PICKUP ||
-                   travel_effects_retire(&error->detail.action.travel);
+            return mc_player_action_error_retire(&error->detail.action);
         default:
             return true;
     }
@@ -278,7 +272,7 @@ mc_entity_status mc_mob_tick_cleanup(mc_entity *p, mc_mob_tick_error *out) {
         error->operation = "Mob cleanup while source tick entered";
     } else if (p->mob->pending_ray != NULL || p->mob->pending_path != NULL ||
                p->mob->pending_death != NULL || p->mob->pending_wolf_damage != NULL ||
-               p->mob->pending_slime_removal != NULL) {
+               p->mob->pending_slime_removal != NULL || p->mob->pending_contact != NULL) {
         error->state.cleanup_pending = true;
         error->status = mc_entity_retain(p);
         if (error->status != MC_ENTITY_OK) {
@@ -298,6 +292,8 @@ mc_entity_status mc_mob_tick_cleanup(mc_entity *p, mc_mob_tick_error *out) {
             }
             if (drained)
                 (void)mt_path_cleanup_entered(p, error);
+            if (drained && error->status == MC_ENTITY_OK)
+                drained = mt_slime_contact_cleanup_entered(p, error);
             if (drained && error->status == MC_ENTITY_OK &&
                 (p->mob->pending_death != NULL || p->mob->pending_wolf_damage != NULL ||
                  p->mob->pending_slime_removal != NULL)) {
@@ -312,7 +308,7 @@ mc_entity_status mc_mob_tick_cleanup(mc_entity *p, mc_mob_tick_error *out) {
             error->state.cleanup_pending =
                 p->mob->pending_ray != NULL || p->mob->pending_path != NULL ||
                 p->mob->pending_death != NULL || p->mob->pending_wolf_damage != NULL ||
-                p->mob->pending_slime_removal != NULL;
+                p->mob->pending_slime_removal != NULL || p->mob->pending_contact != NULL;
             mc_entity_release(p); /* This cleanup's independent local occurrence. */
         }
     }

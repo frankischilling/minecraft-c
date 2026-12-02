@@ -144,6 +144,14 @@ bool mc_player_tick_error_retire(mc_player_tick_error *e) {
         return false;
     if (!tick_effects_retire(e))
         return false;
+    if (e->child == MC_PLAYER_TICK_CHILD_ACTION &&
+        e->child_error.action.child_kind == MC_PLAYER_ACTION_CHILD_SLIME_CONTACT &&
+        !mc_player_action_error_retire(&e->child_error.action)) {
+        e->cleanup.child = MC_PLAYER_TICK_CLEANUP_SLIME_CONTACT;
+        e->cleanup.status = e->child_error.action.slime_contact.cleanup_status;
+        e->cleanup.operation = e->child_error.action.slime_contact.cleanup_operation;
+        return false;
+    }
     if (e->child == MC_PLAYER_TICK_CHILD_CONTAINER) {
         e->child_error.container.chest = NULL;
         e->child_error.container.furnace = NULL;

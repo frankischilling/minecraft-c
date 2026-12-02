@@ -545,5 +545,43 @@ class FrameObservations(unittest.TestCase):
                                  sum(row['phase_calls'][index] for row in raw))
 
 
+class GeneratedTerrainQualification(unittest.TestCase):
+    stages = ['first-loaded', 'setup-returned', 'warmup-returned', 'timed-returned']
+
+    def inputs(self, counts=(152, 180, 190, 240)):
+        wire = '\n'.join(f'PERF_GENERATED stage={stage} outside-save={count}'
+                         for stage, count in zip(self.stages, counts))
+        cache = [{'stage': stage, 'map-count': '600'} for stage in self.stages]
+        return wire, cache
+
+    def test_positive_timed_net_generation_is_admitted(self):
+        wire, cache = self.inputs()
+        counts = FRAMES.generated_chunk_counts(wire, cache)
+        self.assertEqual(counts['timed-returned'] - counts['warmup-returned'], 50)
+
+    def test_missing_duplicate_invalid_and_nonincreasing_counts_are_rejected(self):
+        wire, cache = self.inputs()
+        invalid = [wire.split('\n', 1)[1], wire + '\n' + wire.splitlines()[-1],
+                   self.inputs((152, 180, 190, 190))[0],
+                   self.inputs((152, 180, 190, 189))[0],
+                   self.inputs((-1, 180, 190, 240))[0],
+                   self.inputs((152, 180, 190, 601))[0]]
+        for value in invalid:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                FRAMES.generated_chunk_counts(value, cache)
+
+    def test_timed_host_load_and_legacy_observer(self):
+        self.assertIsNone(FRAMES.host_cpu_load(''))
+        row = 'PERF_HOST_LOAD idle-100ns=20 kernel-100ns=60 user-100ns=40 processors=20'
+        observed = FRAMES.host_cpu_load(row)
+        self.assertEqual(observed['aggregate_busy_percent'], 80)
+        self.assertEqual(observed['logical_processors'], 20)
+        for invalid in [row + '\n' + row, row.replace('processors=20', 'processors=0'),
+                        row.replace('idle-100ns=20', 'idle-100ns=61'),
+                        row.replace('idle-100ns=20', 'idle-100ns=-1')]:
+            with self.subTest(value=invalid), self.assertRaises(ValueError):
+                FRAMES.host_cpu_load(invalid)
+
+
 if __name__ == '__main__':
     unittest.main()

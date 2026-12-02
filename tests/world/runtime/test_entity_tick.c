@@ -3,10 +3,12 @@
 #define MC_PLAYER_ACTIVE_TICK_MAIN mc_world_tick_active_fixture_main
 #include "../../entity/player/test_tick.c"
 #undef MC_PLAYER_ACTIVE_TICK_MAIN
+#include "../../../src/entity/mob/internal.h"
 #include "../../../src/world/runtime/entity_publication_internal.h"
 #include "../../../src/world/runtime/entity_tick_internal.h"
 #include "../../../src/world/runtime/tile_entities/tick_internal.h"
 #include "../../../src/world/runtime/tile_entities/tile_entities_internal.h"
+#include "../../../src/world/runtime/world_access_internal.h"
 #include "mc/entity/minecart/minecart.h"
 #include "mc/world/runtime/entity_tick.h"
 #include <fenv.h>
@@ -762,6 +764,121 @@ cleanup:
     return ok;
 }
 
+typedef struct slime_sound_observer {
+    mc_world_access *receiver;
+    mc_world_access_receipt *receipt;
+    unsigned int sounds;
+} slime_sound_observer;
+
+static mc_world_storage_status fail_slime_sound(void *context, mc_world_runtime *world,
+                                                const mc_registry_string *name, double x, double y,
+                                                double z, float volume, float pitch,
+                                                mc_world_storage_error *error,
+                                                mc_world_access_failure *failure) {
+    (void)world;
+    (void)x;
+    (void)y;
+    (void)z;
+    (void)volume;
+    (void)pitch;
+    if (!step_text(name, "mob.slimeattack"))
+        return MC_WORLD_STORAGE_OK;
+    slime_sound_observer *observer = context;
+    ++observer->sounds;
+    const mc_world_storage_status status = mc_world_access_receipt_create(
+        observer->receiver, NULL, &observer->receipt, failure, error);
+    if (status != MC_WORLD_STORAGE_OK)
+        return status;
+    *error = (mc_world_storage_error){MC_WORLD_STORAGE_IO_ERROR, "authored Slime sound failure", 0};
+    return MC_WORLD_STORAGE_IO_ERROR;
+}
+
+static bool world_player_slime_contact(fixture *f, mc_entity *player, mc_movement_input *input) {
+    bool ok = false, registered = false, in_chunk = false;
+    mc_entity *slime = NULL;
+    mc_world_access *access = NULL;
+    mc_math_classes *math = NULL;
+    mc_world_runtime *world = f->worlds[0];
+    const mc_entity_class_literal *literal = NULL;
+    slime_sound_observer observer = {0};
+    const mc_world_access_source_callbacks callbacks = {.sound = fail_slime_sound};
+    CHECK(mc_math_classes_create(SIZE_MAX, &math, NULL) == MC_MATH_CLASS_OK);
+    mc_world_entity_tick_context context = tick_context;
+    context.player.travel.math = math;
+    CHECK(mc_entity_class_literal_get(player->classes, MC_ENTITY_CLASS_KIND_SLIME, &literal) ==
+              MC_ENTITY_OK &&
+          mc_mob_allocate(player->classes, f->registry[0], literal, &slime, NULL) == MC_MOB_OK &&
+          mc_mob_construct(slime, world, NULL) == MC_MOB_OK &&
+          mc_mob_slime_set_size(slime, 2, NULL) == MC_MOB_OK &&
+          mc_entity_set_position(slime, 9.0, 8, 8.5) == MC_ENTITY_OK &&
+          mc_world_chunk_insert_entity(f->chunks[0], slime, NULL) == MC_WORLD_STORAGE_OK);
+    in_chunk = true;
+    CHECK(mc_world_access_source_create(&callbacks, &observer, &access, NULL) ==
+              MC_WORLD_STORAGE_OK &&
+          mc_world_runtime_add_world_access(world, access, NULL) == MC_WORLD_STORAGE_OK);
+    observer.receiver = access;
+    registered = true;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        CHECK(reset_tick(f, player, input));
+        player->base.by = 0;
+        world->fields.q = 2;
+        const bool owned = attempt == 0;
+        mc_world_entity_tick_error *out = owned ? tick_error : NULL;
+        CHECK(mc_world_runtime_tick_entity(world, player, &context, NULL, out) !=
+              MC_WORLD_STORAGE_OK);
+        CHECK(observer.sounds == (unsigned int)attempt + 1 && observer.receipt != NULL &&
+              player->local_player->fields.living.Y == 18);
+        if (owned) {
+            mc_player_tick_error *tick = &out->child_error.player;
+            mc_player_action_error *action = &tick->child_error.action;
+            CHECK(out->child == MC_WORLD_ENTITY_TICK_CHILD_PLAYER &&
+                  tick->child == MC_PLAYER_TICK_CHILD_ACTION && tick->local_bytecode == 463 &&
+                  action->child_kind == MC_PLAYER_ACTION_CHILD_SLIME_CONTACT &&
+                  action->player_bytecode == 242 && action->pickup_bytecode == 71 &&
+                  action->slime_contact.failure != NULL && action->slime_contact.pending &&
+                  action->slime_contact.hurt_result && action->slime_contact.random_calls == 2 &&
+                  action->slime_contact.sound_invoked && !action->slime_contact.sound_returned);
+            CHECK(mc_world_access_receipt_retire(&observer.receipt, NULL) == MC_WORLD_STORAGE_BUSY);
+            /* Force the checked cleanup to refuse, then retry the same occurrence. */
+            slime->mob->tick_active = true;
+            const bool refused = !mc_world_entity_tick_error_retire(out);
+            slime->mob->tick_active = false;
+            CHECK(refused && tick->cleanup.child == MC_PLAYER_TICK_CLEANUP_SLIME_CONTACT &&
+                  tick->cleanup.status == MC_ENTITY_BUSY && tick->cleanup.operation != NULL &&
+                  action->pickup_bytecode == 71 && action->slime_contact.failure != NULL);
+            CHECK(mc_world_entity_tick_error_retire(out) && mc_world_entity_tick_error_retire(out));
+        }
+        CHECK(mc_world_access_receipt_retire(&observer.receipt, NULL) == MC_WORLD_STORAGE_OK &&
+              observer.receipt == NULL);
+        CHECK(slime->mob->pending_contact == NULL && observer.sounds == (unsigned int)attempt + 1 &&
+              player->local_player->fields.living.Y == 18);
+    }
+    ok = true;
+cleanup:
+    if (!mc_world_entity_tick_error_retire(tick_error))
+        ok = false;
+    if (mc_world_access_receipt_retire(&observer.receipt, NULL) != MC_WORLD_STORAGE_OK)
+        ok = false;
+    if (registered) {
+        bool removed = false;
+        if (mc_world_runtime_remove_world_access(world, access, &removed, NULL) !=
+                MC_WORLD_STORAGE_OK ||
+            !removed)
+            ok = false;
+    }
+    if (access != NULL && mc_world_access_free(access, NULL) != MC_WORLD_STORAGE_OK)
+        ok = false;
+    if (in_chunk && mc_world_chunk_remove_entity(f->chunks[0], slime, slime->base.bH, NULL, 0,
+                                                 NULL) != MC_WORLD_STORAGE_OK)
+        ok = false;
+    mc_entity_release(slime);
+    if (math != NULL && mc_math_classes_release(&math, NULL) != MC_MATH_CLASS_OK)
+        ok = false;
+    if (!reset_tick(f, player, input))
+        ok = false;
+    return ok;
+}
+
 static bool world_player_and_tiles(fixture *f, client_application *app, const char *root) {
     bool ok = false, inserted = false;
     mc_entity *player = NULL;
@@ -785,8 +902,10 @@ static bool world_player_and_tiles(fixture *f, client_application *app, const ch
         CHECK(player->base.bt == 18 + (int32_t)i && !w->fields.L);
     }
     CHECK(w->fields.b->count == 1 && w->fields.d->count == 1);
-    if (!tick_reference)
+    if (!tick_reference) {
         CHECK(world_player_wake_ownership(f, app, player, input));
+        CHECK(world_player_slime_contact(f, player, input));
+    }
     /* Nearest uses genuine lowercase d; dead Players are deliberately included. */
     scope = calloc(1, sizeof *scope);
     CHECK(scope != NULL);

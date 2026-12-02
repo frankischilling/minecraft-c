@@ -128,6 +128,20 @@ static int perf_cache_receipt(fixture *f, const char *stage) {
     }
     mc_chunk_provider_cache_observation c;
     CHECK(mc_chunk_provider_cache_observe(world->fields.v, &c));
+    if (SDL_getenv("MC_BENCHMARK_GENERATE_TERRAIN") != NULL) {
+        /* Only the central 17x17 Chunks exist on disk in this workload.
+         * Read the live map at checkpoints outside the measured frames. */
+        const mc_chunk_cache *cache = world->lifecycle.cache;
+        CHECK(cache != NULL && cache->count == c.map_count);
+        size_t outside = 0;
+        for (size_t i = 0; i < cache->count; ++i) {
+            const mc_chunk_state *chunk = cache->entries[i].chunk;
+            CHECK(chunk != NULL);
+            if (!chunk->blank && (chunk->x < -8 || chunk->x > 8 || chunk->z < -8 || chunk->z > 8))
+                ++outside;
+        }
+        printf("PERF_GENERATED stage=%s outside-save=%zu\n", stage, outside);
+    }
     printf("PERF_CACHE stage=%s present=1 owned=%d map-count=%zu insertion-count=%zu "
            "index-capacity=%zu index-bytes=%zu mutation-depth=%zu direct-bytes=%zu "
            "hits=%" PRIu64 " misses=%" PRIu64 " generic-gets=%" PRIu64 " raw-exports=%" PRIu64
@@ -286,7 +300,11 @@ static int perf_run(fixture *f, int warmup_seconds) {
     const uint64_t ticks_before = f->state.world_tick_returns;
     perf_work(f, "timed-entry");
     FILETIME pc0, pe0, pk0, pu0, pc1, pe1, pk1, pu1;
+    FILETIME si0, sk0, su0, si1, sk1, su1;
+    SYSTEM_INFO processor_info;
+    GetSystemInfo(&processor_info);
     CHECK(GetProcessTimes(GetCurrentProcess(), &pc0, &pe0, &pk0, &pu0));
+    CHECK(GetSystemTimes(&si0, &sk0, &su0));
     CHECK(perf_qpc(&start));
     end = start;
     uintptr_t last_fps = 0;
@@ -352,6 +370,7 @@ static int perf_run(fixture *f, int warmup_seconds) {
         }
     }
     /* END TIMED SECTION. Final inspection/disk/provenance work is external. */
+    CHECK(GetSystemTimes(&si1, &sk1, &su1));
     capacity = count == PERF_ROWS && end - start < 10 * hz;
     CHECK(GetProcessTimes(GetCurrentProcess(), &pc1, &pe1, &pk1, &pu1));
     CHECK(perf_cache_receipt(f, "timed-returned") == 0);
@@ -361,6 +380,10 @@ static int perf_run(fixture *f, int warmup_seconds) {
     CHECK(save_title_host(f, "perf-timed-returned", false, &frame_id, &canvas_id) == 0);
     CHECK(mc_client_menu_loop_inspect(f->loop, &f->state));
     perf_work(f, "timed-returned");
+    printf("PERF_HOST_LOAD idle-100ns=%" PRIu64 " kernel-100ns=%" PRIu64 " user-100ns=%" PRIu64
+           " processors=%lu\n",
+           perf_ft(si1) - perf_ft(si0), perf_ft(sk1) - perf_ft(sk0), perf_ft(su1) - perf_ft(su0),
+           (unsigned long)processor_info.dwNumberOfProcessors);
     size_t focus_invalid = 0;
     for (size_t i = 0; i < count; ++i)
         if (!(rows[i].flags & SDL_WINDOW_INPUT_FOCUS) ||

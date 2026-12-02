@@ -30,8 +30,12 @@ static noise_axis noise_coordinate(double value) {
 
 static double noise_gradient(uint16_t hash, double x, double y, double z) {
     unsigned int direction = (unsigned int)hash & 15u;
-    double first = direction < 8 ? x : y;
-    double second = direction < 4 ? y : direction == 12 || direction == 14 ? x : z;
+    static const unsigned char second_axis[16] = {1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 0, 2};
+    /* Select the original operands before their signs and addition. Replacing
+     * unused components with zero coefficients changes nonfinite arithmetic. */
+    const double axes[3] = {x, y, z};
+    double first = axes[direction >> 3];
+    double second = axes[second_axis[direction]];
     return ((direction & 1u) == 0 ? first : -first) + ((direction & 2u) == 0 ? second : -second);
 }
 

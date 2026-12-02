@@ -17,6 +17,7 @@ typedef struct mc_mob_entity_state {
     struct mc_mob_death_work *pending_death;
     struct mc_slime_removal_work *pending_slime_removal;
     struct mc_wolf_damage_work *pending_wolf_damage;
+    struct mc_slime_contact_work *pending_contact;
     bool tick_active;
     bool creature_attacking;
     int32_t monster_damage, creeper_a, creeper_b, slime_jump_delay;

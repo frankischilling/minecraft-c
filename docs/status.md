@@ -12,10 +12,14 @@ release through World ticking and survive save/reselection. The component
 comparison covers 480 cases. Three consecutive Windows runs exercised the
 graphical circuit. [Stone Button evidence](world/buttons.md)
 
-Charged Creepers now draw their scrolling shell. Size-one Slimes can touch
-the Player without stopping the nearby-Entity loop. Harmful Slime contact
-still stops at the visibility check. [Charged Creeper rendering](client/powered-creeper.md)
-and [Player contact](entity/player-action.md)
+Slimes check visibility and reach before damaging the Player. In three Windows
+single-player scenes, a nearby size-two Slime reduced health from 20 to 18.
+Health stayed at 20 with a nearby size-one Slime and a more distant size-two
+Slime. The HUD and saved Player data agreed in each scene.
+[Player contact](entity/player-action.md#slime-contact)
+
+Charged Creepers draw their scrolling shell.
+[Charged Creeper rendering](client/powered-creeper.md)
 
 Creature attack distance now follows the original float rounding. Two cases
 near two blocks previously gave opposite attack decisions from Java.
@@ -26,6 +30,17 @@ time from 2.898 to 2.790 ms per Chunk in eight paired Windows runs. Reading
 the six current movement key codes directly reduced median dispatch time
 from 66.47 to 24.39 ns per event. [Terrain measurements](performance/noise-sampling.md)
 and [keyboard measurements](client/movement-input.md)
+
+A separate change to Perlin gradient selection reduced median CPU cycles per
+complete generated Chunk from 8.30 million to 6.91 million. All eight pairs
+used fewer cycles. Three took longer in elapsed time on the heavily loaded
+Windows host. [Gradient measurements](performance/noise-sampling.md#perlin-gradient-selection)
+
+In two Far-view pairs that generated terrain during play, one pair improved
+and one slowed down. Across the two runs per build, median FPS went from 31.67
+to 31.10 and median frame p99 from 98.59 to 137.80 ms. The runs advanced
+different numbers of World ticks under 98–99% host CPU load.
+[Generated-terrain frame timings](performance/noise-sampling.md)
 
 During Chunk loading, median FPS across four Windows runs per build rose
 from 51.45 to 56.89. In the three pairs with equal tick counts, median FPS rose

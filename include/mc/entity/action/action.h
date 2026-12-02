@@ -23,8 +23,30 @@ typedef struct mc_player_action_limits {
 typedef enum mc_player_action_child_kind {
     MC_PLAYER_ACTION_CHILD_NONE = 0,
     MC_PLAYER_ACTION_CHILD_TRAVEL,
-    MC_PLAYER_ACTION_CHILD_PICKUP
+    MC_PLAYER_ACTION_CHILD_PICKUP,
+    MC_PLAYER_ACTION_CHILD_SLIME_CONTACT
 } mc_player_action_child_kind;
+
+struct mc_mob_tick_error;
+struct mc_slime_contact_work;
+
+/* Actual UW.b operands/results. Identities own no source occurrence. A failed
+ * contact's producer retains its diagnostic independently of canonical Mob
+ * cleanup, so either cleanup order is valid. Copies borrow that one consumer;
+ * retire it once before reinitializing its owning action error. */
+typedef struct mc_player_action_slime_contact {
+    bool entered, returned, visibility_invoked, visibility_returned, visible;
+    bool distance_returned, hurt_invoked, hurt_returned, hurt_result;
+    bool sound_invoked, sound_returned, pending;
+    int32_t size;
+    float distance, pitch;
+    size_t random_calls;
+    uintptr_t receiver_identity;
+    const struct mc_mob_tick_error *failure;
+    struct mc_slime_contact_work *producer;
+    mc_entity_status cleanup_status;
+    const char *cleanup_operation;
+} mc_player_action_slime_contact;
 
 typedef struct mc_player_action_error {
     mc_entity_status status;
@@ -45,6 +67,7 @@ typedef struct mc_player_action_error {
      * only for PICKUP; read travel only for NONE/TRAVEL. Independent meaningful
      * Inventory/Registry/bounds/nearby siblings and caller PCs remain separate. */
     mc_player_action_child_kind child_kind;
+    mc_player_action_slime_contact slime_contact;
 
     union {
         mc_player_travel_error travel;
@@ -57,6 +80,12 @@ typedef struct mc_player_action_error {
 } mc_player_action_error;
 
 void mc_player_action_error_init(mc_player_action_error *error);
+/* Retire the selected travel/contact descendants without source replay. NULL
+ * returns false; repeated successful retirement returns true. Contact cleanup
+ * failure preserves the source error and reports cleanup_status/operation.
+ * Canonical Mob cleanup may run first, even retiring the actor; the independent
+ * diagnostic producer remains valid until this consumer retires. */
+bool mc_player_action_error_retire(mc_player_action_error *error);
 /* Canonical held READY dc only. These entries name gs.o, its invoked ls.o
  * body, and actual dc.f_ (including gs.f_). They do not execute dc.o's earlier
  * tutorial/portal/Input.update/push-out prefix or either w_ wrapper/World tick.

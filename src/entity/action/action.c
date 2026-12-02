@@ -265,7 +265,7 @@ static bool nearby(mc_entity *p, bool pickup, const mc_player_action_context *co
             if (!candidate->base.be) {
                 player_at(e, 242);
                 e->contact_bytecode = 2; /* Actual private gs.j(sn) invoke. */
-                if (!mc_action_pickup(candidate, p, registry(context), e))
+                if (!mc_action_pickup_context(candidate, p, context, e))
                     goto done;
             }
         } else {
@@ -447,7 +447,7 @@ static bool player_body(mc_entity *p, const mc_player_action_context *context,
 
 static mc_entity_status run(mc_entity *p, const mc_player_action_context *context,
                             const mc_player_action_limits *limits, bool player,
-                            mc_player_action_error *out) {
+                            bool can_transfer_children, mc_player_action_error *out) {
     /* Full nested World/Player causes need independent per-invocation storage,
      * including synchronous callback reentry. Native workspace failure precedes
      * source work and is not a fabricated Java allocation exception. */
@@ -470,20 +470,28 @@ static mc_entity_status run(mc_entity *p, const mc_player_action_context *contex
             (void)living_body(p, context, frame, NULL);
         mc_entity_release(p);
     }
-    const mc_entity_status status = mc_action_finish(frame, out);
+    const mc_entity_status status =
+        mc_action_finish_with_child_output(frame, out, can_transfer_children);
     free(frame);
     return status;
 }
 
 mc_entity_status mc_player_action(mc_entity *p, const mc_player_action_context *c,
                                   const mc_player_action_limits *l, mc_player_action_error *e) {
-    return run(p, c, l, true, e);
+    return run(p, c, l, true, true, e);
+}
+
+mc_entity_status mc_player_action_with_child_output(mc_entity *p, const mc_player_action_context *c,
+                                                    const mc_player_action_limits *l,
+                                                    bool can_transfer_children,
+                                                    mc_player_action_error *e) {
+    return run(p, c, l, true, can_transfer_children, e);
 }
 
 mc_entity_status mc_living_action_body(mc_entity *p, const mc_player_action_context *c,
                                        const mc_player_action_limits *l,
                                        mc_player_action_error *e) {
-    return run(p, c, l, false, e);
+    return run(p, c, l, false, true, e);
 }
 
 bool mc_entity_mob_action_entered(mc_mob_tick_scope *scope, mc_player_action_error *error) {

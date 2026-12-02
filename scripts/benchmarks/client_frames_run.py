@@ -344,15 +344,57 @@ def summarize(stdout, expected_view_distance=3, expected_warmup_seconds=DEFAULT_
     return summary
 
 
+def generated_chunk_counts(stdout, cache_receipts):
+    generated = [fields(line) for line in stdout.splitlines()
+                 if line.startswith('PERF_GENERATED ')]
+    stages = ['first-loaded', 'setup-returned', 'warmup-returned', 'timed-returned']
+    if [row.get('stage') for row in generated] != stages:
+        raise ValueError('Missing generated Chunk counts at client checkpoints')
+    caches = {row['stage']: row for row in cache_receipts}
+    counts = {}
+    for stage, row in zip(stages, generated):
+        outside = unsigned(row['outside-save'], 'Generated Chunk count')
+        total = unsigned(caches[stage]['map-count'], 'Cached Chunk count')
+        if outside > total:
+            raise ValueError('Generated Chunk count exceeds the live cache')
+        counts[stage] = outside
+    if counts['timed-returned'] <= counts['warmup-returned']:
+        raise ValueError('Measured frames did not add any generated Chunks outside the authored save')
+    return counts
+
+
+def host_cpu_load(stdout):
+    rows = [fields(line) for line in stdout.splitlines() if line.startswith('PERF_HOST_LOAD ')]
+    if not rows:
+        return None  # Earlier observers did not record host load.
+    if len(rows) != 1:
+        raise ValueError('Expected one timed host-load receipt')
+    row = rows[0]
+    idle = unsigned(row['idle-100ns'], 'Host idle time')
+    kernel = unsigned(row['kernel-100ns'], 'Host kernel time')
+    user = unsigned(row['user-100ns'], 'Host user time')
+    processors = unsigned(row['processors'], 'Host logical processor count')
+    if processors == 0 or kernel + user == 0 or idle > kernel:
+        raise ValueError('Invalid timed host-load extent')
+    return {'idle_100ns': idle, 'kernel_100ns': kernel, 'user_100ns': user,
+            'logical_processors': processors,
+            'aggregate_busy_percent': 100 * (1 - idle / (kernel + user))}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--executable', type=Path, required=True)
     p.add_argument('--assets', type=Path, required=True)
     p.add_argument('--artifacts', type=Path, required=True)
     p.add_argument('--view-distance', choices=VIEW_DISTANCES, default='tiny')
+    p.add_argument('--generate-terrain', action='store_true')
     p.add_argument('--warmup-seconds', type=warmup_seconds, default=DEFAULT_WARMUP_SECONDS)
     args = p.parse_args()
     view_distance, chunk_radius = VIEW_DISTANCES[args.view_distance]
+    if args.generate_terrain:
+        if args.view_distance != 'far':
+            p.error('--generate-terrain requires --view-distance far')
+        chunk_radius = 8
     if os.name != 'nt':
         raise RuntimeError('This raw-QPC/native-SDK observer declares Windows only')
     A = module('perf_auto_inputs', 'tests/tools/client/test_workbench_auto_close_loop.py')
@@ -422,6 +464,9 @@ def main():
         (region / 'r.9.9.mcr').write_bytes(bytes(8192))
         report['save_before'] = world.snapshot(saves)
         environment = os.environ.copy()
+        environment.pop('MC_BENCHMARK_GENERATE_TERRAIN', None)
+        if args.generate_terrain:
+            environment['MC_BENCHMARK_GENERATE_TERRAIN'] = '1'
         environment.update(APPDATA=str(home), LOCALAPPDATA=str(home), USERPROFILE=str(home),
             SDL_DISPLAY_USABLE_BOUNDS=bounds, MC_WORLD_SELECTION_MONITOR_BOUNDS=bounds,
             MC_BENCHMARK_WARMUP_SECONDS=str(args.warmup_seconds),
@@ -449,6 +494,11 @@ def main():
         report['summary'] = summarize(stdout, expected_view_distance=view_distance,
                                       expected_warmup_seconds=args.warmup_seconds,
                                       include_frame_cadence=True)
+        report['host_cpu_load'] = host_cpu_load(stdout)
+        if args.generate_terrain:
+            counts = generated_chunk_counts(stdout, report['summary']['cache_receipts'])
+            report['generated_chunks_outside_save'] = counts
+            report['timed_added_generated_chunks'] = counts['timed-returned'] - counts['warmup-returned']
         if report['summary']['context'].get('input-policy') != 'fixed-input':
             raise ValueError('Use an observer built for the fixed-input workload')
         if not report['summary'].get('warmup_qualified', True):

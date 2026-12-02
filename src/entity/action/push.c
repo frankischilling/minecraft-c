@@ -1,5 +1,6 @@
 #include "../arrow/internal.h"
 #include "../minecart/entity_internal.h"
+#include "../mob/tick/internal.h"
 #include "../movement/effects_internal.h"
 #include "action_internal.h"
 
@@ -166,11 +167,12 @@ bool mc_action_push(mc_entity *candidate, mc_entity *player, mc_player_action_er
                           536);
 }
 
-bool mc_action_pickup(mc_entity *candidate, mc_entity *player, mc_registry_classes *classes,
-                      mc_player_action_error *e) {
+bool mc_action_pickup_context(mc_entity *candidate, mc_entity *player,
+                              const mc_player_action_context *context, mc_player_action_error *e) {
     if (candidate == NULL)
         return mc_action_fail(e, MC_ENTITY_STATE_ERROR, "Nearby pickup null receiver", 1);
     const bool item = mc_entity_is_kind(candidate, MC_ENTITY_CLASS_KIND_ITEM);
+    mc_registry_classes *classes = context == NULL ? NULL : context->travel.code_registry;
     if (item || mc_entity_is_kind(candidate, MC_ENTITY_CLASS_KIND_ARROW)) {
         mc_item_pickup_error_init(&e->pickup);
         e->child_kind = MC_PLAYER_ACTION_CHILD_PICKUP;
@@ -210,12 +212,36 @@ bool mc_action_pickup(mc_entity *candidate, mc_entity *player, mc_registry_class
         }
         /* Actual UW.v returns the signed Byte16. The <=1 branch returns
          * before reading the nullable Player, World, Random or FP mode. */
-        if (size <= 1)
+        e->slime_contact = (mc_player_action_slime_contact){
+            .entered = true, .size = size, .receiver_identity = (uintptr_t)candidate};
+        if (size <= 1) {
+            e->slime_contact.returned = true;
             return true;
+        }
         e->pickup_bytecode = 12;
-        return mc_action_fail(e, MC_ENTITY_STATE_ERROR,
-                              "Slime actual Player contact visibility descendant", 12);
+        e->child_kind = MC_PLAYER_ACTION_CHILD_SLIME_CONTACT;
+        const mc_entity_status status = mt_slime_contact_component(
+            candidate, player, classes, context == NULL ? NULL : context->travel.math, size,
+            &e->slime_contact);
+        if (status != MC_ENTITY_OK) {
+            if (e->slime_contact.failure != NULL)
+                e->pickup_bytecode = (unsigned int)e->slime_contact.failure->site.pc;
+            return mc_action_fail(e, status,
+                                  e->slime_contact.failure == NULL
+                                      ? "Slime contact native admission"
+                                      : e->slime_contact.failure->operation,
+                                  e->pickup_bytecode);
+        }
+        mc_player_travel_error_init(&e->travel);
+        e->child_kind = MC_PLAYER_ACTION_CHILD_NONE;
+        return true;
     }
     return mc_action_fail(e, MC_ENTITY_STATE_ERROR, "Nearby pickup unsupported actual descendant",
                           1);
+}
+
+bool mc_action_pickup(mc_entity *candidate, mc_entity *player, mc_registry_classes *classes,
+                      mc_player_action_error *error) {
+    const mc_player_action_context context = {.travel = {.code_registry = classes}};
+    return mc_action_pickup_context(candidate, player, &context, error);
 }

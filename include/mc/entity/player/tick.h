@@ -31,7 +31,8 @@ typedef enum mc_player_tick_cleanup_child {
     MC_PLAYER_TICK_CLEANUP_NONE,
     MC_PLAYER_TICK_CLEANUP_WAKE,
     MC_PLAYER_TICK_CLEANUP_REGISTRY,
-    MC_PLAYER_TICK_CLEANUP_EFFECT
+    MC_PLAYER_TICK_CLEANUP_EFFECT,
+    MC_PLAYER_TICK_CLEANUP_SLIME_CONTACT
 } mc_player_tick_cleanup_child;
 
 typedef enum mc_player_tick_effect_child {
@@ -85,14 +86,15 @@ typedef struct mc_player_tick_error {
 
 /* Initialization is passive and must not discard an owned previous result. */
 void mc_player_tick_error_init(mc_player_tick_error *);
-/* A WAKE call and retained_registry transfer exactly once into this result.
- * While either is nonnull it is noncopyable: keep the actual graph live and
- * retire before reusing/clearing the record. Retry performs only native checked
+/* A wake call, a failed Slime contact and retained_registry each transfer
+ * exactly once into this result. While it owns one of them, keep the actual
+ * graph live and retire before copying or reusing the record. Retry checks
  * cleanup, preserving the first source status/site and every completed effect.
  * Successful child retirement clears its expired borrowed pointers before a
  * later Registry refusal. Nested environment and active travel/movement effect
  * receipts borrow actor-owned work; retirement checks those actual tagged
- * children before releasing the parent Registry. An EFFECT refusal identifies
+ * children before releasing the parent Registry. A SLIME_CONTACT refusal keeps
+ * the original action and damage prefix available for retry. An EFFECT refusal identifies
  * its exact nested receipt through cleanup.effect and leaves its first source
  * cause intact. A CONTAINER failure borrows its full checked LW/Tile diagnostic
  * from the same live Container graph; retirement ends Chest, Furnace and

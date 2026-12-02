@@ -32,6 +32,7 @@ typedef struct mc_mob_tick_scope {
     bool hold_transferred;
     mc_entity **skeleton_arrow_output;
     mt_skeleton_fire_observation *skeleton_capture;
+    mc_player_action_slime_contact *slime_contact;
 } mc_mob_tick_scope;
 
 /* Optional direct-component values only. Scalar identities own no occurrence;
@@ -132,6 +133,13 @@ mc_entity_status mt_creeper_component(mc_entity *, mc_registry_classes *, mc_mat
                                       const mc_mob_tick_limits *, mc_entity *target, float distance,
                                       bool unseen, mc_mob_tick_error *);
 bool mt_slime_behavior(mc_mob_tick_scope *);
+bool mt_slime_contact(mc_mob_tick_scope *, mc_entity *);
+mc_entity_status mt_slime_contact_component(mc_entity *, mc_entity *, mc_registry_classes *,
+                                            mc_math_classes *, int8_t,
+                                            mc_player_action_slime_contact *);
+bool mt_slime_contact_cleanup_entered(mc_entity *, mc_mob_tick_error *);
+bool mt_slime_contact_retire(mc_player_action_slime_contact *);
+void mt_slime_contact_discard(mc_player_action_slime_contact *);
 bool mt_squid_behavior(mc_mob_tick_scope *);
 bool mt_wolf_behavior(mc_mob_tick_scope *);
 bool mt_despawn(mc_mob_tick_scope *);

@@ -1,3 +1,4 @@
+#include "../mob/tick/internal.h"
 #include "action_internal.h"
 #include <stddef.h>
 
@@ -64,13 +65,41 @@ bool mc_action_work(mc_player_action_error *e, unsigned int pc) {
     return true;
 }
 
-mc_entity_status mc_action_finish(mc_player_action_error *frame, mc_player_action_error *out) {
+mc_entity_status mc_action_finish_with_child_output(mc_player_action_error *frame,
+                                                    mc_player_action_error *out,
+                                                    bool can_transfer_children) {
     const mc_entity_status status = frame->status;
     if (out != NULL) {
-        if (status == MC_ENTITY_OK)
+        if (status == MC_ENTITY_OK) {
             mc_player_action_error_init(out);
-        else
+            out->slime_contact = frame->slime_contact;
+        } else
             *out = *frame;
     }
+    if ((!can_transfer_children || out == NULL) &&
+        frame->child_kind == MC_PLAYER_ACTION_CHILD_SLIME_CONTACT) {
+        (void)mc_player_action_error_retire(frame);
+        if (out != NULL) {
+            out->slime_contact = frame->slime_contact;
+            out->slime_contact.producer = NULL;
+            out->slime_contact.failure = NULL;
+        }
+        mt_slime_contact_discard(&frame->slime_contact);
+    }
     return status;
+}
+
+mc_entity_status mc_action_finish(mc_player_action_error *frame, mc_player_action_error *out) {
+    return mc_action_finish_with_child_output(frame, out, true);
+}
+
+bool mc_player_action_error_retire(mc_player_action_error *error) {
+    if (error == NULL)
+        return false;
+    if (error->child_kind == MC_PLAYER_ACTION_CHILD_SLIME_CONTACT)
+        return mt_slime_contact_retire(&error->slime_contact);
+    if (error->child_kind == MC_PLAYER_ACTION_CHILD_PICKUP)
+        return true;
+    return mc_entity_effect_error_retire(&error->travel.effect) &&
+           mc_entity_effect_error_retire(&error->travel.movement.effect);
 }

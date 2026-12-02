@@ -6,7 +6,7 @@ head-bob value, invokes the real `ls.o()` body, updates head bob, and visits
 the actual nearby Entity List. It does not execute the earlier `dc.o()`
 tutorial, portal, Input update or push-out prefix. The separate
 [active Player entry](player-active-tick.md) composes those bodies with both
-`w_()` wrappers. World scheduling remains unfinished.
+`w_()` wrappers. The World Entity tick invokes this chain for the local Player.
 
 The context borrows the existing Registry namespace and initialized trig table
 through `mc_player_travel_context`. Its optional Inventory limits are passed
@@ -14,25 +14,35 @@ to the genuine Inventory tick. The separate action work ceiling counts pending
 angle-normalization and List iterations. Reaching a ceiling returns a failure
 with the completed prefix; it never completes a shortened action.
 
-## Harmless Slime contact
+## Slime contact
 
-The Player's nearby loop now reaches the real Slime contact override. It reads
-watcher Byte16 with the original signed-byte promotion and returns immediately
-for sizes at most one. That branch leaves the Player, World, Random and floating
-environment unread. Larger sizes reach the visibility call at `uw.b(gs)` bytecode
-12, where the contact attack remains unfinished.
+The Player's nearby loop reads the Slime's size from signed watcher byte 16.
+Sizes at most one return immediately. Larger Slimes check visibility and then
+measure the three-dimensional distance to the Player. The original narrows
+each coordinate difference to float before squaring and summing. A size-two
+Slime can therefore miss at a double distance just below 1.2 blocks.
 
-The native regression exercises the ordinary nearby loop with a published
-size-one Slime, including reciprocal pushing and the remaining Player action.
-It also checks signed-byte wrapping, null Player and World, altered floating
-controls, unchanged Random, and five malformed watcher paths. The original
-comparison adds eight direct harmless contacts using unchanged `uw` and `ud`
-classes from client JAR SHA-256
-`af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c`.
-It also compares exact Player position and velocity, reciprocal Slime velocity
-and health after the real nearby action. The expanded comparison passes all
-45 records, comprising 41 completed calls and four earlier interrupted
-prefixes. The Windows MSVC Release native test passes 1,165 checks.
+Within reach, the Slime asks the Player to take damage equal to its size.
+The Player's armor and hurt resistance determine the result. An accepted hit
+draws two floats from the Slime's own Random for the pitch of `mob.slimeattack`.
+A refused hit skips that sound. Two successive contacts can increase Player
+statistic 2021 twice while reducing health only once.
+[Original observations and boundary cases](../../tests/reference/entity/slime_contact/README.md)
+
+The World tick regression interrupts the final sound after a size-two Slime
+reduces health from 20 to 18. It checks that a refused cleanup can be retried
+without playing the sound or applying damage again. The same failure through
+the World API with no diagnostic output still releases the contact cleanly.
+[World Entity tick regression](../../tests/world/runtime/test_entity_tick.c)
+
+Three Windows runs loaded an authored save with one target Slime and used the
+ordinary nearby loop, HUD, Escape, and Save and Quit. The nearby size-two
+Slime left the Player at 18 health with damage statistic 4 after a resisted
+second hit. The nearby size-one Slime and the more distant size-two Slime
+both left health at 20 and the statistic at zero. Independent NBT reads found
+the paused Player and target Slime in each saved World. Other entities that
+spawned outside the authored Chunks were retained.
+[Graphical scene and saved-data checks](../../tests/tools/client/test_slime_contact.py)
 
 `mc_living_action_body` names the exact invoked `ls.o()` body on the same
 concrete Player. It performs interpolation, collision correction, the actual
@@ -60,6 +70,7 @@ The current native Entity families have these actual descendants:
 | Item | inherited false | base body, if directly reached | real Item insertion, notification and death check |
 | FallingSand | inherited false | base body, if directly reached | inherited literal return |
 | Minecart | literal true | real Minecart push with Player argument | inherited literal return |
+| Slime | Living `!be` | base Entity push | size, visibility, reach, Player damage and attack sound |
 
 Other concrete descendants remain explicit dependencies at the reached call.
 The base push uses the original maximum absolute horizontal delta and its

@@ -1,4 +1,61 @@
+#include "entity_distance.h"
 #include "internal.h"
+
+bool mt_slime_contact(mc_mob_tick_scope *s, mc_entity *target) {
+    mc_player_action_slime_contact *const c = s->slime_contact;
+    c->entered = true;
+    c->visibility_invoked = true;
+    mt_at(s, "uw", "b", "(Lgs;)V", 12);
+    bool visible;
+    if (!mt_visible(s, target, &visible))
+        return false;
+    c->visibility_returned = true;
+    c->visible = visible;
+    if (visible) {
+        mt_at(s, "uw", "b", "(Lgs;)V", 20);
+        if (!mt_math(s) || !mt_fp(s))
+            return false;
+        c->distance = mt_entity_distance(s->entity, target);
+        c->distance_returned = true;
+        s->error->state.attack = (mc_mob_tick_attack_arguments){
+            .stored = true, .target_identity = (uintptr_t)target, .distance = c->distance};
+        if (at_widen(c->distance) < at_mul(.6, (double)c->size)) {
+            mt_at(s, "uw", "b", "(Lgs;)V", 37);
+            c->hurt_invoked = true;
+            if (!mt_attack_hurt(s, target, c->size))
+                return false;
+            c->hurt_returned = true;
+            c->hurt_result = s->error->state.attack.hurt_result;
+            if (c->hurt_result) {
+                mc_world_runtime *const world = s->entity->base.world;
+                const mc_registry_string *name;
+                mt_at(s, "uw", "b", "(Lgs;)V", 48);
+                if (!mt_literal(s, "mob.slimeattack", &name))
+                    return false;
+                float a, b;
+                mt_at(s, "uw", "b", "(Lgs;)V", 55);
+                if (!mt_float(s, &a))
+                    return false;
+                c->random_calls = 1;
+                mt_at(s, "uw", "b", "(Lgs;)V", 62);
+                if (!mt_float(s, &b))
+                    return false;
+                c->random_calls = 2;
+                if (!mt_fp(s))
+                    return false;
+                c->pitch = at_fadd(at_fmul(at_fsub(a, b), .2f), 1.f);
+                mt_at(s, "uw", "b", "(Lgs;)V", 71);
+                c->sound_invoked = true;
+                if (!mt_sound_prepared(s, world, name, 1.f, c->pitch))
+                    return false;
+                c->sound_returned = true;
+            }
+        }
+    }
+    mt_at(s, "uw", "b", "(Lgs;)V", 74);
+    c->returned = true;
+    return true;
+}
 
 bool mt_slime_behavior(mc_mob_tick_scope *s) {
     if (!mt_despawn(s))

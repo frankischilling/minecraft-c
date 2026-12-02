@@ -10,6 +10,7 @@
 #include <xmmintrin.h>
 
 static bool action_reference;
+static bool slime_reference;
 
 static bool reset_action(fixture *f, mc_entity *p, mc_movement_input *input) {
     bool ok = false;
@@ -571,6 +572,8 @@ static bool slime_contacts(fixture *f, mc_entity *p, mc_entity *other, mc_entity
     mc_player_action_error_init(&error);
     CHECK(!mc_action_pickup(slime, NULL, NULL, &error) && error.status == MC_ENTITY_STATE_ERROR &&
           error.pickup_bytecode == 12);
+    CHECK(mc_player_action_error_retire(&error) && mc_player_action_error_retire(&error) &&
+          slime->mob->pending_contact == NULL);
 
     /* The ordinary GS.o nearby loop pushes and contacts the actual published
      * size-one Slime, then completes its remaining Player work. */
@@ -612,6 +615,8 @@ cleanup:
     return ok;
 }
 
+#include "slime_contact_cases.inc"
+
 int main(int argc, char **argv) {
     int result = 1;
     fixture *f = NULL;
@@ -623,11 +628,12 @@ int main(int argc, char **argv) {
     char root[8192];
     const uint16_t title[] = {'A', 'c', 't', 'i', 'o', 'n'};
     if (argc != 3 ||
-        (strcmp(argv[1], "player-action") != 0 &&
-         strcmp(argv[1], "player-action-reference") != 0) ||
+        (strcmp(argv[1], "player-action") != 0 && strcmp(argv[1], "player-action-reference") != 0 &&
+         strcmp(argv[1], "slime-contact-reference") != 0) ||
         !decode_path(argv[2], root, sizeof(root)) || !mc_math_trig_init(&trig))
         return 1;
     action_reference = strcmp(argv[1], "player-action-reference") == 0;
+    slime_reference = strcmp(argv[1], "slime-contact-reference") == 0;
     f = calloc(1, sizeof(*f));
     CHECK(f != NULL && mc_materials_create(&f->materials));
     CHECK(mc_world_regions_create(NULL, &f->regions, NULL) == MC_WORLD_STORAGE_OK &&
@@ -684,7 +690,8 @@ int main(int argc, char **argv) {
           input_cases(f, p, input) && action_cases(f, p, other, cart, item, input) &&
           arrow_contacts(f, p, other, cart, item, input) &&
           slime_contacts(f, p, other, cart, item, input,
-                         strcmp(argv[1], "player-action-reference") == 0));
+                         strcmp(argv[1], "player-action-reference") == 0) &&
+          harmful_slime_contacts(f, p, input, sessions, root));
     result = 0;
 cleanup:
     (void)mc_movement_input_retire(&input, NULL);

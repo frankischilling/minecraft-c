@@ -1,3 +1,4 @@
+#include "entity_distance.h"
 #include "internal.h"
 #include "mc/block/registry/runtime.h"
 #include <string.h>
@@ -364,13 +365,7 @@ bool mt_creature(mc_mob_tick_scope *s) {
             mt_at(s, "ii", "f_", "()V", 76);
             if (!mt_math(s) || !mt_fp(s))
                 return false;
-            /* SN.f narrows each double delta before its float squares/sum;
-             * IN.c widens only that rounded sum for Math.sqrt. */
-            const float dx = at_narrow(at_sub(target->base.x, s->entity->base.x));
-            const float dy = at_narrow(at_sub(target->base.y, s->entity->base.y));
-            const float dz = at_narrow(at_sub(target->base.z, s->entity->base.z));
-            const float distance = at_root(
-                at_widen(at_fadd(at_fadd(at_fmul(dx, dx), at_fmul(dy, dy)), at_fmul(dz, dz))));
+            const float distance = mt_entity_distance(target, s->entity);
             mt_at(s, "ii", "f_", "()V", 85);
             bool visible;
             if (!mt_visible(s, target, &visible))

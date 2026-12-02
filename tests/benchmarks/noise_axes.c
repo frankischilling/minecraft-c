@@ -7,6 +7,13 @@
 #include <stdio.h>
 #include <string.h>
 
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
+
 static mc_math_trig trig;
 static mc_biome_memory memory;
 static mc_biome_manager manager;
@@ -23,6 +30,18 @@ static uint64_t hash_bytes(uint64_t hash, const void *data, size_t length) {
         hash = (hash ^ bytes[i]) * UINT64_C(1099511628211);
     }
     return hash;
+}
+
+static bool thread_cycles(uint64_t *cycles) {
+#if defined(_WIN32)
+    ULONG64 value;
+    if (!QueryThreadCycleTime(GetCurrentThread(), &value))
+        return false;
+    *cycles = value;
+#else
+    *cycles = 0;
+#endif
+    return true;
 }
 
 static bool parse_iterations(const char *text, unsigned int *out) {
@@ -73,13 +92,16 @@ int main(int argc, char **argv) {
     double output[MC_TERRAIN_OVERWORLD_DENSITY_VALUES];
     uint64_t hash = UINT64_C(1469598103934665603);
     uint64_t elapsed = 0;
+    uint64_t cycles = 0;
     bool success = true;
     for (unsigned int i = 0; i < iterations; ++i) {
         const int32_t chunk_x = (int32_t)(i % 113u) - 56;
         const int32_t chunk_z = 17;
         grid.origin_x = (double)chunk_x * 4.0;
         int64_t start, finish;
-        if (mc_platform_nanotime_sample(&clock, &start) != MC_PLATFORM_NANOTIME_OK) {
+        uint64_t first_cycles, last_cycles;
+        if (!thread_cycles(&first_cycles) ||
+            mc_platform_nanotime_sample(&clock, &start) != MC_PLATFORM_NANOTIME_OK) {
             success = false;
             break;
         }
@@ -92,12 +114,15 @@ int main(int argc, char **argv) {
             generated =
                 mc_noise_octaves_fill(&noise, &grid, output, MC_TERRAIN_OVERWORLD_DENSITY_VALUES);
         }
-        if (mc_platform_nanotime_sample(&clock, &finish) != MC_PLATFORM_NANOTIME_OK || !generated ||
-            finish < start || (uint64_t)(finish - start) > UINT64_MAX - elapsed) {
+        if (mc_platform_nanotime_sample(&clock, &finish) != MC_PLATFORM_NANOTIME_OK ||
+            !thread_cycles(&last_cycles) || !generated || finish < start ||
+            (uint64_t)(finish - start) > UINT64_MAX - elapsed || last_cycles < first_cycles ||
+            last_cycles - first_cycles > UINT64_MAX - cycles) {
             success = false;
             break;
         }
         elapsed += (uint64_t)(finish - start);
+        cycles += last_cycles - first_cycles;
         if (terrain) {
             if (cache.count != 0 || queue.count != 0 || depth != 0 || !result.chunk.dirty ||
                 result.chunk.terrain_populated || result.chunk.x != chunk_x ||
@@ -125,8 +150,8 @@ int main(int argc, char **argv) {
     if (!success || memory.live_allocation_bytes != 0)
         return 1;
     printf("{\"workload\":\"%s\",\"iterations\":%u,\"elapsed_ns\":%" PRIu64
-           ",\"hash\":\"%016" PRIx64 "\",\"generator_state\":%" PRIu64 ",\"cave_state\":%" PRIu64
-           ",\"live_bytes\":%zu}\n",
-           argv[1], iterations, elapsed, hash, generator_state, cave_state, live_bytes);
+           ",\"thread_cycles\":%" PRIu64 ",\"hash\":\"%016" PRIx64 "\",\"generator_state\":%" PRIu64
+           ",\"cave_state\":%" PRIu64 ",\"live_bytes\":%zu}\n",
+           argv[1], iterations, elapsed, cycles, hash, generator_state, cave_state, live_bytes);
     return fflush(stdout) == 0 ? 0 : 1;
 }

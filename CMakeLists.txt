@@ -2712,6 +2712,7 @@ if(BUILD_TESTING)
     endif()
 
     add_executable(mc_test_player_action tests/entity/action/test_action.c)
+    target_include_directories(mc_test_player_action PRIVATE src/platform/time)
     target_link_libraries(mc_test_player_action PRIVATE mc_simulation mc_c_atomics mc_build_options)
     add_test(NAME entity.player_action COMMAND Python3::Interpreter
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/reference/entity/action/run_native.py"
@@ -2719,6 +2720,7 @@ if(BUILD_TESTING)
         --work-dir "${CMAKE_CURRENT_BINARY_DIR}/player-action-contracts")
     set_tests_properties(entity.player_action PROPERTIES
         LABELS "public;integration;entity;world;ownership;math" TIMEOUT 240)
+    include(cmake/tests/slime_contact.cmake)
     add_test(NAME tools.player_action_controller COMMAND Python3::Interpreter
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/reference/entity/action/test_controller.py")
     add_test(NAME tools.player_action_controller_optimized COMMAND Python3::Interpreter -O
@@ -5878,6 +5880,7 @@ include(cmake/client_respawn.cmake)
 include(cmake/client_bed_respawn.cmake)
 include(cmake/client_bed_interaction.cmake)
 include(cmake/client_zombie_damage.cmake)
+include(cmake/client_slime_contact.cmake)
 include(cmake/client_arrow_pig.cmake)
 include(cmake/tests/arrow_slime.cmake)
 include(cmake/client_sleep_wake.cmake)

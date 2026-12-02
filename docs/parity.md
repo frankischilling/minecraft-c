@@ -15,7 +15,7 @@ The inventory expands the broad gameplay rows into concrete child behaviors.
 | [Creature attack distance](../tests/reference/entity/creature_distance/README.md) | Four original/native cases cover rounded distance and the Monster attack decision below, at and near two blocks. | Other distances and the complete Creature AI loop. |
 | [Stone Button](world/buttons.md) | 480 original/native cases cover wall placement, both press methods, scheduled release and neighbor support. A Windows single-player save restores the Button and adjacent redstone dust after two pulses. | More circuits, natural acquisition and server behavior. |
 | [Charged Creeper shell](client/powered-creeper.md) | Direct original render-pass state and native shell draws, texture scrolling and state restoration. | Matched original pixels and a natural charged encounter. |
-| [Slime contact](entity/player-action.md) | Signed watcher sizes at or below one return before damage. The nearby-Entity comparison includes a published size-one Slime. | Larger Slimes need visibility, damage and sound. |
+| [Slime contact](entity/player-action.md) | 32 original/native calls cover signed size, visibility, rounded reach, Player damage, sound and interrupted calls. Three Windows scenes confirm HUD and saved health for nearby and distant Slimes. | Naturally spawned encounters, longer play and original frame/audio comparisons. |
 | [Overworld density noise](performance/noise-sampling.md) | 867 original requests per side include the cached 17-sample terrain grid and larger grids. | Extended terrain and whole-client performance coverage. |
 
 Source-owned [cache scope and owner controls](performance/provider-cache-scopes.md)

@@ -1,3 +1,4 @@
+#include "../action/action_internal.h"
 #include "active_internal.h"
 
 static void at(mc_player_tick_error *e, unsigned int pc) {
@@ -217,8 +218,9 @@ bool mc_active_local(mc_active_scope *s, mc_player_tick_error *e) {
         return false;
     at(e, 463);
     e->child = MC_PLAYER_TICK_CHILD_ACTION;
-    const mc_entity_status action = mc_player_action(
-        p, s->context, s->limits == NULL ? NULL : &s->limits->action, &e->child_error.action);
+    const mc_entity_status action = mc_player_action_with_child_output(
+        p, s->context, s->limits == NULL ? NULL : &s->limits->action, s->can_transfer_children,
+        &e->child_error.action);
     return action == MC_ENTITY_OK ||
            mc_active_fail(e, action, "Local action actual GS action body");
 }

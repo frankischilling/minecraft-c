@@ -167,3 +167,130 @@ This command prints each round from the repository root.
 ```sh
 jq '.profiles[] | {round, label, measured_fps, p99_ms: .frame_interval.p99_ms, max_ms: .frame_interval.max_ms}' tests/benchmarks/client_frames_warmed_windows.json
 ```
+
+## Perlin gradient selection
+
+The shared Perlin corner helper selects its X/Y/Z operands with indexed loads,
+then applies the original independent signs and addition. Its 16-entry table
+retains the special directions 12 and 14. The specialized two-dimensional corner
+keeps its original zero multiplication. GAME density and surface generation call
+this same kernel. Both measured implementations include the Y-axis cache above.
+
+Eight alternating Windows MSVC Release pairs compared the gradient helper from
+`7f459ad3` with the indexed selector. Each pair shared the benchmark object and
+frozen libraries, used strict floating point and pinned the process to logical
+CPU 2 on the Intel Core i9-10900F. Noise used 2,000 calls per process and complete
+unpublished generation used 500. Inputs, synthetic resources and returned output
+checks match the earlier CPU benchmark. One shorter warmup pair was excluded.
+
+Windows `QueryThreadCycleTime` brackets each operation and its two clock reads.
+Construction, output hashing and teardown stay outside these cycle spans and
+the elapsed spans. The benchmark reports zero cycles on other platforms.
+Whole-process CPU time includes construction, hashing and teardown.
+
+| Workload | Median cycles per call before / after | Median elapsed ms per call before / after | Median whole-process CPU seconds before / after |
+| --- | ---: | ---: | ---: |
+| 16-octave density grid | 1,757,024 / 1,162,778 | 0.871771 / 0.608069 | 1.390625 / 0.960938 |
+| Complete unpublished generation | 8,302,834 / 6,907,806 | 4.558945 / 4.192594 | 1.632813 / 1.421875 |
+
+Median cycle counts fell by 33.82% for density sampling and 16.80% for complete
+generation. Both cycle counts and whole-process CPU time fell in all eight
+pairs of each workload. Density elapsed time fell in every pair. Generation
+elapsed time rose in rounds 1, 2 and 3. Each cell below gives before / after;
+cycle counts use millions per call, and elapsed times use milliseconds per call.
+
+| Round | Density cycles | Generation cycles | Density elapsed | Generation elapsed |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 1.757 / 1.166 | 8.300 / 6.805 | 1.444 / 0.706 | 4.533 / 3.186 |
+| 1 | 1.753 / 1.161 | 8.261 / 6.941 | 0.842 / 0.615 | 4.042 / 4.510 |
+| 2 | 1.767 / 1.173 | 8.278 / 6.908 | 0.887 / 0.556 | 3.940 / 4.082 |
+| 3 | 1.763 / 1.163 | 8.172 / 6.935 | 1.079 / 0.652 | 3.816 / 4.344 |
+| 4 | 1.742 / 1.160 | 8.305 / 6.908 | 0.863 / 0.490 | 4.706 / 4.469 |
+| 5 | 1.758 / 1.162 | 8.398 / 6.875 | 0.841 / 0.579 | 5.242 / 3.670 |
+| 6 | 1.761 / 1.165 | 8.369 / 6.892 | 0.881 / 0.601 | 4.658 / 3.380 |
+| 7 | 1.744 / 1.162 | 8.402 / 6.911 | 0.829 / 0.810 | 4.585 / 4.303 |
+
+The final cohort started while one small native compile/test was concluding.
+Other host work remained active: aggregate CPU busy ranged from 94.38% to 100%, with a 99.47%
+median. These cycle and CPU results establish reduced CPU work for the fixed
+inputs. The elapsed results include scheduling contention. They establish no
+complete-client FPS or improved worst frame times.
+
+The [compact receipt](../../tests/benchmarks/noise_gradient_windows.json) retains
+every pair, work/result hashes, source/build fingerprints and host load. It also
+keeps an earlier eight-pair cohort without the cycle counter: median elapsed
+density moved from 0.780876 to 0.529099 ms, and generation from 3.790564 to
+3.248367 ms. Generation elapsed time rose in two of those pairs; both workloads
+used less whole-process CPU in every pair. Host busy ranged from 87.86% to
+99.72% in that cohort.
+
+All pairs matched the full returned noise or Chunk-plane/climate/density hashes,
+both Random continuations and live allocation bytes. The unchanged original
+comparison passed 867 requests per side, including 158,250 exact double values,
+399,872 permutation entries and 3,468 following Random longs. Windows passed
+4,916 noise checks, 535,745 terrain checks and 99,082 generator contract checks.
+Linux Clang with ASan/UBSan passed the 4,916 noise checks, and the updated optional
+benchmark passed strict Linux syntax checking.
+
+A supplemental matrix checked all 16 gradient directions against all ordered
+triples of 16 floating-point values. It matched 36,352 non-NaN results bit for
+bit and 29,184 NaN classifications. It observed 3,072 NaN payload differences;
+the existing noise API excludes NaN payload identity. The receipt retains the
+matrix inputs and counts. Finite outputs use exact comparison throughout.
+
+## Gradient selection during client terrain generation
+
+Two alternating complete-client pairs isolated the gradient object. Both
+observers linked the same frozen current SDK libraries, support objects and
+observer object. Each link placed an explicit before or after noise object ahead
+of the common archives. The baseline noise source came from `7f459ad3`;
+this comparison does not use that commit's whole client. `/VERBOSE:LIB` logs
+confirmed that neither link loaded the archived noise object or reported a
+duplicate-symbol selection.
+
+All four runs used the authored seed-123 save and resources, camera 180/-30,
+Far distance, 854x480, Source performance mode 1 and swap interval zero. The host
+used the same Intel Core i9-10900F and NVIDIA RTX 3060 with driver 581.42 and an
+OpenGL 3.3 core context. Only the central 17x17 Chunks were saved. Ordinary frames
+generated surrounding terrain. Each process warmed up for two seconds, then
+measured at least ten seconds with fixed input and a stable live camera pose.
+
+The optional `--generate-terrain` scenario requires positive net growth of
+nonblank cached Chunks outside the saved square during measurement. Checkpoint
+reads occur outside measured frames. This counts retained generated terrain;
+it does not count every generation call or prove matching generated coordinates.
+
+Every run passed generation, scene, focus, simulation, cleanup and per-process
+source/executable/DLL/resource guards. The four processes shared 2,476 guarded
+project input hashes and identical authored input saves. There were no rejected
+attempts. The [compact receipt](../../tests/benchmarks/noise_gradient_client_frames_windows.json)
+retains build/observer/driver fingerprints, raw frame intervals, work endpoints
+and all four outcomes. Each table cell gives before / after, with durations in
+milliseconds.
+
+| Round | FPS | Frame interval p99 | Longest interval | New retained generated Chunks | World ticks | Host CPU busy |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 30.94 / 32.48 | 98.740 / 92.737 | 157.926 / 119.050 | 26 / 26 | 192 / 188 | 97.98% / 98.86% |
+| 1 | 32.40 / 29.72 | 98.444 / 182.857 | 119.798 / 280.042 | 27 / 23 | 192 / 197 | 99.15% / 99.23% |
+
+Median FPS moved from 31.67 to 31.10, p99 from 98.592 to 137.797 ms and the
+longest interval from 138.862 to 199.546 ms. The first pair improved all three
+metrics; the reversed pair worsened them. Timed-entry caches held 383 Chunks
+before and 386 after in both pairs. Final counts were 409/412 and 410/409.
+Timed-entry World times also differed. These elapsed-time intervals performed
+different simulation and generation work under saturated host load.
+
+The longest candidate interval returned five ticks, with a 106.107 ms tick
+prefix and a 165.174 ms pre-HUD prefix. The latter includes ordinary World,
+light, sound, SDK swap and pacing work; it is not GPU time or a measurement of
+the gradient helper. The fixed-work CPU reduction above is supported separately.
+This limited client cohort establishes no consistent FPS or frame-tail gain.
+
+Reproduce this generation scenario with paired observers:
+
+```sh
+python -B scripts/benchmarks/client_frames.py \
+  --executable before=BEFORE --executable after=AFTER --authored-assets \
+  --view-distance far --generate-terrain --warmup-seconds 2 --rounds 2 \
+  --artifacts FRAME_RECORDS
+```
