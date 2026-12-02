@@ -1,3 +1,4 @@
+#include "button/button_internal.h"
 #include "fire/fire_internal.h"
 #include "mutation_internal.h"
 #include "plants/plants_internal.h"
@@ -129,7 +130,9 @@ bool mc_world_mutation_block_tick(mc_world_runtime *world, const mc_block *block
                 return mc_world_mutation_redstone_torch_tick(world, block, x, y, z, random, error);
             return tick_unavailable(world, block, "db", "by", error);
         case MC_BLOCK_BUTTON:
-            return tick_unavailable(world, block, "oi", "iz", error);
+            return block->classes->options.side == MC_REGISTRY_CLIENT
+                       ? mc_world_mutation_button_tick(world, block, x, y, z, error)
+                       : tick_unavailable(world, block, "oi", "iz", error);
         case MC_BLOCK_SNOW_LAYER:
             return mc_world_mutation_snow_tick(world, block, x, y, z, random, error);
         case MC_BLOCK_ICE:

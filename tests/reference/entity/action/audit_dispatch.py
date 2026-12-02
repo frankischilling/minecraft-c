@@ -7,7 +7,7 @@ from pathlib import Path
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-CLASSES = ("dc", "gs", "ls", "sn", "hl", "ju", "yl")
+CLASSES = ("dc", "gs", "ls", "sn", "hl", "ju", "yl", "uw")
 METHODS = (("f", "()Leq;"), ("a", "(Lsn;)Leq;"), ("i_", "()Z"),
            ("h", "(Lsn;)V"), ("b", "(Lgs;)V"), ("d", "(DDD)V"))
 
@@ -19,7 +19,7 @@ def observe(jar, parser):
     with zipfile.ZipFile(jar) as archive:
         classes = {name: parser.parse_class(archive.read(name + ".class")) for name in CLASSES}
     result = {}
-    for receiver in ("dc", "hl", "ju", "yl"):
+    for receiver in ("dc", "hl", "ju", "yl", "uw"):
         result[receiver] = {}
         for name, descriptor in METHODS:
             owner = receiver
@@ -65,4 +65,4 @@ if __name__ == "__main__":
     actual = observe(args.client_jar, load_parser(args.source_root))
     if actual != json.loads((HERE / "dispatch-pins.json").read_text()):
         raise ValueError("actual virtual resolution or Code differs")
-    print("Player action: 24 actual virtual resolutions match")
+    print("Player action: 30 actual virtual resolutions match")

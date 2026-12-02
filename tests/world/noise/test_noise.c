@@ -235,6 +235,33 @@ static int test_invalid_constructors(void) {
     return 0;
 }
 
+static int test_y_axis_cache_boundaries(void) {
+    static const size_t heights[] = {2, 16, 17, 18, 33};
+    mc_java_random random;
+    mc_java_random_seed(&random, -17);
+    mc_noise_perlin noise;
+    CHECK(mc_noise_perlin_init(&noise, &random));
+    for (size_t height = 0; height < sizeof(heights) / sizeof(heights[0]); ++height) {
+        mc_noise_grid grid = {-7.25, -256.0, 9.5, 3, heights[height], 2, 0.125, 0.0625, 0.25};
+        double output[3 * 33 * 2] = {0};
+        CHECK(mc_noise_perlin_add(&noise, &grid, 2.0, output, sizeof(output) / sizeof(output[0])));
+        for (size_t x = 0; x < grid.size_x; ++x) {
+            for (size_t z = 0; z < grid.size_z; ++z) {
+                mc_noise_grid column = grid;
+                column.origin_x += (double)x;
+                column.origin_z += (double)z;
+                column.size_x = column.size_z = 1;
+                double expected[33] = {0};
+                CHECK(mc_noise_perlin_add(&noise, &column, 2.0, expected,
+                                          sizeof(expected) / sizeof(expected[0])));
+                CHECK(memcmp(output + (x * grid.size_z + z) * grid.size_y, expected,
+                             grid.size_y * sizeof(double)) == 0);
+            }
+        }
+    }
+    return 0;
+}
+
 static int expect_grid_failure(const mc_noise_perlin *layer, const mc_noise_octaves *noise,
                                const mc_noise_grid *grid, size_t capacity) {
     double output[16];
@@ -313,7 +340,7 @@ static int test_grid_validation_and_zero_sizes(void) {
 int main(void) {
     if (test_constructor_state() || test_scalar_observations() || test_bulk_observations() ||
         test_octave_observations_and_order() || test_invalid_constructors() ||
-        test_grid_validation_and_zero_sizes())
+        test_grid_validation_and_zero_sizes() || test_y_axis_cache_boundaries())
         return 1;
     printf("Noise: %u checks passed\n", checks);
     return 0;

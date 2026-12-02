@@ -62,8 +62,9 @@ Prepared pixel comparisons remain separate from the typed/model qualification.
 See the [reference packet](../../tests/reference/client/living_overlay/README.md)
 for capture chronology, audit inputs and comparison limits. The source body is
 in `render/living_draw/overlay.c`; it is shared by the admitted Living renderers.
-Damage, death/drop behavior, powered Creeper rendering, complete Player
-rendering and a playable single-player session remain separate work.
+Damage, death/drop behavior, complete Player rendering and a playable
+single-player session retain their separate scopes. The
+[charged Creeper guide](powered-creeper.md) records the ordinary powered pass.
 
 ## Default framebuffer
 

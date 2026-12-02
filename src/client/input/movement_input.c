@@ -1,3 +1,4 @@
+#include "../settings/source_access.h"
 #include "movement_input_internal.h"
 
 #include <float.h>
@@ -124,14 +125,12 @@ mc_movement_input_status mc_movement_input_key(mc_movement_input *input, int32_t
     static const size_t named[] = {0, 2, 1, 3, 4, 9}; /* kv.m,o,n,p,q,v */
     int selected = -1;
     for (size_t i = 0; i < sizeof(named) / sizeof(named[0]); ++i) {
-        mc_game_settings_state settings;
-        if (!mc_game_settings_read_state(input->settings, &settings))
+        if (input->settings == NULL)
             return result(error, MC_MOVEMENT_INPUT_SOURCE_EXCEPTION,
                           MC_MOVEMENT_INPUT_NULL_SETTINGS, "lr.a(IZ)V settings field read",
                           7u + (unsigned int)i * 16u, (int32_t)named[i]);
-        mc_game_settings_text name;
         int32_t binding_code;
-        if (!mc_key_binding_read(settings.named[named[i]], &name, &binding_code))
+        if (!mc_game_settings_read_named_binding_code(input->settings, named[i], &binding_code))
             return result(error, MC_MOVEMENT_INPUT_SOURCE_EXCEPTION, MC_MOVEMENT_INPUT_NULL_BINDING,
                           "lr.a(IZ)V binding code read", 10u + (unsigned int)i * 16u,
                           (int32_t)named[i]);

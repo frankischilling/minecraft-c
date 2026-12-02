@@ -4919,6 +4919,211 @@
           "code_sha256": "fa18df45ff64283e28c79af6508af4fb6523d873b37e2136b809cff43992c2e1"
         }
       ]
+    },
+    "uw": {
+      "class_bytes": 3335,
+      "class_sha256": "8948ef6ea6f42b12dffc467b4f84b56db9ebeeb704e4355044ebc7008afa91f9",
+      "major": 49,
+      "minor": 0,
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(Lfd;)V",
+          "access": 1,
+          "code_bytes": 54,
+          "code_sha256": "6596737633d796666c1ad3c09148063d1f103fa91c9a2257956f0a530ce6c5bb"
+        },
+        {
+          "name": "b",
+          "descriptor": "()V",
+          "access": 4,
+          "code_bytes": 22,
+          "code_sha256": "cdf0a865dab0179b0c6e7eb9a8e15d81c6240e8ec80a97cda48d10a752dc0b8b"
+        },
+        {
+          "name": "e",
+          "descriptor": "(I)V",
+          "access": 1,
+          "code_bytes": 56,
+          "code_sha256": "7e9ff596010f98b0969b6dee6a43c2b4ea252bab2399eec7d7d8ffde1091affb"
+        },
+        {
+          "name": "v",
+          "descriptor": "()I",
+          "access": 1,
+          "code_bytes": 10,
+          "code_sha256": "9cdaec6ffb2719048aa198187707c240a8058e21580f229c38fd30b19fdc4cba"
+        },
+        {
+          "name": "b",
+          "descriptor": "(Lnu;)V",
+          "access": 1,
+          "code_bytes": 18,
+          "code_sha256": "38ae08981c24f3beeb2f551ccfe8d2142347130034ff11922410e59bb083bc6e"
+        },
+        {
+          "name": "a",
+          "descriptor": "(Lnu;)V",
+          "access": 1,
+          "code_bytes": 18,
+          "code_sha256": "cae62c35cc1c3b3b27734f501764c662cd58f3838877cdc6f4946f5645b68858"
+        },
+        {
+          "name": "w_",
+          "descriptor": "()V",
+          "access": 1,
+          "code_bytes": 205,
+          "code_sha256": "7f20168f5afc91763f2eb797921985f4b3a7c279a5d8ba3133b74de7860b5994"
+        },
+        {
+          "name": "f_",
+          "descriptor": "()V",
+          "access": 4,
+          "code_bytes": 187,
+          "code_sha256": "796d08ac0a1daefce7969135bba05a4b9b924b69a8e2b45e4bd08cb50fa0bd9c"
+        },
+        {
+          "name": "K",
+          "descriptor": "()V",
+          "access": 1,
+          "code_bytes": 144,
+          "code_sha256": "d3fa87376c230baf75e13c90f711bed5b071d09ca2890e8576dc66a3dd060cd5"
+        },
+        {
+          "name": "b",
+          "descriptor": "(Lgs;)V",
+          "access": 1,
+          "code_bytes": 75,
+          "code_sha256": "0aad27809f45c90d3a753fd47dc1394436944f5e539c82bbcc3aa1a8d70af365"
+        },
+        {
+          "name": "j_",
+          "descriptor": "()Ljava/lang/String;",
+          "access": 4,
+          "code_bytes": 3,
+          "code_sha256": "19997f2effcb3e3b6d81522e6e8615c317e4b3f80fb5f224a8d37aa472126fba"
+        },
+        {
+          "name": "i",
+          "descriptor": "()Ljava/lang/String;",
+          "access": 4,
+          "code_bytes": 3,
+          "code_sha256": "19997f2effcb3e3b6d81522e6e8615c317e4b3f80fb5f224a8d37aa472126fba"
+        },
+        {
+          "name": "j",
+          "descriptor": "()I",
+          "access": 4,
+          "code_bytes": 17,
+          "code_sha256": "852383ee42e88debc747dff14536a4646e25739c028e8c5dd70b58744ecec82a"
+        },
+        {
+          "name": "d",
+          "descriptor": "()Z",
+          "access": 1,
+          "code_bytes": 82,
+          "code_sha256": "1c31e7b1f2111aad83e420ac2d42bfff45ef76d6aed4e6ce3051e5c7b700b859"
+        },
+        {
+          "name": "k",
+          "descriptor": "()F",
+          "access": 4,
+          "code_bytes": 3,
+          "code_sha256": "644266dfaeb68957f1e3926bf0c92dd1e9c8daff0174390e66af10478bc628c9"
+        }
+      ]
+    },
+    "ud": {
+      "class_bytes": 4450,
+      "class_sha256": "c8f7c75b4ed4938efaa958e809c0a615cf8902ded88a87e1d3b98e3221d337a8",
+      "major": 49,
+      "minor": 0,
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "()V",
+          "access": 1,
+          "code_bytes": 16,
+          "code_sha256": "258074dd16b6277afc727f41a44dc3727c05245d179b14c2561be7b76d9bfb17"
+        },
+        {
+          "name": "a",
+          "descriptor": "(ILjava/lang/Object;)V",
+          "access": 1,
+          "code_bytes": 176,
+          "code_sha256": "95605c5a7be873400bcfd8f4dff500af59e5216d38f94a4ed8632941e15aa181"
+        },
+        {
+          "name": "a",
+          "descriptor": "(I)B",
+          "access": 1,
+          "code_bytes": 26,
+          "code_sha256": "4d2a2e7fe864b92c9130b9db5b851a0f895614f7f26476682f40424742bdfa18"
+        },
+        {
+          "name": "b",
+          "descriptor": "(I)I",
+          "access": 1,
+          "code_bytes": 26,
+          "code_sha256": "150bdd914974b77579a9b1a4fd6f1782e345b8e82093805d19ad38dbb719e60c"
+        },
+        {
+          "name": "c",
+          "descriptor": "(I)Ljava/lang/String;",
+          "access": 1,
+          "code_bytes": 23,
+          "code_sha256": "8097f51683101d1ba762f728c939c94576b326c3d969a3f91964ba398a43937f"
+        },
+        {
+          "name": "b",
+          "descriptor": "(ILjava/lang/Object;)V",
+          "access": 1,
+          "code_bytes": 44,
+          "code_sha256": "c2b98f4adeaf2bd14bb85466c2f76359db314f01372ff7aa5ffb47a23b8e70ae"
+        },
+        {
+          "name": "a",
+          "descriptor": "(Ljava/util/List;Ljava/io/DataOutputStream;)V",
+          "access": 9,
+          "code_bytes": 45,
+          "code_sha256": "37f703995f71556c60c8ef77526edf7fd8613d6a87f414284c7a54d7a13dc853"
+        },
+        {
+          "name": "a",
+          "descriptor": "(Ljava/io/DataOutputStream;)V",
+          "access": 1,
+          "code_bytes": 49,
+          "code_sha256": "4848796b812d3bd403e9086bbd5e3781d92159d6e13e29bbf66f34c0468f265a"
+        },
+        {
+          "name": "a",
+          "descriptor": "(Ljava/io/DataOutputStream;Lma;)V",
+          "access": 10,
+          "code_bytes": 225,
+          "code_sha256": "d989a76bb9b31384f13058264386f582835a97b0a89f6b080e7d0fd3a6f7709c"
+        },
+        {
+          "name": "a",
+          "descriptor": "(Ljava/io/DataInputStream;)Ljava/util/List;",
+          "access": 9,
+          "code_bytes": 299,
+          "code_sha256": "516587fe4354426ce13d94661c75edc92fc4f19535dc6e9436a77b923665ad55"
+        },
+        {
+          "name": "a",
+          "descriptor": "(Ljava/util/List;)V",
+          "access": 1,
+          "code_bytes": 65,
+          "code_sha256": "5ab9b96dc1859ce74681dc0d0cc2b1e1a99a1e517c3d491db562468594b7b774"
+        },
+        {
+          "name": "<clinit>",
+          "descriptor": "()V",
+          "access": 8,
+          "code_bytes": 103,
+          "code_sha256": "427329648aa02c6595278afd6e9a314ba80565b62ddc48ae63a1f1a73612660e"
+        }
+      ]
     }
   }
 }

@@ -10,6 +10,13 @@ Statuses: Not started; Under research; Partially implemented; Implemented but
 unverified; Verified for specified scenarios; Blocked (with a named dependency).
 The inventory expands the broad gameplay rows into concrete child behaviors.
 
+| Client behavior | Verified scope | Open work |
+| --- | --- | --- |
+| [Stone Button](world/buttons.md) | 480 original/native cases cover wall placement, both press methods, scheduled release and neighbor support. A Windows single-player save restores the Button and adjacent redstone dust after two pulses. | More circuits, natural acquisition and server behavior. |
+| [Charged Creeper shell](client/powered-creeper.md) | Direct original render-pass state and native shell draws, texture scrolling and state restoration. | Matched original pixels and a natural charged encounter. |
+| [Slime contact](entity/player-action.md) | Signed watcher sizes at or below one return before damage. The nearby-Entity comparison includes a published size-one Slime. | Larger Slimes need visibility, damage and sound. |
+| [Overworld density noise](performance/noise-sampling.md) | 867 original requests per side include the cached 17-sample terrain grid and larger grids. | Extended terrain and whole-client performance coverage. |
+
 Source-owned [cache scope and owner controls](performance/provider-cache-scopes.md)
 now cover live positive hints, map transitions, irreversible descriptor export
 and scope closure after Source provider replacement. Sixteen candidate modes

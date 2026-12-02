@@ -757,6 +757,7 @@ add_library(mc_simulation STATIC
     src/world/runtime/mutation/pressure_plate.c
     src/world/runtime/mutation/pressure_lifecycle.c
     src/world/runtime/mutation/lever.c
+    src/world/runtime/mutation/button/button.c
     src/world/runtime/mutation/ladder.c
     src/world/runtime/mutation/sign.c
     src/world/runtime/mutation/rails/connections.c
@@ -2286,6 +2287,8 @@ if(BUILD_TESTING)
     target_link_libraries(mc_test_world_pressure_plate PRIVATE mc_simulation mc_c_atomics mc_build_options)
     add_executable(mc_test_world_lever tests/world/runtime/test_lever.c)
     target_link_libraries(mc_test_world_lever PRIVATE mc_simulation mc_c_atomics mc_build_options)
+    add_executable(mc_test_world_button tests/world/runtime/test_button.c)
+    target_link_libraries(mc_test_world_button PRIVATE mc_simulation mc_c_atomics mc_build_options)
     add_executable(mc_test_world_ladder tests/world/runtime/test_ladder.c)
     target_link_libraries(mc_test_world_ladder PRIVATE mc_simulation mc_c_atomics mc_build_options)
 
@@ -3519,6 +3522,10 @@ if(BUILD_TESTING)
     add_executable(mc_noise_probe tests/world/noise/noise_probe.c)
     target_link_libraries(mc_noise_probe PRIVATE mc_world mc_build_options)
 
+    add_executable(mc_benchmark_noise_axes EXCLUDE_FROM_ALL tests/benchmarks/noise_axes.c)
+    target_link_libraries(mc_benchmark_noise_axes PRIVATE
+        mc_world mc_platform_time mc_build_options)
+
     add_executable(mc_test_simplex tests/world/noise/test_simplex.c)
     target_link_libraries(mc_test_simplex PRIVATE mc_world mc_build_options)
     add_test(NAME world.simplex COMMAND mc_test_simplex)
@@ -4211,6 +4218,15 @@ if(BUILD_TESTING)
         --work-dir "${CMAKE_CURRENT_BINARY_DIR}/world-lever-contracts")
     set_tests_properties(world.lever PROPERTIES
         LABELS "public;integration;ownership;mutation" TIMEOUT 90)
+
+    add_test(NAME world.button
+        COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/tools/world/test_runtime.py"
+        --executable "$<TARGET_FILE:mc_test_world_button>"
+        --scenario world-button
+        --work-dir "${CMAKE_CURRENT_BINARY_DIR}/world-button-contracts")
+    set_tests_properties(world.button PROPERTIES
+        LABELS "public;integration;ownership;mutation;scheduling" TIMEOUT 90)
 
     add_test(NAME world.scheduling
         COMMAND "${Python3_EXECUTABLE}"

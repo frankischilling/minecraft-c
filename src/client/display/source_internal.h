@@ -135,8 +135,9 @@ typedef struct mc_client_source_state {
     uint32_t vertex_shader, fragment_shader, program, vao, vbo;
     unsigned gpu_phase;
     mc_client_display_error gpu_failure;
-    int projection_uniform, modelview_uniform, textured_uniform, alpha_uniform,
-        alpha_reference_uniform;
+    int projection_uniform, modelview_uniform, texture_matrix_uniform,
+        texture_matrix_active_uniform;
+    int textured_uniform, alpha_uniform, alpha_reference_uniform;
     int clamp_s_uniform, clamp_t_uniform;
     int fog_enabled_uniform, fog_mode_uniform, fog_distance_uniform;
     int fog_color_uniform, fog_density_uniform, fog_start_uniform, fog_end_uniform;
@@ -151,9 +152,12 @@ typedef struct mc_client_source_state {
     size_t vbo_bytes;
     bool vbo_capacity_uncertain;
     int32_t matrix_mode;
-    bool matrix_changed_since_push[2]; /* MODELVIEW, PROJECTION; one flag per stack. */
+    bool matrix_changed_since_push[3]; /* MODELVIEW, PROJECTION, TEXTURE. */
     mc_client_modelview projection_stack[SOURCE_MATRIX_DEPTH];
     size_t projection_depth;
+    mc_client_modelview texture_matrix, texture_stack[SOURCE_MATRIX_DEPTH];
+    size_t texture_depth;
+    bool texture_matrix_dirty, texture_matrix_active;
 } mc_client_source_state;
 
 /* Called once by source_initialize, before the owner is published initialized.

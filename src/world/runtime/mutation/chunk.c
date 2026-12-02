@@ -318,7 +318,8 @@ static bool hook(mc_world_chunk *chunk, int32_t id, int32_t x, int32_t y, int32_
                                                                  .world = execution->scope.token};
             completed = mc_world_mutation_execution_added(&context, receiver, block, x, y, z,
                                                           &execution->hook, error, site);
-        } else if (!added && block != NULL && block->kind == MC_BLOCK_SIGN) {
+        } else if (!added && block != NULL &&
+                   (block->kind == MC_BLOCK_SIGN || block->kind == MC_BLOCK_BUTTON)) {
             const mc_world_mutation_execution_context context = {.execution = execution->execution,
                                                                  .code_classes =
                                                                      execution->code_classes,

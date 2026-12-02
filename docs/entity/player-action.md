@@ -14,6 +14,26 @@ to the genuine Inventory tick. The separate action work ceiling counts pending
 angle-normalization and List iterations. Reaching a ceiling returns a failure
 with the completed prefix; it never completes a shortened action.
 
+## Harmless Slime contact
+
+The Player's nearby loop now reaches the real Slime contact override. It reads
+watcher Byte16 with the original signed-byte promotion and returns immediately
+for sizes at most one. That branch leaves the Player, World, Random and floating
+environment unread. Larger sizes reach the visibility call at `uw.b(gs)` bytecode
+12, where the contact attack remains unfinished.
+
+The native regression exercises the ordinary nearby loop with a published
+size-one Slime, including reciprocal pushing and the remaining Player action.
+It also checks signed-byte wrapping, null Player and World, altered floating
+controls, unchanged Random, and five malformed watcher paths. The original
+comparison adds eight direct harmless contacts using unchanged `uw` and `ud`
+classes from client JAR SHA-256
+`af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c`.
+It also compares exact Player position and velocity, reciprocal Slime velocity
+and health after the real nearby action. The expanded comparison passes all
+45 records, comprising 41 completed calls and four earlier interrupted
+prefixes. The Windows MSVC Release native test passes 1,165 checks.
+
 `mc_living_action_body` names the exact invoked `ls.o()` body on the same
 concrete Player. It performs interpolation, collision correction, the actual
 Player immobilization check, conditional input copying and jumping, damping,

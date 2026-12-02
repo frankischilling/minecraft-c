@@ -158,6 +158,15 @@ static void noise_add_height_one(const mc_noise_perlin *noise, const mc_noise_gr
 static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid *grid,
                               double reciprocal, double *output) {
     const uint16_t *permutation = noise->permutation;
+    /* The terrain density grid shares its 17 Y coordinates across X/Z columns. */
+    noise_axis y_axes[17];
+    const bool cached_y = grid->size_y <= sizeof(y_axes) / sizeof(y_axes[0]);
+    if (cached_y) {
+        for (size_t y = 0; y < grid->size_y; ++y) {
+            y_axes[y] =
+                noise_coordinate((grid->origin_y + (double)y) * grid->scale_y + noise->offset_y);
+        }
+    }
     size_t index = 0;
     for (size_t x = 0; x < grid->size_x; ++x) {
         noise_axis ax =
@@ -171,8 +180,10 @@ static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid 
             double upper_left = 0.0;
             double upper_right = 0.0;
             for (size_t y = 0; y < grid->size_y; ++y) {
-                noise_axis ay = noise_coordinate((grid->origin_y + (double)y) * grid->scale_y +
-                                                 noise->offset_y);
+                noise_axis ay =
+                    cached_y ? y_axes[y]
+                             : noise_coordinate((grid->origin_y + (double)y) * grid->scale_y +
+                                                noise->offset_y);
                 if (y == 0 || ay.cell != previous_y) {
                     previous_y = ay.cell;
                     size_t left = (size_t)permutation[ax.cell] + ay.cell;

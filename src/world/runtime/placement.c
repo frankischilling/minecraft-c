@@ -27,6 +27,7 @@
 #include "mutation/piston_internal.h"
 #include "plant_substrate_internal.h"
 #include "runtime_internal.h"
+#include "scheduling_execution_internal.h"
 #include "step_internal.h"
 #include "tile_entities/source_detailed_internal.h"
 #include "torch_support_internal.h"
@@ -73,6 +74,7 @@ struct mc_world_placement_work {
     mc_entity *placed_by_living;
     mc_world_solid_support_detail *supports[5];
     mc_world_mutation_error *mutation;
+    mc_world_schedule_error *schedule;
     mc_world_step_error *step;
     mc_world_collision_error *collision;
     mc_world_spawn_collision_error *entities;
@@ -348,6 +350,7 @@ static bool capture(mc_world_placement_error *e) {
             return false;
     }
     return mutation_receipts(e, w->mutation) &&
+           mutation_receipts(e, w->schedule == NULL ? NULL : &w->schedule->tick) &&
            mutation_receipts(e, w->step == NULL ? NULL : &w->step->mutation);
 }
 
@@ -517,7 +520,11 @@ static bool torch_predicate(mc_world_placement_error *e, mc_world_runtime *world
     return true;
 }
 
+#include "placement/switch.inc"
+
+/* Button and Lever call the shared switch mutation steps above. */
 #include "placement/bed.inc"
+#include "placement/button.inc"
 #include "placement/chest.inc"
 #include "placement/chest_predicate.inc"
 #include "placement/dispenser.inc"
@@ -803,8 +810,8 @@ static bool base_predicate(mc_world_placement_error *e, const mc_block *block,
     }
     if (strcmp(declaring, "vm") == 0)
         return torch_predicate(e, world, x, y, z, query_index, out);
-    if (block->kind == MC_BLOCK_LEVER)
-        return lever_base_predicate(e, world, x, y, z, out);
+    if (block->kind == MC_BLOCK_LEVER || block->kind == MC_BLOCK_BUTTON)
+        return switch_base_predicate(e, block, world, x, y, z, out);
     if (strcmp(declaring, "sm") == 0) {
         e->site.pc = e->base.pc = 7;
         bool value;
@@ -855,8 +862,8 @@ static bool base_predicate(mc_world_placement_error *e, const mc_block *block,
 static bool predicate(mc_world_placement_error *e, const mc_block *block, mc_world_runtime *world,
                       int32_t x, int32_t y, int32_t z, int32_t face, size_t query_index,
                       bool *out) {
-    if (block->kind == MC_BLOCK_LEVER)
-        return lever_face_predicate(e, world, x, y, z, face, out);
+    if (block->kind == MC_BLOCK_LEVER || block->kind == MC_BLOCK_BUTTON)
+        return switch_face_predicate(e, block, world, x, y, z, face, out);
     const mc_world_placement_site wrapper = e->site;
     if (!inherited(e, face_predicate_class(block->kind)))
         return false;
@@ -1183,6 +1190,13 @@ mc_world_storage_status mc_world_block_clicked(mc_registry_classes *registry, co
         }
         return finish(e, returned, false, NULL);
     }
+    if (block->kind == MC_BLOCK_BUTTON) {
+        e->caller = site("oi", "b", "(Lfd;IIILgs;)V", 8);
+        const bool returned = button_activate(e, block, world, x, y, z);
+        if (returned)
+            e->site = site("oi", "b", "(Lfd;IIILgs;)V", 12);
+        return finish(e, returned, false, NULL);
+    }
     const char *declaring = "uu";
     switch (block->kind) {
         case MC_BLOCK_TNT:
@@ -1193,9 +1207,6 @@ mc_world_storage_status mc_world_block_clicked(mc_registry_classes *registry, co
             break;
         case MC_BLOCK_DOOR:
             declaring = "le";
-            break;
-        case MC_BLOCK_BUTTON:
-            declaring = "oi";
             break;
         case MC_BLOCK_TRAPDOOR:
             declaring = "oq";
@@ -1236,9 +1247,11 @@ mc_world_storage_status mc_world_block_activate_with_context(
         }
         return finish(e, returned, false, out);
     }
-    if (block->kind == MC_BLOCK_LEVER) {
+    if (block->kind == MC_BLOCK_BUTTON || block->kind == MC_BLOCK_LEVER) {
         e->work->block_code_classes = context == NULL ? NULL : context->block_code_classes;
-        const bool returned = lever_activate(e, block, world, x, y, z);
+        const bool returned = block->kind == MC_BLOCK_BUTTON
+                                  ? button_activate(e, block, world, x, y, z)
+                                  : lever_activate(e, block, world, x, y, z);
         return finish(e, returned, returned, out);
     }
     if (block->kind == MC_BLOCK_BED) {
@@ -1313,6 +1326,8 @@ mc_world_storage_status mc_world_block_placed_face(mc_registry_classes *registry
         return MC_WORLD_STORAGE_BUSY;
     if (!block_entry(e, registry, block, "e", "(Lfd;IIII)V"))
         return e->status;
+    if (block->kind == MC_BLOCK_BUTTON)
+        return finish(e, button_placed_face(e, block, world, x, y, z, face), false, NULL);
     if (block->kind == MC_BLOCK_LEVER)
         return finish(e, lever_placed_face(e, block, world, x, y, z, face), false, NULL);
     if (strcmp(placed_face_class(block->kind), "vm") == 0) {
@@ -1518,6 +1533,7 @@ bool mc_world_placement_error_retire(mc_world_placement_error *e) {
         free(w->dispenser);
     }
     free(w->mutation);
+    free(w->schedule);
     free(w->step);
     free(w->collision);
     free(w->entities);

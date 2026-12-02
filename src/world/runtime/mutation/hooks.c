@@ -1,3 +1,4 @@
+#include "button/button_internal.h"
 #include "dispenser/dispenser_internal.h"
 #include "fire/fire_internal.h"
 #include "furnace/furnace_internal.h"
@@ -296,6 +297,11 @@ static bool block_removed(mc_world_runtime *world, const mc_block *block, int32_
                            : unjoined(owned, "Redstone Torch removal requires owned execution");
             return unavailable(world, block, "db", "by", "Block removal hook", error, owned);
         case MC_BLOCK_BUTTON:
+            if (block->classes->options.side == MC_REGISTRY_CLIENT)
+                return owned == NULL || call != NULL
+                           ? mc_world_mutation_button_removed(world, block, x, y, z, error, call,
+                                                              code)
+                           : unjoined(owned, "Button removal requires retained caller");
             return unavailable(world, block, "oi", "iz", "Block removal hook", error, owned);
         case MC_BLOCK_JUKEBOX:
             return unavailable(world, block, "fo", "dt", "Block removal hook", error, owned);
@@ -640,6 +646,8 @@ static bool block_neighbor(mc_world_runtime *world, const mc_block *block, int32
                                       "Redstone Torch neighbor hook requires owned execution");
             return unavailable(world, block, "db", "by", "Block neighbor hook", error, owned);
         case MC_BLOCK_BUTTON:
+            if (block->classes->options.side == MC_REGISTRY_CLIENT)
+                return mc_world_mutation_button_neighbor(world, block, x, y, z, error, call, code);
             return unavailable(world, block, "oi", "iz", "Block neighbor hook", error, owned);
         case MC_BLOCK_SNOW_LAYER:
             return owned == NULL

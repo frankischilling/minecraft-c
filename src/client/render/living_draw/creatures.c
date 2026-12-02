@@ -5,6 +5,10 @@ static const uint16_t eyes_units[] = {'/', 'm', 'o', 'b', '/', 's', 'p', 'i', 'd
                                       'r', '_', 'e', 'y', 'e', 's', '.', 'p', 'n', 'g'};
 static const mc_player_string eyes = {SIZE_MAX, sizeof(eyes_units) / sizeof(*eyes_units),
                                       eyes_units};
+static const uint16_t power_units[] = {'/', 'a', 'r', 'm', 'o', 'r', '/', 'p',
+                                       'o', 'w', 'e', 'r', '.', 'p', 'n', 'g'};
+static const mc_player_string power = {SIZE_MAX, sizeof(power_units) / sizeof(*power_units),
+                                       power_units};
 
 static bool bridge(ld_frame *f, const char *renderer, const char *descriptor,
                    mc_entity_class_kind kind) {
@@ -117,8 +121,6 @@ static bool creeper_pass(ld_frame *f, int32_t pass, float partial, bool *out) {
         e->state.powered[(size_t)pass] = powered;
     }
     if (powered && pass == 1) {
-        /* Source reads/converts bt13/16 and adds partial18 before its first
-         * unimplemented powered texture child. No field is changed. */
         const int32_t ticks = f->actor->base.bt;
         ld_at(f, "m", "a", "(Lgb;IF)Z", 16);
         if (!ld_fp(f))
@@ -126,13 +128,72 @@ static bool creeper_pass(ld_frame *f, int32_t pass, float partial, bool *out) {
         e->state.creeper_powered_age = at_fadd((float)ticks, partial);
         e->state.creeper_powered_age_read = true;
         ld_at(f, "m", "a", "(Lgb;IF)Z", 24);
-        return ld_fail(f, MC_CLIENT_LIVING_DRAW_UNIMPLEMENTED,
-                       "Creeper actual powered texture pass child");
+        if (!ld_texture(f, &power, 24))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 30);
+        if (!ld_display(f, mc_client_display_source_matrix_mode(f->scope->model.display, 5890,
+                                                                &e->detail.display)))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 33);
+        if (!ld_display(f, mc_client_display_source_load_identity(f->scope->model.display,
+                                                                  &e->detail.display)))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 40);
+        if (!ld_fp(f))
+            return false;
+        const float x = at_fmul(e->state.creeper_powered_age, .01f);
+        const float y = at_fmul(e->state.creeper_powered_age, .01f);
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 55);
+        if (!ld_display(f, mc_client_display_source_translate(f->scope->model.display, x, y, 0.0f,
+                                                              &e->detail.display)))
+            return false;
+        ld_at(f, "gv", "a", "(Lko;)V", 2);
+        f->renderer->secondary = f->renderer->own_model;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 69);
+        if (!ld_display(f, mc_client_display_source_matrix_mode(f->scope->model.display, 5888,
+                                                                &e->detail.display)))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 75);
+        if (!ld_display(f, mc_client_display_source_blend_enable(f->scope->model.display, true,
+                                                                 &e->detail.display)))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 89);
+        if (!ld_display(f, mc_client_display_source_color(f->scope->model.display, .5f, .5f, .5f,
+                                                          1.0f, &e->detail.display)))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 95);
+        if (!ld_display(f, mc_client_display_source_lighting_enable(f->scope->model.display, false,
+                                                                    &e->detail.display)))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 100);
+        if (!ld_display(f, mc_client_display_source_blend_function(f->scope->model.display, 1, 1,
+                                                                   &e->detail.display)))
+            return false;
+        *out = true;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 104);
+        return true;
     }
     if (powered && pass == 2) {
         ld_at(f, "m", "a", "(Lgb;IF)Z", 113);
-        return ld_fail(f, MC_CLIENT_LIVING_DRAW_UNIMPLEMENTED,
-                       "Creeper actual powered texture-matrix child");
+        if (!ld_display(f, mc_client_display_source_matrix_mode(f->scope->model.display, 5890,
+                                                                &e->detail.display)))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 116);
+        if (!ld_display(f, mc_client_display_source_load_identity(f->scope->model.display,
+                                                                  &e->detail.display)))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 122);
+        if (!ld_display(f, mc_client_display_source_matrix_mode(f->scope->model.display, 5888,
+                                                                &e->detail.display)))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 128);
+        if (!ld_display(f, mc_client_display_source_lighting_enable(f->scope->model.display, true,
+                                                                    &e->detail.display)))
+            return false;
+        ld_at(f, "m", "a", "(Lgb;IF)Z", 134);
+        if (!ld_display(f, mc_client_display_source_blend_enable(f->scope->model.display, false,
+                                                                 &e->detail.display)))
+            return false;
     }
     *out = false;
     ld_at(f, "m", "a", "(Lgb;IF)Z", 138);

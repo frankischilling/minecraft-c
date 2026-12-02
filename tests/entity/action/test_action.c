@@ -1,6 +1,7 @@
 #define MC_PLAYER_MOVEMENT_MAIN mc_action_movement_fixture_main
 #include "../movement/test_player_movement.c"
 #undef MC_PLAYER_MOVEMENT_MAIN
+#include "../../../src/entity/action/action_internal.h"
 #include "../../../src/entity/arrow/internal.h"
 #include "../../../src/item/stack/source_internal.h"
 #include "mc/entity/action/action.h"
@@ -504,6 +505,113 @@ cleanup:
     return ok;
 }
 
+static bool slime_contacts(fixture *f, mc_entity *p, mc_entity *other, mc_entity *cart,
+                           mc_entity *item, mc_movement_input *input, bool reference) {
+    bool ok = false;
+    mc_entity *slime = NULL;
+    const mc_entity_class_literal *literal = NULL;
+    CHECK(mc_entity_class_literal_get(f->entity_classes[0], MC_ENTITY_CLASS_KIND_SLIME, &literal) ==
+              MC_ENTITY_OK &&
+          mc_mob_allocate(f->entity_classes[0], f->registry[0], literal, &slime, NULL) ==
+              MC_MOB_OK &&
+          mc_mob_construct(slime, f->worlds[0], NULL) == MC_MOB_OK);
+    const int32_t sizes[] = {-128, -1, 0, 1, 128, 255, 256, 257};
+    mc_player_action_error error;
+    for (size_t i = 0; i < COUNT(sizes); ++i) {
+        CHECK(mc_mob_slime_set_size(slime, sizes[i], NULL) == MC_MOB_OK);
+        mc_world_runtime *world = slime->base.world;
+        slime->base.world = NULL;
+        mc_java_random before = *slime->random;
+        mc_mob_state state;
+        CHECK(mc_mob_inspect(slime, &state));
+        const unsigned int csr = _mm_getcsr();
+        _mm_setcsr(csr | 0x8000u);
+        mc_player_action_error_init(&error);
+        const bool returned = mc_action_pickup(slime, NULL, NULL, &error);
+        _mm_setcsr(csr);
+        slime->base.world = world;
+        CHECK(returned && error.status == MC_ENTITY_OK &&
+              error.child_kind == MC_PLAYER_ACTION_CHILD_NONE &&
+              memcmp(slime->random, &before, sizeof(before)) == 0 &&
+              state.watcher_16 == mc_java_i8_narrow(sizes[i]));
+        if (reference)
+            printf("SLIME_CONTACT %zu %d 1\n", i, (int)state.watcher_16);
+    }
+    CHECK(mc_mob_slime_set_size(slime, 1, NULL) == MC_MOB_OK);
+    mc_entity_watcher *watcher = slime->watcher;
+    mc_entity_watch_map *map = watcher->map;
+    mc_entity_watch_node *node = map->head;
+    while (node != NULL && node->key != 16)
+        node = node->next;
+    CHECK(node != NULL && node->record != NULL);
+    mc_entity_watch_record *record = node->record;
+    for (size_t i = 0; i < 5; ++i) {
+        const mc_entity_watch_payload_kind kind = record->payload_kind;
+        if (i == 0)
+            slime->watcher = NULL;
+        if (i == 1)
+            watcher->map = NULL;
+        if (i == 2)
+            node->record = NULL;
+        if (i == 3)
+            record->payload_kind = MC_ENTITY_WATCH_PAYLOAD_INTEGER;
+        if (i == 4)
+            record->payload_kind = MC_ENTITY_WATCH_PAYLOAD_NULL;
+        mc_player_action_error_init(&error);
+        const bool returned = mc_action_pickup(slime, NULL, NULL, &error);
+        slime->watcher = watcher;
+        watcher->map = map;
+        node->record = record;
+        record->payload_kind = kind;
+        static const uint16_t pcs[] = {5, 8, 16, 19, 22};
+        CHECK(!returned && error.status == MC_ENTITY_STATE_ERROR && error.pickup_bytecode == 1 &&
+              error.entity.bytecode == pcs[i] && error.entity.status == MC_ENTITY_STATE_ERROR);
+    }
+    CHECK(mc_mob_slime_set_size(slime, 2, NULL) == MC_MOB_OK);
+    mc_player_action_error_init(&error);
+    CHECK(!mc_action_pickup(slime, NULL, NULL, &error) && error.status == MC_ENTITY_STATE_ERROR &&
+          error.pickup_bytecode == 12);
+
+    /* The ordinary GS.o nearby loop pushes and contacts the actual published
+     * size-one Slime, then completes its remaining Player work. */
+    CHECK(mc_mob_slime_set_size(slime, 1, NULL) == MC_MOB_OK && reset_action(f, p, input) &&
+          mc_entity_set_position(other, 14, 8, 14) == MC_ENTITY_OK &&
+          mc_entity_set_position(cart, 14, 8, 14) == MC_ENTITY_OK &&
+          mc_entity_set_position(item, 14, 8, 14) == MC_ENTITY_OK &&
+          mc_entity_set_position(slime, 9.1, 8, 8.5) == MC_ENTITY_OK);
+    for (size_t i = 0; i < f->entity_count; ++i)
+        CHECK(mc_entity_set_position(f->entities[i], 14, 8, 14) == MC_ENTITY_OK);
+    bool inserted;
+    CHECK(mc_world_runtime_insert_entity(f->worlds[0], slime, &inserted, NULL) ==
+              MC_WORLD_STORAGE_OK &&
+          inserted);
+    const mc_java_random before = *slime->random;
+    const mc_player_action_context context = {
+        .travel = {.code_registry = f->registry[0], .trig = &trig}};
+    const mc_entity_status status = mc_player_action(p, &context, NULL, &error);
+    if (status != MC_ENTITY_OK)
+        fprintf(stderr, "Slime contact status%d %s gs%u ls%u child%d\n", (int)status,
+                error.operation == NULL ? "-" : error.operation, error.player_bytecode,
+                error.living_bytecode, (int)error.child_kind);
+    CHECK(status == MC_ENTITY_OK && error.child_kind == MC_PLAYER_ACTION_CHILD_NONE &&
+          p->local_player->fields.living.Y == 20 && p->base.velocity_x < 0 &&
+          slime->base.velocity_x > 0 && memcmp(slime->random, &before, sizeof(before)) == 0 &&
+          f->worlds[0]->active_calls == 0 && f->worlds[0]->local_leases == 0);
+    if (reference)
+        printf("SLIME_ACTION %016" PRIx64 " %016" PRIx64 " %016" PRIx64 " %016" PRIx64
+               " %016" PRIx64 " %016" PRIx64 " %016" PRIx64 " %016" PRIx64 " %016" PRIx64 " %d\n",
+               movement_double_bits(p->base.x), movement_double_bits(p->base.y),
+               movement_double_bits(p->base.z), movement_double_bits(p->base.velocity_x),
+               movement_double_bits(p->base.velocity_y), movement_double_bits(p->base.velocity_z),
+               movement_double_bits(slime->base.velocity_x),
+               movement_double_bits(slime->base.velocity_y),
+               movement_double_bits(slime->base.velocity_z), p->local_player->fields.living.Y);
+    ok = true;
+cleanup:
+    mc_entity_release(slime);
+    return ok;
+}
+
 int main(int argc, char **argv) {
     int result = 1;
     fixture *f = NULL;
@@ -574,7 +682,9 @@ int main(int argc, char **argv) {
               inserted);
     CHECK(mc_movement_input_create(&input, NULL) == MC_MOVEMENT_INPUT_OK &&
           input_cases(f, p, input) && action_cases(f, p, other, cart, item, input) &&
-          arrow_contacts(f, p, other, cart, item, input));
+          arrow_contacts(f, p, other, cart, item, input) &&
+          slime_contacts(f, p, other, cart, item, input,
+                         strcmp(argv[1], "player-action-reference") == 0));
     result = 0;
 cleanup:
     (void)mc_movement_input_retire(&input, NULL);

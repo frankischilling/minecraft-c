@@ -275,6 +275,17 @@ bool mc_game_settings_read_anaglyph(const mc_game_settings *settings, bool *out)
     return true;
 }
 
+bool mc_game_settings_read_named_binding_code(const mc_game_settings *settings, size_t named,
+                                              int32_t *out) {
+    if (settings == NULL || named >= MC_GAME_SETTINGS_NAMED_BINDINGS || out == NULL)
+        return false;
+    const mc_key_binding *binding = settings->state.named[named];
+    if (binding == NULL)
+        return false;
+    *out = binding->code;
+    return true;
+}
+
 static mc_game_settings_status borrow_admit(const mc_game_settings *settings,
                                             mc_game_settings_error *error) {
     if (settings == NULL)

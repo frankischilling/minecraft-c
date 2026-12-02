@@ -336,6 +336,23 @@ int main(int argc, char **argv) {
     CHECK(display->source.modelview.column_major[12] == 5 &&
           display->source.modelview.column_major[14] == -1993);
 
+    CHECK(mc_client_display_source_matrix_mode(display, GL_TEXTURE, &error));
+    CHECK(memcmp(&display->source.texture_matrix, &identity, sizeof(identity)) == 0 &&
+          display->source.texture_depth == 0 && !display->source.texture_matrix_active);
+    CHECK(mc_client_display_source_push(display, &error));
+    CHECK(mc_client_display_lists_call(display, &list, 1, &error));
+    CHECK(display->source.texture_matrix.column_major[12] == 5 &&
+          display->source.texture_matrix.column_major[13] == 6 &&
+          display->source.texture_matrix.column_major[14] == 7 &&
+          display->source.texture_depth == 1 && display->source.texture_matrix_active &&
+          display->source.depth == 0 && display->source.projection_depth == 0 &&
+          display->source.modelview.column_major[14] == -1993);
+    CHECK(mc_client_display_source_pop(display, &error));
+    CHECK(memcmp(&display->source.texture_matrix, &identity, sizeof(identity)) == 0 &&
+          display->source.texture_depth == 0 && !display->source.texture_matrix_active);
+    UNSUPPORTED(mc_client_display_source_pop(display, &error));
+    CHECK(mc_client_display_source_matrix_mode(display, GL_MODELVIEW, &error));
+
     CHECK(mc_client_display_source_shade_model(display, GL_FLAT, &error) &&
           display->source.shade_flat);
     CHECK(mc_client_display_source_shade_model(display, GL_SMOOTH, &error) &&
@@ -367,7 +384,7 @@ int main(int argc, char **argv) {
         mc_client_display_source_alpha_function(display, GL_LESS, alpha_reference(), &error));
     UNSUPPORTED(mc_client_display_source_alpha_function(display, GL_GREATER, INFINITY, &error));
     UNSUPPORTED(mc_client_display_source_cull_face(display, GL_FRONT, &error));
-    UNSUPPORTED(mc_client_display_source_matrix_mode(display, GL_TEXTURE, &error));
+    UNSUPPORTED(mc_client_display_source_matrix_mode(display, 0, &error));
     display->gl.ClearDepth = NULL;
     UNSUPPORTED(mc_client_display_source_clear_depth(display, 1.0, &error));
     display->gl.ClearDepth = observe_clear_depth;

@@ -522,7 +522,9 @@ bool mc_client_display_source_blend_function(mc_client_display *display, int32_t
     const bool crosshair =
         source == GL_ONE_MINUS_DST_COLOR && destination == GL_ONE_MINUS_SRC_COLOR;
     const bool damage = source == GL_DST_COLOR && destination == GL_SRC_COLOR;
-    if ((!alpha && !vignette && !crosshair && !damage) || display->gl.BlendFunc == NULL)
+    const bool additive = source == GL_ONE && destination == GL_ONE;
+    if ((!alpha && !vignette && !crosshair && !damage && !additive) ||
+        display->gl.BlendFunc == NULL)
         return source_leave(display,
                             fail(error, MC_CLIENT_DISPLAY_UNSUPPORTED_GL, "source blend function",
                                  "unimplemented blend pair or missing GL function", 0),

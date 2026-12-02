@@ -559,8 +559,8 @@
       "sha256": "c6a801ffff6f83f35d7f889699cd7bd8e619c6d81a52fdb08de465e441ffa4d7"
     },
     "src/world/runtime/mutation/hooks.c": {
-      "bytes": 40577,
-      "sha256": "639ac190e500585a0975a820f021bb2e0929ba57af96c7e0a35c5c2fd29b1d31"
+      "bytes": 41157,
+      "sha256": "e7ee62c25c3a10db552ad7a6ab1f724d8fbb223286f18660c391435a5a8eab0e"
     },
     "src/world/runtime/mutation/mutation_internal.h": {
       "bytes": 21275,

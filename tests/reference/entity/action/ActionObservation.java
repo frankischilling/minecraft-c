@@ -52,7 +52,7 @@ public final class ActionObservation {
         if(cart.f()!=null||cart.a((sn)other)!=other.aW)throw new AssertionError("actual distinct Minecart shape virtuals");
         input=new uo();other.e(14,8,14);for(sn actor:new sn[]{other,cart,item})if(!world.b(actor))throw new AssertionError("actual publication failed");
         Path jar=Path.of(args[1]).toRealPath();
-        for(Class<?> type:new Class<?>[]{fd.class,lm.class,dc.class,gs.class,ls.class,sn.class,uo.class,ix.class,iz.class,hl.class,yl.class,jl.class,in.class}){
+        for(Class<?> type:new Class<?>[]{fd.class,lm.class,dc.class,gs.class,ls.class,sn.class,uo.class,ix.class,iz.class,hl.class,yl.class,jl.class,in.class,uw.class,ud.class}){
             Path origin=Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI()).toRealPath();
             if(!origin.equals(jar))throw new AssertionError("foreign runtime class "+type);System.out.println("ORIGIN "+type.getName()+" "+origin);
         }
@@ -89,6 +89,24 @@ public final class ActionObservation {
             try{action.invoke(p);complete=true;}catch(NullPointerException failure){if(expected)throw failure;nullAt(failure,scenario==14?"f_":"a");}
             if(complete!=expected)throw new AssertionError("completion differs "+scenario);row(scenario,complete);
         }
-        System.out.println("Original Player action: 36 states");
+        uw slime=new uw(world);
+        int[] sizes={-128,-1,0,1,128,255,256,257};
+        for(int i=0;i<sizes.length;++i){
+            slime.e(sizes[i]);slime.aI=null;
+            Random random=(Random)field(sn.class,"bs").get(slime);
+            long before=((AtomicLong)field(Random.class,"seed").get(random)).get();
+            slime.b((gs)null);
+            if(((AtomicLong)field(Random.class,"seed").get(random)).get()!=before)
+                throw new AssertionError("harmless Slime contact consumed Random");
+            System.out.printf("SLIME_CONTACT %d %d 1%n",i,slime.v());
+        }
+        reset();slime.aI=world;slime.e(1);slime.e(9.1,8,8.5);
+        if(!world.b(slime))throw new AssertionError("actual Slime publication failed");
+        action.invoke(p);
+        System.out.printf("SLIME_ACTION %016x %016x %016x %016x %016x %016x %016x %016x %016x %d%n",
+            Double.doubleToRawLongBits(p.aM),Double.doubleToRawLongBits(p.aN),Double.doubleToRawLongBits(p.aO),
+            Double.doubleToRawLongBits(p.aP),Double.doubleToRawLongBits(p.aQ),Double.doubleToRawLongBits(p.aR),
+            Double.doubleToRawLongBits(slime.aP),Double.doubleToRawLongBits(slime.aQ),Double.doubleToRawLongBits(slime.aR),p.Y);
+        System.out.println("Original Player action: 45 states");
     }
 }

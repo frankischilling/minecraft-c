@@ -140,9 +140,12 @@ static void source_initialize(mc_client_display *display) {
     s->fog.material_mode = GL_AMBIENT_AND_DIFFUSE;
     const mc_client_modelview identity = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
     s->modelview = identity;
+    s->texture_matrix = identity;
+    s->texture_matrix_dirty = true;
     memcpy(s->projection, identity.column_major, sizeof(s->projection));
     s->matrix_mode = GL_MODELVIEW;
-    s->matrix_changed_since_push[0] = s->matrix_changed_since_push[1] = true;
+    s->matrix_changed_since_push[0] = s->matrix_changed_since_push[1] =
+        s->matrix_changed_since_push[2] = true;
     s->next_list_base = 1;
     source_lighting_initialize(s);
     source_material_initialize(&s->fog);
@@ -183,20 +186,44 @@ static bool source_setting_enter(mc_client_display *display, const char *operati
 static void source_matrix_copy(const mc_client_source_state *state, mc_client_modelview *matrix) {
     if (state->matrix_mode == GL_PROJECTION)
         memcpy(matrix->column_major, state->projection, sizeof(state->projection));
+    else if (state->matrix_mode == GL_TEXTURE)
+        *matrix = state->texture_matrix;
     else
         *matrix = state->modelview;
 }
 
+static size_t source_matrix_index(const mc_client_source_state *state) {
+    return state->matrix_mode == GL_TEXTURE ? 2u : state->matrix_mode == GL_PROJECTION ? 1u : 0u;
+}
+
 static void source_matrix_changed(mc_client_source_state *state) {
-    state->matrix_changed_since_push[state->matrix_mode == GL_PROJECTION ? 1 : 0] = true;
+    state->matrix_changed_since_push[source_matrix_index(state)] = true;
 }
 
 static void source_matrix_store(mc_client_source_state *state, const mc_client_modelview *matrix) {
     source_matrix_changed(state);
     if (state->matrix_mode == GL_PROJECTION)
         memcpy(state->projection, matrix->column_major, sizeof(state->projection));
-    else
+    else if (state->matrix_mode == GL_TEXTURE) {
+        static const mc_client_modelview identity = {
+            {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
+        state->texture_matrix = *matrix;
+        state->texture_matrix_active = memcmp(matrix, &identity, sizeof(identity)) != 0;
+        state->texture_matrix_dirty = true;
+    } else
         state->modelview = *matrix;
+}
+
+static size_t *source_matrix_depth(mc_client_source_state *state) {
+    if (state->matrix_mode == GL_TEXTURE)
+        return &state->texture_depth;
+    return state->matrix_mode == GL_PROJECTION ? &state->projection_depth : &state->depth;
+}
+
+static mc_client_modelview *source_matrix_stack(mc_client_source_state *state) {
+    if (state->matrix_mode == GL_TEXTURE)
+        return state->texture_stack;
+    return state->matrix_mode == GL_PROJECTION ? state->projection_stack : state->stack;
 }
 
 /* Called only after the existing reached FP admission. Copy through the real
@@ -212,27 +239,25 @@ static void source_matrix_translate(mc_client_source_state *state, float x, floa
 /* Immediate execution and list replay share the actual selected matrix and
  * stacks. GL_COMPILE records these operations without reading either stack. */
 static bool source_matrix_push(mc_client_source_state *state, mc_client_display_error *error) {
-    size_t *depth = state->matrix_mode == GL_PROJECTION ? &state->projection_depth : &state->depth;
-    mc_client_modelview *stack =
-        state->matrix_mode == GL_PROJECTION ? state->projection_stack : state->stack;
+    size_t *depth = source_matrix_depth(state);
+    mc_client_modelview *stack = source_matrix_stack(state);
     if (*depth >= SOURCE_MATRIX_DEPTH)
         return fail(error, MC_CLIENT_DISPLAY_UNSUPPORTED_GL, "source matrix push", "stack limit",
                     0);
     source_matrix_copy(state, &stack[(*depth)++]);
-    state->matrix_changed_since_push[state->matrix_mode == GL_PROJECTION ? 1 : 0] = false;
+    state->matrix_changed_since_push[source_matrix_index(state)] = false;
     return true;
 }
 
 static bool source_matrix_pop(mc_client_source_state *state, mc_client_display_error *error) {
-    size_t *depth = state->matrix_mode == GL_PROJECTION ? &state->projection_depth : &state->depth;
-    mc_client_modelview *stack =
-        state->matrix_mode == GL_PROJECTION ? state->projection_stack : state->stack;
+    size_t *depth = source_matrix_depth(state);
+    mc_client_modelview *stack = source_matrix_stack(state);
     if (*depth == 0)
         return fail(error, MC_CLIENT_DISPLAY_UNSUPPORTED_GL, "source matrix pop", "stack underflow",
                     0);
     mc_client_modelview current_matrix;
     source_matrix_copy(state, &current_matrix);
-    if (state->matrix_changed_since_push[state->matrix_mode == GL_PROJECTION ? 1 : 0]) {
+    if (state->matrix_changed_since_push[source_matrix_index(state)]) {
         /* Different numerical bytes prove Mesa's complete GLmatrix differs.
          * Equal elements do not prove equal inverse/type/dirty metadata. The
          * latter boundary is observable only with stored attributes pending. */
@@ -449,6 +474,9 @@ static bool source_gpu_construct(mc_client_display *display, mc_client_display_e
     display->gl.UseProgram(s->program);
     s->projection_uniform = display->gl.GetUniformLocation(s->program, "projection");
     s->modelview_uniform = display->gl.GetUniformLocation(s->program, "modelview");
+    s->texture_matrix_uniform = display->gl.GetUniformLocation(s->program, "textureMatrix");
+    s->texture_matrix_active_uniform =
+        display->gl.GetUniformLocation(s->program, "textureMatrixActive");
     s->textured_uniform = display->gl.GetUniformLocation(s->program, "textured");
     s->clamp_s_uniform = display->gl.GetUniformLocation(s->program, "legacyClampS");
     s->clamp_t_uniform = display->gl.GetUniformLocation(s->program, "legacyClampT");
@@ -464,9 +492,10 @@ static bool source_gpu_construct(mc_client_display *display, mc_client_display_e
     const GLint image = display->gl.GetUniformLocation(s->program, "image");
     if (!gl_check(display, "source GPU uniforms", error))
         return false;
-    if (s->projection_uniform < 0 || s->modelview_uniform < 0 || s->textured_uniform < 0 ||
-        s->alpha_uniform < 0 || s->alpha_reference_uniform < 0 || image < 0 ||
-        s->clamp_s_uniform < 0 || s->clamp_t_uniform < 0)
+    if (s->projection_uniform < 0 || s->modelview_uniform < 0 || s->texture_matrix_uniform < 0 ||
+        s->texture_matrix_active_uniform < 0 || s->textured_uniform < 0 || s->alpha_uniform < 0 ||
+        s->alpha_reference_uniform < 0 || image < 0 || s->clamp_s_uniform < 0 ||
+        s->clamp_t_uniform < 0)
         return fail(error, MC_CLIENT_DISPLAY_GL_ERROR, "source GPU uniforms", "missing uniform", 0);
     if (s->fog_enabled_uniform < 0 || s->fog_mode_uniform < 0 || s->fog_distance_uniform < 0 ||
         s->fog_color_uniform < 0 || s->fog_density_uniform < 0 || s->fog_start_uniform < 0 ||
@@ -520,7 +549,7 @@ static void source_replay_matrix_changed(source_replay_state *replay,
                                          const mc_client_source_state *state) {
     if (state->matrix_mode == GL_PROJECTION)
         replay->projection_uploaded = false;
-    else
+    else if (state->matrix_mode == GL_MODELVIEW)
         replay->modelview_uploaded = false;
 }
 
@@ -698,6 +727,13 @@ static bool source_execute_batch(mc_client_display *display, mc_client_source_dr
         }
     }
     if (ok) {
+        if (s->texture_matrix_dirty || s->native_current_reentered) {
+            display->gl.UniformMatrix4fv(s->texture_matrix_uniform, 1, GL_FALSE,
+                                         s->texture_matrix.column_major);
+            display->gl.Uniform1i(s->texture_matrix_active_uniform,
+                                  s->texture_matrix_active ? 1 : 0);
+            s->texture_matrix_dirty = false;
+        }
         if (replay == NULL || !replay->projection_uploaded)
             display->gl.UniformMatrix4fv(s->projection_uniform, 1, GL_FALSE, s->projection);
         if (replay == NULL || !replay->modelview_uploaded)
@@ -1146,10 +1182,10 @@ bool mc_client_display_source_matrix_mode(mc_client_display *display, int32_t mo
                                           mc_client_display_error *error) {
     if (!source_setting_enter(display, "source glMatrixMode", error))
         return false;
-    if (mode != GL_MODELVIEW && mode != GL_PROJECTION)
+    if (mode != GL_MODELVIEW && mode != GL_PROJECTION && mode != GL_TEXTURE)
         return source_leave(display,
                             fail(error, MC_CLIENT_DISPLAY_UNSUPPORTED_GL, "source glMatrixMode",
-                                 "only actual MODELVIEW/PROJECTION matrices are supported", 0),
+                                 "MODELVIEW, PROJECTION or TEXTURE required", 0),
                             error);
     display->source.matrix_mode = mode;
     return source_leave(display, true, error);

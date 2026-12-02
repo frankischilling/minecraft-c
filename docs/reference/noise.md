@@ -103,15 +103,19 @@ javap -classpath b1.7.3.jar -c -s -p am uf yf qn jd
 javap -classpath b1.7.3_server.jar -c -s -p ab mp pk ka gb
 ```
 
-The live corpus has 783 requests per original side: 80 state, 105 scalar-3D,
-168 scalar-octave, 61 additive grids and 369 octave grids. It compares 140218
-returned double bit patterns, 399872 permutation entries and 3132 following
+The live corpus has 867 requests per original side, including 80 state, 105 scalar-3D,
+168 scalar-octave, 73 additive grids and 441 octave grids. It compares 158250
+returned double bit patterns, 399872 permutation entries and 3468 following
 Random longs per side, with separate client/C, server/C and client/server results.
 Cases cover seeded construction, shared-generator order, zero layers, both bulk
 paths, in-cell Y reuse, accumulation versus clearing, negative/large coordinates,
-adjacent cell boundaries and caller-buffer suffixes. Fourteen original-only
+adjacent cell boundaries, the 5x17x5 density grid, heights 17 and 18, and caller-buffer
+suffixes. Fourteen original-only
 observations independently supply the public fixed vectors; their constants were
 checked against both originals. No C-derived output is its own expected value.
+
+The [terrain noise measurements](../performance/noise-sampling.md) record the
+bounded Y-axis cache, its public boundary checks and matched generation results.
 
 Enable `MC_ENABLE_NOISE_REFERENCE_TESTS` with both supplied JAR paths and
 `MC_REFERENCE_TESTED_COMMIT`, as described in [testing](../testing.md). The helper

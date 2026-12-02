@@ -1,5 +1,17 @@
 # Build and tests
 
+## Single-player checks and frame timings
+
+Stone Button placement, activation, release and neighbor changes matched
+480 original cases. Three consecutive Windows client runs placed the Button,
+powered redstone dust and reloaded the released circuit.
+[Stone Button checks](../world/buttons.md)
+
+Across four Windows runs per build at Far view distance, median FPS rose
+from 51.45 to 56.89. Three pairs had the same number of ticks in both runs.
+Their median 99th-percentile frame interval rose from 29.20 to 31.73 ms.
+[Full measurements and individual runs](../performance/noise-sampling.md#integrated-client-frames)
+
 ## Player sleep packet checks
 
 Each packet mutation test now decodes a fresh tree from one serialized copy
@@ -12,8 +24,8 @@ job spent 33.28 and 34.24 test-seconds on those cases, respectively.
 ## Chunk lighting query measurements
 
 Two fixed-work Windows comparisons measured 42 samples per build and query.
-Median brightness query time fell by 42–56% and minimum-brightness query time
-fell by 41–43%. Material-query medians rose and several other getters varied
+Median brightness query time fell by 42â€“56% and minimum-brightness query time
+fell by 41â€“43%. Material-query medians rose and several other getters varied
 between runs. All 24 benchmark processes passed their state and ownership checks.
 
 Four of six frame runs lost the fixed camera pose, invalidating the FPS
@@ -187,7 +199,7 @@ returns and 437,184 checks. Each process retains two warmups, 21 measurements
 and 64 separate raw clock pairs; complete observations and checked cleanup pass.
 Independent retained-data replay and source/product guards verify. Eighteen
 affected regressions pass in 26.42 seconds. The eight-Arrow process medians
-range 8.0175–8.2700 ms per eight-call interval. This is a local baseline,
+range 8.0175â€“8.2700 ms per eight-call interval. This is a local baseline,
 without allocator attribution, an optimized comparison or FPS/Linux-workload
 qualification. [Hosted run 42691268404](https://github.com/frankischilling/minecraft-c/actions/runs/42691268404)
 passes Windows 883, GCC 942, Clang 942 and formatting 2316. No tests are

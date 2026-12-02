@@ -5,6 +5,12 @@ Development focuses on the single-player client. Full parity and unrestricted
 playability remain incomplete; multiplayer and the dedicated server follow
 the client work. Account authentication is the only approved gameplay exception.
 
+Stone Buttons power redstone dust from either mouse button and survive a
+save and reload. Charged Creepers draw their scrolling shell. Size-one
+Slimes can touch the Player without interrupting the nearby-Entity loop.
+[Stone Buttons](../world/buttons.md), [charged Creepers](../client/powered-creeper.md)
+and [Slime contact](../entity/player-action.md)
+
 [MobSpawner previews](Spawner-rendering) now draw a cached Pig through the actual
 Chunk, TileEntity and Entity renderer paths. A monitor-2 scene returns sixteen
 World/HUD frames across save/reselection and rebinds the same preview to the new

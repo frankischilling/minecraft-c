@@ -1,5 +1,6 @@
 #include "../arrow/internal.h"
 #include "../minecart/entity_internal.h"
+#include "../movement/effects_internal.h"
 #include "action_internal.h"
 
 bool mc_action_candidate(mc_entity *candidate, mc_entity *player, mc_player_action_error *e,
@@ -200,7 +201,20 @@ bool mc_action_pickup(mc_entity *candidate, mc_entity *player, mc_registry_class
         e->source_class = "uw";
         e->source_method = "b(Lgs;)V";
         e->pickup_bytecode = 1;
-        return mc_action_fail(e, MC_ENTITY_STATE_ERROR, "Slime actual Player contact attack", 1);
+        int8_t size;
+        mc_entity_watcher_byte_error watcher;
+        if (!mc_entity_watcher_byte_read_entered(candidate, 16, &size, &watcher)) {
+            e->entity = (mc_entity_error){
+                .status = watcher.status, .operation = watcher.operation, .bytecode = watcher.pc};
+            return mc_action_fail(e, watcher.status, watcher.operation, 1);
+        }
+        /* Actual UW.v returns the signed Byte16. The <=1 branch returns
+         * before reading the nullable Player, World, Random or FP mode. */
+        if (size <= 1)
+            return true;
+        e->pickup_bytecode = 12;
+        return mc_action_fail(e, MC_ENTITY_STATE_ERROR,
+                              "Slime actual Player contact visibility descendant", 12);
     }
     return mc_action_fail(e, MC_ENTITY_STATE_ERROR, "Nearby pickup unsupported actual descendant",
                           1);

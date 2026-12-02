@@ -52,7 +52,7 @@ named fields in this order:
 | `v`, sneak | 9 | 5 | 42 |
 
 Each comparison reads the current named reference and its current code through
-the existing settings accessors. The settings `w` array is unused, including
+one passive settings accessor. The settings `w` array is unused, including
 when it is NULL or no longer contains those bindings. Aliased bindings retain
 their identity and later raw code assignments are observed.
 
@@ -118,3 +118,34 @@ MSVC and sanitized Clang/GCC; those original runs use JDK17.
 These checks establish this input-owner projection. Platform event routing,
 mouse look/capture, Player construction, Living/Player ticks, movement and
 camera integration remain separate work.
+
+## Key-event dispatch cost
+
+The passive named-binding accessor reads the current reference and code in one
+call. The key-event path previously copied the 240-byte Settings state and the
+KeyBinding text view for each of its six comparisons.
+
+The Windows 10 build 19045 measurement used an Intel Core i9-10900F, MSVC 19.51,
+`/O2 /fp:strict`, and the source at `a0291b2f` as the baseline. Both paths ran in
+one executable with the same constructed Settings and MovementInput. Each
+sample dispatched eight million events over the six default movement codes and
+both signed-int32 extremes. Pressed state changed every eight events. Pair
+order alternated, with one warmup pair followed by eight measured pairs.
+QueryPerformanceCounter measured the complete dispatch loop.
+
+| Pair | Before, ns/event | After, ns/event |
+| --- | ---: | ---: |
+| 1 | 68.091363 | 23.666412 |
+| 2 | 74.402412 | 31.527800 |
+| 3 | 66.932163 | 24.730687 |
+| 4 | 67.099275 | 25.063525 |
+| 5 | 64.416287 | 24.048513 |
+| 6 | 63.686200 | 23.930725 |
+| 7 | 66.017600 | 25.392000 |
+| 8 | 62.995913 | 23.482525 |
+
+The median fell from 66.474882 to 24.389600 ns/event, with every measured pair
+faster. All eighteen samples returned status sum zero and final key mask 63.
+The candidate also passes 1,222 native checks and the exact original comparison
+of 77 scenarios, 857 commands and 8,570 projected fields. This measures keyboard
+event dispatch. Frame time and FPS remain unmeasured for this change.

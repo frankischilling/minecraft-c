@@ -369,17 +369,24 @@ static bool lever_plot_matches(fixture *f, bool placed, int32_t metadata, int32_
     lever_cell(chunk, 3, 65, 2, target);
     lever_cell(chunk, 3, 65, 3, support);
     lever_cell(chunk, 4, 65, 2, dust);
-    return support[0] == 1 && target[0] == (placed ? 69 : 0) && target[1] == metadata &&
+    return support[0] == 1 && target[0] == (placed ? lever->id : 0) && target[1] == metadata &&
            target[2] == 0 && dust[0] == 55 && dust[1] == power;
 }
 
 static int lever_hit(fixture *f, bool placed) {
     mc_entity_hit_result_view hit;
     mc_entity_hit_kind_class_view kinds;
-    CHECK(f->app->y != NULL && mc_entity_hit_result_inspect(f->app->y, &hit) == MC_ENTITY_HIT_OK &&
-          mc_entity_hit_kind_class_inspect(f->app->entities, &kinds) == MC_ENTITY_HIT_OK &&
-          hit.fields.a == kinds.a && hit.fields.b == 3 && hit.fields.c == 65 &&
-          hit.fields.d == (placed ? 2 : 3) && hit.fields.e == 2);
+    if (f->app->y == NULL || mc_entity_hit_result_inspect(f->app->y, &hit) != MC_ENTITY_HIT_OK ||
+        mc_entity_hit_kind_class_inspect(f->app->entities, &kinds) != MC_ENTITY_HIT_OK ||
+        hit.fields.a != kinds.a || hit.fields.b != 3 || hit.fields.c != 65 ||
+        hit.fields.d != (placed ? 2 : 3) || hit.fields.e != 2) {
+        mc_entity_snapshot pose;
+        if (mc_entity_get_snapshot(f->app->h, &pose) == MC_ENTITY_OK)
+            fprintf(stderr, "Wall circuit pick failed at %.4f %.4f %.4f yaw %.4f pitch %.4f\n",
+                    pose.base.x, pose.base.y, pose.base.z, (double)pose.base.yaw,
+                    (double)pose.base.aT);
+        return 1;
+    }
     const mc_client_world_frame_state *draw = f->state.world_frame;
     CHECK(draw != NULL && draw->returned && draw->picking_source_returned &&
           draw->picking_block_published && draw->picking_result_identity == (uintptr_t)f->app->y &&
@@ -389,8 +396,9 @@ static int lever_hit(fixture *f, bool placed) {
     CHECK(selection->outline_returned && selection->outline_block && selection->shape_returned &&
           selection->selected_returned && selection->expanded_returned &&
           selection->shifted_returned && selection->alpha_restored &&
-          selection->block_id == (placed ? 69 : 1) && selection->x == 3 && selection->y == 65 &&
-          selection->z == (placed ? 2 : 3) && selection->vertices == 18 && selection->draws == 3);
+          selection->block_id == (placed ? lever->id : 1) && selection->x == 3 &&
+          selection->y == 65 && selection->z == (placed ? 2 : 3) && selection->vertices == 18 &&
+          selection->draws == 3);
     return 0;
 }
 
@@ -587,22 +595,22 @@ static int lever_tap(fixture *f, const char *action, bool left, bool placement,
             if (placement) {
                 CHECK(state->item_returned && state->placement_admitted && state->setter_returned &&
                       state->placed && state->sound_returned && state->count_stored &&
-                      state->statistic_returned && state->block_id == 69 && state->metadata == 0 &&
-                      state->count_before == 2 && state->count_after == 1 && state->x == 3 &&
-                      state->y == 65 && state->z == 2 && state->face == 2);
+                      state->statistic_returned && state->block_id == lever->id &&
+                      state->metadata == 0 && state->count_before == 2 && state->count_after == 1 &&
+                      state->x == 3 && state->y == 65 && state->z == 2 && state->face == 2);
             } else {
                 CHECK(state->activation_entered && state->activation_returned && state->activated &&
                       !state->item_entered && !state->item_returned && !state->placement_admitted &&
                       !state->placed && !state->count_stored && !state->statistic_returned &&
-                      state->clicked_id == 69 && state->clicked_x == 3 && state->clicked_y == 65 &&
-                      state->clicked_z == 2);
+                      state->clicked_id == lever->id && state->clicked_x == 3 &&
+                      state->clicked_y == 65 && state->clicked_z == 2);
             }
             direct_suffix = true;
         }
         if (input != NULL && input->mining_starts != 0 && left) {
             const mc_singleplayer_mining_state *state = &input->mining_state;
             CHECK(input->returned && !input->failed && input->mining_call == NULL &&
-                  state->returned && state->initial_hook_returned && state->block_id == 69 &&
+                  state->returned && state->initial_hook_returned && state->block_id == lever->id &&
                   state->action == MC_SINGLEPLAYER_MINING_START && !state->removal_returned &&
                   !state->progress_stored && state->x == 3 && state->y == 65 && state->z == 2);
             direct_suffix = true;
@@ -664,13 +672,47 @@ static int lever_stage(fixture *f, const char *phase, mc_client_source_dk *secti
     return 0;
 }
 
-static int lever_run(fixture *f) {
+static int load_switch_plot(fixture *f) {
     lever->phase = "loading";
     CHECK(repeat_statistics_controls(f, true) == 0 &&
           mc_client_menu_loop_create(f->bootstrap, &f->loop) &&
           mc_client_menu_loop_inspect(f->loop, &f->state) && ticks(f, 2) == 0 &&
           lever_choose_first(f) == 0 && lever_inventory(f, 2, NULL) == 0 &&
           lever_statistic(f, 0) == 0 && lever_plot_matches(f, false, 0, 0));
+    return 0;
+}
+
+static int button_run(fixture *f) {
+    CHECK(load_switch_plot(f) == 0);
+    mc_client_source_dk *section = lever_section(f);
+    CHECK(section != NULL && lever_settle(f, section) == 0 &&
+          lever_tap(f, "place", false, true, 0, 0, 4, 0) == 0 && lever_inventory(f, 1, NULL) == 0 &&
+          lever_statistic(f, 1) == 0);
+    for (int press = 0; press < 2; ++press) {
+        CHECK(lever_tap(f, press == 0 ? "use" : "hit", press != 0, false, 4, 0, 12, 15) == 0);
+        lever->phase = "button-release";
+        const uint64_t deadline = SDL_GetTicks() + 10000;
+        while (!lever_plot_matches(f, true, 4, 0) && SDL_GetTicks() < deadline)
+            CHECK(lever_frame(f) == 0);
+        CHECK(lever_plot_matches(f, true, 4, 0) && lever_hit(f, true) == 0);
+    }
+    char path[8192];
+    CHECK(lever_path("button-save-title.png", path) == 0);
+    lever->saving = true;
+    const int saved = save_title_run(f, NULL, path, false, 1, 0);
+    lever->saving = false;
+    CHECK(saved == 0 && lever->selected && lever->entry_health == 5 && lever->entry_above == 77 &&
+          lever->entry_stage == 4 && lever->entry_dust == 0);
+    CHECK(reload_choose(f, f->app->r, "alpha", &lever->first, &lever->reloaded, 2) == 0 &&
+          lever_ready(f) == 0 && lever_plot_matches(f, true, 4, 0) &&
+          lever_inventory(f, 1, NULL) == 0 && lever_statistic(f, 1) == 0 &&
+          lever_hit(f, true) == 0);
+    puts("BUTTON_GUI_RETURN placement=1 right-pulse=1 left-pulse=1 reloaded=1");
+    return 0;
+}
+
+static int lever_run(fixture *f) {
+    CHECK(load_switch_plot(f) == 0);
     const mc_block *block = NULL;
     mc_block_render_description description;
     mc_entity_snapshot pose;
@@ -739,7 +781,8 @@ static int lever_run(fixture *f) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 4 || strcmp(argv[2], "wall-circuit") != 0)
+    if (argc != 4 ||
+        (strcmp(argv[2], "wall-circuit") != 0 && strcmp(argv[2], "button-circuit") != 0))
         return 2;
     fixture *f = calloc(1, sizeof(*f));
     lever_work *work = calloc(1, sizeof(*work));
@@ -751,9 +794,10 @@ int main(int argc, char **argv) {
     lever = work;
     work->fixture = f;
     work->directory = argv[3];
-    work->kind = "lever";
+    const bool button = strcmp(argv[2], "button-circuit") == 0;
+    work->kind = button ? "button" : "lever";
     work->phase = "bootstrap";
-    work->id = 69;
+    work->id = button ? 77 : 69;
     const mc_client_application_options options = {.assets = argv[1],
                                                    .username = "Selection control",
                                                    .width = 854,
@@ -769,7 +813,7 @@ int main(int argc, char **argv) {
             host.frame_window != NULL && host.canvas_window != NULL) {
             frame_id = SDL_GetWindowID(host.frame_window);
             canvas_id = SDL_GetWindowID(host.canvas_window);
-            result = lever_run(f);
+            result = button ? button_run(f) : lever_run(f);
         }
     }
     work->saving = false;

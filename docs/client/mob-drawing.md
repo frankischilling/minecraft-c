@@ -525,8 +525,9 @@ Creeper overlay predicate. See [the overlay guide](living-overlays.md) for
 source order, model/GL comparisons, native failure prefixes and the remaining
 one-pixel Spider image differences. The registered loaded-Zombie profile has a
 new successful run; the earlier focus and overlay failures remain retained.
-Powered Creeper texture rendering and complete Player/gameplay rendering
-retain their separate unfinished work.
+The [charged Creeper path](powered-creeper.md) now has its own native draw and
+direct original predicate controls. Complete Player/gameplay rendering retains
+its separate unfinished work.
 
 ## Burning billboards
 

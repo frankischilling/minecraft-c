@@ -7,6 +7,27 @@ the [inventory](inventory.md) and [roadmap](roadmap.md) preserve the remaining w
 
 ## Current client work
 
+Stone Buttons now power adjacent redstone dust from either mouse button,
+release through World ticking and survive save/reselection. The component
+comparison covers 480 cases. Three consecutive Windows runs exercised the
+graphical circuit. [Stone Button evidence](world/buttons.md)
+
+Charged Creepers now draw their scrolling shell. Size-one Slimes can touch
+the Player without stopping the nearby-Entity loop. Harmful Slime contact
+still stops at the visibility check. [Charged Creeper rendering](client/powered-creeper.md)
+and [Player contact](entity/player-action.md)
+
+Reusing Y coordinates during terrain generation reduced median generation
+time from 2.898 to 2.790 ms per Chunk in eight paired Windows runs. Reading
+the six current movement key codes directly reduced median dispatch time
+from 66.47 to 24.39 ns per event. [Terrain measurements](performance/noise-sampling.md)
+and [keyboard measurements](client/movement-input.md)
+
+Across four matched Windows client runs per build, median FPS rose from
+51.45 to 56.89. In the three pairs with equal tick counts, median FPS rose
+from 53.18 to 54.88 and the 99th-percentile frame interval increased from
+29.20 to 31.73 ms. [Frame timings and individual runs](performance/noise-sampling.md#integrated-client-frames)
+
 ### Dispenser placement, storage and screens
 
 [Dispenser gameplay](client/dispensers.md) now includes client placement and

@@ -150,7 +150,6 @@ static bool initial_hook(mc_singleplayer_mining_call *call, const mc_block *bloc
                 continue;
             case MC_BLOCK_TNT:
             case MC_BLOCK_DOOR:
-            case MC_BLOCK_BUTTON:
             case MC_BLOCK_TRAPDOOR:
             case MC_BLOCK_NOTE_BLOCK:
             case MC_BLOCK_CAKE:
@@ -165,9 +164,11 @@ static bool initial_hook(mc_singleplayer_mining_call *call, const mc_block *bloc
                     return failed(call, MC_SINGLEPLAYER_MINING_WORLD, call->activation.operation,
                                   "os", "a", 74, call->activation.native_policy);
                 return true;
+            case MC_BLOCK_BUTTON:
             case MC_BLOCK_LEVER: {
                 call->error.activation = &call->activation;
-                call->error.initial_hook = (mc_player_site){"xr", "b", "(Lfd;IIILgs;)V", 8};
+                call->error.initial_hook = (mc_player_site){
+                    block->kind == MC_BLOCK_BUTTON ? "oi" : "xr", "b", "(Lfd;IIILgs;)V", 8};
                 bool ignored;
                 /* Native defining-code dependency only. Do not infer it from
                  * the freshly evaluated World argument or a global binding. */
@@ -179,7 +180,8 @@ static bool initial_hook(mc_singleplayer_mining_call *call, const mc_block *bloc
                         player, &context, &ignored, &call->activation) != MC_WORLD_STORAGE_OK)
                     return failed(call, MC_SINGLEPLAYER_MINING_WORLD, call->activation.operation,
                                   "os", "a", 74, call->activation.native_policy);
-                return true; /* XR.b discards the activation result, then returns12. */
+                return true; /* Both clicked methods discard the activation result and return at 12.
+                              */
             }
             default:
                 return true; /* Actual inherited UU.b(World,III,Player): return0. */
