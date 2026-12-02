@@ -273,8 +273,9 @@ static bool retire_children(mc_render_global_access *access, access_call *call,
     return true;
 }
 
-static access_call *call_begin(mc_render_global_access *access, const char *descriptor,
-                               mc_world_storage_error *error, mc_world_access_failure *failure) {
+static access_call *call_begin_kind(mc_render_global_access *access, const char *descriptor,
+                                    mc_world_storage_error *error, mc_world_access_failure *failure,
+                                    bool mark_frame) {
     *failure = (mc_world_access_failure){0};
     if (access->active_callbacks == SIZE_MAX ||
         !budget(access, sizeof(access_call) + sizeof(mc_world_access_receipt))) {
@@ -282,11 +283,21 @@ static access_call *call_begin(mc_render_global_access *access, const char *desc
                                           "RenderGlobal callback native frame limit", 0};
         return NULL;
     }
-    access_call *call = calloc(1, sizeof(*call));
+    access_call *call = mark_frame ? malloc(sizeof(*call)) : calloc(1, sizeof(*call));
     if (call == NULL) {
         *error = (mc_world_storage_error){MC_WORLD_STORAGE_ALLOCATION_FAILED,
                                           "RenderGlobal callback native frame allocation", 0};
         return NULL;
+    }
+    /* Cell/range mark entry initializes the full error before inspection.
+     * Receipt creation only stores its address and invokes no callback. */
+    if (mark_frame) {
+        memset(call, 0, offsetof(access_call, error));
+
+        enum { after_error = offsetof(access_call, error) + sizeof(call->error) };
+
+        memset((unsigned char *)call + after_error, 0, sizeof(*call) - after_error);
+        call->error.status = MC_CLIENT_RENDER_GLOBAL_OK;
     }
     mc_world_access_failure unpublished = {0};
     if (mc_world_access_receipt_create(access->identity, &call->error, &call->receipt, &unpublished,
@@ -296,10 +307,18 @@ static access_call *call_begin(mc_render_global_access *access, const char *desc
     }
     access->bytes += sizeof(*call) + sizeof(*call->receipt);
     ++access->active_callbacks;
-    if (access->retiring || access->owner->world_retiring)
+    if (access->retiring || access->owner->world_retiring) {
+        if (mark_frame)
+            memset(&call->error, 0, sizeof(call->error));
         fail(&call->error, MC_CLIENT_RENDER_GLOBAL_BUSY, "RenderGlobal native retirement has begun",
              "a", descriptor, 0, true);
+    }
     return call;
+}
+
+static access_call *call_begin(mc_render_global_access *access, const char *descriptor,
+                               mc_world_storage_error *error, mc_world_access_failure *failure) {
+    return call_begin_kind(access, descriptor, error, failure, false);
 }
 
 static mc_world_storage_status call_end(mc_render_global_access *access, access_call *call,
@@ -358,7 +377,7 @@ static mc_world_storage_status cell(void *context, mc_world_runtime *world, int3
                                     mc_world_access_failure *failure) {
     (void)world;
     mc_render_global_access *access = context;
-    access_call *call = call_begin(access, "(III)V", error, failure);
+    access_call *call = call_begin_kind(access, "(III)V", error, failure, true);
     if (call == NULL)
         return error->status;
     if (call->error.status == MC_CLIENT_RENDER_GLOBAL_OK)
@@ -372,7 +391,7 @@ static mc_world_storage_status range(void *context, mc_world_runtime *world, int
                                      mc_world_access_failure *failure) {
     (void)world;
     mc_render_global_access *access = context;
-    access_call *call = call_begin(access, "(IIIIII)V", error, failure);
+    access_call *call = call_begin_kind(access, "(IIIIII)V", error, failure, true);
     if (call == NULL)
         return error->status;
     if (call->error.status == MC_CLIENT_RENDER_GLOBAL_OK)

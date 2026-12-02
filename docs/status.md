@@ -25,6 +25,11 @@ Health stayed at 20 with a nearby size-one Slime and a more distant size-two
 Slime. The HUD and saved Player data agreed in each scene.
 [Player contact](entity/player-action.md#slime-contact)
 
+Lighting callbacks now clear one 15 KB diagnostic per change. Across two sets
+of eight Windows pairs, a full changed-light drain used 8–11% fewer median
+thread cycles. Two Far-view gameplay pairs gave mixed results for frame p99.
+[Lighting measurements](performance/light-callbacks.md)
+
 Charged Creepers draw their scrolling shell.
 [Charged Creeper rendering](client/powered-creeper.md)
 

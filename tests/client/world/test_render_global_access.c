@@ -12,6 +12,7 @@
 #include "mc/world/runtime/presentation.h"
 #include "world/runtime/world_access_internal.h"
 
+#include "test_mark_callbacks.h"
 #include "test_particle_distance.h"
 #include "test_sky_changed.h"
 
@@ -76,6 +77,7 @@ int main(int argc, char **argv) {
     CHECK(mc_render_global_access_create(owner, &owner->access, &error) ==
           MC_CLIENT_RENDER_GLOBAL_OK);
     mc_world_runtime *world = f->worlds[0];
+    CHECK(mark_callback_controls(render_classes, world));
     /* The completed GAME constructor already bound dimension.a to this exact
      * World. Its independent persistent occurrence survives bridge detach. */
     const size_t baseline_bindings = world->persistent_bindings;

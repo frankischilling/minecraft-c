@@ -2,6 +2,11 @@
 
 ## Single-player checks and frame timings
 
+A changed-light update across two Chunks uses 8–11% fewer median CPU cycles
+in paired Windows measurements. Average FPS rose slightly in two Far-view
+pairs. Frame p99 fell in one pair and rose in the other.
+[Lighting callbacks and real client frames](../performance/light-callbacks.md)
+
 Four original runs covered the Bow’s 28 prepared calls. The native
 comparison matched 23 returns and five exception prefixes. The Windows
 Slime contact scenes separately checked HUD and saved health at 20, 18

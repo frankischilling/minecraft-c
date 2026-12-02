@@ -1,4 +1,14 @@
 if(BUILD_TESTING AND TARGET mc_client_render_global)
+    if(MC_BUILD_BENCHMARKS)
+        add_executable(mc_benchmark_light_callbacks EXCLUDE_FROM_ALL tests/benchmarks/light_callbacks.c)
+        target_include_directories(mc_benchmark_light_callbacks PRIVATE src src/platform/time)
+        target_link_libraries(mc_benchmark_light_callbacks PRIVATE
+            mc_client_render_global mc_simulation mc_c_atomics mc_build_options)
+        if(CMAKE_CXX_COMPILER_LOADED)
+            set_property(TARGET mc_benchmark_light_callbacks PROPERTY LINKER_LANGUAGE CXX)
+        endif()
+    endif()
+
     add_executable(mc_test_render_global_access tests/client/world/test_render_global_access.c)
     target_include_directories(mc_test_render_global_access PRIVATE src src/platform/time)
     target_link_libraries(mc_test_render_global_access PRIVATE
