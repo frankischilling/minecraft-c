@@ -2486,8 +2486,8 @@
       "sha256": "ea581749e0c3963b68166362d6da3593f7dde6de3524745a2750578c4278db64"
     },
     "tests/client/startup/test_world_selection_loop.c": {
-      "bytes": 404722,
-      "sha256": "8f6779d18f47e33079f34afebe7308a11297ca365a275d2cf681886c3391b4c9"
+      "bytes": 411935,
+      "sha256": "e6e77a2609e4283cf7a4ca7b4c7a3e4cd597c04f216f5b336d30c638142985c8"
     },
     "tests/platform/time/test_date_format.c": {
       "bytes": 9460,
@@ -2502,8 +2502,8 @@
       "sha256": "5337d15e53e776798d0a4f394e74432da7a578951b72f5c761439accb811786b"
     },
     "tests/tools/client/test_world_selection_loop.py": {
-      "bytes": 103840,
-      "sha256": "384c96feff7965c68a4a08fee5a862d26e5cb0be2c688c79b1a665b3547f4679"
+      "bytes": 106747,
+      "sha256": "4376cdd96511bc64092ba103b7504fb24667cc1486406552569c8ae76c811269"
     },
     "tests/tools/platform/test_date_format_reference.py": {
       "bytes": 4341,
@@ -8291,7 +8291,7 @@
     },
     "tests/tools/client/scene_inputs.py": {
       "bytes": 3861,
-      "sha256": "77f618ed8d10bfe987ed65071a598f3ead8b2b53ad2b4fa8eecd4063c08beaee"
+      "sha256": "15bec8a534d6b96d6513dcbf206fb10b22fa85cdc9bd75dfd71f8718c37c8d31"
     },
     "tests/tools/client/test_death_respawn.py": {
       "bytes": 4935,

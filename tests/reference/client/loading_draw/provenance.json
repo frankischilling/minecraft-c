@@ -58,8 +58,8 @@
       "sha256": "c60bee682f1042925a6ad5528329294b309b6947737ee39b282f7c7962cdbaea"
     },
     "cmake/font_dependencies.cmake": {
-      "bytes": 1515,
-      "sha256": "6caf52a90e797a328bcd568d61479a841a3c336c42cc39bd43524e4a603249c0"
+      "bytes": 1724,
+      "sha256": "ed31ec030c03db0ebd9f62a77f13a2ebb56c91b54dcab8b9f15ccae75ec4dfe2"
     },
     "cmake/java_file_writer.cmake": {
       "bytes": 410,
@@ -5802,8 +5802,8 @@
       "sha256": "ea581749e0c3963b68166362d6da3593f7dde6de3524745a2750578c4278db64"
     },
     "tests/client/startup/test_world_selection_loop.c": {
-      "bytes": 404722,
-      "sha256": "8f6779d18f47e33079f34afebe7308a11297ca365a275d2cf681886c3391b4c9"
+      "bytes": 411935,
+      "sha256": "e6e77a2609e4283cf7a4ca7b4c7a3e4cd597c04f216f5b336d30c638142985c8"
     },
     "tests/platform/time/test_date_format.c": {
       "bytes": 9460,
@@ -10491,7 +10491,7 @@
     },
     "tests/tools/client/scene_inputs.py": {
       "bytes": 3861,
-      "sha256": "77f618ed8d10bfe987ed65071a598f3ead8b2b53ad2b4fa8eecd4063c08beaee"
+      "sha256": "15bec8a534d6b96d6513dcbf206fb10b22fa85cdc9bd75dfd71f8718c37c8d31"
     },
     "tests/tools/client/test_death_respawn.py": {
       "bytes": 4935,

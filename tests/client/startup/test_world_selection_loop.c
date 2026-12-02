@@ -40,6 +40,7 @@
 #include "client/world/render_global_internal.h"
 #include "client/world/source_chunk_compile_internal.h"
 #include "entity/entity_internal.h"
+#include "entity/player/tick_math_internal.h"
 #include "mc/block/registry/rendering.h"
 #include "mc/client/controller/singleplayer.h"
 #include "mc/client/gui/gui_ingame_draw.h"
@@ -2805,7 +2806,7 @@ typedef struct creature_render_control {
     const mc_client_model_part *displaced;
     mc_client_model_part displaced_before;
     size_t frames, entity_frames, delayed_frames, undrawn_frames;
-    size_t compile_parts, compile_faces, compile_vertices, shadow_quads;
+    size_t compile_parts, compile_faces, compile_vertices, shadow_quads, airborne_shadow_frames;
     bool compiled, reused;
 } creature_render_control;
 
@@ -2979,6 +2980,117 @@ static int creature_model_graph(fixture *f, const creature_profile *profile,
     return 0;
 }
 
+/* BW.c56..175 uses binary64 interpolation, then the binary32 SN.x_ half-height
+ * and actual renderer radius. Independently read every searched support cell:
+ * a zero counter or current onGround alone cannot prove interpolated air. */
+static int creature_shadow_frame(fixture *f, const creature_profile *profile, mc_entity *actor,
+                                 const mc_client_render_global_draw_receipt *draw,
+                                 creature_render_control *control) {
+    const mc_client_render_global_entities_state *entities = f->state.world_frame->entities;
+    const float partial = entities->partial;
+    const mc_client_managed_renderer *renderer = (const void *)control->renderer;
+    const mc_client_render_manager *manager = renderer->parent;
+    const float radius = renderer->shadow_size;
+    double center[3] = {0}, distance = 0;
+    float alpha = 0;
+    int32_t lo[3] = {0}, hi[3] = {0}, last_block = -1, last_height = -1;
+    size_t flat_ground = 0, air = 0, cells = 0;
+    mc_world_storage_status query_status = MC_WORLD_STORAGE_OK;
+    mc_game_settings_state settings = {0};
+    const bool settings_read = mc_game_settings_read_state(f->app->settings, &settings);
+    bool valid = draw->shadow_quads > 0 && draw->shadow_vertices == draw->shadow_quads * 4;
+    if (draw->shadow_quads == 0 && profile->actor.kind == MC_ENTITY_CLASS_KIND_SLIME) {
+        const double old[] = {actor->base.bl, actor->base.bm, actor->base.bn};
+        const double now[] = {actor->base.x, actor->base.y, actor->base.z};
+        for (size_t axis = 0; axis < 3; ++axis)
+            center[axis] =
+                at_add(old[axis], at_mul(at_sub(now[axis], old[axis]), at_widen(partial)));
+        center[1] = at_add(center[1], at_widen(at_fdiv(actor->base.height, 2.0f)));
+        const double dx = at_sub(actor->base.x, manager->fields.l);
+        const double dy = at_sub(actor->base.y, manager->fields.m);
+        const double dz = at_sub(actor->base.z, manager->fields.n);
+        distance = at_add(at_add(at_mul(dx, dx), at_mul(dy, dy)), at_mul(dz, dz));
+        alpha = at_narrow(
+            at_mul(at_sub(1.0, at_div(distance, 256.0)), at_widen(renderer->shadow_opacity)));
+        valid = partial >= 0 && partial <= 1 && partial == f->state.world_frame->partial &&
+                actor->base.height == 0.6f && radius == 0.25f && renderer->bb == NULL &&
+                renderer->shadow_opacity == 1.0f && manager->fields.g == f->app->active_world &&
+                manager->fields.k == f->app->settings && manager->living_occurrence == f->app->i &&
+                settings_read && settings.values.fancy_graphics && alpha > 0 && center[0] > -128 &&
+                center[0] < 128 && center[2] > -128 && center[2] < 128 && center[1] > 64 &&
+                center[1] < 128 && draw->shadow_vertices == 0 && entities->draws_attempted == 1 &&
+                entities->entity_draws_returned == 1 && entities->shadow_quads == 0 &&
+                draw->shadow_light_queries == 0 && draw->shadow_normal_queries == 0 &&
+                draw->shadow_brightness_queries == 0;
+        if (valid) {
+            for (size_t axis = 0; axis < 3; ++axis) {
+                lo[axis] = mc_math_floor_double(at_sub(center[axis], at_widen(radius)));
+                hi[axis] = mc_math_floor_double(axis == 1 ? center[axis]
+                                                          : at_add(center[axis], at_widen(radius)));
+            }
+            valid = lo[1] > 64;
+        }
+        for (int32_t x = lo[0]; valid && x <= hi[0]; ++x)
+            for (int32_t z = lo[2]; valid && z <= hi[2]; ++z) {
+                mc_world_light_error height_error;
+                mc_world_storage_error block_error;
+                query_status = mc_world_runtime_height(f->app->active_world, x, z, &last_height,
+                                                       &height_error);
+                valid = query_status == MC_WORLD_STORAGE_OK && last_height == 64;
+                if (!valid)
+                    break;
+                query_status = mc_world_runtime_block_get(f->app->active_world, x, 63, z,
+                                                          &last_block, &block_error);
+                valid = query_status == MC_WORLD_STORAGE_OK && last_block == 2;
+                if (!valid)
+                    break;
+                ++flat_ground;
+                for (int32_t y = lo[1]; valid && y <= hi[1]; ++y) {
+                    ++cells;
+                    query_status = mc_world_runtime_block_get(f->app->active_world, x, y - 1, z,
+                                                              &last_block, &block_error);
+                    valid = query_status == MC_WORLD_STORAGE_OK && last_block == 0;
+                    if (valid)
+                        ++air;
+                }
+            }
+        valid = valid && flat_ground > 0 && air == cells && cells > 0 &&
+                draw->shadow_block_queries == cells;
+        if (valid) {
+            ++control->airborne_shadow_frames;
+            printf("WORLD_CREATURE_AIRBORNE_SHADOW profile=slime frame=%zu source=bw.c:361 "
+                   "partial=%a center=%a,%a,%a radius=%a min=%d,%d,%d max=%d,%d,%d "
+                   "flat-ground=%zu all-air=%zu block-queries=%zu light-queries=0 "
+                   "normal-queries=0 brightness-queries=0 quads=0 vertices=0\n",
+                   control->frames, (double)partial, center[0], center[1], center[2],
+                   (double)radius, lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], flat_ground, air,
+                   draw->shadow_block_queries);
+        }
+    }
+    if (!valid)
+        fprintf(
+            stderr,
+            "[creature-shadow-diagnostic] profile=%s frame=%zu partial=%a "
+            "previous=%a,%a,%a current=%a,%a,%a height=%a radius=%a grounded=%d ticks=%d "
+            "velocity-y=%a timer-ticks=%d timer-partial=%a settings-read=%d fancy=%d opacity=%a "
+            "camera=%a,%a,%a distance=%a alpha=%a center=%a,%a,%a "
+            "min=%d,%d,%d max=%d,%d,%d flat-ground=%zu air=%zu cells=%zu "
+            "query-status=%d last-height=%d last-block=%d "
+            "block/light/normal/brightness=%zu/%zu/%zu/%zu quads=%zu vertices=%zu\n",
+            profile->actor.name, control->frames, (double)partial, actor->base.bl, actor->base.bm,
+            actor->base.bn, actor->base.x, actor->base.y, actor->base.z, (double)actor->base.height,
+            (double)radius, (int)actor->base.aX, actor->base.bt, actor->base.velocity_y,
+            f->app->timer->ticks, (double)f->app->timer->remainder, (int)settings_read,
+            (int)settings.values.fancy_graphics, (double)renderer->shadow_opacity,
+            manager->fields.l, manager->fields.m, manager->fields.n, distance, (double)alpha,
+            center[0], center[1], center[2], lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], flat_ground,
+            air, cells, (int)query_status, last_height, last_block, draw->shadow_block_queries,
+            draw->shadow_light_queries, draw->shadow_normal_queries,
+            draw->shadow_brightness_queries, draw->shadow_quads, draw->shadow_vertices);
+    CHECK(valid);
+    return 0;
+}
+
 static int creature_returned_frame(fixture *f, const creature_profile *profile,
                                    creature_render_control *control) {
     const animal_profile *p = &profile->actor;
@@ -3077,7 +3189,7 @@ static int creature_returned_frame(fixture *f, const creature_profile *profile,
         CHECK(draw->pass_attempted[i] && draw->pass_result[i] == selected &&
               draw->pass_render_returned[i] == selected);
     }
-    CHECK(draw->shadow_quads > 0 && draw->shadow_vertices == draw->shadow_quads * 4);
+    CHECK(creature_shadow_frame(f, profile, actor, draw, control) == 0);
     if (!control->compiled) {
         CHECK(draw->model_parts_compiled == p->rendered_parts &&
               draw->primary_model.compiled_parts == profile->primary_parts &&
@@ -3252,30 +3364,32 @@ static int creature_controls(fixture *f, const creature_profile *profile,
           f->state.world_tick_returns > ticks_before &&
           f->state.world_draws == draws_before + control.frames &&
           repeat_statistics_controls(f, false) == 0);
-    printf("WORLD_CREATURE_FRAME profile=%s frames=%zu entity-frames=%zu delayed-frames=%zu "
-           "undrawn-frames=%zu source=px.a:1013 entities=n.a:569 hud=uq.a:2101 "
-           "mob=%s renderer=%s primary=%s exact-declared-actor=1 "
-           "renderer-map=29 constructor-owners=28 local-player-alias=gs same-world-and-classes=1 "
-           "primary-parts=%zu secondary-parts=%zu compiled-parts=%zu reused-parts=0 "
-           "compiled-faces=%zu compiled-vertices=%zu part-lists=%zu unused-parts=%zu "
-           "displaced-parts=%u constructor-ledger-stable=1 secondary-initial=%s secondary-after=%s "
-           "part-source-vertices=24 part-list-vertices=36 stable-list-ids=1 "
-           "shadow-quads=%zu checked-draw-retirement=1 copied-receipts=1 "
-           "tick-return=1328 scheduler=198 completed-random-calls=%" PRIu64
-           " completed-chunks=%zu completed-samples=%" PRIu64 " display-calls=%" PRIu64
-           " display-samples=%" PRIu64 " display-random=%" PRIu64 "\n",
-           p->name, control.frames, control.entity_frames, control.delayed_frames,
-           control.undrawn_frames, p->source_class, p->renderer_class, p->model_class,
-           profile->primary_parts, profile->secondary_parts, control.compile_parts,
-           control.compile_faces, control.compile_vertices, p->rendered_parts,
-           p->graph_parts - p->rendered_parts, p->kind == MC_ENTITY_CLASS_KIND_SLIME ? 1u : 0u,
-           p->kind == MC_ENTITY_CLASS_KIND_SPIDER ? "constructed" : "null",
-           p->kind == MC_ENTITY_CLASS_KIND_SPIDER  ? "constructed"
-           : p->kind == MC_ENTITY_CLASS_KIND_SLIME ? "own-alias"
-                                                   : "null",
-           control.shadow_quads, f->state.random_chunk_calls, f->state.last_random_chunk_count,
-           f->state.random_chunk_samples, f->state.random_display_calls,
-           f->state.random_display_samples, f->state.random_display_random_calls);
+    printf(
+        "WORLD_CREATURE_FRAME profile=%s frames=%zu entity-frames=%zu delayed-frames=%zu "
+        "undrawn-frames=%zu source=px.a:1013 entities=n.a:569 hud=uq.a:2101 "
+        "mob=%s renderer=%s primary=%s exact-declared-actor=1 "
+        "renderer-map=29 constructor-owners=28 local-player-alias=gs same-world-and-classes=1 "
+        "primary-parts=%zu secondary-parts=%zu compiled-parts=%zu reused-parts=0 "
+        "compiled-faces=%zu compiled-vertices=%zu part-lists=%zu unused-parts=%zu "
+        "displaced-parts=%u constructor-ledger-stable=1 secondary-initial=%s secondary-after=%s "
+        "part-source-vertices=24 part-list-vertices=36 stable-list-ids=1 "
+        "shadow-quads=%zu airborne-shadow-frames=%zu checked-draw-retirement=1 copied-receipts=1 "
+        "tick-return=1328 scheduler=198 completed-random-calls=%" PRIu64
+        " completed-chunks=%zu completed-samples=%" PRIu64 " display-calls=%" PRIu64
+        " display-samples=%" PRIu64 " display-random=%" PRIu64 "\n",
+        p->name, control.frames, control.entity_frames, control.delayed_frames,
+        control.undrawn_frames, p->source_class, p->renderer_class, p->model_class,
+        profile->primary_parts, profile->secondary_parts, control.compile_parts,
+        control.compile_faces, control.compile_vertices, p->rendered_parts,
+        p->graph_parts - p->rendered_parts, p->kind == MC_ENTITY_CLASS_KIND_SLIME ? 1u : 0u,
+        p->kind == MC_ENTITY_CLASS_KIND_SPIDER ? "constructed" : "null",
+        p->kind == MC_ENTITY_CLASS_KIND_SPIDER  ? "constructed"
+        : p->kind == MC_ENTITY_CLASS_KIND_SLIME ? "own-alias"
+                                                : "null",
+        control.shadow_quads, control.airborne_shadow_frames, f->state.random_chunk_calls,
+        f->state.last_random_chunk_count, f->state.random_chunk_samples,
+        f->state.random_display_calls, f->state.random_display_samples,
+        f->state.random_display_random_calls);
     CHECK(capture(f, capture_path) == 0);
     return 0;
 }

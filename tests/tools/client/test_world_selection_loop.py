@@ -62,6 +62,8 @@ parts are checked through live ownership and copied N receipts. Unsupported
 simulation or presentation children remain failures; no source prefix is repaired.
 The creatures-slime and creatures-creeper selectors run their same prepared
 profiles alone.
+Only size-one Slime frames with independently checked all-air shadow search
+bounds may return zero shadows; each such frame emits a separate receipt.
 The optional remaining-mobs mode adds three independent real loaded sessions
 for Wolf, Zombie and Skeleton. Each keeps actual ticks and raw constructor
 entropy; unsupported attack/presentation work remains a retained failure.
@@ -78,6 +80,7 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -1081,7 +1084,8 @@ def creature_receipts(mode, stdout):
         rf"compiled-faces={parts * 6} compiled-vertices={parts * 24} part-lists={parts} unused-parts={unused} "
         rf"displaced-parts={displaced} constructor-ledger-stable=1 secondary-initial={initial} secondary-after={after} "
         r"part-source-vertices=24 part-list-vertices=36 stable-list-ids=1 "
-        r"shadow-quads=(?P<shadows>[0-9]+) checked-draw-retirement=1 copied-receipts=1 "
+        r"shadow-quads=(?P<shadows>[0-9]+) airborne-shadow-frames=(?P<airborne>[0-9]+) "
+        r"checked-draw-retirement=1 copied-receipts=1 "
         r"tick-return=1328 scheduler=198 completed-random-calls=(?P<calls>[0-9]+) "
         r"completed-chunks=361 completed-samples=(?P<samples>[0-9]+) "
         r"display-calls=(?P<displays>[0-9]+) display-samples=(?P<display_samples>[0-9]+) "
@@ -1091,12 +1095,50 @@ def creature_receipts(mode, stdout):
     values = {key: int(value) for key, value in receipt.groupdict().items()}
     if (not 2 <= values["entity_frames"] <= values["frames"] <= 8 or
             values["frames"] != values["entity_frames"] + values["delayed"] + values["undrawn"] or
-            values["shadows"] < values["entity_frames"] or values["calls"] < 1 or
+            not 0 <= values["airborne"] <= values["entity_frames"] or
+            (name != "slime" and values["airborne"] != 0) or
+            values["shadows"] < values["entity_frames"] - values["airborne"] or values["calls"] < 1 or
             values["samples"] != values["calls"] * 28880 or
             values["displays"] != values["calls"] or
             values["display_samples"] != values["displays"] * 1000 or
             values["draws"] != values["displays"] * 6000):
         raise RuntimeError(f"{name} frames lack complete real tick/random/display work")
+    airborne_rows = [row for row in rows if row.startswith("WORLD_CREATURE_AIRBORNE_SHADOW ")]
+    if len(airborne_rows) != values["airborne"]:
+        raise RuntimeError(f"{name} airborne shadow evidence count differs")
+    airborne_frames = set()
+    for row in airborne_rows:
+        evidence = re.fullmatch(
+            r"WORLD_CREATURE_AIRBORNE_SHADOW profile=slime frame=(?P<frame>[0-9]+) "
+            r"source=bw\.c:361 partial=(?P<partial>\S+) "
+            r"center=(?P<x>[^, ]+),(?P<y>[^, ]+),(?P<z>\S+) radius=(?P<radius>\S+) "
+            r"min=(?P<minx>-?[0-9]+),(?P<miny>-?[0-9]+),(?P<minz>-?[0-9]+) "
+            r"max=(?P<maxx>-?[0-9]+),(?P<maxy>-?[0-9]+),(?P<maxz>-?[0-9]+) "
+            r"flat-ground=(?P<ground>[0-9]+) all-air=(?P<air>[0-9]+) "
+            r"block-queries=(?P<blocks>[0-9]+) light-queries=0 normal-queries=0 "
+            r"brightness-queries=0 quads=0 vertices=0", row)
+        if evidence is None or name != "slime":
+            raise RuntimeError(f"{name} invalid all-air shadow evidence")
+        e = evidence.groupdict()
+        try:
+            floating = {key: float.fromhex(e[key]) for key in ("partial", "x", "y", "z", "radius")}
+            bounds = {key: int(e[key]) for key in
+                      ("frame", "minx", "miny", "minz", "maxx", "maxy", "maxz", "ground", "air", "blocks")}
+            expected_min = [math.floor(floating[axis] - floating["radius"]) for axis in "xyz"]
+            expected_max = [math.floor(floating[axis] + (0 if axis == "y" else floating["radius"]))
+                            for axis in "xyz"]
+        except (ValueError, OverflowError) as error:
+            raise RuntimeError(f"{name} nonfinite all-air shadow bounds") from error
+        footprint = (bounds["maxx"] - bounds["minx"] + 1) * (bounds["maxz"] - bounds["minz"] + 1)
+        cells = footprint * (bounds["maxy"] - bounds["miny"] + 1)
+        if (not 1 <= bounds["frame"] <= values["frames"] or bounds["frame"] in airborne_frames or
+                not 0 <= floating["partial"] <= 1 or floating["radius"] != .25 or
+                expected_min != [bounds["min" + axis] for axis in "xyz"] or
+                expected_max != [bounds["max" + axis] for axis in "xyz"] or bounds["miny"] <= 64 or
+                not 1 <= footprint <= 4 or bounds["ground"] != footprint or
+                not 1 <= cells <= 8 or bounds["air"] != cells or bounds["blocks"] != cells):
+            raise RuntimeError(f"{name} all-air bounds or native query evidence differ")
+        airborne_frames.add(bounds["frame"])
     cleanup = [row for row in rows if row.startswith(f"WORLD_SELECTION mode={mode} cleanup=")]
     if len(cleanup) != 1 or re.fullmatch(
             rf"WORLD_SELECTION mode={mode} cleanup=1 checks=[1-9][0-9]*", cleanup[0]) is None:

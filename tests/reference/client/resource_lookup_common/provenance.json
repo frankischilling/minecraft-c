@@ -22,8 +22,8 @@
       "sha256": "c0719ef06076577f5399a709546bfabb17f46f57278fddca0a17b39a4a3da92d"
     },
     ".github/workflows/ci.yml": {
-      "bytes": 20763,
-      "sha256": "fc0e1aebc375c9c8ec9d8c416c185ea060ff1b6f0afa1bf76e1f4d65e0a58038"
+      "bytes": 20837,
+      "sha256": "70461ae78321e03db12512dcd55776f447a4804b75bf5c44638db17890a92ff1"
     },
     ".gitignore": {
       "bytes": 282,
@@ -98,8 +98,8 @@
       "sha256": "c60bee682f1042925a6ad5528329294b309b6947737ee39b282f7c7962cdbaea"
     },
     "cmake/font_dependencies.cmake": {
-      "bytes": 1515,
-      "sha256": "6caf52a90e797a328bcd568d61479a841a3c336c42cc39bd43524e4a603249c0"
+      "bytes": 1724,
+      "sha256": "ed31ec030c03db0ebd9f62a77f13a2ebb56c91b54dcab8b9f15ccae75ec4dfe2"
     },
     "cmake/java_file_writer.cmake": {
       "bytes": 410,
@@ -6447,7 +6447,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938513,
-      "sha256": "0555c23d0374600afce66fa0d27355af615cedc8a64046475eb6659afe5abdf2"
+      "sha256": "6cec7c415b4e7c888956135beac19d03324e78b853171d9d5c68867b336bcdcf"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6511,7 +6511,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1068773,
-      "sha256": "4ee8746b1f48ab1318c67defbc66a51cb2f0672c2101cb775aa24910f42d57be"
+      "sha256": "c6448d466ed6774755c7daa2217031d23df529cea0cf974b9531972fc2ac7c5c"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6643,7 +6643,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935338,
-      "sha256": "417b6e17f559cbc7d0956917937873253225703fc615c0e75208e46e1d5d6ca7"
+      "sha256": "bed123f729d5686435270d25c68187907dfe157043c320f453be8110456265e8"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -9966,8 +9966,8 @@
       "sha256": "ea581749e0c3963b68166362d6da3593f7dde6de3524745a2750578c4278db64"
     },
     "tests/client/startup/test_world_selection_loop.c": {
-      "bytes": 404722,
-      "sha256": "8f6779d18f47e33079f34afebe7308a11297ca365a275d2cf681886c3391b4c9"
+      "bytes": 411935,
+      "sha256": "e6e77a2609e4283cf7a4ca7b4c7a3e4cd597c04f216f5b336d30c638142985c8"
     },
     "tests/platform/time/test_date_format.c": {
       "bytes": 9460,
@@ -9998,8 +9998,8 @@
       "sha256": "5337d15e53e776798d0a4f394e74432da7a578951b72f5c761439accb811786b"
     },
     "tests/tools/client/test_world_selection_loop.py": {
-      "bytes": 103840,
-      "sha256": "384c96feff7965c68a4a08fee5a862d26e5cb0be2c688c79b1a665b3547f4679"
+      "bytes": 106747,
+      "sha256": "4376cdd96511bc64092ba103b7504fb24667cc1486406552569c8ae76c811269"
     },
     "tests/tools/platform/test_date_format_reference.py": {
       "bytes": 4341,
@@ -21351,7 +21351,7 @@
     },
     "tests/client/gameplay/current_scene_inputs.json": {
       "bytes": 3669,
-      "sha256": "0b2f0dfa8b85038059f68ee835ac8233add53613fe2b754daacd8b7d67bffc38"
+      "sha256": "4a463924cc5b73a21dc5e8328dba147d7ecc3f70ffc224874733a5a2b0872205"
     },
     "tests/client/gui/test_death_screen.c": {
       "bytes": 9609,
@@ -21403,7 +21403,7 @@
     },
     "tests/tools/client/scene_inputs.py": {
       "bytes": 3861,
-      "sha256": "77f618ed8d10bfe987ed65071a598f3ead8b2b53ad2b4fa8eecd4063c08beaee"
+      "sha256": "15bec8a534d6b96d6513dcbf206fb10b22fa85cdc9bd75dfd71f8718c37c8d31"
     },
     "tests/tools/client/test_death_respawn.py": {
       "bytes": 4935,

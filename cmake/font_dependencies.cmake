@@ -6,7 +6,10 @@ function(mc_add_font_dependencies)
         message(FATAL_ERROR "FreeType target was defined before its pinned source")
     endif()
     FetchContent_Declare(mc_freetype
-        URL https://download.savannah.gnu.org/releases/freetype/freetype-2.13.2.tar.xz
+        URL
+            https://download-mirror.savannah.gnu.org/releases/freetype/freetype-2.13.2.tar.xz
+            https://downloads.sourceforge.net/project/freetype/freetype2/2.13.2/freetype-2.13.2.tar.xz
+            https://download.savannah.gnu.org/releases/freetype/freetype-2.13.2.tar.xz
         URL_HASH SHA256=12991c4e55c506dd7f9b765933e62fd2be2e06d421505d7950a132e4f1bb484d
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
         SOURCE_SUBDIR __mc_deferred_configuration)

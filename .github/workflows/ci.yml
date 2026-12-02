@@ -410,7 +410,7 @@ jobs:
         run: sccache --show-stats
       - name: Stop compiler cache
         id: stop-compiler-cache
-        if: always() && steps.sccache.outcome == 'success'
+        if: always() && steps.sccache.outcome == 'success' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')
         run: sccache --stop-server
       - name: Save compiler cache
         if: ${{ !cancelled() && matrix.shard == 1 && steps.build.outcome == 'success' && steps.stop-compiler-cache.outcome == 'success' && steps.compiler-cache.outputs.cache-hit != 'true' }}
