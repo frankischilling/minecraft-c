@@ -5,10 +5,7 @@ set(MC_CLIENT_ACTIVE_NOTICE_LINUX_GAME_DIR "" CACHE PATH
 if(BUILD_TESTING AND TARGET mc_client_runtime)
     add_executable(mc_test_active_notice_cpu tests/client/gui/test_active_notice_cpu.c)
     add_executable(mc_test_active_notice tests/client/gui/test_active_notice.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     if(WIN32)
         target_link_libraries(mc_test_active_notice_cpu PRIVATE opengl32)
     else()

@@ -18,10 +18,10 @@
       "source_input_sha256": {
         "tests/client/gameplay/redstone/test_placement.c": "47813c47f9c8ea85484bac84c1ee5857e56b88cc07b665ada7ac3f7e0b214e23",
         "tests/client/gameplay/test_torch_placement.c": "d3a73c0ecf37131ca1171a587570a691425c33388c801790bd5fd8a51c12a12c",
-        "tests/client/startup/test_world_selection_loop.c": "2a22f2a3dcff83a477296181e44729047c404a34f7118079d8e3177e5982f66f",
+        "tests/client/startup/test_world_selection_loop.c": "b2ded82fa8ffd89a1d9b7246d8fece9a4cba8088ee367a8c3b78370b7b8fa37f",
         "tests/tools/client/test_farming_loop.py": "5d97de151dac6e1ce79759d5a6eac552dab37792ba53bb36d2465751185f4b9e",
         "tests/tools/client/test_torch_placement_loop.py": "875b711691f95768053bb12493fcf85c7376e79d78eafc4481a4470b437159ee",
-        "tests/tools/client/test_world_selection_loop.py": "4376cdd96511bc64092ba103b7504fb24667cc1486406552569c8ae76c811269"
+        "tests/tools/client/test_world_selection_loop.py": "213933d45334dcda0e92bb2c5d0a64339bcfb632006097ef1834d84af0694ea5"
       }
     },
     "lever": {
@@ -38,8 +38,8 @@
         }
       },
       "source_input_sha256": {
-        "tests/client/startup/test_world_selection_loop.c": "2a22f2a3dcff83a477296181e44729047c404a34f7118079d8e3177e5982f66f",
-        "tests/tools/client/test_world_selection_loop.py": "4376cdd96511bc64092ba103b7504fb24667cc1486406552569c8ae76c811269",
+        "tests/client/startup/test_world_selection_loop.c": "b2ded82fa8ffd89a1d9b7246d8fece9a4cba8088ee367a8c3b78370b7b8fa37f",
+        "tests/tools/client/test_world_selection_loop.py": "213933d45334dcda0e92bb2c5d0a64339bcfb632006097ef1834d84af0694ea5",
         "tests/tools/client/test_farming_loop.py": "5d97de151dac6e1ce79759d5a6eac552dab37792ba53bb36d2465751185f4b9e",
         "tests/tools/client/test_torch_placement_loop.py": "875b711691f95768053bb12493fcf85c7376e79d78eafc4481a4470b437159ee",
         "tests/tools/client/test_mining_loop.py": "96f055d9ff7085b136c61db7864b1ae6a98ce5959e761374f6b7a646a1969916",

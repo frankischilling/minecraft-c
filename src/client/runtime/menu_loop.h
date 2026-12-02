@@ -27,7 +27,8 @@ typedef struct mc_client_menu_loop_state {
     uint64_t gameplay_left_clicks, gameplay_swing_calls, gameplay_click_timer_stores;
     uint64_t gameplay_mining_starts, gameplay_mining_progress_calls, gameplay_mined_blocks;
     uint64_t gameplay_hit_particles_constructed, gameplay_hit_particles_appended;
-    uint64_t gameplay_right_clicks, gameplay_block_uses, gameplay_air_uses;
+    uint64_t gameplay_right_clicks, gameplay_block_uses, gameplay_block_activations,
+        gameplay_air_uses;
     uint64_t gameplay_placements_admitted, gameplay_placed_blocks, gameplay_placement_sounds;
     uint64_t gameplay_used_statistics, gameplay_stack_count_stores;
     uint64_t gameplay_selected_slot_clears, gameplay_equip_resets;

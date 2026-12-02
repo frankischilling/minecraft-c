@@ -22,10 +22,7 @@ endif()
 if(BUILD_TESTING AND TARGET mc_test_world_selection_loop)
     add_executable(mc_test_client_door_placement
         tests/client/gameplay/door_placement.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_client_door_placement PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}" src src/platform/time)
     target_link_libraries(mc_test_client_door_placement PRIVATE
@@ -36,9 +33,10 @@ if(BUILD_TESTING AND TARGET mc_test_world_selection_loop)
 endif()
 
 if(MC_ENABLE_CLIENT_DOOR_PLACEMENT_TESTS)
-    if(NOT WIN32 OR NOT BUILD_TESTING OR NOT TARGET mc_test_client_door_placement OR
+    if((NOT WIN32 AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux") OR
+       NOT BUILD_TESTING OR NOT TARGET mc_test_client_door_placement OR
        NOT MC_ENABLE_CLIENT_DISPLAY_TESTS OR NOT MC_APPLICATION_STARTUP_IMPORTED_RESOURCES)
-        message(FATAL_ERROR "Door placement scenes require native Windows client/display tests and imported resources")
+        message(FATAL_ERROR "Door placement scenes require Windows or Linux client/display tests and imported resources")
     endif()
     add_test(NAME client.door_placement COMMAND Python3::Interpreter -B
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/tools/client/test_door_placement.py"
@@ -47,7 +45,10 @@ if(MC_ENABLE_CLIENT_DOOR_PLACEMENT_TESTS)
         --work-dir "${CMAKE_CURRENT_BINARY_DIR}/door-placement-scenes")
     set_tests_properties(client.door_placement PROPERTIES
         LABELS "local;integration;client;input;graphics;storage"
-        RESOURCE_LOCK mc_desktop_focus TIMEOUT 900)
+        TIMEOUT 900)
+    if(WIN32)
+        set_tests_properties(client.door_placement PROPERTIES RESOURCE_LOCK mc_desktop_focus)
+    endif()
 endif()
 
 if(BUILD_TESTING)

@@ -1,7 +1,8 @@
 # Buttons
 
-The client Button has support, placement, press, scheduled release and removal
-bodies. Its original owner is `oi`, and the canonical block ID is 77. The
+Beta 1.7.3 names the stone button `Button` in its English language file.
+Its block ID is 77 and its original class is `oi`. The client implements wall
+placement, pressing, release and removal. The
 [original collector](../../tests/reference/world/button/README.md) exercises
 unchanged Button and World classes with a genuine World and cached Chunks.
 

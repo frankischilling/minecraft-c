@@ -55,6 +55,21 @@ class NativeRunCaptureTests(unittest.TestCase):
             self.assertEqual((evidence / "stdout.txt").read_bytes(), b"native prefix\n")
             self.assertEqual((evidence / "stderr.txt").read_bytes(), b"native failure\n")
 
+    def test_display_launcher_retains_native_client(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            executable, evidence, saves = self.fixture(Path(temporary))
+            command = ["display-launcher", "--", str(executable)]
+            result = subprocess.CompletedProcess(command, 0, "", "")
+            with patch.object(WORLD.subprocess, "run", return_value=result) as launch, \
+                    patch.object(WORLD, "save_title_files", return_value={}):
+                self.assertIs(WORLD.retained_native_run(
+                    command, {}, evidence, saves, {}, "display-control", 123, 1,
+                    native_executable=executable), result)
+            self.assertEqual(launch.call_args.args[0], command)
+            execution = self.receipt(evidence)
+            self.assertEqual(execution["command"], command)
+            self.assertEqual(Path(execution["native_products"]["command_executable"]), executable)
+
     def test_launch_error_keeps_product_and_original_error(self):
         with tempfile.TemporaryDirectory() as temporary:
             executable, evidence, saves = self.fixture(Path(temporary))

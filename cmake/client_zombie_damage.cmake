@@ -5,10 +5,7 @@ option(MC_ENABLE_CLIENT_ZOMBIE_DAMAGE_TESTS
 if(BUILD_TESTING AND TARGET mc_test_world_selection_loop)
     add_executable(mc_test_client_zombie_damage
         tests/client/gameplay/test_zombie_damage.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_client_zombie_damage PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}" src src/platform/time)
     target_link_libraries(mc_test_client_zombie_damage PRIVATE

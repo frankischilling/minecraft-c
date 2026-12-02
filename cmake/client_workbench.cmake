@@ -95,10 +95,7 @@ endif()
 if(BUILD_TESTING AND TARGET mc_test_world_selection_loop)
     add_executable(mc_test_workbench_open_shutdown
         tests/client/gameplay/test_workbench_open_shutdown.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_workbench_open_shutdown PRIVATE src src/platform/time)
     target_link_libraries(mc_test_workbench_open_shutdown PRIVATE
         mc_client_runtime mc_client_saves mc_build_options)
@@ -123,10 +120,7 @@ if(BUILD_TESTING AND TARGET mc_test_world_selection_loop)
     endif()
     add_executable(mc_test_workbench_auto_close_failures
         tests/client/gameplay/test_workbench_auto_close_failures.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_workbench_auto_close_failures PRIVATE src src/platform/time)
     target_link_libraries(mc_test_workbench_auto_close_failures PRIVATE
         mc_client_runtime mc_client_saves mc_build_options)
@@ -146,10 +140,7 @@ if(BUILD_TESTING AND TARGET mc_test_world_selection_loop)
     endif()
     add_executable(mc_test_workbench_auto_close_loop
         tests/client/gameplay/test_workbench_auto_close.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_workbench_auto_close_loop PRIVATE src src/platform/time)
     target_link_libraries(mc_test_workbench_auto_close_loop PRIVATE
         mc_client_runtime mc_client_saves mc_build_options)
@@ -173,10 +164,7 @@ if(BUILD_TESTING AND TARGET mc_test_world_selection_loop)
         unset(_mc_auto_close_mode)
     endif()
     add_executable(mc_test_workbench_loop tests/client/gameplay/test_workbench.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_workbench_loop PRIVATE src src/platform/time)
     target_link_libraries(mc_test_workbench_loop PRIVATE
         mc_client_runtime mc_client_saves mc_build_options)

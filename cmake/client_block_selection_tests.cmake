@@ -2,10 +2,7 @@ include_guard(GLOBAL)
 option(MC_ENABLE_CLIENT_BLOCK_SELECTION_TESTS "Run finite native SDK aiming/selected-block controls" OFF)
 if(BUILD_TESTING AND TARGET mc_client_runtime)
     add_executable(mc_test_block_selection tests/client/gui/test_block_selection.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_block_selection PRIVATE src src/platform/time)
     target_link_libraries(mc_test_block_selection PRIVATE mc_client_runtime mc_client_saves mc_build_options)
     if(CMAKE_CXX_COMPILER_LOADED)

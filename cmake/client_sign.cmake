@@ -56,10 +56,7 @@ endif()
 if(BUILD_TESTING AND TARGET mc_test_world_selection_loop AND TARGET mc_client_tile_renderer_draw)
     option(MC_ENABLE_CLIENT_SIGN_TESTS "Run monitor-2 saved Sign frames and save/reselection" OFF)
     add_executable(mc_test_sign_sdk tests/client/test_sign_sdk.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     add_executable(mc_test_sign_draw_geometry tests/client/render/tile_entity_renderer/test_sign_geometry.c)
     target_include_directories(mc_test_sign_draw_geometry PRIVATE src src/platform/time)
     target_link_libraries(mc_test_sign_draw_geometry PRIVATE mc_client_runtime mc_client_saves mc_build_options)

@@ -399,6 +399,27 @@ controls completed forward movement, pickup and two save and reload cycles.
 The independent ten-epoch world-selection fixture passed save readback and
 terminal ownership checks.
 
+### Falling Sand
+
+A Falling Sand Entity stopped the client during a walk from a new spawn. The
+renderer now binds the terrain texture, reads the block and light values at
+the Entity’s floored position, draws its six faces and restores lighting and
+the model-view matrix. A direct check also follows the ordinary Entity
+renderer through the draw, the post-render step and cleanup.
+
+Four original-client runs covered 24 calls each. Twelve returned a draw.
+Each submitted 36 vertices and 288 words. The native renderer matched all
+3,456 words and the observed state in 23 paired calls. In the remaining
+original call, Java threw when writing past a deliberately short vertex
+array. The native capacity test records its own outcome separately.
+[Original calls and comparison](../../tests/reference/client/falling_block_draw)
+
+The original NVIDIA and Mesa clients both reported the prepared current
+color before and after every call. The native Linux client returned the
+color on 36 of 48 queries. After twelve draws from a color array it reported
+the current color as unspecified. The comparison checks that result and
+retains the cached color separately. [Mesa current-color observations](../../tests/reference/client/falling_block_draw/mesa)
+
 ### Resident Chunk capacity during Far travel
 
 The extended authored floor reproduced the renderer stop at 1,010 timed

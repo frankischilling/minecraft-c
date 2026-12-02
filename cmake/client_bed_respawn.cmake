@@ -36,10 +36,7 @@ if(MC_ENABLE_CLIENT_BED_RESPAWN_TESTS)
         message(FATAL_ERROR "Saved-Bed scenes require native Windows client/display tests and imported resources")
     endif()
     add_executable(mc_test_bed_respawn tests/client/startup/test_world_selection_loop.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_compile_definitions(mc_test_bed_respawn PRIVATE MC_TEST_DEATH_RESPAWN=1 MC_TEST_BED_RESPAWN=1)
     target_include_directories(mc_test_bed_respawn PRIVATE src src/platform/time)
     target_link_libraries(mc_test_bed_respawn PRIVATE mc_client_runtime mc_client_saves mc_build_options)

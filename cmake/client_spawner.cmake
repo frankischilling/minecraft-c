@@ -71,17 +71,11 @@ endif()
 if(BUILD_TESTING AND TARGET mc_test_world_selection_loop)
     option(MC_ENABLE_CLIENT_SPAWNER_TESTS "Run visible monitor-2 saved MobSpawner frames" OFF)
     add_executable(mc_test_spawner_frame tests/client/test_spawner_frame_sdk.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_spawner_frame PRIVATE src src/platform/time)
     target_link_libraries(mc_test_spawner_frame PRIVATE mc_client_runtime mc_client_saves mc_build_options)
     add_executable(mc_test_spawner_tick_frame tests/client/test_spawner_tick_sdk.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_spawner_tick_frame PRIVATE src src/platform/time)
     target_link_libraries(mc_test_spawner_tick_frame PRIVATE mc_client_runtime mc_client_saves mc_build_options)
     if(CMAKE_CXX_COMPILER_LOADED)

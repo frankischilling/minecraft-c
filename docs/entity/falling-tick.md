@@ -68,11 +68,21 @@ have separate controls.
 
 The [Create World scenario](../client/create-world.md) reaches this body in a
 genuinely generated World and completes ordinary save/title/reselection. Its
-mixed Entity sequence also exercises retained diagnostic initialization. These
-native results do not establish executed-original tick/Item-entropy equality,
-Falling Sand renderer pixels, every collision/hook closure or unrestricted play.
+mixed Entity sequence also exercises retained diagnostic initialization.
 
-```text
-cmake --build build --target mc_test_falling_tick
-ctest --test-dir build -R '^entity\.falling_tick$' --output-on-failure
+Four fresh Beta client JVMs ran 30 calls covering 23 profiles. The native
+client matched free fall, removal of the source Sand, landing, drops and the
+order of World changes at five interrupted calls. Both clients published six
+Item entities and made 24 calls to the shared Math random generator. The
+comparison covers positions, motion, bounding boxes, Chunk data, scheduled
+placement and membership in the World’s Entity lists. A new Item seeds its
+own random generator from the clock. Each run records that seed separately.
+[Original calls and native comparison](../../tests/reference/entity/falling_tick/README.md)
+
+On a build configured with tests, run both the native controls and the
+original-client comparison with the following commands.
+
+```sh
+cmake --build build --target mc_test_falling_tick mc_test_falling_tick_reference
+ctest --test-dir build -R '^(entity|tools)\.falling_tick' --output-on-failure
 ```

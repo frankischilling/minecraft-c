@@ -399,10 +399,12 @@ static bool use(client_application *app, mc_client_gameplay_input *call, bool on
         return fail(call, e->operation, e->site.class_name, e->site.method, e->site.descriptor,
                     (unsigned int)e->site.pc);
     }
-    if (on_block)
+    if (on_block) {
         ++call->block_uses;
-    else
+        call->block_activations += call->use_state.activated;
+    } else {
         ++call->air_uses;
+    }
     call->placements_admitted += call->use_state.placement_admitted;
     call->placed_blocks += call->use_state.setter_returned && call->use_state.placed;
     call->placement_sounds += call->use_state.sound_returned;

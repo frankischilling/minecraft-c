@@ -45,6 +45,8 @@ Host CPU load was 42–45%. The slowest frame in the second baseline ran just
 two cell and two range callbacks. Variation in the work per run limits what these two pairs establish about stutter.
 [Recorded client runs](../../tests/benchmarks/light_callbacks_frames_windows.json)
 
+A subsequent Far run measured where frame time went during terrain generation. Light draining took 2.765 seconds across 455 frames. [Terrain frame measurements](far-terrain-frames.md)
+
 ## Running the changed-light check
 
 Configure with `-DMC_BUILD_BENCHMARKS=ON`, build

@@ -1,5 +1,15 @@
 # Test scope and reproduction
 
+## Cold title frames
+
+The single-player checks wait for the original Timer to return real ticks
+before entering the World list. A long gap between frames can reset the
+Timer. In a Linux Release test, 1.25-second delays before the first five
+frames reproduced the startup timeout. The old check saw four frames and
+zero ticks in 5.22 seconds. With the longer cold-start budget, the same
+client completed the blocked-Door scene and 752 checks. Both runs used the
+normal clock and the same imported assets.
+
 ## Population fixture validation time
 
 The Windows profile of `tools.population_persistence` recorded about ten

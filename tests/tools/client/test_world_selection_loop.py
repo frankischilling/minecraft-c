@@ -119,8 +119,8 @@ def save_title_files(root, destination):
 
 
 def retained_native_run(command, environment, evidence, saves, before_files, mode,
-                        process_first, timeout):
-    """Retain process evidence before attempting a fallible final disk copy."""
+                        process_first, timeout, *, native_executable=None):
+    """Retain the native program even when an isolated display launcher runs it."""
     result = primary = after_error = products = None
     stage = "native-product-capture"
     try:
@@ -128,7 +128,8 @@ def retained_native_run(command, environment, evidence, saves, before_files, mod
         spec = importlib.util.spec_from_file_location("world_native_product_capture", module_path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        products = module.capture_native_products(command, evidence)
+        product_command = command if native_executable is None else [str(native_executable)]
+        products = module.capture_native_products(product_command, evidence)
         stage = "native-process"
         result = subprocess.run(command, env=environment, timeout=timeout, check=False,
                                 capture_output=True, text=True)

@@ -1060,12 +1060,11 @@ static int ticks(fixture *f, uint64_t count) {
     const uint64_t started = SDL_GetTicks(), initial_frames = f->state.frames,
                    initial_ticks = f->state.ticks, target = initial_ticks + count;
     const int64_t initial_wall = f->app->timer->last_wall_millis;
-    /* The source Timer samples before rendering. A slow first frame can use
-     * the old polling budget before the next real update resets its clock.
-     * Keep the same three-second budget after that first frame returns. */
+    /* A cold title can take several frames longer than one second each.
+     * Beta resets its Timer after each such gap. Wait for real tick returns. */
     if (f->state.ticks < target)
         CHECK(frame(f) == 0);
-    const uint64_t deadline = SDL_GetTicks() + 3000;
+    const uint64_t deadline = SDL_GetTicks() + (initial_ticks == 0 ? 15000u : 3000u);
     while (f->state.ticks < target && SDL_GetTicks() < deadline)
         CHECK(frame(f) == 0);
     if (f->state.ticks < target) {
@@ -1240,7 +1239,8 @@ static int push_button(fixture *f, mc_client_source_da *screen, int32_t id, bool
 }
 
 static int open_selection(fixture *f, mc_client_source_da *initial, mc_client_source_rq **out) {
-    const size_t keyboard_before = f->state.keyboard_events;
+    const size_t keyboard_before = f->state.keyboard_events, mouse_before = f->state.mouse_events;
+    const uint64_t ticks_before = f->state.ticks, frames_before = f->state.frames;
     CHECK(push_button(f, initial, 1, true) == 0);
     /* FU.a(CI) is empty; RQ's inherited Escape would enter its explicit close
      * dependency. These trailing real keyboard events must drain on FU even
@@ -1249,13 +1249,21 @@ static int open_selection(fixture *f, mc_client_source_da *initial, mc_client_so
     /* Give the same real Timer/input polling budget after the first frame. */
     if (f->app->r == initial || f->state.keyboard_events < keyboard_before + 2)
         CHECK(frame(f) == 0);
-    const uint64_t deadline = SDL_GetTicks() + 3000;
+    const uint64_t deadline = SDL_GetTicks() + 10000;
     while ((f->app->r == initial || f->state.keyboard_events < keyboard_before + 2) &&
            SDL_GetTicks() < deadline)
         CHECK(frame(f) == 0);
-    CHECK(f->app->r != NULL && f->app->r != initial &&
-          f->app->r->kind == MC_CLIENT_SCREEN_WORLD_SELECTION &&
-          f->state.keyboard_events >= keyboard_before + 2);
+    const bool selected = f->app->r != NULL && f->app->r != initial &&
+                          f->app->r->kind == MC_CLIENT_SCREEN_WORLD_SELECTION;
+    if (!selected || f->state.keyboard_events < keyboard_before + 2) {
+        native_focus_receipt(f, "open-selection");
+        fprintf(stderr,
+                "WORLD_SELECTION_INPUT selected=%d frames=%" PRIu64 " ticks=%" PRIu64
+                " mouse-events=%zu keyboard-events=%zu\n",
+                selected, f->state.frames - frames_before, f->state.ticks - ticks_before,
+                f->state.mouse_events - mouse_before, f->state.keyboard_events - keyboard_before);
+    }
+    CHECK(selected && f->state.keyboard_events >= keyboard_before + 2);
     mc_client_source_rq *rq = (mc_client_source_rq *)f->app->r;
     CHECK(rq->fields.a == initial && rq->fields.m == -1 && rq->fields.o != NULL &&
           rq->fields.o->fields.k == -2.0f);

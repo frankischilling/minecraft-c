@@ -415,6 +415,7 @@ static bool tick(mc_client_menu_loop *loop) {
         loop->state.gameplay_hit_particles_appended += loop->gameplay.hit_particles_appended;
         loop->state.gameplay_right_clicks += loop->gameplay.right_clicks;
         loop->state.gameplay_block_uses += loop->gameplay.block_uses;
+        loop->state.gameplay_block_activations += loop->gameplay.block_activations;
         loop->state.gameplay_air_uses += loop->gameplay.air_uses;
         loop->state.gameplay_placements_admitted += loop->gameplay.placements_admitted;
         loop->state.gameplay_placed_blocks += loop->gameplay.placed_blocks;

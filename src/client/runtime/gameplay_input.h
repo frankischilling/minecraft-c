@@ -24,7 +24,8 @@ typedef struct mc_client_gameplay_input {
     size_t mouse_events, keyboard_events, stale_mouse_events, hotbar_stores;
     size_t left_clicks, swing_calls, click_timer_stores, mining_starts, mining_progress_calls;
     size_t mined_blocks, hit_particles_constructed, hit_particles_appended;
-    size_t right_clicks, block_uses, air_uses, placements_admitted, placed_blocks;
+    size_t right_clicks, block_uses, block_activations, air_uses, placements_admitted,
+        placed_blocks;
     size_t placement_sounds, used_statistics, stack_count_stores;
     size_t selected_slot_clears, equip_resets;
     size_t drop_calls, drop_publications, dropped_items;

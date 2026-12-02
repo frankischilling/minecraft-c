@@ -45,10 +45,7 @@ if(BUILD_TESTING AND TARGET mc_test_world_selection_loop AND TARGET mc_client_ti
     option(MC_ENABLE_CLIENT_DISPENSER_GAMEPLAY_TESTS
         "Run visible monitor-2 loaded Dispenser activation, transfer and save/reselection" OFF)
     add_executable(mc_test_dispenser tests/client/test_dispenser.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_dispenser PRIVATE src src/platform/time)
     target_link_libraries(mc_test_dispenser PRIVATE mc_client_runtime mc_client_saves mc_build_options)
     if(CMAKE_CXX_COMPILER_LOADED)
@@ -88,10 +85,7 @@ if(BUILD_TESTING AND TARGET mc_test_world_selection_loop AND TARGET mc_client_ti
     option(MC_ENABLE_CLIENT_DISPENSER_PLACEMENT_TESTS
         "Run visible monitor-2 ordinary Dispenser placement and save/reselection" OFF)
     add_executable(mc_test_dispenser_placement tests/client/test_dispenser_placement.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_dispenser_placement PRIVATE src src/platform/time)
     target_link_libraries(mc_test_dispenser_placement PRIVATE
         mc_client_runtime mc_client_saves mc_build_options)

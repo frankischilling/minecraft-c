@@ -17,6 +17,7 @@ if(TARGET mc_client_entity_renderer)
         src/client/world/entity_renderer/held_stack_parent.c
         src/client/render/living_draw/common.c
         src/client/render/living_draw/body.c
+        src/client/render/falling_draw.c
         src/client/render/living_draw/overlay.c
         src/client/render/living_draw/animals.c
         src/client/render/living_draw/creatures.c

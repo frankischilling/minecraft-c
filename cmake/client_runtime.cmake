@@ -22,6 +22,15 @@ if(TARGET mc_client_application_startup AND TARGET mc_client_source_screen_drawi
         set_property(TARGET minecraft-client PROPERTY LINKER_LANGUAGE CXX)
     endif()
     if(BUILD_TESTING)
+        add_library(mc_test_world_scene_controls OBJECT
+            tests/client/world/test_load_world_foreign_loading.c
+            tests/client/world/test_render_global_entities.c
+            tests/client/world/test_refresh_entity.c
+            tests/client/world/test_renderer_focus.c)
+        target_include_directories(mc_test_world_scene_controls PRIVATE src src/platform/time)
+        target_link_libraries(mc_test_world_scene_controls PRIVATE
+            mc_client_runtime mc_client_saves mc_build_options)
+
         add_test(NAME client.startup_asset_diagnostics COMMAND Python3::Interpreter -B
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/tools/client/test_startup_asset_diagnostics.py"
             --executable "$<TARGET_FILE:minecraft-client>")

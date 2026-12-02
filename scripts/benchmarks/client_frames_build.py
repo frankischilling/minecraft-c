@@ -70,8 +70,15 @@ def build_observer(build, out):
     if '/O2' not in compile_args or '/DNDEBUG' not in compile_args:
         raise RuntimeError('Use a Release build for this observer')
     objects = lines[begin].split(': ', 1)[1].split(' |', 1)[0].split()[1:]
-    if len(objects) != 5 or not objects[0].endswith('test_workbench_open_shutdown.c.obj'):
+    # Ninja may place shared object-library inputs before the executable's own object.
+    expected_names = (
+        'test_workbench_open_shutdown.c.obj', 'test_load_world_foreign_loading.c.obj',
+        'test_render_global_entities.c.obj', 'test_refresh_entity.c.obj', 'test_renderer_focus.c.obj',
+    )
+    by_name = {Path(relative).name: relative for relative in objects}
+    if len(objects) != len(expected_names) or set(by_name) != set(expected_names):
         raise RuntimeError('The configured SDK target support-object layout changed')
+    objects = [by_name[name] for name in expected_names]
     variables = {}
     for line in lines[begin + 1:]:
         if not line.strip():

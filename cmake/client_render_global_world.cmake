@@ -26,6 +26,7 @@ if(TARGET mc_client_render_global)
         src/client/render/blocks/lever.c
         src/client/render/blocks/bed.c
         src/client/render/blocks/door.c
+        src/client/render/blocks/falling.c
         src/client/render/blocks/redstone.c
         src/client/render/blocks/color.c
         src/client/render/blocks/faces.c

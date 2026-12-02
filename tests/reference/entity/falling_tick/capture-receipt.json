@@ -1,0 +1,96 @@
+{
+  "schema": "FALLING_TICK_CAPTURE_RECEIPT_V1",
+  "status": "PASS",
+  "profiles": 23,
+  "calls_per_vm": 30,
+  "roles": [
+    "ordinary-interpreter",
+    "ordinary-default",
+    "JDI-interpreter",
+    "JDI-default"
+  ],
+  "ordinary": [
+    {
+      "exit": 0,
+      "timed_out": false,
+      "output_overflow": false,
+      "pipe_capture_complete": true,
+      "reader_errors": {},
+      "stdout_sha256": "d8784de5dbb338c0191d71caa6a8fb01f75da585d2d5a8ac67f3f7596212841b",
+      "stderr_sha256": "188bc26ee196496d60531a66d74ac5ce9fa75e94335fe659530145e44d1054ae"
+    },
+    {
+      "exit": 0,
+      "timed_out": false,
+      "output_overflow": false,
+      "pipe_capture_complete": true,
+      "reader_errors": {},
+      "stdout_sha256": "4f60c000dd99dd15ebc7fc6497cb4dc672e13268f4f131dbce7911c2deada1f9",
+      "stderr_sha256": "188bc26ee196496d60531a66d74ac5ce9fa75e94335fe659530145e44d1054ae"
+    }
+  ],
+  "debugger": [
+    {
+      "exit": 0,
+      "timed_out": false,
+      "output_overflow": false,
+      "pipe_capture_complete": true,
+      "reader_errors": {},
+      "stdout_sha256": "f78a90659634ee2144a80dd11915ad2393a3dc369331d1e8e4717fc12eed6fd1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "exit": 0,
+      "timed_out": false,
+      "output_overflow": false,
+      "pipe_capture_complete": true,
+      "reader_errors": {},
+      "stdout_sha256": "f78a90659634ee2144a80dd11915ad2393a3dc369331d1e8e4717fc12eed6fd1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "input_before_sha256": {
+    "original/b1.7.3.jar": "af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c",
+    "jdk/java.exe": "974fd93b1279f87db5c86e15469dc5f76e708c3a341847523170c532118c8841",
+    "jdk/javac.exe": "cb8056d3878c2bd252e0f6316e009cdf8a140ef7cb38878c62b8aa2c75fbd5f3",
+    "checkout/tests/reference/client/controller/capture.py": "57897f22c1a1f9b6a9c9ee80f96168f782a80e1e5c7578c5d1281768f92f702e",
+    "checkout/tests/reference/entity/player/classfile.py": "4411375a115dabb7104e82e9970aa3139bb0cc4cc0b5f169d56496e81c4bec60",
+    "checkout/tests/reference/entity/falling_tick/FallingTickObservation.java": "2008d46313a885ad32ff5fa7a1cf74b4dd4c7e6be98aef0c99a99f023eb65948",
+    "checkout/tests/reference/entity/falling_tick/FallingTickJdi.java": "bf9c039f3d2db512baf8033bdd6a8bb6d1d252494f244e0c2b1b361270ea4cfb",
+    "checkout/tests/reference/entity/falling_tick/profiles.tsv": "0154f9b230a40b4be129a7f78ac7b7f1075f196bc6b73ca77b1f79b5e41e6073",
+    "checkout/tests/reference/entity/falling_tick/class-names.txt": "80ffbd57a3cf0dd15a3ea9b27a9ee8f9c0e4f37d72a46fa46c38830a7f6bf6c2",
+    "checkout/tests/reference/entity/falling_tick/../mob_tick/ConstructorJson.java": "9ed002149ed9782c5deb4b833be9ed97ad2319ed6291af526b02baf58f62ceb3",
+    "checkout/tests/reference/entity/falling_tick/capture_reference.py": "85674482189ea00a78ebd826286d9f60920a3bddb51f005fbf064733620c42e8",
+    "checkout/.local/falling-original-final-02/source-pins.json": "b3ef27d6c1832e5808074e5262a16484335a3bd20f0ca5e496f7491263d69734"
+  },
+  "input_after_sha256": {
+    "original/b1.7.3.jar": "af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c",
+    "jdk/java.exe": "974fd93b1279f87db5c86e15469dc5f76e708c3a341847523170c532118c8841",
+    "jdk/javac.exe": "cb8056d3878c2bd252e0f6316e009cdf8a140ef7cb38878c62b8aa2c75fbd5f3",
+    "checkout/tests/reference/client/controller/capture.py": "57897f22c1a1f9b6a9c9ee80f96168f782a80e1e5c7578c5d1281768f92f702e",
+    "checkout/tests/reference/entity/player/classfile.py": "4411375a115dabb7104e82e9970aa3139bb0cc4cc0b5f169d56496e81c4bec60",
+    "checkout/tests/reference/entity/falling_tick/FallingTickObservation.java": "2008d46313a885ad32ff5fa7a1cf74b4dd4c7e6be98aef0c99a99f023eb65948",
+    "checkout/tests/reference/entity/falling_tick/FallingTickJdi.java": "bf9c039f3d2db512baf8033bdd6a8bb6d1d252494f244e0c2b1b361270ea4cfb",
+    "checkout/tests/reference/entity/falling_tick/profiles.tsv": "0154f9b230a40b4be129a7f78ac7b7f1075f196bc6b73ca77b1f79b5e41e6073",
+    "checkout/tests/reference/entity/falling_tick/class-names.txt": "80ffbd57a3cf0dd15a3ea9b27a9ee8f9c0e4f37d72a46fa46c38830a7f6bf6c2",
+    "checkout/tests/reference/entity/falling_tick/../mob_tick/ConstructorJson.java": "9ed002149ed9782c5deb4b833be9ed97ad2319ed6291af526b02baf58f62ceb3",
+    "checkout/tests/reference/entity/falling_tick/capture_reference.py": "85674482189ea00a78ebd826286d9f60920a3bddb51f005fbf064733620c42e8",
+    "checkout/.local/falling-original-final-02/source-pins.json": "b3ef27d6c1832e5808074e5262a16484335a3bd20f0ca5e496f7491263d69734"
+  },
+  "helper_before_sha256": {
+    "ConstructorJson.class": "1c13bbd4aa1dc7928a37d158835f81cb977a33d3699d34d45a73e9cbacdd462a",
+    "FallingTickJdi.class": "8591fcc046ccf3bd8f807fbc8c4b70de9c5d80d477212525583c1aa03f3cdafa",
+    "FallingTickObservation$Guard.class": "9ef0ada0417f6b8f5f351645bf18b53f0333b25397d9e871dfc8038017b7e1bb",
+    "FallingTickObservation$Observer.class": "b5183568daf9ca7829d7da7c8655773cddb13f8844927c7460d570211e9f071c",
+    "FallingTickObservation.class": "7ea884032e77e6569a8ff42741fd320ed01dc4bb82ddba9638933e06ed3a52a5"
+  },
+  "helper_after_sha256": {
+    "ConstructorJson.class": "1c13bbd4aa1dc7928a37d158835f81cb977a33d3699d34d45a73e9cbacdd462a",
+    "FallingTickJdi.class": "8591fcc046ccf3bd8f807fbc8c4b70de9c5d80d477212525583c1aa03f3cdafa",
+    "FallingTickObservation$Guard.class": "9ef0ada0417f6b8f5f351645bf18b53f0333b25397d9e871dfc8038017b7e1bb",
+    "FallingTickObservation$Observer.class": "b5183568daf9ca7829d7da7c8655773cddb13f8844927c7460d570211e9f071c",
+    "FallingTickObservation.class": "7ea884032e77e6569a8ff42741fd320ed01dc4bb82ddba9638933e06ed3a52a5"
+  },
+  "finite_sha256": "690a02585128ca6d1e2eca7d57200d0c8ca281708dfafe1a177907b80fcd3b20",
+  "source_pins_sha256": "b3ef27d6c1832e5808074e5262a16484335a3bd20f0ca5e496f7491263d69734"
+}

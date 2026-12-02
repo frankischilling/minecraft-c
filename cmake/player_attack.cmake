@@ -93,10 +93,7 @@ if(BUILD_TESTING)
     if(TARGET mc_test_world_selection_loop)
         add_executable(mc_test_attack_loop tests/client/gameplay/test_attack.c
             src/world/runtime/world_tick.c
-            tests/client/world/test_load_world_foreign_loading.c
-            tests/client/world/test_render_global_entities.c
-            tests/client/world/test_refresh_entity.c
-            tests/client/world/test_renderer_focus.c)
+            $<TARGET_OBJECTS:mc_test_world_scene_controls>)
         target_compile_definitions(mc_test_attack_loop PRIVATE MC_WORLD_TICK_AUTOSAVE_TEST_OBSERVER)
         target_include_directories(mc_test_attack_loop PRIVATE src src/platform/time)
         target_link_libraries(mc_test_attack_loop PRIVATE

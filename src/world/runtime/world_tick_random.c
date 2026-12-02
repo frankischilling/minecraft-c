@@ -21,6 +21,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef MC_WORLD_RANDOM_TICK_TEST_OBSERVER
+void mc_test_world_random_block_tick(const mc_world_random_tick_state *, bool);
+#endif
+
 struct mc_world_random_tick_call {
     mc_world_random_tick_state state;
     mc_world_random_tick_error error;
@@ -974,9 +978,15 @@ static bool samples(mc_world_random_tick_call *c) {
             if (block == NULL)
                 return source_null(c, "World random tick null Block receiver");
             mc_world_mutation_error_init(&c->mutation);
+#ifdef MC_WORLD_RANDOM_TICK_TEST_OBSERVER
+            mc_test_world_random_block_tick(&c->state, false);
+#endif
             if (!mc_world_mutation_block_tick(c->state.world, block, c->state.x, c->state.y,
                                               c->state.z, random, &c->mutation))
                 return mutation_fail(c);
+#ifdef MC_WORLD_RANDOM_TICK_TEST_OBSERVER
+            mc_test_world_random_block_tick(&c->state, true);
+#endif
             ++c->state.block_ticks;
         }
         at(c, 985);

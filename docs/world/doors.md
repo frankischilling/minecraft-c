@@ -40,7 +40,9 @@ orphaned upper half disappears without a second item. Indirect power tests
 the lower position first, then the upper position if needed. The retained
 World-tick mutation path still stops when it reaches the indirect-power
 query. The ordinary single-player Button release uses a separate tick path.
-A complete Button-driven iron Door pulse still needs a gameplay comparison.
+An adjacent Stone Button opened both iron Door halves through a Planks wall.
+At World tick 20 the Button released and the Door closed. Both halves survived
+save and reload. [Button pulse comparison](../client/iron-door-pulse.md)
 
 The activation comparison covers 25 calls across 23 profiles, including
 repeated clicks, missing halves, ten consecutive upper halves, nullable
@@ -50,7 +52,7 @@ and four interrupted calls match the original client.
 
 ## Single-player save and reload
 
-Three Windows scenes used the ordinary controller, hotbar and save menu.
+Three scenes on Windows and Linux used the ordinary controller, hotbar and save menu.
 The wooden Door went from metadata 1/9 to 5/13 and back to 1/9. Selecting
 the saved World again restored the closed Door and the empty hotbar slot.
 A fresh click opened it. Independent decoding found 1/9 in the first save
@@ -59,6 +61,14 @@ Player. Placing iron consumed one item and saved block 71 in both cells.
 Stone in the upper cell prevented a wooden Door from appearing and left
 the item and its use statistic unchanged.
 [Gameplay and save checks](../../tests/tools/client/test_door_placement.py)
+
+On Linux the Release client ran with Mesa software OpenGL on a private Xvfb
+display. The test requires `xvfb-run`, `xauth` and `bwrap`. The launcher
+mounts the temporary profile at the account's home directory so the client
+uses the same save path it would use on a desktop. Each run retains the
+native executable, screenshots and save files. Enable
+`MC_ENABLE_CLIENT_DOOR_PLACEMENT_TESTS` with the display tests and imported
+resources to run `client.door_placement`.
 
 ## World geometry
 

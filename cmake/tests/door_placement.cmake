@@ -5,6 +5,8 @@ if(BUILD_TESTING)
     target_link_libraries(mc_test_door_placement PRIVATE mc_client_singleplayer_controller
         mc_resources mc_persistence mc_c_atomics mc_math_classes mc_build_options)
 
+    include(${CMAKE_CURRENT_LIST_DIR}/iron_door_pulse.cmake)
+
     foreach(entry IN ITEMS placement activation)
         set(packet "${CMAKE_CURRENT_SOURCE_DIR}/tests/reference/item/door_placement")
         if(entry STREQUAL "activation")

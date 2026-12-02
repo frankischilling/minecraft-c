@@ -10,6 +10,8 @@
 *.jsonl text eol=lf
 # Preserve the exact compressed native benchmark report bytes.
 /tests/benchmarks/mob_tick_diagnostics_windows.json.gz binary
+# Unified diffs include one literal space on empty context lines.
+/tests/benchmarks/far_frame_attribution/*.patch text eol=lf whitespace=-blank-at-eol
 *.tsv text eol=lf
 *.commands text eol=lf
 *.cmake text eol=lf

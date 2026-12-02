@@ -7,16 +7,22 @@ the [inventory](inventory.md) and [roadmap](roadmap.md) preserve the remaining w
 
 ## Current client work
 
-Wooden and iron Doors now place from the hotbar. The Windows client placed a
+Wooden and iron Doors now place from the hotbar. The Windows and Linux clients each placed a
 wooden Door, opened and closed it, saved it and reopened it after reselecting
-the World. A blocked upper
-cell kept the Door item in the hotbar. Forty original-client profiles cover
-the two materials and their rendered geometry. [Doors](world/doors.md)
+the World. A blocked upper cell kept the Door item in the hotbar. Forty original-client profiles cover
+the two materials and their rendered geometry. A Button also powered an
+Iron Door through Wooden Planks. Its scheduled release closed the Door at tick 20.
+[Doors](world/doors.md) · [Button circuit](client/iron-door-pulse.md)
 
-Stone Buttons now power adjacent redstone dust from either mouse button,
+The client can now draw Falling Sand encountered in generated terrain. Twelve
+original draws matched all 3,456 vertex words. Thirty original and native Falling Sand ticks also covered source removal, landing, drops and five interrupted call sites. A later walk reached water,
+where creation of a Bubble still stopped the frame.
+[Falling Sand drawing](client/renderer-frames.md#falling-sand) · [Falling Sand ticks](entity/falling-tick.md)
+
+Buttons now power adjacent redstone dust from either mouse button,
 release through World ticking and survive save/reselection. The component
 comparison covers 480 cases. Three consecutive Windows runs exercised the
-graphical circuit. [Stone Button evidence](world/buttons.md)
+graphical circuit. [Button evidence](world/buttons.md)
 
 Right-clicking a Bow consumes the first Arrow in the Player’s main inventory
 and fires immediately. The Bow keeps its count and damage. The original and

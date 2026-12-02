@@ -19,7 +19,7 @@ import time
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_bed_placement as bed
-import test_bed_sleep as night
+import display_scene
 import test_zombie_damage as zombie
 
 require = bed.require
@@ -288,9 +288,9 @@ def main():
     args = parser.parse_args()
     if args.self_test:
         self_test(); return
-    require(os.name == 'nt' and args.executable and args.assets and args.work_dir,
-            'Windows scene requires executable/assets/work-dir')
-    monitor = night.second_monitor()
+    require(args.executable and args.assets and args.work_dir,
+            'Door scene requires executable, imported assets and work directory')
+    monitor = display_scene.monitor()
     for profile in args.profile or PROFILES:
         run_scene(args, monitor, profile)
 
@@ -314,7 +314,7 @@ def run_scene(args, monitor, profile):
     author_regions(world, region, profile)
     inputs = input_check(nbt, helper, saves / 'alpha/level.dat', region, profile)
     before_files = world.save_title_files(saves, evidence / 'before')
-    source, resources = bed.fingerprints(bed.input_paths(executable)), world.snapshot(assets)
+    source, resources = bed.fingerprints(display_scene.products(executable)), world.snapshot(assets)
     environment = os.environ.copy()
     environment.update(APPDATA=str(appdata), LOCALAPPDATA=str(appdata), USERPROFILE=str(appdata),
                        HOME=str(appdata), ALSOFT_DRIVERS='null',
@@ -326,9 +326,11 @@ def run_scene(args, monitor, profile):
     report = dict(status='FAIL', scope=__doc__, inputs=inputs, monitor=monitor,
                   source_product_before=source, assets_before=resources)
     try:
-        result = world.retained_native_run([str(executable), str(assets), profile, str(evidence)],
-            environment, evidence, saves, before_files, 'door-placement-' + profile, time.time_ns() // 1000000,
-            bed.NATIVE_SECONDS)
+        command = display_scene.command(executable, assets, evidence, appdata,
+                                        arguments=(profile,), snapshots=profile == 'wood')
+        result = world.retained_native_run(
+            command, environment, evidence, saves, before_files, 'door-placement-' + profile,
+            time.time_ns() // 1000000, bed.NATIVE_SECONDS, native_executable=executable)
         print(result.stdout, end=''); print(result.stderr, end='', file=sys.stderr)
         require(result.returncode == 0 and result.stderr == '', 'Actual native Door placement scene failed; retain this opportunity')
         report['native'] = receipts(result.stdout, monitor, profile)
@@ -348,7 +350,7 @@ def run_scene(args, monitor, profile):
     except BaseException as error:
         report['error'] = dict(type=type(error).__name__, message=str(error)); raise
     finally:
-        report['source_product_after'] = bed.fingerprints(bed.input_paths(executable))
+        report['source_product_after'] = bed.fingerprints(display_scene.products(executable))
         report['assets_after'] = world.snapshot(assets)
         unchanged = source == report['source_product_after'] and resources == report['assets_after']
         if not unchanged:

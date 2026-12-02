@@ -560,7 +560,10 @@ static bool door_profiles(const char *resources, const char *path, bool activati
 
 #include "activation_reference.inc"
 
-int main(int argc, char **argv) {
+#ifndef MC_DOOR_REFERENCE_ENTRY
+#define MC_DOOR_REFERENCE_ENTRY main
+#endif
+int MC_DOOR_REFERENCE_ENTRY(int argc, char **argv) {
     if (argc < 3 || argc > 5 || (argc == 5 && strcmp(argv[4], "activation") != 0) ||
         CD(argv[2]) != 0 || !mc_math_trig_init(&trig))
         return 2;

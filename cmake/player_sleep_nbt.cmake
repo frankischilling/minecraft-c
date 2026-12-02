@@ -44,10 +44,7 @@ if(MC_ENABLE_CLIENT_PLAYER_SLEEP_NBT_TESTS)
     endif()
     add_executable(mc_test_player_sleep_nbt_load
         tests/client/startup/test_world_selection_loop.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_compile_definitions(mc_test_player_sleep_nbt_load PRIVATE MC_TEST_PLAYER_SLEEP_NBT=1)
     target_include_directories(mc_test_player_sleep_nbt_load PRIVATE src src/platform/time)
     target_link_libraries(mc_test_player_sleep_nbt_load PRIVATE

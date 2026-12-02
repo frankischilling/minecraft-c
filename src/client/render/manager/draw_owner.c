@@ -1286,6 +1286,15 @@ mc_client_render_manager_draw_retire(mc_client_render_manager_draw_call **slot,
     if (!release_neutral_worlds(c))
         return cleanup_failed(c, MC_CLIENT_MANAGER_INVALID_PHASE,
                               "Draw unadopted World occurrence retirement", NULL, out);
+    for (size_t i = 0; i < c->inventory_workspace_count; ++i) {
+        mc_cv_context *cv = c->inventory_workspaces[i];
+        if (cv->world != NULL) {
+            mc_client_render_global_error cv_cleanup = {0};
+            if (!mc_cv_retire(cv, &cv_cleanup))
+                return cleanup_failed(c, MC_CLIENT_MANAGER_BUSY,
+                                      "Draw reached CV World child retirement", NULL, out);
+        }
+    }
     if (c->pending_list) {
         const void *identity = NULL;
         if (!mc_client_display_pending_list_identity(c->list_display, c->owned_list, &identity) ||

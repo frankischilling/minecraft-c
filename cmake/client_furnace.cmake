@@ -91,10 +91,7 @@ endif()
 if(BUILD_TESTING AND TARGET mc_test_world_selection_loop)
     option(MC_ENABLE_CLIENT_FURNACE_TESTS "Run visible monitor-2 Furnace smelting/save controls" OFF)
     add_executable(mc_test_furnace_loop tests/client/test_furnace_screen_sdk.c
-        tests/client/world/test_load_world_foreign_loading.c
-        tests/client/world/test_render_global_entities.c
-        tests/client/world/test_refresh_entity.c
-        tests/client/world/test_renderer_focus.c)
+        $<TARGET_OBJECTS:mc_test_world_scene_controls>)
     target_include_directories(mc_test_furnace_loop PRIVATE src src/platform/time)
     target_link_libraries(mc_test_furnace_loop PRIVATE mc_client_runtime mc_client_saves mc_build_options)
     if(CMAKE_CXX_COMPILER_LOADED)

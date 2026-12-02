@@ -1,5 +1,11 @@
 # Hosted build performance
 
+## Shared test objects
+
+The Windows Release build compiled the same four gameplay test support files for 42 executables. They check World loading, rendered entities, entity refresh and input focus. All three sets of compiler options produced identical preprocessed bytes for each source. Together those four inputs totaled 4,403,016 bytes.
+
+The CMake object library now compiles the four sources once. In the same configuration, Ninja generated four compile rules for them, down from 168. All 1,490 CTest names, commands and runtime properties matched before and after the change. Each executable keeps its own test entry point, compile definitions and link dependencies. The Windows frame observer obtains its support objects from the generated link rule and checks their filenames before linking.
+
 ## CTest shard balance
 
 The five jobs for each compiler use the same checked-in cost table. The

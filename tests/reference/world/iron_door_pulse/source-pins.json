@@ -1,0 +1,1225 @@
+{
+  "archive": {
+    "bytes": 1465375,
+    "sha256": "af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c"
+  },
+  "shared_classes_sha256": "ae4e6e66e90c980e3731bcccad1e4f165830357e3bc640d1150adb09d4c09b9e",
+  "classes": {
+    "oi": {
+      "name": "oi",
+      "super": "uu",
+      "interfaces": [],
+      "major": 49,
+      "minor": 0,
+      "access": 33,
+      "class_sha256": "72ef2ce5d99dd36f5326c7177ba8b01dba585d34a84a978add8908d4890e72c1",
+      "class_bytes": 3561,
+      "fields": [],
+      "methods": [
+        {
+          "access": 4,
+          "name": "<init>",
+          "descriptor": "(II)V",
+          "code_length": 16,
+          "code_sha256": "384323cc68f305f47212a49c6ecf518db78bee040d140ea95ef1cb42ad9a244e",
+          "code_attribute_sha256": "a499d471997cadd77208bceecab9851b9c592f550c1cba15e8e66a6d265314b8",
+          "max_stack": 4,
+          "max_locals": 3,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "e",
+          "descriptor": "(Lfd;III)Leq;",
+          "code_length": 2,
+          "code_sha256": "146cb1bd5c639e50589db67598e4a3f423eb736f7911d3b8329f72e0f5cd5fac",
+          "code_attribute_sha256": "2cda09cefa293d3698ca2b83c4c763a276f4bc0c5d6794fe849f53a7e99151bb",
+          "max_stack": 1,
+          "max_locals": 5,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "e",
+          "descriptor": "()I",
+          "code_length": 3,
+          "code_sha256": "de35150e24150e8208c82ef524cd41667de4ba7abacbe7bfaef5eba4fc4531b6",
+          "code_attribute_sha256": "a8cec65ff936f0a3283f932c94e3c2026cc3c8473fc2cdbbcf7a6db085fa3373",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "c",
+          "descriptor": "()Z",
+          "code_length": 2,
+          "code_sha256": "42ca1f85243342bd41983ab86f2235408fa46ded7466d4525196f66b9dbb5f3e",
+          "code_attribute_sha256": "0684aedf3d5b1d7ac1d066134dcba3a84cb19324046ecc0455643ca64ead32e6",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "d",
+          "descriptor": "()Z",
+          "code_length": 2,
+          "code_sha256": "42ca1f85243342bd41983ab86f2235408fa46ded7466d4525196f66b9dbb5f3e",
+          "code_attribute_sha256": "d480dbfb2b9cbd11c50fc61c8e91a758bf5c4668a026d7b74979fce8b8073b70",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lfd;IIII)Z",
+          "code_length": 86,
+          "code_sha256": "311c3e7daf6383969d69d5465a2065f3c5ebc25e063c83b9d56c1f2898c35e95",
+          "code_attribute_sha256": "c68bf9392b74355a8b0203958c7b96dc6b0811760bf19a5b09f6f9ea0d1c3e6c",
+          "max_stack": 5,
+          "max_locals": 6,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lfd;III)Z",
+          "code_length": 62,
+          "code_sha256": "451a49f8c192f6668ac424cc479fe884a1fc34c8ef44a41d4aa8b81c1049f426",
+          "code_attribute_sha256": "5944a347d5f92b0805fdba11ab5e4b95ce51589e4d1dde69df3a5106d3468607",
+          "max_stack": 5,
+          "max_locals": 5,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "e",
+          "descriptor": "(Lfd;IIII)V",
+          "code_length": 149,
+          "code_sha256": "f504ead1717df478fb4f60dbfabdd282126db4b5d205d306f738012acc1b7115",
+          "code_attribute_sha256": "54325c01272b25664969daeb03ac6bbb14b686eb398adbcbc7b94c81491baed2",
+          "max_stack": 6,
+          "max_locals": 8,
+          "exception_table": []
+        },
+        {
+          "access": 2,
+          "name": "h",
+          "descriptor": "(Lfd;III)I",
+          "code_length": 62,
+          "code_sha256": "20656353b358a08f8de8ac7f7d7378140ce2005c14873dceee6d7a55a1383e2d",
+          "code_attribute_sha256": "ad25d1b5b53efe8549474efd59c761574188293b810171b6ed3e1eb5803f9e8f",
+          "max_stack": 5,
+          "max_locals": 5,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(Lfd;IIII)V",
+          "code_length": 149,
+          "code_sha256": "f98a6d12b5b9711998b7abd5e03f8e1c85207dea413c3296f478f4bc8361a512",
+          "code_attribute_sha256": "1ba910540b99fe78ce3a73352906ddff81057fe7664e6826f70ec64983fa0945",
+          "max_stack": 9,
+          "max_locals": 8,
+          "exception_table": []
+        },
+        {
+          "access": 2,
+          "name": "i",
+          "descriptor": "(Lfd;III)Z",
+          "code_length": 43,
+          "code_sha256": "bd80476e51bb9b464fc2a8428cbf6df6db58648625efeb726efbe25fba1f8f4f",
+          "code_attribute_sha256": "85ce4d9a9746d9b9fbe5529c9ab5c0f2e294e22d2529c7a39551f68465f430e5",
+          "max_stack": 9,
+          "max_locals": 5,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lxp;III)V",
+          "code_length": 181,
+          "code_sha256": "d40e57179143b07508f31e1ab2c527f70e914b38b445c483f7a5da106ccec3ea",
+          "code_attribute_sha256": "ab5b652aa598933e012a6be64f46df725d2f92ea0576328632923e9db8164562",
+          "max_stack": 8,
+          "max_locals": 12,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(Lfd;IIILgs;)V",
+          "code_length": 13,
+          "code_sha256": "1150dd49997da439a605449352bfd552cd999d6e94854c072d696943e38a7627",
+          "code_attribute_sha256": "c23549c217f4b4297b453fed0048b2a3c2efcdb923e26bac3922a165cdbec033",
+          "max_stack": 6,
+          "max_locals": 6,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lfd;IIILgs;)Z",
+          "code_length": 224,
+          "code_sha256": "2d48cd31fd57168affdecb7919209480ac3fc87395a1f2fc838275ab3f8be03c",
+          "code_attribute_sha256": "443f237dea901d38da63afb45a0838f0365d09d35e4e4786490956f3c6b3a9de",
+          "max_stack": 10,
+          "max_locals": 9,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(Lfd;III)V",
+          "code_length": 153,
+          "code_sha256": "46f880abc26b2e3e028e36748207a216c78c6d0590aca4a3ebfe919ceb679128",
+          "code_attribute_sha256": "0864ce9398d767ba36ad8f3e2426c717f765066ac75f5cdb87308b69e353ea67",
+          "max_stack": 5,
+          "max_locals": 7,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "c",
+          "descriptor": "(Lxp;IIII)Z",
+          "code_length": 22,
+          "code_sha256": "92955928607ed7d5d2d32e77077d21c91ca508f89958902d5e7551a587c3c850",
+          "code_attribute_sha256": "8bc66d68531d7029313f544318584e461149e856119d22102825849ab6e8d554",
+          "max_stack": 4,
+          "max_locals": 6,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "d",
+          "descriptor": "(Lfd;IIII)Z",
+          "code_length": 99,
+          "code_sha256": "69754bb2ed19a58d91ff5aecbf964794d2f18e19a911f7e272b63739cff72b55",
+          "code_attribute_sha256": "4a26081aa39706f744b8d54e89208b4b2526528b9ad73367db3d12703435ceab",
+          "max_stack": 4,
+          "max_locals": 8,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "f",
+          "descriptor": "()Z",
+          "code_length": 2,
+          "code_sha256": "95ef737cd8a13db65e3eb3c18e8816a5179dcbdf341309522ab00e95d5aae6d2",
+          "code_attribute_sha256": "bedba065421b205c423730766772f40340283fe1e4f47b0414873e69441eb6ae",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lfd;IIILjava/util/Random;)V",
+          "code_length": 207,
+          "code_sha256": "b5985ceb48b55baad2f2ec54231eac7e0ade6c8364a7392d32282b3c907221fe",
+          "code_attribute_sha256": "b2ad87fdad7baf75fd83f536a7656ec5233d3aeda0ac234ff383a0db1a03befe",
+          "max_stack": 10,
+          "max_locals": 8,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "g",
+          "descriptor": "()V",
+          "code_length": 38,
+          "code_sha256": "54aa8232690182f673913979dd3d61a72c7628e4c6f147280c680c5ab273b0c9",
+          "code_attribute_sha256": "2d2a33305270260317a9effd4190804f835f1d40b85414f44bcf9ccd7157b819",
+          "max_stack": 8,
+          "max_locals": 4,
+          "exception_table": []
+        }
+      ]
+    },
+    "ob": {
+      "name": "ob",
+      "super": "java/lang/Object",
+      "interfaces": [],
+      "major": 49,
+      "minor": 0,
+      "access": 33,
+      "class_sha256": "c367f0a0b4467234a3d30690106b2adde8ad74f7c80db285fefe1f75101c3147",
+      "class_bytes": 2260,
+      "fields": [
+        {
+          "access": 20,
+          "name": "a",
+          "descriptor": "Lnet/minecraft/client/Minecraft;"
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "Z"
+        }
+      ],
+      "methods": [
+        {
+          "access": 1,
+          "name": "<init>",
+          "descriptor": "(Lnet/minecraft/client/Minecraft;)V",
+          "code_length": 15,
+          "code_sha256": "2d9bedeaa8429cac6d2b6e5a04cec53507eac5b5bd7fe55cf30e1ed265ee047d",
+          "code_attribute_sha256": "63dac87ba016c34ce895bb5aa2265b858497458cd2a50ecd24db371ac79ece73",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lfd;)V",
+          "code_length": 1,
+          "code_sha256": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
+          "code_attribute_sha256": "ae6b1322fb23165a36610d1836c5666e600a1e97672cbbd2ce89e231a6b28df3",
+          "max_stack": 0,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(IIII)V",
+          "code_length": 33,
+          "code_sha256": "103e8763322655e2128e844d79dc39295b3f67ae6b889099345b0d2b52324de5",
+          "code_attribute_sha256": "58076e1386bc55da7c00228144bce585e8740b6e0accc14e366d2275da32e315",
+          "max_stack": 6,
+          "max_locals": 5,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(IIII)Z",
+          "code_length": 98,
+          "code_sha256": "0552ab67e56929f794b0387f3b9a6eecbc8f772978dba10281218133282cc93c",
+          "code_attribute_sha256": "4c5b2fc419fb4d5214c589ab0a15ba10ff2d35631fb471a221426865bb51a736",
+          "max_stack": 10,
+          "max_locals": 9,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "c",
+          "descriptor": "(IIII)V",
+          "code_length": 1,
+          "code_sha256": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
+          "code_attribute_sha256": "12463bdeea3064994e5720de0c3f514e1983846fdf505e571faa46efeb63519a",
+          "max_stack": 0,
+          "max_locals": 5,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "()V",
+          "code_length": 1,
+          "code_sha256": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
+          "code_attribute_sha256": "7ba0df6dd5815a5ffe38bbe64a46da9c2eaf1c3be7a192f4e1c0e9c42f50da62",
+          "max_stack": 0,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(F)V",
+          "code_length": 1,
+          "code_sha256": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
+          "code_attribute_sha256": "be8315cb6ac6ad5e732fb330744341cd81bcb4a8af7d9c89e604f00fd3a42d47",
+          "max_stack": 0,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "()F",
+          "code_length": 3,
+          "code_sha256": "f4841b896c3f2e66fd4bdfa2ad13cac14e52891d262ce10909c75808dddf6372",
+          "code_attribute_sha256": "f7e2e82b8e400f09963621d7d30488afce6878bd215a27a4ff7bcb810f3e4c9e",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lgs;Lfd;Liz;)Z",
+          "code_length": 80,
+          "code_sha256": "430b1e60aae0030c2080da0f3ba7f2a9c29e6f4994d55efbf2e6c2d2b9198880",
+          "code_attribute_sha256": "6a915742d82d27bcce44724826e9ae4418147cac928874d2e762cafdc5f80dc1",
+          "max_stack": 3,
+          "max_locals": 6,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lgs;)V",
+          "code_length": 1,
+          "code_sha256": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
+          "code_attribute_sha256": "249810a3000ab6141c00f752118945422fefb31e02f9d2ae6945673e93065225",
+          "max_stack": 0,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "c",
+          "descriptor": "()V",
+          "code_length": 1,
+          "code_sha256": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
+          "code_attribute_sha256": "a5fb753a31b5b30843b673c84ce156fada4be88ca3f4afa8318a69b9e830acfc",
+          "max_stack": 0,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "d",
+          "descriptor": "()Z",
+          "code_length": 2,
+          "code_sha256": "95ef737cd8a13db65e3eb3c18e8816a5179dcbdf341309522ab00e95d5aae6d2",
+          "code_attribute_sha256": "cc93c9742ee9bd714cdf7c375fee41a32ea7f0b3d46cd9a2652b83722b95746f",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(Lgs;)V",
+          "code_length": 1,
+          "code_sha256": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
+          "code_attribute_sha256": "ca61b602c41d6885321afc56e26291078a92d0aa8f754a453c3f081dd97f008e",
+          "max_stack": 0,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lgs;Lfd;Liz;IIII)Z",
+          "code_length": 60,
+          "code_sha256": "6cfdb94ab5e62ac68c529fd0c52cb52842020522d3609a74125a08004a8b662c",
+          "code_attribute_sha256": "bc56dc0af3614615ad0794c610d54aa94a24270bdb5b1793cc17ecd6fb06e227",
+          "max_stack": 7,
+          "max_locals": 9,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(Lfd;)Lgs;",
+          "code_length": 27,
+          "code_sha256": "7e82c21e22641bc4959aac2d553a7c9d688e3b76e905e09c496f5faff51da478",
+          "code_attribute_sha256": "b9e2386b52dbe84ef0a8970a7cb9a6cf89ec52ce386af7156c6283594e17aa27",
+          "max_stack": 6,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lgs;Lsn;)V",
+          "code_length": 6,
+          "code_sha256": "ba1339a29564cd8fe5e6a0d65115ba014faa4e51173b8c8e40186eb3ffae2487",
+          "code_attribute_sha256": "830fe96d6c7423c40a9e840fa2ef8c1215f062954f51220442dbb4c3f5574c98",
+          "max_stack": 2,
+          "max_locals": 3,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(Lgs;Lsn;)V",
+          "code_length": 6,
+          "code_sha256": "d702cb02b00750fec5de9823c2d7cbad28858dea619f2d78f710c07140bea981",
+          "code_attribute_sha256": "9016e8361b1231ccb4f18efc7d5ea04aeed9388c1adccbf6d1e315209a3312b9",
+          "max_stack": 2,
+          "max_locals": 3,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(IIIZLgs;)Liz;",
+          "code_length": 15,
+          "code_sha256": "0f704ab92cdad7e00f3015b1dddf7b0a062c8235db4282ce0ecc2988ef35fe42",
+          "code_attribute_sha256": "838a87b97d3a0dd7ec5804b671504db7be8cc8ab456ec830e5e74119a559d7b8",
+          "max_stack": 5,
+          "max_locals": 6,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(ILgs;)V",
+          "code_length": 17,
+          "code_sha256": "792ee50086fb88ce279fc06a1554e6dfa5eac185519dcd79daa2f8b29ed194d2",
+          "code_attribute_sha256": "b512ffc0f61f40052aa24e6aa40b42b54c7aec3b304d0b7314d12ef9d2cceb8d",
+          "max_stack": 2,
+          "max_locals": 3,
+          "exception_table": []
+        }
+      ]
+    },
+    "os": {
+      "name": "os",
+      "super": "ob",
+      "interfaces": [],
+      "major": 49,
+      "minor": 0,
+      "access": 33,
+      "class_sha256": "d53eb2ca4c005c2dbc2fbdb752611f33615ebf403d031109b901482814238b1f",
+      "class_bytes": 2383,
+      "fields": [
+        {
+          "access": 2,
+          "name": "c",
+          "descriptor": "I"
+        },
+        {
+          "access": 2,
+          "name": "d",
+          "descriptor": "I"
+        },
+        {
+          "access": 2,
+          "name": "e",
+          "descriptor": "I"
+        },
+        {
+          "access": 2,
+          "name": "f",
+          "descriptor": "F"
+        },
+        {
+          "access": 2,
+          "name": "g",
+          "descriptor": "F"
+        },
+        {
+          "access": 2,
+          "name": "h",
+          "descriptor": "F"
+        },
+        {
+          "access": 2,
+          "name": "i",
+          "descriptor": "I"
+        }
+      ],
+      "methods": [
+        {
+          "access": 1,
+          "name": "<init>",
+          "descriptor": "(Lnet/minecraft/client/Minecraft;)V",
+          "code_length": 41,
+          "code_sha256": "499f63b0fdcb43f008d22b2aca4e05d672688f65dd406feff5d7639850d81843",
+          "code_attribute_sha256": "fe4ce59527cbab14bf43358319bb6df0cd7acb459f6902f4469e540d7d235754",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lgs;)V",
+          "code_length": 7,
+          "code_sha256": "a5083457b55682780458bcd264828cb394df7ff0d9bb9d6a16571f2b0536f91f",
+          "code_attribute_sha256": "302e9db6d05c0868b20d3a19bf602a9edf0ae1ca71b82ab464c84f282f23da7b",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(IIII)Z",
+          "code_length": 164,
+          "code_sha256": "acafc02336818fbcba1462f9dbf6ed320bfb0d4d02c86d9355b0f48f0cee7b5f",
+          "code_attribute_sha256": "73264993f290cf0512d481e0719e2de26e09078660752889d36994dbf4ad94c5",
+          "max_stack": 7,
+          "max_locals": 10,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(IIII)V",
+          "code_length": 114,
+          "code_sha256": "c7279b657f366c6565ec309e8b2abf5bcda1811c659745cb094de572f16ce0db",
+          "code_attribute_sha256": "57581b5f0ae370595c68aec38e0d19a22ea008b05d3edbc7c3fecb5b6a0e3506",
+          "max_stack": 6,
+          "max_locals": 6,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "()V",
+          "code_length": 11,
+          "code_sha256": "8d00015a80cd210384f3937d4c4c79e43f5384496d2a6ddf759da1a12a7191c5",
+          "code_attribute_sha256": "e24d2b5702c272a06d535ad8c923bc06394dd6fe66dfeab91fe86b52b3f58155",
+          "max_stack": 2,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "c",
+          "descriptor": "(IIII)V",
+          "code_length": 249,
+          "code_sha256": "24ecbf4e2cd3d901dbb564e20db51a82b05292f2f87364a464d7642686b2a1cf",
+          "code_attribute_sha256": "042963a781644301673cb8b29b7f8301a5a17cfb2ea3343289e94dd43c02e3b6",
+          "max_stack": 8,
+          "max_locals": 7,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(F)V",
+          "code_length": 74,
+          "code_sha256": "b035e67cf8c2f9b47bde78e1002da5d27dc95c41e849a8abe2136159ce505507",
+          "code_attribute_sha256": "0d2d53810473008d1fbdcf563cc2cf41b10047271c381b6da9eac8c1ac7ab7d8",
+          "max_stack": 3,
+          "max_locals": 3,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "()F",
+          "code_length": 3,
+          "code_sha256": "18cd6f20e582c3e7e73796aa224ec0c270fda5dbd4e94ba18dec023aa902f7cb",
+          "code_attribute_sha256": "9fff71d4b4f336d18c553c7b253f31d94ef6eb9b053f74405c13de9bb447cd80",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lfd;)V",
+          "code_length": 6,
+          "code_sha256": "4da7370682d24a002ceb9eadb09bec82c0e91698c7db576160301583a3464863",
+          "code_attribute_sha256": "b9030faebe48973af88876b620caa645a9f5ccdc17c0207c5e1c039da53a0cdc",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "c",
+          "descriptor": "()V",
+          "code_length": 19,
+          "code_sha256": "94149554a8f28f10cf028f3214d48879c781a4edd79761f812b8779906b246c1",
+          "code_attribute_sha256": "0522e71f2fa9df34d81b8b5fb542073e5d99e33979a6890457ac27ee253ffe32",
+          "max_stack": 2,
+          "max_locals": 1,
+          "exception_table": []
+        }
+      ]
+    },
+    "qy": {
+      "name": "qy",
+      "super": "java/lang/Object",
+      "interfaces": [
+        "java/lang/Comparable"
+      ],
+      "major": 49,
+      "minor": 0,
+      "access": 33,
+      "class_sha256": "500a13a82592d4aa09a9b36de409138962f7a43e31f5bd6906976d4d01630c83",
+      "class_bytes": 992,
+      "fields": [
+        {
+          "access": 10,
+          "name": "f",
+          "descriptor": "J"
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "I"
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "I"
+        },
+        {
+          "access": 1,
+          "name": "c",
+          "descriptor": "I"
+        },
+        {
+          "access": 1,
+          "name": "d",
+          "descriptor": "I"
+        },
+        {
+          "access": 1,
+          "name": "e",
+          "descriptor": "J"
+        },
+        {
+          "access": 2,
+          "name": "g",
+          "descriptor": "J"
+        }
+      ],
+      "methods": [
+        {
+          "access": 1,
+          "name": "<init>",
+          "descriptor": "(IIII)V",
+          "code_length": 39,
+          "code_sha256": "ddfa908a1c5063d81f4d1ba916878741507a1acaa786d9418c6abfd8fac78d12",
+          "code_attribute_sha256": "ed08077cc86c28eef60be078977c6449a2ce0f52c5285d29b7c13b11f735cb78",
+          "max_stack": 7,
+          "max_locals": 5,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "equals",
+          "descriptor": "(Ljava/lang/Object;)Z",
+          "code_length": 64,
+          "code_sha256": "2415dc1c874c7579448e0e6e918f901af760598d8297227506b749fb65244fda",
+          "code_attribute_sha256": "2220ff275835b774ea16053d84ccb25212b8b58376538041f947f6b3dee93642",
+          "max_stack": 2,
+          "max_locals": 3,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "hashCode",
+          "descriptor": "()I",
+          "code_length": 36,
+          "code_sha256": "6c7ada42dfaae6812d3b8eda669ff65a8e758e8b9e8035f426c3ae58ea59a894",
+          "code_attribute_sha256": "9715e465b01023cde7fbff327c66b655db5734816baf0db2cb02bd92e9ab213f",
+          "max_stack": 3,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(J)Lqy;",
+          "code_length": 7,
+          "code_sha256": "60a2722fdeae3c9039576f48b9c402b208cf16897b41d06c60a6e4f36e70b73b",
+          "code_attribute_sha256": "165382a5a1d04edb550ad73bd959e0e40e93334056a4b6a6503ff52fda8acfe4",
+          "max_stack": 3,
+          "max_locals": 3,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lqy;)I",
+          "code_length": 58,
+          "code_sha256": "70f829240c1b350668244f8ad428feef4949c69857cdd0c2ac684887a7ffcbef",
+          "code_attribute_sha256": "259f5d2ef8b7f222dd186130498068bd3f8706737be1685227ddb4f9fa223fcd",
+          "max_stack": 4,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 4161,
+          "name": "compareTo",
+          "descriptor": "(Ljava/lang/Object;)I",
+          "code_length": 9,
+          "code_sha256": "23bd4bb86cac0b75e1b480a3a29b86bf91648c483be181b9b5599ac76dc1e23e",
+          "code_attribute_sha256": "4aaa096d4260e64deee0683a8a1e00d96f4b2e451fbbb89f940a183e5f686187",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 8,
+          "name": "<clinit>",
+          "descriptor": "()V",
+          "code_length": 5,
+          "code_sha256": "295221cd03e94a561995d173f4c95d33c1b08075bb6a6582afd178bc40019ae1",
+          "code_attribute_sha256": "ca86877b70b9b27a084f8338812fcd7c7906aa582e7373dce1790b3cb57723ae",
+          "max_stack": 2,
+          "max_locals": 0,
+          "exception_table": []
+        }
+      ]
+    },
+    "ei": {
+      "name": "ei",
+      "super": "java/lang/Object",
+      "interfaces": [],
+      "major": 49,
+      "minor": 0,
+      "access": 33,
+      "class_sha256": "5d01d1dda7be346c57fd00846d2425615186c3ef1c65c06aa0bd0f45aa9f7fef",
+      "class_bytes": 3748,
+      "fields": [
+        {
+          "access": 2,
+          "name": "a",
+          "descriptor": "J"
+        },
+        {
+          "access": 2,
+          "name": "b",
+          "descriptor": "I"
+        },
+        {
+          "access": 2,
+          "name": "c",
+          "descriptor": "I"
+        },
+        {
+          "access": 2,
+          "name": "d",
+          "descriptor": "I"
+        },
+        {
+          "access": 2,
+          "name": "e",
+          "descriptor": "J"
+        },
+        {
+          "access": 2,
+          "name": "f",
+          "descriptor": "J"
+        },
+        {
+          "access": 2,
+          "name": "g",
+          "descriptor": "J"
+        },
+        {
+          "access": 2,
+          "name": "h",
+          "descriptor": "Lnu;"
+        },
+        {
+          "access": 2,
+          "name": "i",
+          "descriptor": "I"
+        },
+        {
+          "access": 2,
+          "name": "j",
+          "descriptor": "Ljava/lang/String;"
+        },
+        {
+          "access": 2,
+          "name": "k",
+          "descriptor": "I"
+        },
+        {
+          "access": 2,
+          "name": "l",
+          "descriptor": "Z"
+        },
+        {
+          "access": 2,
+          "name": "m",
+          "descriptor": "I"
+        },
+        {
+          "access": 2,
+          "name": "n",
+          "descriptor": "Z"
+        },
+        {
+          "access": 2,
+          "name": "o",
+          "descriptor": "I"
+        }
+      ],
+      "methods": [
+        {
+          "access": 1,
+          "name": "<init>",
+          "descriptor": "(Lnu;)V",
+          "code_length": 167,
+          "code_sha256": "e444dbe3144ebd0c414cff262ee40dc939e0c10e9ef828a23e4755a357d8f216",
+          "code_attribute_sha256": "ce2a978b70c93a143a2d64b2071cdf270448eab4675c2e5a5b4e1dbff697a7bd",
+          "max_stack": 3,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "<init>",
+          "descriptor": "(JLjava/lang/String;)V",
+          "code_length": 15,
+          "code_sha256": "f9ea3e8ac9e1b22f0de330756d6ac528271ce9b74e2fe43ddf45943811c595ed",
+          "code_attribute_sha256": "52357284ede95ccca0c0bbae7def90d03b8bafa2c0b75c10c3a124a7152a5656",
+          "max_stack": 3,
+          "max_locals": 4,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "<init>",
+          "descriptor": "(Lei;)V",
+          "code_length": 125,
+          "code_sha256": "36c2704bb6f2d41baf81abeb92532ee9791c9c379558bb31747a45c0e7c3c21c",
+          "code_attribute_sha256": "964385379d074320bb7a13f0ddb4b2a4f255841ff2059faf85b2e13c4ac1e865",
+          "max_stack": 3,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "()Lnu;",
+          "code_length": 19,
+          "code_sha256": "d8e5e5b6c64dc9add38adee31ab8fd8e8f7a6076cb699d3e450cca3d83b80285",
+          "code_attribute_sha256": "297446f2a83a562047764a6f3198b386757ed7d2b79415b8658f04e222d897de",
+          "max_stack": 3,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Ljava/util/List;)Lnu;",
+          "code_length": 61,
+          "code_sha256": "9bc4ab23eae7f7395ddd0ee3e8b0464ae0d535c089766c47401059f71079df88",
+          "code_attribute_sha256": "a9bd814725211f707fa8c18726e8414bdd3f73ffed53c3fbc61ebba1b9b277a8",
+          "max_stack": 3,
+          "max_locals": 5,
+          "exception_table": []
+        },
+        {
+          "access": 2,
+          "name": "a",
+          "descriptor": "(Lnu;Lnu;)V",
+          "code_length": 141,
+          "code_sha256": "a50afa1e05a8857df082fc090b536752b562d6b908819bc989050ec6cf889e2c",
+          "code_attribute_sha256": "0158e803b4553f67f4837c346339eea69b3365b775342cde7cb0091a5f4b6ee6",
+          "max_stack": 4,
+          "max_locals": 3,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "()J",
+          "code_length": 5,
+          "code_sha256": "c137a7409cea68f3a4fc803f80cad51ef910415d4e25a37c6d15731beec7ab19",
+          "code_attribute_sha256": "50716f421cd49f8e37badb47acfef18f309699abbfc4c75467dcb9eb2f910e3d",
+          "max_stack": 2,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "c",
+          "descriptor": "()I",
+          "code_length": 5,
+          "code_sha256": "8217be20328da627bba017940d5ad267e4b75c5cfc8603457f0e6207b3a1b416",
+          "code_attribute_sha256": "f302960d4d3d5b54805cbb639df9142b6d8fbe7635159e05472f99726032c53b",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "d",
+          "descriptor": "()I",
+          "code_length": 5,
+          "code_sha256": "f33eb3645199a92a72da61be7b282d9a17a50e0648b912834e99f6b271d78e9e",
+          "code_attribute_sha256": "dc127cbd6a6b3dcb1973a255217b0d7ed63078ce35b34c94f164a56a475ba4d8",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "e",
+          "descriptor": "()I",
+          "code_length": 5,
+          "code_sha256": "107631c8d913debfdbdb949151ca3db4de6cf49c499be0981bb1521de6e6739a",
+          "code_attribute_sha256": "53e39afc0d30c40040e4e96860824b425cd1bdd4dcf873e7bb31e83e6ab3566a",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "f",
+          "descriptor": "()J",
+          "code_length": 5,
+          "code_sha256": "c33801854236db923ce8be0e9eb0e4ef8c8583f973d588b6a3c1499b2ae6cfaa",
+          "code_attribute_sha256": "7c762386c3fa2239bab82cf9abf89415fa92778f86e4211d8c63048c3e3da56a",
+          "max_stack": 2,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "g",
+          "descriptor": "()J",
+          "code_length": 5,
+          "code_sha256": "81cc456c61e8de7b7aea1ff468135e0e301768bad63b14371339230d92e1f891",
+          "code_attribute_sha256": "12436c2dee7d916e22d1a23b35b377fc955c86a303605a3122bff5fc7b473cd1",
+          "max_stack": 2,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "h",
+          "descriptor": "()Lnu;",
+          "code_length": 5,
+          "code_sha256": "b3cd15da2b7c2041a0b0821d667e487737d3004b06bd3a3d10954898a3eaa9ce",
+          "code_attribute_sha256": "3f4b43b637423ccabb4fc50d5c777b54d2724ca69c6d198a0604a732999976f4",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "i",
+          "descriptor": "()I",
+          "code_length": 5,
+          "code_sha256": "eb3b5e2ef3fac2e4f38cbdaac040eff5d8b0dcc8a0507d15ab53f4dd1c6f2015",
+          "code_attribute_sha256": "32b66344f434b660b0744f6e0bf78146f037dcda0cec919b26893a39f71430a3",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(I)V",
+          "code_length": 6,
+          "code_sha256": "3e068c17850dedb5ac9662f63ab17056485d5ae1d10efdcb505f3a6bbb369bef",
+          "code_attribute_sha256": "c1b04f1afefa7b559d655ce9cc98f3c1433b852ef60092f517b7dca25303d08d",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(I)V",
+          "code_length": 6,
+          "code_sha256": "c9fbdb47c4729496e41af01f55e662fbf07e5eb5d513f58be8bb4ea5b58dd5e7",
+          "code_attribute_sha256": "cc8cbd37fa957deca07fe09a43a1abd258e5b0b16ba58e49d010466233e056f4",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "c",
+          "descriptor": "(I)V",
+          "code_length": 6,
+          "code_sha256": "b2d533bb18b277e8f153a6052160b4541298f714edb4106bca7bba08d542e011",
+          "code_attribute_sha256": "f1d795729ba449bf42df41ad215d73cc8af276a978dd289d4d3bdee205214ac2",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(J)V",
+          "code_length": 6,
+          "code_sha256": "779f1658cd403f836293cb082c915a60336031137b261f2ae10779503c8ed13b",
+          "code_attribute_sha256": "2f51e2c1dd2db41a2fe3468afb3e5a262fff974e147049c82cbf341cec93e526",
+          "max_stack": 3,
+          "max_locals": 3,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(J)V",
+          "code_length": 6,
+          "code_sha256": "6777f63a62db6c63950e40ec0c479b7bd36e826ba7fdda107ee98dbf8de74142",
+          "code_attribute_sha256": "3b2b2addbb50acccf9003e2c071ef16f744349311a5768da3da863b0e4ddb499",
+          "max_stack": 3,
+          "max_locals": 3,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Lnu;)V",
+          "code_length": 6,
+          "code_sha256": "b2017c431e4abbda15be27162c0818132187209ea1c00e58762deeacc7502b15",
+          "code_attribute_sha256": "a82bf84ed0cd0a0251184b56c7355617d26d372ba8a7a1a51b8ad670bfe9c559",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(III)V",
+          "code_length": 16,
+          "code_sha256": "d579530fc2de8a32d89d3f7824d972d16ab6f0f77614df63c60d9740f40b1778",
+          "code_attribute_sha256": "d8fbc9901a8d0761e3ad04f16ccd2c0f084937e1830c96490044f9fa8b9f9031",
+          "max_stack": 2,
+          "max_locals": 4,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "j",
+          "descriptor": "()Ljava/lang/String;",
+          "code_length": 5,
+          "code_sha256": "b805b19adbf9630ba86303593ac47fadafc3c658e98ceda51257cda42504f784",
+          "code_attribute_sha256": "fb4047298187b085468ef377816fbd4838e1d67add793c90eca6d134efc50176",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Ljava/lang/String;)V",
+          "code_length": 6,
+          "code_sha256": "503efbf035650d17e5ef78cb9806e87c83b18c128064e7f5185780a9698cc706",
+          "code_attribute_sha256": "6ba0e950a29f716b5c7307d5923d25ff44ea925b52d9ee4683efa8d8cf7d9178",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "k",
+          "descriptor": "()I",
+          "code_length": 5,
+          "code_sha256": "9bcb244defc50bbabfd2dd1d7b5d2d56007edc817c09fae83f8cc4ce6c06a85d",
+          "code_attribute_sha256": "54cd2fc6193596b7483a6458a6cdb7712b5681afecdca91e5017c933d32c6000",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "d",
+          "descriptor": "(I)V",
+          "code_length": 6,
+          "code_sha256": "ad9d03fab4d1f3973b43941bc2f3118757650d2677dc1c5ce20affe4408d5bd1",
+          "code_attribute_sha256": "e239e52286abe92e6d7ba4a7e067f26a465efcd43efb39c948d84ad7bb8bc209",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "l",
+          "descriptor": "()J",
+          "code_length": 5,
+          "code_sha256": "4e448c872bcfcb1d7aba8d8204d837d103f6328b5ac3bdbcf25d04f5f300f593",
+          "code_attribute_sha256": "7c52430ef25ff5cf54f0e0bedfc92725cf50da5e6e9b78d6fb04464527144be0",
+          "max_stack": 2,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "m",
+          "descriptor": "()Z",
+          "code_length": 5,
+          "code_sha256": "b2babbba1adb79364a260fcb1b4880924533c23e93ddc7f9cb76f76ae9648c5a",
+          "code_attribute_sha256": "f71c87f88dbd499af3180f00eb55f92ce1b71ff5338017c1ba374409eb26b2f4",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "a",
+          "descriptor": "(Z)V",
+          "code_length": 6,
+          "code_sha256": "bea2c271440c79f4be5a667047502e4d90d017a41230cf27f37513aaccfeadf1",
+          "code_attribute_sha256": "425fe618fea416abebc97ebcacf92ae65743ba7274f773546d332fef4a04f257",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "n",
+          "descriptor": "()I",
+          "code_length": 5,
+          "code_sha256": "7e99de3c85c595453b2b2f98f49c7ea90a030841500e6d37b987653cbc16e933",
+          "code_attribute_sha256": "0d59217d1ee2887b8322e71b3a9c45d6583465550297e5cebe0bf335700b958f",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "e",
+          "descriptor": "(I)V",
+          "code_length": 6,
+          "code_sha256": "ab5824c0f03d54f65416d6927ad87c68ba01f8d2e7d01c2998007f4a82688f21",
+          "code_attribute_sha256": "65366aa2dad0bb0155294e35f7b01b97c77d369500027f75062944e6e17f01e4",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "o",
+          "descriptor": "()Z",
+          "code_length": 5,
+          "code_sha256": "588c3e4df5be1df26a6652d68d3732f7095939454e6d394423a4b7adc31e1344",
+          "code_attribute_sha256": "12edfd70272b3a36da6d1274438a1f0e6429dc3400ea1600feb3d67279d6473e",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "b",
+          "descriptor": "(Z)V",
+          "code_length": 6,
+          "code_sha256": "a5541128fea500fe005cc09c91a01ee04c57e538682d9d253defaa08a317c36a",
+          "code_attribute_sha256": "a2e787041e95ae2181715409b67ffe90d83d777083af3a51ed4716cf1bc132a2",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "p",
+          "descriptor": "()I",
+          "code_length": 5,
+          "code_sha256": "a646e90b4a6c63b21bd632d705c86d4c461fd01da9b823ec6470917531af1574",
+          "code_attribute_sha256": "52178cc60bdf914f5ecb64e3f85b85d4ad76d94517802d72c660489dc90377f6",
+          "max_stack": 1,
+          "max_locals": 1,
+          "exception_table": []
+        },
+        {
+          "access": 1,
+          "name": "f",
+          "descriptor": "(I)V",
+          "code_length": 6,
+          "code_sha256": "47cf337a8d9c5b0000fb308ab4b2902622036ef394af5c9848af4f8b1f4e834c",
+          "code_attribute_sha256": "131493abf93dbad95bd6650127289535eb0af53dc8b282bd77859ad7e6d38e90",
+          "max_stack": 2,
+          "max_locals": 2,
+          "exception_table": []
+        }
+      ]
+    }
+  }
+}

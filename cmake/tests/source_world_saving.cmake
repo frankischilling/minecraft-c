@@ -87,6 +87,11 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
         -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/tools/benchmarks" -p test_world_random_tick.py)
     set_tests_properties(tools.world_random_tick_observations PROPERTIES
         LABELS "public;unit;tools;world;performance" TIMEOUT 30)
+    add_test(NAME tools.far_terrain_frame_receipt COMMAND Python3::Interpreter -B -O
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmarks/far_frame_attribution/verify_receipt.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmarks/far_frame_attribution/far-attribution.json")
+    set_tests_properties(tools.far_terrain_frame_receipt PROPERTIES
+        LABELS "public;unit;tools;client;performance" TIMEOUT 30)
     add_test(NAME tools.chunk_cache_render_benchmarks COMMAND Python3::Interpreter -B -m unittest discover
         -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/tools/benchmarks" -p test_chunk_cache_render.py)
     set_tests_properties(tools.chunk_cache_render_benchmarks PROPERTIES

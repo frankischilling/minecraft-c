@@ -8,7 +8,3 @@ if(BUILD_TESTING)
     set_tests_properties(world.client_tick_state PROPERTIES
         LABELS "public;unit;world;ownership" TIMEOUT 60)
 endif()
-
-if(TARGET mc_test_world_selection_loop)
-    target_sources(mc_test_world_selection_loop PRIVATE tests/client/world/test_refresh_entity.c)
-endif()
