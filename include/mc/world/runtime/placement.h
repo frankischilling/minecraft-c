@@ -140,6 +140,7 @@ struct mc_world_placement_error {
     const mc_world_solid_support_detail *support_queries[5];
     size_t support_query_count;
     const mc_world_mutation_error *mutation;
+    const struct mc_world_auxiliary_error *door_effect;
     const struct mc_world_schedule_error *schedule;
     const struct mc_world_step_error *step;
     const mc_world_collision_error *collision;

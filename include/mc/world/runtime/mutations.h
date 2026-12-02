@@ -115,6 +115,7 @@ typedef struct mc_world_mutation_error {
     unsigned int cause_piston_finalize_bytecode, cause_piston_removed_bytecode;
     mc_world_piston_sites piston;
     bool piston_source_null, piston_class_cast;
+    bool door_source_null;
     mc_world_material_error material;
     mc_world_query_error query;
     mc_world_plant_error plant;

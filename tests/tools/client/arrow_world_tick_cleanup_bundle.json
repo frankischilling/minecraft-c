@@ -66,8 +66,8 @@
       "sha256": "80d866a4df85af27011535b381728a1cae45bfbd24da103b2b453d5ed5056042"
     },
     "CMakeLists.txt": {
-      "bytes": 353140,
-      "sha256": "663a454c722a40c06bf8ecf3545da3ec7ef4ad8b90c6495aca56bbcac6920767"
+      "bytes": 353272,
+      "sha256": "363f89ae95f25d00e7172534c5dc575a6a9c2d794b61f1343308617dafab6067"
     },
     "cmake/tests/arrow_world_tick_cleanup.cmake": {
       "bytes": 2272,
@@ -177,7 +177,7 @@
   "helpers": {
     "tests/tools/world/test_world_query_controls.py": {
       "bytes": 76652,
-      "sha256": "791fc98078141a9f50d42d7eb04e9fe47e4d39f8792fe0f794d2691b8d6a9e1a"
+      "sha256": "1146917a84cd4532747fb78f51a7bf62bc959e8e09d4d00b6efece4caa1edea7"
     },
     "tests/tools/world/test_execution_ownership.py": {
       "bytes": 8350,

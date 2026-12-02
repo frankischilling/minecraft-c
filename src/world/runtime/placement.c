@@ -16,6 +16,7 @@
 #include "mc/inventory/chest.h"
 #include "mc/inventory/dispenser.h"
 #include "mc/inventory/furnace.h"
+#include "mc/world/runtime/auxiliary.h"
 #include "mc/world/runtime/bed_state.h"
 #include "mc/world/runtime/blocks.h"
 #include "mc/world/runtime/collision/spawning.h"
@@ -60,7 +61,14 @@ typedef struct dispenser_activation_work {
     mc_inventory_error inventory_error, cleanup;
 } dispenser_activation_work;
 
+typedef struct door_query {
+    struct door_query *previous;
+    mc_world_runtime_acquisition_error value;
+} door_query;
+
 struct mc_world_placement_work {
+    door_query *extra_door_queries;
+    mc_world_auxiliary_error *door_effect;
     mc_world_runtime *world;
     mc_registry_classes *registry;
     mc_world_runtime_classes *block_code_classes;
@@ -292,7 +300,8 @@ static bool mutation_receipts(mc_world_placement_error *e, mc_world_mutation_err
         e->native_policy = false;
     }
     if (e->status != MC_WORLD_STORAGE_OK &&
-        m->world_access_source_fault != MC_WORLD_ACCESS_SOURCE_FAULT_NONE) {
+        (m->door_source_null ||
+         m->world_access_source_fault != MC_WORLD_ACCESS_SOURCE_FAULT_NONE)) {
         e->exception_class = "java/lang/NullPointerException";
         e->source_exception = true;
         e->source_error = false;
@@ -319,6 +328,12 @@ static bool capture(mc_world_placement_error *e) {
             (!copy_source(e, &w->queries[i]->source_chunk) ||
              !publication_receipts(e, &w->queries[i]->batch, &w->queries[i]->tile_entity)))
             return false;
+    for (door_query *node = w->extra_door_queries; node != NULL; node = node->previous)
+        if (!copy_source(e, &node->value.source_chunk) ||
+            !publication_receipts(e, &node->value.batch, &node->value.tile_entity))
+            return false;
+    if (w->door_effect != NULL && !receipt(e, &w->door_effect->world_access_failure))
+        return false;
     if (w->chest_placement != NULL)
         for (size_t i = 0; i < w->chest_placement->detail.query_count; ++i) {
             mc_world_runtime_acquisition_error *query = w->chest_placement->queries[i];
@@ -528,6 +543,7 @@ static bool torch_predicate(mc_world_placement_error *e, mc_world_runtime *world
 #include "placement/chest.inc"
 #include "placement/chest_predicate.inc"
 #include "placement/dispenser.inc"
+#include "placement/door_activation.inc"
 #include "placement/furnace.inc"
 #include "placement/lever.inc"
 
@@ -751,6 +767,8 @@ static bool uu_predicate(mc_world_placement_error *e, mc_world_runtime *world, i
     return true;
 }
 
+#include "placement/door_predicate.inc"
+
 static bool base_predicate(mc_world_placement_error *e, const mc_block *block,
                            mc_world_runtime *world, int32_t x, int32_t y, int32_t z,
                            size_t query_index, bool *out) {
@@ -761,6 +779,8 @@ static bool base_predicate(mc_world_placement_error *e, const mc_block *block,
     e->predicate_entered = e->base_entered = true;
     if (block->kind == MC_BLOCK_CHEST)
         return chest_predicate(e, block, world, x, y, z, out);
+    if (block->kind == MC_BLOCK_DOOR)
+        return door_predicate(e, world, x, y, z, query_index, out);
     if (block->kind == MC_BLOCK_FIRE) {
         if (!hold_world(e, world))
             return false;
@@ -1175,7 +1195,6 @@ mc_world_storage_status mc_world_block_clicked(mc_registry_classes *registry, co
                                                mc_world_runtime *world, int32_t x, int32_t y,
                                                int32_t z, mc_entity *player,
                                                mc_world_placement_error *e) {
-    (void)player;
     if (e == NULL)
         return MC_WORLD_STORAGE_INVALID_ARGUMENT;
     if (e->work != NULL)
@@ -1188,6 +1207,13 @@ mc_world_storage_status mc_world_block_clicked(mc_registry_classes *registry, co
             e->caller = site("bs", "b", "(Lfd;IIILgs;)V", 17);
             e->site.pc = 20;
         }
+        return finish(e, returned, false, NULL);
+    }
+    if (block->kind == MC_BLOCK_DOOR && registry->options.side == MC_REGISTRY_CLIENT) {
+        e->caller = site("le", "b", "(Lfd;IIILgs;)V", 8);
+        const bool returned = door_activate(e, block, world, x, y, z, player);
+        if (returned)
+            e->site = site("le", "b", "(Lfd;IIILgs;)V", 12);
         return finish(e, returned, false, NULL);
     }
     if (block->kind == MC_BLOCK_BUTTON) {
@@ -1246,6 +1272,11 @@ mc_world_storage_status mc_world_block_activate_with_context(
             e->site.pc = 20;
         }
         return finish(e, returned, false, out);
+    }
+    if (block->kind == MC_BLOCK_DOOR && registry->options.side == MC_REGISTRY_CLIENT) {
+        e->work->block_code_classes = context == NULL ? NULL : context->block_code_classes;
+        const bool returned = door_activate(e, block, world, x, y, z, player);
+        return finish(e, returned, returned, out);
     }
     if (block->kind == MC_BLOCK_BUTTON || block->kind == MC_BLOCK_LEVER) {
         e->work->block_code_classes = context == NULL ? NULL : context->block_code_classes;
@@ -1531,6 +1562,15 @@ bool mc_world_placement_error_retire(mc_world_placement_error *e) {
         mc_entity_release(w->dispenser->player);
         mc_tile_entity_release(w->dispenser->tile);
         free(w->dispenser);
+    }
+    while (w->extra_door_queries != NULL) {
+        door_query *node = w->extra_door_queries;
+        w->extra_door_queries = node->previous;
+        free(node);
+    }
+    if (w->door_effect != NULL) {
+        mc_world_auxiliary_error_retire(w->door_effect);
+        free(w->door_effect);
     }
     free(w->mutation);
     free(w->schedule);

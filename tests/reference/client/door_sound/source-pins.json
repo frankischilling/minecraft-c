@@ -1,0 +1,48 @@
+{
+  "client_jar_sha256": "af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c",
+  "classes": {
+    "n": {
+      "class_bytes": 24327,
+      "class_sha256": "d3f85a1136da30d4590b16f7bd5db44d0db3e73f6d42e1f0b018426542da0c16",
+      "major": 49,
+      "minor": 0,
+      "methods": [
+        {
+          "name": "a",
+          "descriptor": "(Lgs;IIIII)V",
+          "access": 1,
+          "code_bytes": 717,
+          "code_sha256": "d27e2fd501647db32aeb8fde8995dec5d244a22e310015c28130b91e2e8947a9"
+        }
+      ]
+    },
+    "fd": {
+      "class_bytes": 33396,
+      "class_sha256": "b91d4726c43ed2dad1a72fd8d925eaded8a7c365af5d9f37c3ad101b957a4100",
+      "major": 49,
+      "minor": 0,
+      "methods": [
+        {
+          "name": "a",
+          "descriptor": "(DDDLjava/lang/String;FF)V",
+          "access": 1,
+          "code_bytes": 53,
+          "code_sha256": "b1355e57eae05b09748d8ab2c5031f163ca5aaa093e5ea0c68d142374b7b1021"
+        }
+      ]
+    },
+    "pm": {
+      "class_bytes": 318,
+      "class_sha256": "5447b004c64a52011e825ef19046a149b543c95d53984b864dbb12abb09785a1",
+      "major": 49,
+      "minor": 0,
+      "methods": [
+        {
+          "name": "a",
+          "descriptor": "(Ljava/lang/String;DDDFF)V",
+          "access": 1025
+        }
+      ]
+    }
+  }
+}

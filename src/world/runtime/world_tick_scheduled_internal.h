@@ -9,4 +9,8 @@ mc_world_storage_status mc_world_runtime_drain_scheduled_into(mc_world_runtime *
                                                               bool *pending,
                                                               mc_world_scheduled_drain_error *);
 
+/* Classify the actual reached tick failure, with its borrowed producer graph
+ * still live. This value projection performs no Source or ownership operation. */
+void mc_world_scheduled_drain_classify_source(mc_world_scheduled_drain_error *);
+
 #endif

@@ -758,6 +758,7 @@ add_library(mc_simulation STATIC
     src/world/runtime/mutation/pressure_lifecycle.c
     src/world/runtime/mutation/lever.c
     src/world/runtime/mutation/button/button.c
+    src/world/runtime/mutation/door/neighbor.c
     src/world/runtime/mutation/ladder.c
     src/world/runtime/mutation/sign.c
     src/world/runtime/mutation/rails/connections.c
@@ -5771,6 +5772,7 @@ if(MC_BUILD_CLIENT)
     target_sources(mc_client_render_textures PRIVATE src/client/render_engine/bounds_draw.c)
     target_sources(mc_client_render_manager_cpu PRIVATE src/client/render/manager/world.c)
     include(cmake/client_render_global_world.cmake)
+include(cmake/client_door_placement.cmake)
     include(cmake/client_render_global_recenter.cmake)
     include(cmake/client_render_global_access.cmake)
     include(cmake/tests/client_source_lists.cmake)
@@ -5817,6 +5819,7 @@ include(cmake/redstone_torch_texture.cmake)
 include(cmake/world_redstone_torch.cmake)
 include(cmake/item_food_use.cmake)
 include(cmake/tests/bow_use.cmake)
+include(cmake/tests/door_placement.cmake)
 include(cmake/item_dye_use.cmake)
 include(cmake/item_placement_metadata.cmake)
 include(cmake/item_appearance.cmake)

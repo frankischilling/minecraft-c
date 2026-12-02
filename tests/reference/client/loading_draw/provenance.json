@@ -2,8 +2,8 @@
   "scope": "Current authored real-owner loading draw/update/yield/retirement controls; native results are recorded separately for their exact tested snapshots.",
   "native_sources": {
     "CMakeLists.txt": {
-      "bytes": 353140,
-      "sha256": "663a454c722a40c06bf8ecf3545da3ec7ef4ad8b90c6495aca56bbcac6920767"
+      "bytes": 353272,
+      "sha256": "363f89ae95f25d00e7172534c5dc575a6a9c2d794b61f1343308617dafab6067"
     },
     "cmake/client_controllers.cmake": {
       "bytes": 1093,
@@ -790,8 +790,8 @@
       "sha256": "4baebeb8607f9a46d6a4565e90969c88872d33b138483e9aa8911f32cde4734f"
     },
     "include/mc/world/runtime/mutations.h": {
-      "bytes": 11964,
-      "sha256": "0d22b300918a4970fc2a734dcc258fa40d5ed3947b11717c415bc483d5f5ed48"
+      "bytes": 11991,
+      "sha256": "322bcc09981dc5d8353e4f440efe045ae7ebc4afa88f49728845b36b07f2b8e3"
     },
     "include/mc/world/runtime/plants.h": {
       "bytes": 3817,
@@ -3354,12 +3354,12 @@
       "sha256": "5551f3860d52ed5a73e22ad21112aa7b562952d12b354668ce910a83c45b1e6d"
     },
     "src/world/runtime/mutation/hooks.c": {
-      "bytes": 41157,
-      "sha256": "e7ee62c25c3a10db552ad7a6ab1f724d8fbb223286f18660c391435a5a8eab0e"
+      "bytes": 41577,
+      "sha256": "1321afead734c2e155fec639e0f8c7d46ca7f33e1a5bb45985d712c112131ad3"
     },
     "src/world/runtime/mutation/mutation_internal.h": {
-      "bytes": 21275,
-      "sha256": "9d6b50605df8db62bce182c085fdeb5141afac3038ef8dcecb7623caca759138"
+      "bytes": 21369,
+      "sha256": "1003c02dee067e1696d5e4734a300f515ca5cc21bb875a3fc2af57d14c25980b"
     },
     "src/world/runtime/mutation/notifications.c": {
       "bytes": 20889,
@@ -3474,16 +3474,16 @@
       "sha256": "190ad3de5c65ed49047d876e908375a5db6bbcba0e33f48e8b9866e748f2fec8"
     },
     "src/world/runtime/mutation/support.c": {
-      "bytes": 14223,
-      "sha256": "80f9c6a423a12edbe316c3b7fdd725a0db7f9111ba923c7faf61e8da54a7278e"
+      "bytes": 14799,
+      "sha256": "1e6ac49bcc27a113760be49c23f0cdea2007868fee85900465e9431ae2aee56b"
     },
     "src/world/runtime/mutation/ticks.c": {
       "bytes": 7154,
       "sha256": "ef3e12cf31932688de14801c4c3ad7a2375fd1baf92daaf816eedf364fe98da3"
     },
     "src/world/runtime/mutation/world.c": {
-      "bytes": 88697,
-      "sha256": "f90adc6c2cfa1452da01213778e5815cc581328b6feaf3e987a9ec5b00fd05b2"
+      "bytes": 89183,
+      "sha256": "c72828ab5323a25c73fa8b900902dbca60b7f91a2864ca1114300283bd806fc4"
     },
     "src/world/runtime/plants.c": {
       "bytes": 31190,
@@ -5926,8 +5926,8 @@
       "sha256": "62b53690c06abc8f6bcfb7806850c01858089f738043817fbe41eb181548db68"
     },
     "cmake/client_render_global_world.cmake": {
-      "bytes": 1662,
-      "sha256": "3c48d815b54788d65c3dd2fb99e3a5a8490408566690b33175baffb9aa481703"
+      "bytes": 1702,
+      "sha256": "608188df16dd4066a5d184d0617d8101627da12b044358f466147fbd1f41398c"
     },
     "cmake/entity_appearance.cmake": {
       "bytes": 544,
@@ -5942,8 +5942,8 @@
       "sha256": "417f1083c61df1ac16697e40add05a10ddd490d17065b0cc9352bf64bab7e837"
     },
     "cmake/tests/render_global_access.cmake": {
-      "bytes": 6211,
-      "sha256": "3e065d56c706f69e666468e857eeb2e0eecb199d9fdb578f88c666da46a37487"
+      "bytes": 6619,
+      "sha256": "a631c8f8dcbf5d877f0933bdfe39aa816a343deac6ca1733829ae234a2eae369"
     },
     "cmake/tests/render_global_world.cmake": {
       "bytes": 2738,
@@ -6042,8 +6042,8 @@
       "sha256": "316b3fa1673bbd931545d87d160ee1a8733e0c233967451d75a45c1377fd4938"
     },
     "tests/client/world/test_render_global_access.c": {
-      "bytes": 15962,
-      "sha256": "69de71f063ab94661f37a0dd500e07325c03a37e52c431b7286a3020464a4b8b"
+      "bytes": 16065,
+      "sha256": "599670e0f80c1c5c606c052e7766586199989779676176b4909ee6c6469a5c71"
     },
     "tests/client/world/test_render_global_world.c": {
       "bytes": 46032,
@@ -6406,8 +6406,8 @@
       "sha256": "1db570ec85e36417174734247099472a586591999c1814087da49482642ab63b"
     },
     "src/world/runtime/world_tick_scheduled.c": {
-      "bytes": 10965,
-      "sha256": "247a1d30a6784a890261133e333b79c28dc94e5615e189795df9293cd3f052da"
+      "bytes": 11141,
+      "sha256": "d050bd0e07430b401c1eb041bb387866d8fb8a7400ce4317c6c30b0db2505a61"
     },
     "tests/client/gui/test_pause_screen.c": {
       "bytes": 10305,
@@ -6718,12 +6718,12 @@
       "sha256": "47003afc13f484b70e7794098afbca8aad14103ccecbb0f8de90dbe89ff13dad"
     },
     "src/client/render/blocks/block.c": {
-      "bytes": 15988,
-      "sha256": "0052ab7ddd4ed49d4ff6f231bd3b3a83f7e1ecc13f100832b6e7d8fce5af874c"
+      "bytes": 16257,
+      "sha256": "4e9b437a93e876974334327d8950323fbaef9ea848768f585d0af35bb45cc292"
     },
     "src/client/render/blocks/bounds.c": {
-      "bytes": 17761,
-      "sha256": "99fcea8930d6802f4997be7250d1e0d8436c7ba283ee36877250379ea6288479"
+      "bytes": 17695,
+      "sha256": "c9e2bc335837326ed7576dd4cecac2df4848e49c863ec3eea48a2c6c71d962f5"
     },
     "src/client/render/blocks/color.c": {
       "bytes": 10295,
@@ -6738,12 +6738,12 @@
       "sha256": "4eb109dad24b3d7d43e397a91eea5c4f0d6417fb386c0bf84d254e2687187d84"
     },
     "src/client/render/blocks/internal.h": {
-      "bytes": 13631,
-      "sha256": "e45a16662404007d5acd4089327c80395ba6d3934c981ea8ad3b680cc7ed2da6"
+      "bytes": 13910,
+      "sha256": "26aa73206c551210b113c7297d19cff1189ad618f01121e416d9c8ad77e26515"
     },
     "src/client/render/blocks/render.c": {
-      "bytes": 9206,
-      "sha256": "d8c3604a2740bed6533e0325d2570fe72630734d4109f7d3e5cf0116ff15492e"
+      "bytes": 9425,
+      "sha256": "35ad16ef7a251d60207c8b88f7cb68c2aa522f6bd12e8d704f303c97bf1cea39"
     },
     "src/client/startup/application_queries.c": {
       "bytes": 4332,
@@ -8358,8 +8358,8 @@
       "sha256": "f703d185af63b985c31ab5778362adc5c27304c499020c3d33220aa43347da74"
     },
     "src/client/world/render_global_auxiliary.inc": {
-      "bytes": 15098,
-      "sha256": "0ad497a56441085dbd07fee1f7afd7312680841b458d5a237ac434e42dbc549a"
+      "bytes": 18416,
+      "sha256": "e41fe2acfb38aa0eaec543eb6bed8a1a55c2276334921c608b606344d3c76e44"
     },
     "src/entity/particles/digging.c": {
       "bytes": 21340,
@@ -8418,24 +8418,24 @@
       "sha256": "fe57c4123cd5c6e02f0364a59b9cf3863e722692216582df69170928da4e3431"
     },
     "include/mc/item/use/use.h": {
-      "bytes": 11465,
-      "sha256": "52b49e5abc09fd0c5a13ff3826baae2eaa939b1fe75fd6449c38cb29b8766435"
+      "bytes": 12361,
+      "sha256": "7f6d703b97b2a09cc93a92a0e5c6c728f955d7ca0d90d749efce01c6faa3d201"
     },
     "include/mc/world/runtime/placement.h": {
-      "bytes": 13853,
-      "sha256": "aab26bc7f434fd5e84780b3028f7f60c59adcf1d40ba059fc2956abe32379df7"
+      "bytes": 13909,
+      "sha256": "778adce1742852b46d5d2d522e49dd2521865f42a23b9b1afd585eac1466c104"
     },
     "src/client/controller/use.c": {
       "bytes": 25968,
       "sha256": "097b04f34281acd7a4038a15be568c02eff1265cded9332d32083373fa4042e5"
     },
     "src/item/use/use.c": {
-      "bytes": 61070,
-      "sha256": "8d71e63f8dcd4a3a5a610432d36f840977fea028a7cad34d36e00acb1af9c36c"
+      "bytes": 62481,
+      "sha256": "655449ef9a18f5d9cc37ab1e24864fe64ef2f50b9b6b7494186949d0deb05f0c"
     },
     "src/world/runtime/placement.c": {
-      "bytes": 63299,
-      "sha256": "ea2b3b023a4529e10d2f5519bb23661a9f56adacf3cfdac54db6dc7b7278157d"
+      "bytes": 65082,
+      "sha256": "6fb60f79ef6933c11d7510e20a309f73e3c3a2b84dc881dcf141bb752fb84cac"
     },
     "tests/client/controller/test_use.c": {
       "bytes": 10069,
@@ -11002,8 +11002,8 @@
       "sha256": "48871911ac8eeb821ca704afccf7b751e8cba60d5c5a1fecee99a0552b1a6931"
     },
     "src/world/runtime/placement/lever.inc": {
-      "bytes": 2949,
-      "sha256": "cda40846aa40f329d48eb7ac8e23855f1f097e085d38a42b64f0996b0b175cb2"
+      "bytes": 3008,
+      "sha256": "d53e6b9a58e4e5061fd0df76224bdba9dbc1c78cff8689b6bb17b77eda8988e8"
     },
     "src/world/runtime/plant_substrate_internal.h": {
       "bytes": 801,
@@ -11751,7 +11751,7 @@
     },
     "tests/tools/world/test_world_query_controls.py": {
       "bytes": 76652,
-      "sha256": "791fc98078141a9f50d42d7eb04e9fe47e4d39f8792fe0f794d2691b8d6a9e1a"
+      "sha256": "1146917a84cd4532747fb78f51a7bf62bc959e8e09d4d00b6efece4caa1edea7"
     },
     "tests/tools/world/world_query_inputs.py": {
       "bytes": 4725,
@@ -11927,7 +11927,7 @@
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "215eff5500e6906e3c5aaad8578d300260777090ae76aca7c885242ae5c4c463"
+      "sha256": "fcacf6fecaede4bd00f9c6c34d79a4cf666312cc73d27f8502b8e8ceabb7a52e"
     },
     "cmake/tests/damage_native_close.cmake": {
       "bytes": 2115,
@@ -11935,7 +11935,7 @@
     },
     "tests/tools/entity/test_damage_native_close.py": {
       "bytes": 17605,
-      "sha256": "092c9b86f0112dbe073d09499876517a9544ea5c1dccd14251c60168900d07bf"
+      "sha256": "b37dfe683ade96558704b231c585eefd1fd8bab0a3f3994631921ca867324a10"
     },
     "tests/world/runtime/world_access/test_damage_close_execution.c": {
       "bytes": 30398,
@@ -12366,12 +12366,12 @@
       "sha256": "f8e2bc3dd99f6ee23fb949126f619e1f4e0fbdc21ce88c0335392d403e5e0a7c"
     },
     "src/world/runtime/mutation/ladder.c": {
-      "bytes": 8815,
-      "sha256": "39cbbe086646137e8aa3cb94a913317b2ab7c11af87d5f155b05e94ed7f340b6"
+      "bytes": 8296,
+      "sha256": "948c5808299be5dceac579de155a5b41d48bacb3fe51b1742113b8e057e0506f"
     },
     "src/world/runtime/mutation/lever.c": {
-      "bytes": 11225,
-      "sha256": "f8686b9620a0cccb32aa2df51a4d4cae33c3cbacabe8b1b178e6bb6ba08d5d76"
+      "bytes": 10693,
+      "sha256": "209a954b6239c343cf53295639e347449529e438627d33c55acdae8a65757262"
     },
     "src/world/runtime/mutation/redstone_torch/burnout.c": {
       "bytes": 4105,
@@ -12390,8 +12390,8 @@
       "sha256": "ba8c82c86627815e7a48a4eda9d00a80a9c59d926eb6fdb59ff51199eb2e975a"
     },
     "src/world/runtime/mutation/torch.c": {
-      "bytes": 18113,
-      "sha256": "f506515fae887f5227f38894cd0e2c7323ef95ca580f058276a840e9c3e3e25d"
+      "bytes": 17598,
+      "sha256": "125e19b749cdb604d18cec61b0cba2fa43c7a29361aa9f7b51b3d1b273eafe29"
     },
     "src/world/runtime/plant_substrate.c": {
       "bytes": 4508,
@@ -12746,8 +12746,8 @@
       "sha256": "264ede174ff144155256172165deb5a78266b3c6c4610187126ca42fc6569846"
     },
     "src/world/runtime/mutation/world_execution_internal.h": {
-      "bytes": 18567,
-      "sha256": "4b09d1d36fa27df671b6d2364fd7487f121bbb90918fa5e586def7eca91b26f3"
+      "bytes": 18962,
+      "sha256": "15795d2518f4f6ce61a78258433a92c765f4dce7658aa9e0c23ef11db301cd32"
     },
     "tests/reference/entity/player_recursive_wake/RecursiveWakeObservation.java": {
       "bytes": 7702,

@@ -33,7 +33,8 @@ static bool button_placed_face(mc_world_placement_error *e, const mc_block *bloc
         }
     }
     e->site = site("oi", "e", "(Lfd;IIII)V", 145);
-    if (!switch_child_call(e, block, world, x, y, z, orientation + (metadata & 8), SWITCH_METADATA))
+    if (!block_mutation_call(e, block, world, x, y, z, orientation + (metadata & 8),
+                             BLOCK_MUTATION_METADATA))
         return false;
     e->site.pc = 148;
     return true;

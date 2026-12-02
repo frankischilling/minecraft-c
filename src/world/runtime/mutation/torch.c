@@ -110,20 +110,6 @@ static bool torch_nested(const torch_frame *f, unsigned int pc,
     return false;
 }
 
-static void torch_access(mc_world_mutation_error *e, const mc_world_nearby_error *child) {
-    e->nearby = *child;
-    e->query = child->query;
-    e->population = child->query.population;
-    e->entity = child->entity;
-    e->tile_entity = child->tile_entity;
-    e->batch = child->batch;
-    e->load_entity = child->load_entity;
-    e->activation_bytecode = child->activation_bytecode;
-    e->activation_world_bytecode = child->activation_world_bytecode;
-    e->load_bytecode = child->load_bytecode;
-    e->load_builder_bytecode = child->load_builder_bytecode;
-}
-
 static bool torch_value(const torch_frame *f, unsigned int pc, int32_t x, int32_t y, int32_t z,
                         bool metadata, int32_t *out) {
     torch_at(f, pc);
@@ -140,7 +126,7 @@ static bool torch_value(const torch_frame *f, unsigned int pc, int32_t x, int32_
     const mc_world_storage_status status =
         mc_world_collision_block_value_held(f->world, x, y, z, metadata, out, child);
     if (status != MC_WORLD_STORAGE_OK) {
-        torch_access(f->error, &child->nearby);
+        mc_world_mutation_copy_access(f->error, &child->nearby);
         f->error->registry = child->nearby.query.registry;
         (void)torch_storage(f, pc, child->nearby.query.cause);
     }
@@ -162,7 +148,7 @@ static bool torch_solid(const torch_frame *f, unsigned int pc, int32_t x, int32_
          * frame when native ownership stopped the support continuation. */
         f->error->status = raw;
         if (child != NULL && !child->native_stopped && raw != MC_WORLD_STORAGE_OK) {
-            torch_access(f->error, &child->detail.access);
+            mc_world_mutation_copy_access(f->error, &child->detail.access);
             f->error->support_bytecode = child->detail.error.bytecode;
             f->error->registry = child->detail.error.registry;
             return torch_storage(f, pc, child->detail.error.cause);
@@ -178,7 +164,7 @@ static bool torch_solid(const torch_frame *f, unsigned int pc, int32_t x, int32_
     const mc_world_storage_status status =
         mc_world_solid_support_detailed_held(f->world, x, y, z, out, child);
     if (status != MC_WORLD_STORAGE_OK) {
-        torch_access(f->error, &child->access);
+        mc_world_mutation_copy_access(f->error, &child->access);
         f->error->support_bytecode = child->error.bytecode;
         f->error->registry = child->error.registry;
         (void)torch_storage(f, pc, child->error.cause);

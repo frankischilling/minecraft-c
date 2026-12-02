@@ -44,6 +44,17 @@ typedef struct mc_item_use_bow_state {
     mc_entity *arrow;
 } mc_item_use_bow_state;
 
+/* Reached HU placement prefix. Suppression is a pair of source stores, not
+ * native cleanup: a failed setter leaves the actual World.o value untouched. */
+typedef struct mc_item_use_door_state {
+    bool entered, negative_door, positive_door, flipped;
+    bool suppression_set, suppression_cleared;
+    bool lower_setter_returned, lower_setter_value;
+    bool upper_setter_returned, upper_setter_value;
+    bool lower_notification_returned, upper_notification_returned;
+    int32_t direction, offset_x, offset_z, negative_solid, positive_solid;
+} mc_item_use_door_state;
+
 typedef enum mc_item_use_status {
     MC_ITEM_USE_OK,
     MC_ITEM_USE_ARGUMENT,
@@ -142,6 +153,11 @@ typedef struct mc_item_use_state {
     const mc_item *item;
     const mc_block *captured_block;
     const mc_item_use_error *error;
+    /* The actual IZ virtual invocation, captured before its child. An
+     * interrupted child leaves its inner error intact; late IZ failures use
+     * their own current site and leave wrapper_interrupted false. */
+    mc_item_use_site wrapper_invocation;
+    bool wrapper_interrupted;
     int32_t x, y, z, face;
     int32_t target_x, target_y, target_z, target_face;
     int32_t id, block_id, damage, metadata, count_before, count_after;
@@ -170,6 +186,7 @@ typedef struct mc_item_use_state {
     bool sign_tile_entered, sign_tile_returned, sign_cast_returned;
     bool sign_callback_entered, sign_callback_returned;
     mc_item_use_bow_state bow;
+    mc_item_use_door_state door;
     mc_item_use_status status;
 } mc_item_use_state;
 

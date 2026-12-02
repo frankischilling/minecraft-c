@@ -220,6 +220,9 @@ bool mc_cv_piston_base_all(mc_cv_context *, const mc_block *, int32_t, int32_t, 
 bool mc_cv_piston_head_all(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t, bool);
 bool mc_cv_lever(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t, bool *);
 bool mc_cv_bed(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t, bool *);
+bool mc_cv_door(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t, bool *);
+bool mc_cv_door_bounds(mc_cv_context *, mc_block *, const void *, int32_t, int32_t, int32_t);
+bool mc_cv_door_texture_metadata(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t *);
 bool mc_cv_bed_texture_metadata(mc_cv_context *, const mc_block *, int32_t side, int32_t metadata,
                                 int32_t *);
 bool mc_cv_crossed_plant(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t, bool *);

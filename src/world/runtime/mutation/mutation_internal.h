@@ -52,6 +52,7 @@ bool mc_world_mutation_bed_neighbor(mc_world_runtime *, const mc_block *, int32_
                                     int32_t, mc_world_mutation_error *);
 bool mc_world_mutation_fail(mc_world_runtime *world, mc_world_mutation_error *error,
                             mc_world_storage_status status, const char *operation);
+void mc_world_mutation_copy_access(mc_world_mutation_error *, const mc_world_nearby_error *);
 bool mc_world_mutation_registry_fail(mc_world_runtime *world, mc_world_mutation_error *error,
                                      const mc_registry_error *cause, const char *operation);
 /* Classify this same reached cause against its actual producer namespace

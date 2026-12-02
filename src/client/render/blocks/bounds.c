@@ -347,8 +347,9 @@ bool mc_cv_update_bounds_bound(mc_cv_context *c, const mc_block *receiver, const
                 return false;
             break;
         case MC_BLOCK_DOOR:
-            return mc_cv_fail(c, MC_CLIENT_RENDER_GLOBAL_UNIMPLEMENTED_DEPENDENCY,
-                              "actual specialized Block bound-update child", 0, true);
+            if (!mc_cv_door_bounds(c, b, xp, x, y, z))
+                return false;
+            break;
         case MC_BLOCK_SIGN:
             /* Standing UJ returns without reading XP or replacing the retained
              * bounds. Wall UJ resets first, including unrecognized metadata. */

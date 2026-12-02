@@ -12,6 +12,7 @@ The inventory expands the broad gameplay rows into concrete child behaviors.
 
 | Client behavior | Verified scope | Open work |
 | --- | --- | --- |
+| [Wooden and iron Doors](world/doors.md) | Placement and manual interaction through the client, 40 geometry profiles and 10 original sound cases. A Windows save/reselect restored the closed wooden Door and Player, and a fresh click reopened it. | Retained World-tick indirect power and broader redstone circuits. |
 | [Creature attack distance](../tests/reference/entity/creature_distance/README.md) | Four original/native cases cover rounded distance and the Monster attack decision below, at and near two blocks. | Other distances and the complete Creature AI loop. |
 | [Stone Button](world/buttons.md) | 480 original/native cases cover wall placement, both press methods, scheduled release and neighbor support. A Windows single-player save restores the Button and adjacent redstone dust after two pulses. | More circuits, natural acquisition and server behavior. |
 | [Charged Creeper shell](client/powered-creeper.md) | Direct original render-pass state and native shell draws, texture scrolling and state restoration. | Matched original pixels and a natural charged encounter. |

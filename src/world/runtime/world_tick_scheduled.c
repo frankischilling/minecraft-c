@@ -91,6 +91,24 @@ static bool scheduled_block(mc_world_runtime *w, int32_t id, const mc_block **bl
     return false;
 }
 
+void mc_world_scheduled_drain_classify_source(mc_world_scheduled_drain_error *e) {
+    if (e->call.tick.fire_source_null || e->call.tick.stairs_source_null ||
+        e->call.tick.redstone_ore_source_null || e->call.tick.fire_array_index ||
+        e->call.tick.door_source_null ||
+        e->call.tick.world_access_source_fault != MC_WORLD_ACCESS_SOURCE_FAULT_NONE) {
+        e->native_policy = false;
+        e->exception_class = e->call.tick.fire_array_index
+                                 ? "java/lang/ArrayIndexOutOfBoundsException"
+                                 : "java/lang/NullPointerException";
+    }
+    /* A null-sound failure can have no concrete producer occurrence. */
+    const char *exception = NULL;
+    if (mc_world_access_failure_source_exception(&e->call.tick.world_access_failure, &exception)) {
+        e->native_policy = false;
+        e->exception_class = exception;
+    }
+}
+
 static bool tick(mc_world_runtime *w, mc_scheduled_tick *record,
                  mc_world_scheduled_drain_error *e) {
     mc_scheduled_tick_fields f;
@@ -128,20 +146,7 @@ static bool tick(mc_world_runtime *w, mc_scheduled_tick *record,
         return true;
     e->call.registry = e->call.tick.registry;
     (void)cause(w, e, e->call.tick.cause);
-    if (e->call.tick.fire_source_null || e->call.tick.stairs_source_null ||
-        e->call.tick.redstone_ore_source_null || e->call.tick.fire_array_index ||
-        e->call.tick.world_access_source_fault != MC_WORLD_ACCESS_SOURCE_FAULT_NONE) {
-        e->native_policy = false;
-        e->exception_class = e->call.tick.fire_array_index
-                                 ? "java/lang/ArrayIndexOutOfBoundsException"
-                                 : "java/lang/NullPointerException";
-    }
-    /* A null-sound failure can have no concrete producer occurrence. */
-    const char *exception = NULL;
-    if (mc_world_access_failure_source_exception(&e->call.tick.world_access_failure, &exception)) {
-        e->native_policy = false;
-        e->exception_class = exception;
-    }
+    mc_world_scheduled_drain_classify_source(e);
     return false;
 }
 

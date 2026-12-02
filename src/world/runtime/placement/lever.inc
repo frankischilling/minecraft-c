@@ -37,16 +37,17 @@ static bool lever_placed_face(mc_world_placement_error *e, const mc_block *block
         if (!value_get(e, world, 1, x, y, z, true, &metadata))
             return false;
         e->site.pc = 166;
-        if (!switch_child_call(e, block, world, x, y, z, metadata, SWITCH_DROP))
+        if (!block_mutation_call(e, block, world, x, y, z, metadata, BLOCK_MUTATION_DROP))
             return false;
         e->site.pc = 175;
-        if (!switch_child_call(e, block, world, x, y, z, 0, SWITCH_REMOVE))
+        if (!block_mutation_call(e, block, world, x, y, z, 0, BLOCK_MUTATION_REMOVE))
             return false;
         e->site.pc = 179;
         return true;
     }
     e->site.pc = 190;
-    if (!switch_child_call(e, block, world, x, y, z, orientation + powered, SWITCH_METADATA))
+    if (!block_mutation_call(e, block, world, x, y, z, orientation + powered,
+                             BLOCK_MUTATION_METADATA))
         return false;
     e->site.pc = 193;
     return true;

@@ -43,6 +43,11 @@ mc_world_mutation_execution_native_close(mc_world_mutation_execution_call *);
 mc_world_storage_status mc_world_mutation_execution_retire(mc_world_mutation_execution_call **);
 bool mc_world_mutation_execution_source_null(const mc_world_mutation_execution_call *,
                                              mc_entity_tick_execution_site *);
+/* Called only at an actual LE null invocation, before recursive caller-site
+ * projection unwinds. Preserve the first concrete failed invocation by value;
+ * this records no new Source operation or native ownership occurrence. */
+void mc_world_mutation_execution_note_door_null(mc_world_mutation_execution_call *,
+                                                mc_entity_tick_execution_site);
 const mc_world_notification_execution *
 mc_world_mutation_execution_failure_observer(const mc_world_mutation_execution_call *);
 

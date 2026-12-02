@@ -27,6 +27,12 @@ if(BUILD_TESTING AND TARGET mc_client_render_global)
         --work-dir "${CMAKE_CURRENT_BINARY_DIR}/sky-changed")
     set_tests_properties(client.sky_changed PROPERTIES
         LABELS "public;unit;client;ownership;world;replay" TIMEOUT 180)
+    add_test(NAME client.door_sound COMMAND Python3::Interpreter -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/reference/client/door_sound/run_native.py"
+        --executable "$<TARGET_FILE:mc_test_render_global_access>"
+        --work-dir "${CMAKE_CURRENT_BINARY_DIR}/door-sound")
+    set_tests_properties(client.door_sound PROPERTIES
+        LABELS "public;unit;client;ownership;world;replay" TIMEOUT 180)
     add_executable(mc_test_render_global_update_sort tests/client/world/test_render_global_update_sort.c)
     target_include_directories(mc_test_render_global_update_sort PRIVATE src src/platform/time)
     target_link_libraries(mc_test_render_global_update_sort PRIVATE mc_client_render_global mc_build_options)

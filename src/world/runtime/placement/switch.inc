@@ -52,27 +52,27 @@ static bool switch_face_predicate(mc_world_placement_error *e, const mc_block *b
     return true;
 }
 
-typedef enum switch_child {
-    SWITCH_METADATA,
-    SWITCH_RANGE,
-    SWITCH_SOUND,
-    SWITCH_NEIGHBORS,
-    SWITCH_DROP,
-    SWITCH_REMOVE
-} switch_child;
+typedef enum block_mutation_child {
+    BLOCK_MUTATION_METADATA,
+    BLOCK_MUTATION_RANGE,
+    BLOCK_MUTATION_SOUND,
+    BLOCK_MUTATION_NEIGHBORS,
+    BLOCK_MUTATION_DROP,
+    BLOCK_MUTATION_REMOVE
+} block_mutation_child;
 
 /* One successful child has no failed producer to retain. A failed child stays
  * intact, including all receipts, until the enclosing placement is retired. */
-static bool switch_child_call(mc_world_placement_error *e, const mc_block *block,
-                              mc_world_runtime *world, int32_t x, int32_t y, int32_t z,
-                              int32_t argument, switch_child child) {
+static bool block_mutation_call(mc_world_placement_error *e, const mc_block *block,
+                                mc_world_runtime *world, int32_t x, int32_t y, int32_t z,
+                                int32_t argument, block_mutation_child child) {
     if (!hold_world(e, world))
         return false;
     if (e->work->mutation == NULL) {
         e->work->mutation = malloc(sizeof(*e->work->mutation));
         if (e->work->mutation == NULL) {
-            fail(e, MC_WORLD_STORAGE_ALLOCATION_FAILED, "Switch retained mutation diagnostic",
-                 true);
+            fail(e, MC_WORLD_STORAGE_ALLOCATION_FAILED,
+                 "Block interaction retained mutation diagnostic", true);
             return false;
         }
         e->mutation = e->work->mutation;
@@ -88,14 +88,15 @@ static bool switch_child_call(mc_world_placement_error *e, const mc_block *block
     }
     bool completed = false, ignored;
     switch (child) {
-        case SWITCH_METADATA:
+        case BLOCK_MUTATION_METADATA:
             completed = mc_world_runtime_piston_metadata(e->work->block_code_classes, world, x, y,
                                                          z, argument, lower) == MC_WORLD_STORAGE_OK;
             break;
-        case SWITCH_RANGE:
-            completed = mc_world_mutation_observe_range(world, x, y, z, x, y, z, lower);
+        case BLOCK_MUTATION_RANGE:
+            completed = mc_world_mutation_observe_range(world, x, mc_java_i32_sub(y, argument), z,
+                                                        x, y, z, lower);
             break;
-        case SWITCH_SOUND: {
+        case BLOCK_MUTATION_SOUND: {
             const mc_registry_string *name = NULL;
             e->site.pc = block->kind == MC_BLOCK_BUTTON ? 79u : 81u;
             if (mc_registry_runtime_literal_ascii(e->work->registry, "random.click", &name,
@@ -109,14 +110,14 @@ static bool switch_child_call(mc_world_placement_error *e, const mc_block *block
                                         name, 0.3f, argument > 0 ? 0.6f : 0.5f, lower);
             break;
         }
-        case SWITCH_NEIGHBORS:
+        case BLOCK_MUTATION_NEIGHBORS:
             completed = mc_world_mutation_neighbors_with_code(e->work->block_code_classes, world, x,
                                                               y, z, block->fields.bn, lower);
             break;
-        case SWITCH_DROP:
+        case BLOCK_MUTATION_DROP:
             completed = mc_world_mutation_drop(world, block, x, y, z, argument, lower);
             break;
-        case SWITCH_REMOVE:
+        case BLOCK_MUTATION_REMOVE:
             completed =
                 mc_world_runtime_piston_set(e->work->block_code_classes, world, x, y, z, 0, false,
                                             0, true, &ignored, lower) == MC_WORLD_STORAGE_OK;
@@ -145,15 +146,16 @@ static bool switch_change_power(mc_world_placement_error *e, const mc_block *blo
                                 int32_t orientation, int32_t powered) {
     const bool button = block->kind == MC_BLOCK_BUTTON;
     e->site.pc = button ? 44u : 46u;
-    if (!switch_child_call(e, block, world, x, y, z, orientation + powered, SWITCH_METADATA))
+    if (!block_mutation_call(e, block, world, x, y, z, orientation + powered,
+                             BLOCK_MUTATION_METADATA))
         return false;
     e->site.pc = button ? 56u : 58u;
-    if (!switch_child_call(e, block, world, x, y, z, 0, SWITCH_RANGE))
+    if (!block_mutation_call(e, block, world, x, y, z, 0, BLOCK_MUTATION_RANGE))
         return false;
-    if (!switch_child_call(e, block, world, x, y, z, powered, SWITCH_SOUND))
+    if (!block_mutation_call(e, block, world, x, y, z, powered, BLOCK_MUTATION_SOUND))
         return false;
     e->site.pc = button ? 97u : 109u;
-    if (!switch_child_call(e, block, world, x, y, z, 0, SWITCH_NEIGHBORS))
+    if (!block_mutation_call(e, block, world, x, y, z, 0, BLOCK_MUTATION_NEIGHBORS))
         return false;
     const int32_t xs[] = {mc_java_i32_sub(x, 1), mc_java_i32_add(x, 1), x, x};
     const int32_t zs[] = {z, z, mc_java_i32_sub(z, 1), mc_java_i32_add(z, 1)};
@@ -161,9 +163,9 @@ static bool switch_change_power(mc_world_placement_error *e, const mc_block *blo
     const bool wall = orientation >= 1 && orientation <= 4;
     if (wall)
         e->site.pc = (button ? 117u : 129u) + 23u * (unsigned int)(orientation - 1);
-    if (!switch_child_call(e, block, world, wall ? xs[(size_t)(orientation - 1)] : x,
-                           wall ? y : mc_java_i32_sub(y, 1),
-                           wall ? zs[(size_t)(orientation - 1)] : z, 0, SWITCH_NEIGHBORS))
+    if (!block_mutation_call(e, block, world, wall ? xs[(size_t)(orientation - 1)] : x,
+                             wall ? y : mc_java_i32_sub(y, 1),
+                             wall ? zs[(size_t)(orientation - 1)] : z, 0, BLOCK_MUTATION_NEIGHBORS))
         return false;
     return true;
 }

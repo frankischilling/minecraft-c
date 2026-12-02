@@ -1,6 +1,7 @@
 #include "mc/item/use/use.h"
 #include "bed_internal.h"
 #include "bow/bow_internal.h"
+#include "door/door_internal.h"
 #include "flint_and_steel/flint_and_steel_internal.h"
 #include "sign_internal.h"
 
@@ -13,6 +14,7 @@
 #include "../../world/runtime/acquisition_internal.h"
 #include "../../world/runtime/block_queries_internal.h"
 #include "../../world/runtime/construction_internal.h"
+#include "../../world/runtime/mutation/piston_internal.h"
 #include "../../world/runtime/mutation/plants/plants_internal.h"
 #include "../../world/runtime/tile_entities/source_detailed_internal.h"
 #include "../registry/registry_internal.h"
@@ -59,13 +61,14 @@ struct mc_item_use_call {
     mc_live_tile_entity_error *sign_tile;
     mc_world_placement_error predicate, face, by;
     mc_player_statistic_error statistic;
-    mc_world_runtime_acquisition_error *queries[2];
+    mc_world_runtime_acquisition_error *queries[4];
     mc_world_runtime_acquisition_error *dye_query;
     mc_world_solid_support_detail *dye_support;
     mc_world_solid_support_detail *bed_support[2];
     mc_world_mutation_error *mutation, *sound;
     mc_item_combat_error *durability;
     struct mc_item_use_bow_work *bow;
+    struct mc_item_use_door_work *door;
     mc_step_sound_name name;
     mc_world_access_failure receipts[USE_RECEIPTS];
     mc_world_access_failure *extra_receipts;
@@ -73,6 +76,7 @@ struct mc_item_use_call {
     size_t receipt_count, extra_capacity, query_count, source_epoch;
     bool dye_query_initialized;
     bool registry_held, stack_held, world_held, player_held, result_held, math_held;
+    bool wrapper_child_pending;
 };
 
 static const char *const use_block_descriptor = "(Liz;Lgs;Lfd;IIII)Z";
@@ -84,11 +88,14 @@ typedef enum item_use_entry {
     ITEM_USE_LP,
     ITEM_USE_YE,
     ITEM_USE_VC,
-    ITEM_USE_QZ
+    ITEM_USE_QZ,
+    ITEM_USE_HU
 } item_use_entry;
 
 static bool bow_capture(mc_item_use_call *);
 static void bow_dispose(mc_item_use_call *);
+static bool door_capture(mc_item_use_call *);
+static void door_dispose(mc_item_use_call *);
 
 static mc_item_use_site site(const char *owner, const char *method, const char *descriptor,
                              unsigned int pc) {
@@ -223,8 +230,9 @@ static bool mutation_capture(mc_item_use_call *c, mc_world_mutation_error *m) {
     if (m == NULL)
         return true;
     const bool failed = m->status != MC_WORLD_STORAGE_OK;
-    if (failed && (m->world_access_source_fault != MC_WORLD_ACCESS_SOURCE_FAULT_NONE ||
-                   m->fire_source_null || m->fire_array_index || m->furnace_source_null)) {
+    if (failed &&
+        (m->world_access_source_fault != MC_WORLD_ACCESS_SOURCE_FAULT_NONE || m->fire_source_null ||
+         m->fire_array_index || m->furnace_source_null || m->door_source_null)) {
         c->error.source_exception = true;
         c->error.source_error = false;
         c->error.exception_class = m->fire_array_index ? "java/lang/ArrayIndexOutOfBoundsException"
@@ -271,7 +279,8 @@ static bool capture(mc_item_use_call *c) {
     if (c->sign_tile != NULL && !publication(c, &c->sign_tile->batch, c->sign_tile,
                                              c->sign_tile->status != MC_WORLD_STORAGE_OK))
         return false;
-    return mutation_capture(c, c->mutation) && mutation_capture(c, c->sound) && bow_capture(c);
+    return mutation_capture(c, c->mutation) && mutation_capture(c, c->sound) && bow_capture(c) &&
+           door_capture(c);
 }
 
 static bool captured(mc_item_use_call *c) {
@@ -357,6 +366,7 @@ static bool resolve_item(mc_item_use_call *c) {
     c->state.item_resolved = true;
     c->error.child = (mc_item_use_site){0};
     at(c, "iz", d, c->state.in_air ? 7u : 14u);
+    c->state.wrapper_invocation = c->error.site;
     if (c->state.item == NULL)
         return source_null(c, "IZ actual null Item invocation");
     if (c->state.item->classes != c->state.registry ||
@@ -371,8 +381,6 @@ static bool block_item(mc_item_kind k) {
 
 static const char *unsupported_block_override(mc_item_kind k) {
     switch (k) {
-        case MC_ITEM_DOOR:
-            return "hu";
         case MC_ITEM_BLOCK_PLACER:
             return "lv";
         case MC_ITEM_MINECART:
@@ -991,6 +999,7 @@ static bool seeds(mc_item_use_call *c) {
 
 #include "bed.inc"
 #include "bow/bow.inc"
+#include "door/door.inc"
 #include "dye.inc"
 #include "sign.inc"
 
@@ -1069,9 +1078,11 @@ static bool execute(mc_item_use_call *c) {
     if (!resolve_item(c))
         return false;
     const mc_item_kind k = c->state.item->kind;
+    c->wrapper_child_pending = true;
     if (c->state.in_air) {
         if (!use_in_air(c, k))
             return false;
+        c->wrapper_child_pending = false;
         at(c, "iz", "(Lfd;Lgs;)Liz;", 10);
         return true;
     }
@@ -1096,6 +1107,9 @@ static bool execute(mc_item_use_call *c) {
     } else if (k == MC_ITEM_SIGN) {
         if (!sign(c))
             return false;
+    } else if (k == MC_ITEM_DOOR) {
+        if (!door(c))
+            return false;
     } else if (block_item(k)) {
         if (!ck(c))
             return false;
@@ -1106,6 +1120,7 @@ static bool execute(mc_item_use_call *c) {
         /* Every other known receiver inherits GM's literal false body. */
         c->state.result = false;
     }
+    c->wrapper_child_pending = false;
     if (c->state.result && !used_statistic(c))
         return false;
     at(c, "iz", wrapper_block_descriptor, 39);
@@ -1175,10 +1190,12 @@ static mc_item_use_status begin(mc_registry_classes *r, mc_item_stack *stack, mc
         const char *owner = entry == ITEM_USE_LP   ? "lp"
                             : entry == ITEM_USE_VC ? "vc"
                             : entry == ITEM_USE_QZ ? "qz"
+                            : entry == ITEM_USE_HU ? "hu"
                                                    : "ye";
         const mc_item_kind kind = entry == ITEM_USE_LP   ? MC_ITEM_BED
                                   : entry == ITEM_USE_VC ? MC_ITEM_SIGN
                                   : entry == ITEM_USE_QZ ? MC_ITEM_BOW
+                                  : entry == ITEM_USE_HU ? MC_ITEM_DOOR
                                                          : MC_ITEM_FLINT_AND_STEEL;
         at(c, owner, entry == ITEM_USE_QZ ? use_air_descriptor : use_block_descriptor, 0);
         if (direct_receiver == NULL)
@@ -1190,9 +1207,11 @@ static mc_item_use_status begin(mc_registry_classes *r, mc_item_stack *stack, mc
             c->state.returned = entry == ITEM_USE_LP   ? bed(c)
                                 : entry == ITEM_USE_VC ? sign(c)
                                 : entry == ITEM_USE_QZ ? bow(c)
+                                : entry == ITEM_USE_HU ? door(c)
                                                        : flint_and_steel(c);
     } else
         c->state.returned = execute(c);
+    c->state.wrapper_interrupted = c->wrapper_child_pending;
     c->state.active = false;
     if (error != NULL)
         *error = c->error;
@@ -1254,6 +1273,15 @@ mc_item_use_status mc_item_use_bow_begin(mc_registry_classes *r, const mc_item *
                                          mc_entity *player, const mc_item_use_context *context,
                                          mc_item_use_call **out, mc_item_use_error *error) {
     return begin(r, stack, player, world, 0, 0, 0, 0, true, context, receiver, ITEM_USE_QZ, out,
+                 error);
+}
+
+mc_item_use_status mc_item_use_door_begin(mc_registry_classes *r, const mc_item *receiver,
+                                          mc_item_stack *stack, mc_entity *player,
+                                          mc_world_runtime *world, int32_t x, int32_t y, int32_t z,
+                                          int32_t face, const mc_item_use_context *context,
+                                          mc_item_use_call **out, mc_item_use_error *error) {
+    return begin(r, stack, player, world, x, y, z, face, false, context, receiver, ITEM_USE_HU, out,
                  error);
 }
 
@@ -1333,6 +1361,7 @@ mc_item_use_status mc_item_use_retire(mc_item_use_call **slot, mc_item_use_error
     if (c->result_held)
         mc_item_stack_release(c->state.result_stack);
     bow_dispose(c);
+    door_dispose(c);
     mc_item_stack_release(c->state.allocated_stack);
     if (c->stack_held)
         mc_item_stack_release(c->state.stack);

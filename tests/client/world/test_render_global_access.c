@@ -12,6 +12,7 @@
 #include "mc/world/runtime/presentation.h"
 #include "world/runtime/world_access_internal.h"
 
+#include "test_door_sound.h"
 #include "test_mark_callbacks.h"
 #include "test_particle_distance.h"
 #include "test_sky_changed.h"
@@ -72,6 +73,7 @@ int main(int argc, char **argv) {
     CHECK(open_store(f, 0, root) && create_world(f, 0));
     CHECK(mc_client_render_engine_classes_create(NULL, &render_classes) ==
           MC_CLIENT_RENDER_ENGINE_OK);
+    CHECK(door_sound_controls(render_classes, f->worlds[0], f->profile));
     CHECK(mc_client_render_global_allocate(render_classes, NULL, &owner, &error) ==
           MC_CLIENT_RENDER_GLOBAL_OK);
     CHECK(mc_render_global_access_create(owner, &owner->access, &error) ==

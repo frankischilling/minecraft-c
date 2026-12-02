@@ -65,20 +65,6 @@ static bool button_storage(button_frame *f, mc_world_storage_error cause) {
     return false;
 }
 
-static void button_access(button_frame *f, const mc_world_nearby_error *child) {
-    f->error->nearby = *child;
-    f->error->query = child->query;
-    f->error->population = child->query.population;
-    f->error->entity = child->entity;
-    f->error->tile_entity = child->tile_entity;
-    f->error->batch = child->batch;
-    f->error->load_entity = child->load_entity;
-    f->error->activation_bytecode = child->activation_bytecode;
-    f->error->activation_world_bytecode = child->activation_world_bytecode;
-    f->error->load_bytecode = child->load_bytecode;
-    f->error->load_builder_bytecode = child->load_builder_bytecode;
-}
-
 static bool button_nested(button_frame *f, unsigned int pc, const mc_world_mutation_error *child) {
     if (f->error != child)
         *f->error = *child;
@@ -106,7 +92,7 @@ static bool button_metadata(button_frame *f, unsigned int pc, int32_t x, int32_t
     if (mc_world_collision_block_value_held(f->world, x, y, z, true, out, child) ==
         MC_WORLD_STORAGE_OK)
         return true;
-    button_access(f, &child->nearby);
+    mc_world_mutation_copy_access(f->error, &child->nearby);
     f->error->registry = child->nearby.query.registry;
     return button_storage(f, child->nearby.query.cause);
 }
@@ -122,7 +108,7 @@ static bool button_support(button_frame *f, unsigned int pc, int32_t x, int32_t 
             return true;
         f->error->status = status;
         if (child != NULL && !child->native_stopped && status != MC_WORLD_STORAGE_OK) {
-            button_access(f, &child->detail.access);
+            mc_world_mutation_copy_access(f->error, &child->detail.access);
             f->error->registry = child->detail.error.registry;
             f->error->support_bytecode = child->detail.error.bytecode;
             return button_storage(f, child->detail.error.cause);
@@ -134,7 +120,7 @@ static bool button_support(button_frame *f, unsigned int pc, int32_t x, int32_t 
     mc_world_solid_support_detail *child = &f->scratch->support;
     if (mc_world_solid_support_detailed_held(f->world, x, y, z, out, child) == MC_WORLD_STORAGE_OK)
         return true;
-    button_access(f, &child->access);
+    mc_world_mutation_copy_access(f->error, &child->access);
     f->error->registry = child->error.registry;
     f->error->support_bytecode = child->error.bytecode;
     return button_storage(f, child->error.cause);

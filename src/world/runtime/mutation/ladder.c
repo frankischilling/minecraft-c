@@ -42,20 +42,6 @@ static bool ladder_workspace(ladder_frame *f, unsigned int pc) {
                                   "Ladder reached child diagnostic allocation");
 }
 
-static void ladder_access(mc_world_mutation_error *e, const mc_world_nearby_error *child) {
-    e->nearby = *child;
-    e->query = child->query;
-    e->population = child->query.population;
-    e->entity = child->entity;
-    e->tile_entity = child->tile_entity;
-    e->batch = child->batch;
-    e->load_entity = child->load_entity;
-    e->activation_bytecode = child->activation_bytecode;
-    e->activation_world_bytecode = child->activation_world_bytecode;
-    e->load_bytecode = child->load_bytecode;
-    e->load_builder_bytecode = child->load_builder_bytecode;
-}
-
 static bool ladder_storage(ladder_frame *f, mc_world_storage_error cause) {
     f->error->status = cause.status;
     f->error->operation = cause.operation;
@@ -78,7 +64,7 @@ static bool ladder_metadata(ladder_frame *f, int32_t x, int32_t y, int32_t z, in
     if (mc_world_collision_block_value_held(f->world, x, y, z, true, out, child) ==
         MC_WORLD_STORAGE_OK)
         return true;
-    ladder_access(f->error, &child->nearby);
+    mc_world_mutation_copy_access(f->error, &child->nearby);
     f->error->registry = child->nearby.query.registry;
     return ladder_storage(f, child->nearby.query.cause);
 }
@@ -99,7 +85,7 @@ static bool ladder_solid(ladder_frame *f, unsigned int pc, int32_t x, int32_t y,
          * actual retained lower frame and do not turn empty detail into OK. */
         f->error->status = raw;
         if (child != NULL && !child->native_stopped && raw != MC_WORLD_STORAGE_OK) {
-            ladder_access(f->error, &child->detail.access);
+            mc_world_mutation_copy_access(f->error, &child->detail.access);
             f->error->registry = child->detail.error.registry;
             f->error->support_bytecode = child->detail.error.bytecode;
             return ladder_storage(f, child->detail.error.cause);
@@ -111,7 +97,7 @@ static bool ladder_solid(ladder_frame *f, unsigned int pc, int32_t x, int32_t y,
     mc_world_solid_support_detail *child = &f->scratch->solid;
     if (mc_world_solid_support_detailed_held(f->world, x, y, z, out, child) == MC_WORLD_STORAGE_OK)
         return true;
-    ladder_access(f->error, &child->access);
+    mc_world_mutation_copy_access(f->error, &child->access);
     f->error->registry = child->error.registry;
     f->error->support_bytecode = child->error.bytecode;
     return ladder_storage(f, child->error.cause);

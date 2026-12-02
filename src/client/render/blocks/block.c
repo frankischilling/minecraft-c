@@ -321,6 +321,12 @@ bool mc_cv_texture(mc_cv_context *c, const mc_block *b, int32_t x, int32_t y, in
                 !mc_cv_bed_texture_metadata(c, b, side, metadata, &value))
                 return false;
             mc_cv_pop(c);
+        } else if (b->kind == MC_BLOCK_DOOR) {
+            mc_cv_pc(c, 12);
+            if (!mc_cv_push_source(c, "le", "a", "(II)I") ||
+                !mc_cv_door_texture_metadata(c, b, side, metadata, &value))
+                return false;
+            mc_cv_pop(c);
         } else if (b->kind == MC_BLOCK_PISTON_HEAD) {
             mc_cv_pc(c, 12);
             if (!mc_cv_push_source(c, "h", "a", "(II)I"))

@@ -63,6 +63,8 @@ struct mc_world_mutation_execution_call {
     bool tile_removed_completed, tile_removed_source_null;
     bool explicit_tile_bindings;
     bool scalar_provider_null; /* Actual same-read FD.c6 witness, never a World reread. */
+    bool door_source_null;
+    mc_entity_tick_execution_site door_null_site;
 };
 
 static const mc_entity_tick_execution_site metadata_site = {"fd", "d", "(IIII)V", 0};
@@ -1324,6 +1326,14 @@ bool mc_world_mutation_execution_owns_world(const mc_world_mutation_execution_ca
             mc_world_mutation_chunk_execution_owns_world(call->chunk, world));
 }
 
+void mc_world_mutation_execution_note_door_null(mc_world_mutation_execution_call *call,
+                                                mc_entity_tick_execution_site site) {
+    if (call != NULL && !call->door_source_null) {
+        call->door_source_null = true;
+        call->door_null_site = site;
+    }
+}
+
 bool mc_world_mutation_execution_source_null(const mc_world_mutation_execution_call *call,
                                              mc_entity_tick_execution_site *site) {
     if (call == NULL || call->active || site == NULL)
@@ -1341,6 +1351,10 @@ bool mc_world_mutation_execution_source_null(const mc_world_mutation_execution_c
             *site = call->chunk->source_null_site;
             return true;
         }
+    }
+    if (call->door_source_null) {
+        *site = call->door_null_site;
+        return true;
     }
     if (call->tile_added_source_null) {
         *site = (mc_entity_tick_execution_site){"rw", "c", "(Lfd;III)V", 18};

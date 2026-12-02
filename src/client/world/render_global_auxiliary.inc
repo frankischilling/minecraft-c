@@ -172,6 +172,102 @@ static bool auxiliary_destroy_particles(mc_render_global_access *access, access_
     return true;
 }
 
+static bool auxiliary_world_sound(mc_render_global_access *access, access_call *call,
+                                  mc_world_runtime *receiver, double x, double y, double z,
+                                  const mc_registry_string *name, float volume, float pitch,
+                                  unsigned int pc) {
+    const char *descriptor = "(Lgs;IIIII)V";
+    if (receiver == NULL) {
+        fail(&call->error, MC_CLIENT_RENDER_GLOBAL_NULL_REFERENCE,
+             "N auxiliary captured World sound receiver", "a", descriptor, pc, false);
+        return false;
+    }
+    if (!budget(access, sizeof(mc_world_mutation_error))) {
+        fail(&call->error, MC_CLIENT_RENDER_GLOBAL_LIMIT,
+             "N auxiliary reached World sound diagnostic ceiling", "a", descriptor, pc, true);
+        return false;
+    }
+    call->world_effect = calloc(1, sizeof(*call->world_effect));
+    if (call->world_effect == NULL) {
+        fail(&call->error, MC_CLIENT_RENDER_GLOBAL_ALLOCATION_FAILED,
+             "N auxiliary reached World sound diagnostic allocation", "a", descriptor, pc, true);
+        return false;
+    }
+    access->bytes += sizeof(*call->world_effect);
+    call->error.auxiliary_world = call->world_effect;
+    const mc_world_storage_status status =
+        mc_world_runtime_sound(receiver, x, y, z, name, volume, pitch, call->world_effect);
+    if (status != MC_WORLD_STORAGE_OK) {
+        const char *exception = NULL;
+        const bool null_list =
+            call->world_effect->world_access_source_fault != MC_WORLD_ACCESS_SOURCE_FAULT_NONE;
+        const bool source = null_list || mc_world_access_failure_source_exception(
+                                             &call->world_effect->world_access_failure, &exception);
+        if (null_list)
+            exception = "java/lang/NullPointerException";
+        call->source_exception_class = source ? exception : NULL;
+        call->error.world = call->world_effect->cause;
+        fail(&call->error,
+             status == MC_WORLD_STORAGE_BUSY    ? MC_CLIENT_RENDER_GLOBAL_BUSY
+             : status == MC_WORLD_STORAGE_LIMIT ? MC_CLIENT_RENDER_GLOBAL_LIMIT
+             : status == MC_WORLD_STORAGE_ALLOCATION_FAILED
+                 ? MC_CLIENT_RENDER_GLOBAL_ALLOCATION_FAILED
+                 : MC_CLIENT_RENDER_GLOBAL_UNIMPLEMENTED_DEPENDENCY,
+             call->world_effect->operation, "a", descriptor, pc, !source);
+        call->error.child =
+            (mc_client_graphics_site){"fd", "a", "(DDDLjava/lang/String;FF)V",
+                                      (int32_t)call->world_effect->world_access_bytecode};
+        return false;
+    }
+    return true;
+}
+
+static bool auxiliary_door(mc_render_global_access *access, access_call *call,
+                           mc_world_runtime *initial_world, mc_registry_classes *registry,
+                           int32_t x, int32_t y, int32_t z) {
+    const char *descriptor = "(Lgs;IIIII)V";
+    double draw;
+    const mc_java_random_profile_status status =
+        mc_java_math_random(initial_world->classes->profile, &draw); /* Math.random505. */
+    if (status != MC_JAVA_RANDOM_PROFILE_OK) {
+        fail(&call->error,
+             status == MC_JAVA_RANDOM_PROFILE_LIMIT ? MC_CLIENT_RENDER_GLOBAL_LIMIT
+             : status == MC_JAVA_RANDOM_PROFILE_ALLOCATION_FAILED
+                 ? MC_CLIENT_RENDER_GLOBAL_ALLOCATION_FAILED
+             : status == MC_JAVA_RANDOM_PROFILE_UNSUPPORTED_FP
+                 ? MC_CLIENT_RENDER_GLOBAL_UNSUPPORTED_FP
+                 : MC_CLIENT_RENDER_GLOBAL_UNIMPLEMENTED_DEPENDENCY,
+             "N auxiliary actual Math.random", "a", descriptor, 505, true);
+        return false;
+    }
+    const bool opening = draw < 0.5;
+    mc_world_runtime *receiver = access->owner->fields.k; /* k516/565 before arguments. */
+    if (!fp(call, descriptor, opening ? 521u : 570u))
+        return false;
+    volatile double sx = (double)x + 0.5;
+    volatile double sy = (double)y + 0.5;
+    volatile double sz = (double)z + 0.5;
+    const mc_registry_string *name = NULL;
+    if (!auxiliary_registry(call, registry,
+                            mc_registry_runtime_literal_ascii(
+                                registry, opening ? "random.door_open" : "random.door_close", &name,
+                                &call->error.registry),
+                            opening ? 539u : 588u))
+        return false;
+    mc_world_runtime *pitch_world = access->owner->fields.k; /* Fresh k543/592, not local7. */
+    if (pitch_world == NULL || pitch_world->fields.r == NULL) {
+        fail(&call->error, MC_CLIENT_RENDER_GLOBAL_NULL_REFERENCE,
+             "N auxiliary fresh World Random receiver", "a", descriptor,
+             pitch_world == NULL ? (opening ? 546u : 595u) : (opening ? 549u : 598u), false);
+        return false;
+    }
+    const float random = mc_java_random_next_float(pitch_world->fields.r);
+    volatile float scaled = random * 0.1f;
+    volatile float pitch = scaled + 0.9f;
+    return auxiliary_world_sound(access, call, receiver, sx, sy, sz, name, 1.0f, pitch,
+                                 opening ? 558u : 607u);
+}
+
 static bool auxiliary_fizz(mc_render_global_access *access, access_call *call,
                            mc_registry_classes *registry, mc_java_random *random, int32_t x,
                            int32_t y, int32_t z) {
@@ -198,45 +294,8 @@ static bool auxiliary_fizz(mc_render_global_access *access, access_call *call,
     volatile float difference = first - second;
     volatile float scaled = difference * 0.8f;
     volatile float pitch = 2.6f + scaled;
-    if (receiver == NULL) {
-        fail(&call->error, MC_CLIENT_RENDER_GLOBAL_NULL_REFERENCE,
-             "N auxiliary captured World sound receiver", "a", descriptor, 658, false);
-        return false;
-    }
-    if (!budget(access, sizeof(mc_world_mutation_error))) {
-        fail(&call->error, MC_CLIENT_RENDER_GLOBAL_LIMIT,
-             "N auxiliary reached World sound diagnostic ceiling", "a", descriptor, 658, true);
-        return false;
-    }
-    call->world_effect = calloc(1, sizeof(*call->world_effect));
-    if (call->world_effect == NULL) {
-        fail(&call->error, MC_CLIENT_RENDER_GLOBAL_ALLOCATION_FAILED,
-             "N auxiliary reached World sound diagnostic allocation", "a", descriptor, 658, true);
-        return false;
-    }
-    access->bytes += sizeof(*call->world_effect);
-    call->error.auxiliary_world = call->world_effect;
-    const mc_world_storage_status status = mc_world_runtime_sound(
-        receiver, (double)sx, (double)sy, (double)sz, name, 0.5f, pitch, call->world_effect);
-    if (status != MC_WORLD_STORAGE_OK) {
-        const char *exception = NULL;
-        const bool source = mc_world_access_failure_source_exception(
-            &call->world_effect->world_access_failure, &exception);
-        call->source_exception_class = source ? exception : NULL;
-        call->error.world = call->world_effect->cause;
-        fail(&call->error,
-             status == MC_WORLD_STORAGE_BUSY    ? MC_CLIENT_RENDER_GLOBAL_BUSY
-             : status == MC_WORLD_STORAGE_LIMIT ? MC_CLIENT_RENDER_GLOBAL_LIMIT
-             : status == MC_WORLD_STORAGE_ALLOCATION_FAILED
-                 ? MC_CLIENT_RENDER_GLOBAL_ALLOCATION_FAILED
-                 : MC_CLIENT_RENDER_GLOBAL_UNIMPLEMENTED_DEPENDENCY,
-             call->world_effect->operation, "a", descriptor, 658, !source);
-        call->error.child =
-            (mc_client_graphics_site){"fd", "a", "(DDDLjava/lang/String;FF)V",
-                                      (int32_t)call->world_effect->world_access_bytecode};
-        return false;
-    }
-    return true;
+    return auxiliary_world_sound(access, call, receiver, (double)sx, (double)sy, (double)sz, name,
+                                 0.5f, pitch, 658);
 }
 
 static mc_world_storage_status auxiliary(void *context, mc_world_runtime *world, mc_entity *player,
@@ -244,7 +303,7 @@ static mc_world_storage_status auxiliary(void *context, mc_world_runtime *world,
                                          int32_t data, mc_world_storage_error *error,
                                          mc_world_access_failure *failure) {
     (void)world;
-    (void)player; /* These two source arms do not read the nullable argument. */
+    (void)player; /* These selected source arms do not read the nullable argument. */
     const char *descriptor = "(Lgs;IIIII)V";
     mc_render_global_access *access = context;
     access_call *call = call_begin(access, descriptor, error, failure);
@@ -278,7 +337,9 @@ static mc_world_storage_status auxiliary(void *context, mc_world_runtime *world,
         returned =
             (id <= 0 || auxiliary_break_sound(access, call, registry, id, x, y, z)) &&
             auxiliary_destroy_particles(access, call, x, y, z, id, mc_java_i32_shr(data, 8) & 255);
-    } else if (effect == 1004)
+    } else if (effect == 1003)
+        returned = auxiliary_door(access, call, captured_world, registry, x, y, z);
+    else if (effect == 1004)
         returned = auxiliary_fizz(access, call, registry, random, x, y, z);
     else if (effect != 1000 && effect != 1001 && effect != 1002 && effect != 1003 &&
              effect != 1005 && effect != 2000)

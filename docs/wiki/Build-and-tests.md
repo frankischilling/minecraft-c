@@ -2,6 +2,11 @@
 
 ## Single-player checks and frame timings
 
+Three Windows Door scenes covered wood placement and opening, iron placement
+and refusal with an obstruction above. Reselecting the wooden Door World
+restored the closed halves and the saved Player. One fresh click opened it.
+Independent decoding checked both saves. [Door checks](../world/doors.md)
+
 A changed-light update across two Chunks uses 8–11% fewer median CPU cycles
 in paired Windows measurements. Average FPS rose slightly in two Far-view
 pairs. Frame p99 fell in one pair and rose in the other.

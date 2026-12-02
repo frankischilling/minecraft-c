@@ -68,20 +68,6 @@ static bool lever_nested(const lever_frame *f, unsigned int pc,
     return false;
 }
 
-static void lever_access(mc_world_mutation_error *e, const mc_world_nearby_error *child) {
-    e->nearby = *child;
-    e->query = child->query;
-    e->population = child->query.population;
-    e->entity = child->entity;
-    e->tile_entity = child->tile_entity;
-    e->batch = child->batch;
-    e->load_entity = child->load_entity;
-    e->activation_bytecode = child->activation_bytecode;
-    e->activation_world_bytecode = child->activation_world_bytecode;
-    e->load_bytecode = child->load_bytecode;
-    e->load_builder_bytecode = child->load_builder_bytecode;
-}
-
 static bool lever_solid(const lever_frame *f, unsigned int pc, int32_t x, int32_t y, int32_t z,
                         bool *out) {
     lever_at(f, pc);
@@ -96,7 +82,7 @@ static bool lever_solid(const lever_frame *f, unsigned int pc, int32_t x, int32_
     mc_world_solid_support_detail *child = &scratch->solid;
     if (mc_world_solid_support_detailed_held(f->world, x, y, z, out, child) == MC_WORLD_STORAGE_OK)
         return true;
-    lever_access(f->error, &child->access);
+    mc_world_mutation_copy_access(f->error, &child->access);
     f->error->support_bytecode = child->error.bytecode;
     f->error->registry = child->error.registry;
     return lever_storage(f, pc, child->error.cause);
@@ -118,7 +104,7 @@ static bool lever_metadata(const lever_frame *f, unsigned int pc, int32_t x, int
     if (mc_world_collision_block_value_held(f->world, x, y, z, true, out, child) ==
         MC_WORLD_STORAGE_OK)
         return true;
-    lever_access(f->error, &child->nearby);
+    mc_world_mutation_copy_access(f->error, &child->nearby);
     f->error->registry = child->nearby.query.registry;
     return lever_storage(f, pc, child->nearby.query.cause);
 }

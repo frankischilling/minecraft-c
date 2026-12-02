@@ -298,3 +298,17 @@ bool mc_world_mutation_column_in_execution(mc_world_mutation_chunk_execution *ex
         mc_world_runtime_chunk_column_in_execution(execution, chunk, x, z, &execution->column);
     return column_result(error, &execution->column, completed);
 }
+
+void mc_world_mutation_copy_access(mc_world_mutation_error *e, const mc_world_nearby_error *child) {
+    e->nearby = *child;
+    e->query = child->query;
+    e->population = child->query.population;
+    e->entity = child->entity;
+    e->tile_entity = child->tile_entity;
+    e->batch = child->batch;
+    e->load_entity = child->load_entity;
+    e->activation_bytecode = child->activation_bytecode;
+    e->activation_world_bytecode = child->activation_world_bytecode;
+    e->load_bytecode = child->load_bytecode;
+    e->load_builder_bytecode = child->load_builder_bytecode;
+}

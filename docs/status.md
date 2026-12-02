@@ -7,6 +7,12 @@ the [inventory](inventory.md) and [roadmap](roadmap.md) preserve the remaining w
 
 ## Current client work
 
+Wooden and iron Doors now place from the hotbar. The Windows client placed a
+wooden Door, opened and closed it, saved it and reopened it after reselecting
+the World. A blocked upper
+cell kept the Door item in the hotbar. Forty original-client profiles cover
+the two materials and their rendered geometry. [Doors](world/doors.md)
+
 Stone Buttons now power adjacent redstone dust from either mouse button,
 release through World ticking and survive save/reselection. The component
 comparison covers 480 cases. Three consecutive Windows runs exercised the

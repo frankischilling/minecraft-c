@@ -1,5 +1,6 @@
 #include "button/button_internal.h"
 #include "dispenser/dispenser_internal.h"
+#include "door/neighbor_internal.h"
 #include "fire/fire_internal.h"
 #include "furnace/furnace_internal.h"
 #include "mutation_internal.h"
@@ -616,6 +617,11 @@ static bool block_neighbor(mc_world_runtime *world, const mc_block *block, int32
                                       : unjoined(owned, "Sign neighbor requires retained caller");
             return unavailable(world, block, "uj", "mt", "Block Sign neighbor hook", error, owned);
         case MC_BLOCK_DOOR:
+            if (block->classes->options.side == MC_REGISTRY_CLIENT)
+                return owned == NULL || call != NULL
+                           ? mc_world_mutation_door_neighbor(world, block, x, y, z, source_id,
+                                                             error, call, code)
+                           : unjoined(owned, "Door neighbor requires retained caller");
             return unavailable(world, block, "le", "hc", "Block neighbor hook", error, owned);
         case MC_BLOCK_LADDER:
             if (block->classes->options.side == MC_REGISTRY_CLIENT)
