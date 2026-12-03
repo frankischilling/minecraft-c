@@ -631,6 +631,33 @@ passes. Change `0` to `1` to move the camera vertically. The benchmark
 reports milliseconds through GPU completion and hashes the framebuffer,
 section order, and submitted work. It uses generated geometry.
 
+#### Compact unlit buffers
+
+Cached unlit draws upload position, UV and color, reducing each vertex
+from 48 to 36 bytes. The CPU still converts all attributes and retains the
+final normal and color in the cache entry for source state updates. Lit
+recorded draws and immediate draws use the full streaming layout.
+
+Eight alternating Windows Release pairs ran each textured workload on an
+RTX 3060. Each process warmed up for 12 frames and timed 32 frames through
+GPU completion. Framebuffer hashes, pixel coverage, section order and
+submitted work matched in every pair.
+
+| Visible sections per pass, quads per list | Median, before → after | p95, before → after |
+| --- | ---: | ---: |
+| 1,922, 128/2 | 88.61 → 15.36 ms | 122.68 → 23.46 ms |
+| 450, 16/3 | 2.05 → 1.72 ms | 5.20 → 4.41 ms |
+
+The larger workload's vertex data shrank from approximately 69 to 51 MiB,
+within the 64 MiB cache budget. The median timed run went from 56,304
+budget evictions to zero. Uploads fell from 2,164 MiB to 143 MiB. The
+smaller workload fit both layouts and its timings varied by pair. Both
+scenes use generated geometry and a 2×2 texture.
+
+Run `mc_benchmark_terrain_frames 33 0 15 128 2 --textured` or
+`mc_benchmark_terrain_frames 33 0 7 16 3 --textured` for these workloads.
+[Per-frame times and instrumented upload counts](../../tests/benchmarks/vertex_cache_compact_windows.json)
+
 #### Age updates under eviction pressure
 
 A touch marks a clean group for rescan only if it changes the group's

@@ -445,6 +445,24 @@ static bool replay_native_controls(mc_client_display *display,
         display->source_cache, view.bytes, recorded->first->value.draw.cache_slot_hint);
     CHECK(entry != NULL && entry->data == view.bytes && entry->vao != 0 && entry->vbo != 0 &&
           entry->vao != display->source.vao && entry->vbo != display->source.vbo);
+    CHECK(entry->bytes == CACHE_VERTICES * SOURCE_CACHE_VERTEX_BYTES);
+    PFNGLGETBUFFERSUBDATAPROC read_buffer =
+        (PFNGLGETBUFFERSUBDATAPROC)SDL_GL_GetProcAddress("glGetBufferSubData");
+    CHECK(read_buffer != NULL);
+    uint8_t uploaded[CACHE_VERTICES][SOURCE_CACHE_VERTEX_BYTES];
+    read_buffer(GL_ARRAY_BUFFER, 0, (GLsizeiptr)sizeof(uploaded), uploaded);
+    CHECK(display->gl.GetError() == GL_NO_ERROR);
+    const float expected_uv[2] = {0, 0}, expected_color[4] = {0, 0, 1, 1};
+    for (size_t vertex = 0; vertex < CACHE_VERTICES; ++vertex) {
+        CHECK(
+            memcmp(uploaded[vertex], cached + vertex * 32, 3u * sizeof(float)) == 0 &&
+            memcmp(uploaded[vertex] + 3u * sizeof(float), expected_uv, sizeof(expected_uv)) == 0 &&
+            memcmp(uploaded[vertex] + 5u * sizeof(float), expected_color, sizeof(expected_color)) ==
+                0);
+    }
+    CHECK(memcmp(entry->last_vertex.color, expected_color, sizeof(expected_color)) == 0 &&
+          memcmp(entry->last_vertex.normal, display->source.fog.normal,
+                 sizeof(entry->last_vertex.normal)) == 0);
     const GLuint cached_vao = entry->vao, cached_vbo = entry->vbo;
     replay_native = display->gl;
     replay_display = display;
@@ -589,6 +607,21 @@ static bool replay_native_controls(mc_client_display *display,
               replay_calls[REPLAY_GLOBAL_AMBIENT] == 1 && replay_calls[REPLAY_NORMAL_MATRIX] == 2 &&
               replay_calls[REPLAY_MATERIAL_DIFFUSE] == 2);
     }
+    /* The same recorded batch uses its full stream layout when lighting is enabled. */
+    memset(replay_calls, 0, sizeof(replay_calls));
+    CHECK(mc_client_display_lists_call(display, &cached_id, 1, error) &&
+          replay_calls[REPLAY_DRAW] == 1 && replay_calls[REPLAY_NORMAL_MATRIX] == 1 &&
+          replay_calls[REPLAY_VAO] == 1 && replay_names[REPLAY_VAO][0] == display->source.vao &&
+          replay_calls[REPLAY_BUFFER] == 1 &&
+          replay_names[REPLAY_BUFFER][0] == display->source.vbo);
+    mc_client_source_gpu_vertex lit[CACHE_VERTICES];
+    read_buffer(GL_ARRAY_BUFFER, 0, (GLsizeiptr)sizeof(lit), lit);
+    CHECK(replay_native.GetError() == GL_NO_ERROR);
+    const float expected_normal[3] = {0, 0, 1};
+    for (size_t vertex = 0; vertex < CACHE_VERTICES; ++vertex) {
+        CHECK(memcmp(&lit[vertex], uploaded[vertex], SOURCE_CACHE_VERTEX_BYTES) == 0 &&
+              memcmp(lit[vertex].normal, expected_normal, sizeof(expected_normal)) == 0);
+    }
     CHECK(mc_client_display_lists_retire(&range, error));
     CHECK(entry->data == NULL && entry->vao == cached_vao && entry->vbo == cached_vbo);
     result = true;
@@ -628,8 +661,11 @@ static bool replay_texture_controls(mc_client_display *display,
     int32_t base;
     uint8_t bytes[96];
     triangle(bytes, 0);
-    for (size_t vertex = 0; vertex < 3; ++vertex)
+    const float uv[3][2] = {{0.125f, 0.875f}, {-0.0f, 0.5f}, {0.75f, 0.375f}};
+    for (size_t vertex = 0; vertex < 3; ++vertex) {
+        memcpy(bytes + vertex * 32u + 12u, uv[vertex], sizeof(uv[vertex]));
         memset(bytes + vertex * 32u + 20u, 255, 4);
+    }
     CHECK(triangle_arrays(display, lease, bytes, error));
     CHECK(mc_client_display_source_pointer(lease, MC_CLIENT_SOURCE_UV_ARRAY, bytes, 12, error));
     CHECK(mc_client_display_source_array(display, MC_CLIENT_SOURCE_UV_ARRAY, true, error));
@@ -642,6 +678,9 @@ static bool replay_texture_controls(mc_client_display *display,
     CHECK(mc_client_display_lists_end(display, error));
 
     replay_native = display->gl;
+    PFNGLGETBUFFERSUBDATAPROC read_buffer =
+        (PFNGLGETBUFFERSUBDATAPROC)SDL_GL_GetProcAddress("glGetBufferSubData");
+    CHECK(read_buffer != NULL);
     replay_display = display;
     display->gl.DrawArrays = replay_draw;
     display->gl.GetIntegerv = replay_get_integer;
@@ -657,6 +696,16 @@ static bool replay_texture_controls(mc_client_display *display,
         CHECK(mc_client_display_lists_call(display, ids, 2, error));
         CHECK(replay_calls[REPLAY_DRAW] == 4 && replay_calls[REPLAY_ACTIVE_UNIT] == 1 &&
               replay_calls[REPLAY_TEXTURE_BINDING] == 1);
+        mc_client_source_gpu_vertex uploaded[3];
+        read_buffer(GL_ARRAY_BUFFER, 0, (GLsizeiptr)sizeof(uploaded), uploaded);
+        CHECK(replay_native.GetError() == GL_NO_ERROR);
+        const float color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+        for (size_t vertex = 0; vertex < 3; ++vertex) {
+            CHECK(memcmp(&uploaded[vertex], bytes + vertex * 32u, 5u * sizeof(float)) == 0 &&
+                  memcmp(uploaded[vertex].color, color, sizeof(color)) == 0 &&
+                  memcmp(uploaded[vertex].normal, display->source.fog.normal,
+                         sizeof(uploaded[vertex].normal)) == 0);
+        }
         CHECK(mc_client_display_capture_rgba(display, &capture, error) &&
               color_pixels(&capture, (int)i) && !color_pixels(&capture, (int)(1u - i)));
         mc_client_capture_free(&capture);
@@ -828,9 +877,9 @@ static bool eviction_invalidation_control(void) {
     }
     CHECK(keys != NULL);
 
-    const size_t tiny = SOURCE_CACHE_MIN_VERTICES * sizeof(mc_client_source_gpu_vertex);
-    const size_t small = SOURCE_CACHE_REGULAR_VERTICES * sizeof(mc_client_source_gpu_vertex);
-    const size_t large = SOURCE_CACHE_LARGE_VERTICES * sizeof(mc_client_source_gpu_vertex);
+    const size_t tiny = SOURCE_CACHE_MIN_VERTICES * SOURCE_CACHE_VERTEX_BYTES;
+    const size_t small = SOURCE_CACHE_REGULAR_VERTICES * SOURCE_CACHE_VERTEX_BYTES;
+    const size_t large = SOURCE_CACHE_LARGE_VERTICES * SOURCE_CACHE_VERTEX_BYTES;
     source_cached_vertices *first = source_vertex_cache_slot(&display, keys[0], large, 0);
     CHECK(first != NULL);
     source_vertex_cache *cache = display.source_cache;
@@ -945,7 +994,7 @@ static bool eviction_controls(void) {
     incoming->vbo = 10;
     const uint8_t key = 0;
     mc_client_source_draw_command draw = {.bytes = &key, .count = 1};
-    const mc_client_source_gpu_vertex vertex = {0};
+    mc_client_source_gpu_vertex vertex = {0};
     source_vertex_cache_touch(cache, incoming);
     CHECK(source_vertex_cache_upload(&display, incoming, &draw, charge,
                                      SOURCE_ATTRIBUTE_PROFILE_UNKNOWN, NULL, NULL, &vertex,
@@ -957,8 +1006,8 @@ static bool eviction_controls(void) {
 
     memset(cache, 0, sizeof(*cache));
     draw.cache_slot_hint = 0;
-    const size_t tiny = SOURCE_CACHE_MIN_VERTICES * sizeof(mc_client_source_gpu_vertex);
-    const size_t small = SOURCE_CACHE_REGULAR_VERTICES * sizeof(mc_client_source_gpu_vertex);
+    const size_t tiny = SOURCE_CACHE_MIN_VERTICES * SOURCE_CACHE_VERTEX_BYTES;
+    const size_t small = SOURCE_CACHE_REGULAR_VERTICES * SOURCE_CACHE_VERTEX_BYTES;
     source_cached_vertices *kept = &cache->slots[0];
     source_cached_vertices *neighbor = &cache->slots[65];
     source_cached_vertices *tiny_victim = &cache->slots[128];

@@ -420,8 +420,7 @@ static mc_client_source_command *source_append(mc_client_display *display,
 #include "source_lighting_numeric.h"
 #include "source_lighting_shader.h"
 
-static void source_gpu_vertex_layout(mc_client_display *display) {
-    const GLsizei stride = (GLsizei)sizeof(mc_client_source_gpu_vertex);
+static void source_gpu_vertex_prefix_layout(mc_client_display *display, GLsizei stride) {
     display->gl.EnableVertexAttribArray(0);
     display->gl.VertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride,
                                     (const void *)offsetof(mc_client_source_gpu_vertex, position));
@@ -431,6 +430,11 @@ static void source_gpu_vertex_layout(mc_client_display *display) {
     display->gl.EnableVertexAttribArray(2);
     display->gl.VertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, stride,
                                     (const void *)offsetof(mc_client_source_gpu_vertex, color));
+}
+
+static void source_gpu_vertex_layout(mc_client_display *display) {
+    const GLsizei stride = (GLsizei)sizeof(mc_client_source_gpu_vertex);
+    source_gpu_vertex_prefix_layout(display, stride);
     display->gl.EnableVertexAttribArray(3);
     display->gl.VertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, stride,
                                     (const void *)offsetof(mc_client_source_gpu_vertex, normal));
@@ -641,10 +645,11 @@ static bool source_execute_batch(mc_client_display *display, mc_client_source_dr
     const size_t allocation = (size_t)count * sizeof(mc_client_source_gpu_vertex);
     const float *current_color = (arrays & color_bit) == 0 ? candidate.color : NULL;
     const float *current_normal = (arrays & normal_bit) == 0 ? candidate.fog.normal : NULL;
+    const size_t cached_bytes = (size_t)count * SOURCE_CACHE_VERTEX_BYTES;
     source_cached_vertices *entry = NULL;
     if (compiled && !candidate.lighting_enabled && count >= SOURCE_CACHE_MIN_VERTICES &&
-        allocation <= SOURCE_CACHE_BYTES)
-        entry = source_vertex_cache_slot(display, data, allocation, draw->cache_slot_hint);
+        cached_bytes <= SOURCE_CACHE_BYTES)
+        entry = source_vertex_cache_slot(display, data, cached_bytes, draw->cache_slot_hint);
     const bool hit = entry != NULL &&
                      source_vertex_cache_matches(entry, data, display->native_context_generation,
                                                  attribute_profile, current_color, current_normal);
@@ -696,8 +701,9 @@ static bool source_execute_batch(mc_client_display *display, mc_client_source_dr
                     display->gl.BindBuffer(GL_ARRAY_BUFFER, entry->vbo);
                 ok = gl_check(display, "source VBO upload", error);
             } else {
-                ok = source_vertex_cache_upload(display, entry, draw, allocation, attribute_profile,
-                                                current_color, current_normal, vertices, error);
+                ok = source_vertex_cache_upload(display, entry, draw, cached_bytes,
+                                                attribute_profile, current_color, current_normal,
+                                                vertices, error);
             }
             if (ok) {
                 replay->vao = entry->vao;
@@ -777,7 +783,7 @@ static bool source_execute_batch(mc_client_display *display, mc_client_source_dr
         display->gl.DrawArrays((GLenum)mode, 0, count);
         const mc_client_source_gpu_vertex *last = NULL;
         if (count > 0)
-            last = hit ? &entry->last_vertex : &vertices[count - 1];
+            last = entry != NULL ? &entry->last_vertex : &vertices[count - 1];
         source_attribute_batch_complete(s, attribute_profile, arrays, compiled, count, last);
         ok = gl_check(display, "source interleaved draw", error);
         if (ok) {

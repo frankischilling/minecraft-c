@@ -8,6 +8,7 @@ enum {
     SOURCE_CACHE_GROUP_SIZE = 64,
     SOURCE_CACHE_GROUPS = SOURCE_CACHE_SLOTS / SOURCE_CACHE_GROUP_SIZE,
     SOURCE_CACHE_BYTES = 64 * 1024 * 1024,
+    SOURCE_CACHE_VERTEX_BYTES = offsetof(mc_client_source_gpu_vertex, normal),
     SOURCE_CACHE_MIN_VERTICES = 6,
     SOURCE_CACHE_REGULAR_VERTICES = 18,
     SOURCE_CACHE_LARGE_VERTICES = 96
@@ -51,7 +52,7 @@ static size_t source_vertex_cache_index(const uint8_t *data) {
 }
 
 static size_t source_vertex_cache_tiny_charge(size_t bytes) {
-    return bytes < SOURCE_CACHE_REGULAR_VERTICES * sizeof(mc_client_source_gpu_vertex) ? bytes : 0;
+    return bytes < SOURCE_CACHE_REGULAR_VERTICES * SOURCE_CACHE_VERTEX_BYTES ? bytes : 0;
 }
 
 static source_cached_vertices *source_vertex_cache_resident(source_vertex_cache *cache,
@@ -75,8 +76,8 @@ static source_cached_vertices *source_vertex_cache_slot(mc_client_display *displ
         return resident;
     source_cached_vertices *set = &cache->slots[source_vertex_cache_index(data)];
 
-    const size_t regular = SOURCE_CACHE_REGULAR_VERTICES * sizeof(mc_client_source_gpu_vertex);
-    const size_t large = SOURCE_CACHE_LARGE_VERTICES * sizeof(mc_client_source_gpu_vertex);
+    const size_t regular = SOURCE_CACHE_REGULAR_VERTICES * SOURCE_CACHE_VERTEX_BYTES;
+    const size_t large = SOURCE_CACHE_LARGE_VERTICES * SOURCE_CACHE_VERTEX_BYTES;
     const bool tiny = bytes < regular;
     const bool small = bytes < large;
     const size_t protected_bytes = tiny ? regular : large;
@@ -299,7 +300,7 @@ static bool source_vertex_cache_upload(mc_client_display *display, source_cached
                                        mc_client_source_draw_command *draw, size_t bytes,
                                        mc_client_source_attribute_profile profile,
                                        const float *color, const float *normal,
-                                       const mc_client_source_gpu_vertex *vertices,
+                                       mc_client_source_gpu_vertex *vertices,
                                        mc_client_display_error *error) {
     entry->data = NULL;
     if (!source_vertex_cache_make_room(display, entry, bytes, error))
@@ -315,13 +316,20 @@ static bool source_vertex_cache_upload(mc_client_display *display, source_cached
             return fail(error, MC_CLIENT_DISPLAY_GL_ERROR, "source vertex cache storage",
                         "zero name", 0);
         source_vertex_cache_bind(display, entry);
-        source_gpu_vertex_layout(display);
+        /* Cached draws are unlit. Their VAOs need only position, UV and color. */
+        source_gpu_vertex_prefix_layout(display, SOURCE_CACHE_VERTEX_BYTES);
         if (!gl_check(display, "source vertex cache layout", error))
             return false;
         entry->layout_ready = true;
     } else {
         source_vertex_cache_bind(display, entry);
     }
+    /* Keep the complete final attributes for source-state publication. The
+     * private conversion buffer can then be packed forward in place. */
+    const mc_client_source_gpu_vertex last = vertices[draw->count - 1];
+    uint8_t *packed = (uint8_t *)vertices;
+    for (size_t i = 1; i < (size_t)draw->count; ++i)
+        memmove(packed + i * SOURCE_CACHE_VERTEX_BYTES, &vertices[i], SOURCE_CACHE_VERTEX_BYTES);
     if (entry->bytes == bytes) {
         display->gl.BufferSubData(GL_ARRAY_BUFFER, 0, (GLsizeiptr)bytes, vertices);
         if (!gl_check(display, "source VBO upload", error))
@@ -337,7 +345,7 @@ static bool source_vertex_cache_upload(mc_client_display *display, source_cached
     entry->data = draw->bytes;
     entry->generation = display->native_context_generation;
     entry->profile = profile;
-    entry->last_vertex = vertices[draw->count - 1];
+    entry->last_vertex = last;
     if (color != NULL)
         memcpy(entry->color, color, sizeof(entry->color));
     if (normal != NULL)

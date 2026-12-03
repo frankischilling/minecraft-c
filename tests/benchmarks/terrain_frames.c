@@ -16,7 +16,7 @@
 #include <string.h>
 #include <windows.h>
 
-enum { side = 384, max_radius = 7, max_quads = 64, samples = 160, warmup = 40 };
+enum { side = 384, max_radius = 15, max_quads = 128, max_samples = 160 };
 
 static mc_client_render_global *renderer;
 static mc_client_display *display;
@@ -27,6 +27,7 @@ static mc_client_display_error display_error;
 static int radius = 3;
 static int visible;
 static int quads[2] = {3, 3};
+static bool textured;
 typedef void(APIENTRY *finish_fn)(void);
 static finish_fn finish_draws;
 static uint64_t work_hash;
@@ -49,6 +50,12 @@ static int32_t coordinate(int32_t slot, int32_t width) {
     return position - ((position + width / 2 + 8) / width) * width;
 }
 
+static bool terrain_vertex(mc_client_tessellator *mesh, double x, double y, double z, double u,
+                           double v) {
+    return textured ? mc_client_nw_vertex_uv(mesh, x, y, z, u, v, &error.graphics)
+                    : mc_client_nw_vertex(mesh, x, y, z, &error.graphics);
+}
+
 static int define_tile(int32_t id, int32_t local_x, int32_t y, int32_t local_z, int style) {
     const mc_client_graphics_site site = {"fixture", "tile_build", "()V", -1};
     mc_client_tessellator *mesh = NULL;
@@ -61,10 +68,10 @@ static int define_tile(int32_t id, int32_t local_x, int32_t y, int32_t local_z, 
         const double z0 = local_z + 2.0 + (k / 2) * 4.0 + style * 2.0;
         const int red = 70 + (id * 17 + k * 9) % 160, green = 52 + (id * 7 + k * 41) % 160;
         CHECK(mc_client_nw_color(mesh, red, green, 120 + style * 60, 255, &error.graphics));
-        CHECK(mc_client_nw_vertex(mesh, x0, y, z0, &error.graphics));
-        CHECK(mc_client_nw_vertex(mesh, x0 + 4, y, z0, &error.graphics));
-        CHECK(mc_client_nw_vertex(mesh, x0 + 4, y, z0 + 4, &error.graphics));
-        CHECK(mc_client_nw_vertex(mesh, x0, y, z0 + 4, &error.graphics));
+        CHECK(terrain_vertex(mesh, x0, y, z0, 0, 0));
+        CHECK(terrain_vertex(mesh, x0 + 4, y, z0, 1, 0));
+        CHECK(terrain_vertex(mesh, x0 + 4, y, z0 + 4, 1, 1));
+        CHECK(terrain_vertex(mesh, x0, y, z0 + 4, 0, 1));
     }
     CHECK(mc_client_nw_draw(mesh, display, &error.graphics));
     CHECK(mc_client_display_lists_end(display, &display_error));
@@ -120,7 +127,14 @@ static int configure_view(void) {
     CHECK(mc_client_display_source_matrix_mode(display, 5888, &display_error));
     CHECK(mc_client_display_source_load_identity(display, &display_error));
     CHECK(mc_client_display_source_rotate(display, 90, 1, 0, 0, &display_error));
-    CHECK(mc_client_display_source_texture_enable(display, false, &display_error));
+    if (textured) {
+        static const uint8_t texels[16] = {120, 160, 240, 255, 220, 140, 70,  255,
+                                           210, 225, 135, 255, 110, 95,  200, 255};
+        const mc_image_view image = {2, 2, 2 * 4, texels};
+        mc_client_texture texture;
+        CHECK(mc_client_display_upload_texture(display, &image, false, &texture, &display_error));
+    }
+    CHECK(mc_client_display_source_texture_enable(display, textured, &display_error));
     CHECK(mc_client_display_source_disable_unlit_feature(display, MC_CLIENT_SOURCE_LIGHTING,
                                                          &display_error));
     CHECK(mc_client_display_source_color_material_enable(display, false, &display_error));
@@ -218,14 +232,17 @@ static bool read_option(const char *argument, int minimum, int maximum, int *val
 }
 
 int main(int argc, char **argv) {
+    textured = argc > 1 && strcmp(argv[argc - 1], "--textured") == 0;
+    argc -= textured;
     if ((argc != 3 && argc != 4 && argc != 6) ||
         (strcmp(argv[1], "17") != 0 && strcmp(argv[1], "33") != 0) ||
         (strcmp(argv[2], "0") != 0 && strcmp(argv[2], "1") != 0) ||
         (argc >= 4 && !read_option(argv[3], 1, max_radius, &radius)) ||
         (argc == 6 && (!read_option(argv[4], 1, max_quads, &quads[0]) ||
-                       !read_option(argv[5], 1, max_quads, &quads[1])))) {
+                       !read_option(argv[5], 1, max_quads, &quads[1]))) ||
+        2 * radius + 1 > atoi(argv[1])) {
         fprintf(stderr, "usage: mc_benchmark_terrain_frames 17|33 0|1 [radius [pass0-quads "
-                        "pass1-quads]]\n");
+                        "pass1-quads]] [--textured]\n");
         return 2;
     }
     visible = 2 * (2 * radius + 1) * (2 * radius + 1);
@@ -272,11 +289,12 @@ int main(int argc, char **argv) {
     mc_client_display_list_range *lists = NULL;
     CHECK(configure_view() == 0 && prepare_scene(dimension, &lists) == 0);
     const size_t sections = renderer->o_length;
+    const size_t warmup = textured ? 12 : 40, samples = textured ? 32 : max_samples;
     for (size_t i = 0; i < warmup; ++i)
         CHECK(render(mode, i) == 0);
     LARGE_INTEGER frequency, start, stop;
     CHECK(QueryPerformanceFrequency(&frequency) && frequency.QuadPart > 0);
-    double times[samples];
+    double times[max_samples];
     for (size_t i = 0; i < samples; ++i) {
         CHECK(QueryPerformanceCounter(&start));
         CHECK(render(mode, i) == 0);
