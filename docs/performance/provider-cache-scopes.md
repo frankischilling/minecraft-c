@@ -860,6 +860,31 @@ byte, and each run spent 801 calls draining the startup-grid light queue.
 The 289-entry neighborhood validation benchmark took 5.73 ms at the
 median, down from 7.00, for 6,920 validations per sample.
 
+## Build the index during validation
+
+When the outer mutation scope ends, the provider checks live entry payloads
+and duplicate packed keys as it fills its existing index. It also checks
+the insertion list. A failed check discards the table, as before. Exported
+providers and caller-owned caches use the existing standalone validator.
+
+Eight alternating MSVC Release pairs, pinned to logical CPU 4, each
+rebuilt 8,000 tables per workload. The builds produced the same table
+ordinals. The 780 validation cases now also check the fused builder,
+including collisions, duplicates, blank Chunks, invalid payloads and all
+sizes through 4,096 entries. All 17 owned-cache integration profiles passed.
+
+| Resident entries | Median rebuild, before / after (µs) | Median paired reduction | Faster pairs |
+| --- | ---: | ---: | ---: |
+| 289 | 2.064 / 1.455 | 32.0% | 6/8 |
+| 784 | 6.732 / 3.915 | 44.5% | 8/8 |
+| 1,369 | 18.869 / 6.400 | 66.0% | 8/8 |
+
+Six measured pairs of the 289-Chunk startup replay had a median wall time
+of 5.40 seconds on both builds. Three pairs improved. All four Chunk
+snapshots matched byte for byte, and the startup-grid queue emptied after
+801 drain calls. Three standalone client captures matched decoded pixels
+and saved region headers.
+
 ## Reproduce one resident scene
 
 Configure with `-DMC_BUILD_BENCHMARKS=ON` and build the

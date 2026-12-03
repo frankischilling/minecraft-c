@@ -2,6 +2,8 @@
  * caller-owned cache is admitted here. The optional index never certifies a
  * caller-mutable descriptor: a raw export destroys it for this owner lifetime. */
 #include "../cache/acquire_internal.h"
+#include "../cache/cache_internal.h"
+#include "../cache/key_internal.h"
 #include "mc/world/storage/source_handler.h"
 #include <string.h>
 
@@ -30,13 +32,7 @@ static void owned_cache_discard(mc_chunk_provider *provider) {
 }
 
 static size_t owned_cache_hash(int32_t key, size_t mask) {
-    uint32_t value = (uint32_t)key;
-    value ^= value >> 16;
-    value *= UINT32_C(0x7feb352d);
-    value ^= value >> 15;
-    value *= UINT32_C(0x846ca68b);
-    value ^= value >> 16;
-    return (size_t)value & mask;
+    return mc_chunk_cache_hash_key(key) & mask;
 }
 
 static bool owned_cache_rebuild(mc_chunk_provider *provider) {
@@ -44,16 +40,9 @@ static bool owned_cache_rebuild(mc_chunk_provider *provider) {
     mc_chunk_cache *cache = &provider->cache;
     if (owner == NULL || cache->entries != owner->entries ||
         cache->insertions != owner->insertions || cache->capacity != owner->capacity ||
-        cache->insertion_capacity != owner->insertion_capacity || !mc_chunk_cache_validate(cache))
+        cache->insertion_capacity != owner->insertion_capacity ||
+        !mc_chunk_cache_build_index(cache, owned_cache_slots(owner), owner->slots_count))
         return false;
-    uint32_t *const slots = owned_cache_slots(owner);
-    memset(slots, 0, owner->slots_count * sizeof(*slots));
-    for (size_t i = 0; i < cache->count; ++i) {
-        size_t slot = owned_cache_hash(cache->entries[i].key, owner->slots_count - 1);
-        while (slots[slot] != 0)
-            slot = (slot + 1) & (owner->slots_count - 1);
-        slots[slot] = (uint32_t)(i + 1);
-    }
     owner->count = cache->count;
     owner->insertion_count = cache->insertion_count;
     ++provider->cache_rebuilds;

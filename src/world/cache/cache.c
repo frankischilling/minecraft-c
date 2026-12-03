@@ -1,4 +1,4 @@
-#include "mc/world/cache/cache.h"
+#include "cache_internal.h"
 
 #include "key_internal.h"
 
@@ -140,6 +140,14 @@ static bool blocked_entries_valid(const mc_chunk_cache *cache) {
     return true;
 }
 
+static bool insertion_chunks_valid(const mc_chunk_cache *cache) {
+    for (size_t i = 0; i < cache->insertion_count; ++i) {
+        if (!chunk_valid(cache->insertions[i]))
+            return false;
+    }
+    return true;
+}
+
 bool mc_chunk_cache_validate(const mc_chunk_cache *cache) {
     if (!metadata_valid(cache))
         return false;
@@ -159,11 +167,31 @@ bool mc_chunk_cache_validate(const mc_chunk_cache *cache) {
             }
         }
     }
-    for (size_t i = 0; i < cache->insertion_count; ++i) {
-        if (!chunk_valid(cache->insertions[i]))
+    return insertion_chunks_valid(cache);
+}
+
+bool mc_chunk_cache_build_index(const mc_chunk_cache *cache, uint32_t *slots, size_t slot_count) {
+    if (!metadata_valid(cache) || slots == NULL || slot_count < 2u ||
+        (slot_count & (slot_count - 1u)) != 0 || slot_count > SIZE_MAX / sizeof(*slots) ||
+        cache->count > slot_count / 2u || cache->count > UINT32_MAX)
+        return false;
+
+    const size_t mask = slot_count - 1u;
+    memset(slots, 0, slot_count * sizeof(*slots));
+    for (size_t i = 0; i < cache->count; ++i) {
+        const mc_chunk_cache_entry *entry = &cache->entries[i];
+        if (!chunk_valid(entry->chunk))
             return false;
+        size_t slot = mc_chunk_cache_hash_key(entry->key) & mask;
+        /* Only previously checked entries occupy slots, at most half the table. */
+        while (slots[slot] != 0u) {
+            if (cache->entries[slots[slot] - 1u].key == entry->key)
+                return false;
+            slot = (slot + 1u) & mask;
+        }
+        slots[slot] = (uint32_t)(i + 1u);
     }
-    return true;
+    return insertion_chunks_valid(cache);
 }
 
 bool mc_chunk_cache_lookup(const mc_chunk_cache *cache, int32_t x, int32_t z,

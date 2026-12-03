@@ -4534,8 +4534,12 @@
       "sha256": "63c366bbba04752846859dc87cec6e2db68d45c174ce3327a47b7675919f3fa5"
     },
     "src/world/cache/cache.c": {
-      "bytes": 7994,
-      "sha256": "24711143372cee1397f43fb4b762673487ede3805897ba15ac858216ac199e23"
+      "bytes": 9147,
+      "sha256": "d0887f1480f60501b0b0c27190bc3aea50778c9c0e02fb1782b9d90ca3eff3f1"
+    },
+    "src/world/cache/cache_internal.h": {
+      "bytes": 435,
+      "sha256": "6e37e6aa2288f00f44da6affb54b60cc000e2a5b769447210a2155ce602f8d7b"
     },
     "src/world/cache/key_internal.h": {
       "bytes": 356,
@@ -6446,8 +6450,8 @@
       "sha256": "df3e4ce91744dd141a3ba7adc7c350db01070f4c569a41e1089b282803f70acf"
     },
     "tests/reference/client/display_sdk/provenance.json": {
-      "bytes": 938515,
-      "sha256": "bd11cb3cd47635f90a5c50d48d126a0aa5c6d2736557a17a5f332da480a5d773"
+      "bytes": 938667,
+      "sha256": "117b880ab792e5da41c7234bc7fa39b36eb5a63ed4032c3e71093a474760cab4"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6510,8 +6514,8 @@
       "sha256": "98ee546c3177f76a9987ed6d990a4fbea8748ad0c9472863a54d442bca5685be"
     },
     "tests/reference/client/loading_draw/provenance.json": {
-      "bytes": 1068776,
-      "sha256": "420e30c35cf1305c0588fcee5286d68557c8dfd2ddf8983e9235a51932a65885"
+      "bytes": 1068928,
+      "sha256": "eadd6394e1a698a517db6803b62fd70f4b7e6f2c1a46f606770e0a1c2ae703ac"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6642,8 +6646,8 @@
       "sha256": "42333feb1adca2f4e69b5cf78b3289d13914261faceb7b679e4847ae7f52ef25"
     },
     "tests/reference/client/render_resources/provenance.json": {
-      "bytes": 935340,
-      "sha256": "cbf1ea64649d7790935aeea32ddb8471e5ee02a0e464ae5dce0ccdf22424c67c"
+      "bytes": 935492,
+      "sha256": "bb85e2dcacde2c5662503de6c13b00d3376b780e3ae6e92344da4687508fd09c"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -15138,8 +15142,8 @@
       "sha256": "cf7dc5ea927d06aa75a21b81fe971c26f78030ee35b1d942b2f4ff88308b3897"
     },
     "src/world/runtime/chunk_provider_owned.inc": {
-      "bytes": 15038,
-      "sha256": "72a4a56b2244420712058d9b9c319cbfd2305524064b105e6867ea6a27bd83d2"
+      "bytes": 14612,
+      "sha256": "204c3f4aaa5b6a53df3d0c7b5bc584a89106ebc52155b733993c94934d872c36"
     },
     "tests/tools/world/test_owned_cache.py": {
       "bytes": 13878,
@@ -19006,8 +19010,8 @@
       "sha256": "f0a6429187cab952d1cef87c7c2f8774e4ac29ef5ee1a97900046d3c045482b0"
     },
     "tests/benchmarks/cache_validation.c": {
-      "bytes": 11164,
-      "sha256": "0a21e3dcafd42409de0477373b2da0474c055c324ff25727d127fe9278b5b43d"
+      "bytes": 12192,
+      "sha256": "4eabed942f5083a4b0a5de43fa84a09baf7d1746f527e49fe10583fc2a399f7c"
     },
     "tests/benchmarks/static_cpu_windows.json": {
       "bytes": 360313,
