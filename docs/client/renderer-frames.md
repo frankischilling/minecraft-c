@@ -237,18 +237,20 @@ FPS have no timing result for this change.
 
 Two forward-input runs reached the old 32 MiB display-list budget after
 roughly 15 seconds. One refused a 48 KiB command payload with 12,477 commands
-already in a range that allowed 65,536. The display now budgets 128 MiB for
-committed and pending list definitions together, with allocation as commands
-arrive. Individual command and staging limits stay at 32 MiB. Device tests
-cover admission above the old total, refusal at the new ceiling, continued
-replay of the committed list and charge retirement.
+already in a range that allowed 65,536. That change raised the total budget
+to 128 MiB for committed and pending list definitions together.
 
-The Windows device test passed 32,697 checks. The Linux Clang sanitizer run
+The current total budget is 256 MiB, with allocation as commands arrive.
+Individual command and staging limits are 32 MiB. The device test covers
+admission above 128 MiB, refusal at 256 MiB, continued replay of the
+committed list and charge retirement.
+
+The 128 MiB Windows device test passed 32,697 checks. The Linux Clang sanitizer run
 passed the other 24 focused tests. Both revisions of the device test reached
 the same attribute-profile refusal on local Mesa 26.0.8, before the quota
 controls. The test requires one of the measured driver profiles.
 
-A 30-second DISPLAY2 run with the new budget completed 600 World ticks,
+A 30-second DISPLAY2 run at 128 MiB completed 600 World ticks,
 advanced 132.4 blocks and closed normally. Independent region and NBT readback
 verified 1,405 saved Chunks, including 36 of the 38 coordinates generated during
 the timed interval. Saved Player position bits matched the live tick record.

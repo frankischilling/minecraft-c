@@ -86,3 +86,17 @@ and draw work matched in all eight processes.
 The [frame observer](../../tests/benchmarks/client_frames.md) runs this
 scene with `--authored-assets --view-distance far --generate-terrain
 --warmup-seconds 10`.
+
+## Retained display-list commands
+
+Two longer runs stopped around 40 seconds when a Chunk rebuild reached the
+128 MiB retained-command limit. An instrumented replay independently
+counted 127.9 MiB of live commands and pending definitions at refusal.
+The renderer was recording a 317 KiB command into a range with 18,396
+commands and room for 65,536.
+
+At 256 MiB, the same Far scene completed 65 seconds of warmup and ten
+seconds of measurement. It advanced 200 World ticks and generated 44
+Chunks during measurement, ending with 245.2 MiB of retained commands.
+The display checks individual commands and ranges separately. It allocates
+committed and pending definitions as commands arrive.

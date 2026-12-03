@@ -748,6 +748,7 @@ static bool retained_byte_controls(mc_client_display *display,
     mc_client_display_list_range *range = NULL;
     int32_t base = 0;
     size_t simulated_bytes = 0;
+    const size_t previous_retained_limit = 128u * 1024u * 1024u;
     const size_t before = display->source.command_bytes;
     mc_client_source_list_state state;
     mc_client_source_batch_view committed, pending;
@@ -762,17 +763,17 @@ static bool retained_byte_controls(mc_client_display *display,
     CHECK(mc_client_display_lists_end(display, error));
     CHECK(mc_client_display_list_batch(display, base, 0, &committed));
     const uint8_t *old_bytes = committed.bytes;
-    CHECK(display->source.command_bytes <= SOURCE_COMMAND_BYTES);
+    CHECK(display->source.command_bytes <= previous_retained_limit);
 
     /* Charge other live definitions without allocating their payload. Every
      * new pending record and command below still takes the real admission path. */
-    simulated_bytes = SOURCE_COMMAND_BYTES - display->source.command_bytes;
+    simulated_bytes = previous_retained_limit - display->source.command_bytes;
     display->source.command_bytes += simulated_bytes;
     triangle(bytes, 2);
     CHECK(mc_client_display_lists_begin(display, base, error));
     CHECK(mc_client_display_source_batch(lease, bytes, bytes, sizeof(red), 3, GL_TRIANGLES, error));
     CHECK(mc_client_display_pending_list_identity(display, base, &pending_identity) &&
-          pending_identity != NULL && display->source.command_bytes > SOURCE_COMMAND_BYTES &&
+          pending_identity != NULL && display->source.command_bytes > previous_retained_limit &&
           mc_client_display_list_inspect(display, base, &state) && state.defined &&
           state.building && state.commands == 1 && state.pending_commands == 1 &&
           range->command_count == 2 && mc_client_display_list_batch(display, base, 0, &committed) &&

@@ -10,7 +10,7 @@ enum {
     SOURCE_RANGES = 128,
     SOURCE_COMMAND_BYTES = 32 * 1024 * 1024,
     /* Live and pending list definitions share this aggregate budget. */
-    SOURCE_RETAINED_COMMAND_BYTES = 128 * 1024 * 1024,
+    SOURCE_RETAINED_COMMAND_BYTES = 256 * 1024 * 1024,
     SOURCE_MATRIX_DEPTH = 32
 };
 
