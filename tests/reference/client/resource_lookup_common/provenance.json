@@ -6,8 +6,8 @@
       "sha256": "fba28ecbf88a50aa525f5671a61465b815f15f5412859c94fc930d6186015ad1"
     },
     "scripts/development/ctest_shard_costs.json": {
-      "bytes": 3790,
-      "sha256": "1b5a005815040568a6507040bf100dda03978cc0aca61ff15abc39b25b7e1f26"
+      "bytes": 11300,
+      "sha256": "54a4593ce56e924b60772030b772eb1babd18896b58de6cfb22abfadd87c1b9a"
     },
     "scripts/development/run_test_shard.py": {
       "bytes": 3800,
@@ -19358,8 +19358,8 @@
       "sha256": "6b0e2e1e00a51237e15ca3418791b3e0a591386bb109081dc58c51fd7d63a8ff"
     },
     "docs/performance/ci-storage.md": {
-      "bytes": 9972,
-      "sha256": "d518a9ca9a81a28bd3fdac3842800a205fa548bb6f42883110b9ff57c21111fa"
+      "bytes": 10913,
+      "sha256": "5f5cc829d8386ae0c9dc133c002932852fab3cc4eb53c73c501512eab170c57b"
     },
     "cmake/client_torch_placement.cmake": {
       "bytes": 1864,
