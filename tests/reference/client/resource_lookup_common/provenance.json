@@ -2,16 +2,24 @@
   "scope": "Current project publication input map; exact native, hosted and original qualification scopes are recorded separately. No current-source gameplay claim.",
   "source_files": {
     "tests/tools/development/test_run_test_shard.py": {
-      "bytes": 4741,
-      "sha256": "9db0c1455a8aa570871f058edc053e1e2321d7e221dca8f1892f193750d28343"
+      "bytes": 5851,
+      "sha256": "99e7f0e5eb8a354c46023c5be5e68f3c837be9dcbb1588c12854af57340e8e76"
     },
     "scripts/development/ctest_shard_costs.json": {
       "bytes": 3790,
       "sha256": "1b5a005815040568a6507040bf100dda03978cc0aca61ff15abc39b25b7e1f26"
     },
+    "scripts/development/ninja_shard_targets.py": {
+      "bytes": 4308,
+      "sha256": "87b218ea240be125a1982918f3729f3a6bb6305b819ecf665c89a5ba01408af3"
+    },
+    "scripts/development/read_ctest_commands.cmake": {
+      "bytes": 912,
+      "sha256": "92c0db49842775f9c6c179967ba7e9292af0599727d33d2df57d247770067a30"
+    },
     "scripts/development/run_test_shard.py": {
-      "bytes": 5406,
-      "sha256": "dbe20c704efc5ae53ecb881da5b2f395f7a5613cd97ec917fc398e91a94f5d6e"
+      "bytes": 5618,
+      "sha256": "921cc6b18d692351df64cbaf92db2a6dc15c4f39c38049a585e6431c1e242fb7"
     },
     ".clang-format": {
       "bytes": 374,
@@ -22,8 +30,8 @@
       "sha256": "68d7f9ee5349934b2ba924b57fee5e260de35ed28550897df73bc0048c6d6946"
     },
     ".github/workflows/ci.yml": {
-      "bytes": 21079,
-      "sha256": "f95a46e89098ea9588dcd3a70105c237084d512a97626c8ecff337a5bef2389f"
+      "bytes": 21225,
+      "sha256": "cd0579254e9059a4aaa6949743e4878540492d554b94dda9ed955d0fd1b454e2"
     },
     ".gitignore": {
       "bytes": 282,
@@ -19370,8 +19378,8 @@
       "sha256": "6b0e2e1e00a51237e15ca3418791b3e0a591386bb109081dc58c51fd7d63a8ff"
     },
     "docs/performance/ci-storage.md": {
-      "bytes": 10814,
-      "sha256": "33a65c9c2f8d7e09dc8725f64c8ed29ea7518aa36da606075cb5015c8ec2eae3"
+      "bytes": 11530,
+      "sha256": "4335d6449e9f574288b9b5e1ed45bd86797ffe16650571e6e122330f737df5ac"
     },
     "cmake/client_torch_placement.cmake": {
       "bytes": 1864,

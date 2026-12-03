@@ -1,6 +1,5 @@
 """Check timing-based CTest sharding and fixture affinity."""
 
-import os
 from pathlib import Path
 import tempfile
 import sys
@@ -9,7 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts" / "development"))
 
 from run_test_shard import partition_tests
-from windows_shard_targets import declared_commands, default_inputs, partition_build_targets
+from ninja_shard_targets import declared_commands, default_inputs, partition_build_targets, target_registry
 
 
 def test_entry(name, **properties):
@@ -50,30 +49,45 @@ class PartitionTests(unittest.TestCase):
 class PartitionBuildTargetsTests(unittest.TestCase):
     def test_preserves_default_build_and_all_embedded_test_executables(self):
         build = Path.cwd() / "build with spaces"
-        defaults = ["core.lib", "deps/all", "first.exe", "second.exe", "app.exe", "probe.exe"]
-        outputs = {os.path.normcase(target): target for target in defaults + ["extra.exe"]}
-        commands = {
-            "setup": [str(build / "first.exe")],
-            "consumer": [
-                "cmake", "-E", "env", "python", "--drivers",
-                f"candidate={build / 'second.exe'}", f"-DEXE={build / 'extra.exe'}",
-            ],
-            "independent": ["python", "check.py"],
-        }
-        plans = partition_build_targets(
-            [["setup", "consumer"], ["independent"]], commands, build, outputs, defaults,
-        )
-        self.assertEqual(plans, [
-            ["app.exe", "core.lib", "deps/all", "extra.exe", "first.exe", "second.exe"],
-            ["core.lib", "deps/all", "probe.exe"],
-        ])
-        self.assertTrue(set(defaults) <= set().union(*plans))
+        for suffix in ("", ".exe"):
+            with self.subTest(suffix=suffix):
+                app, extra, first, probe, second = (
+                    name + suffix for name in ("app", "extra", "first", "probe", "nested/second")
+                )
+                extra_path = (build / extra).as_posix()
+                common = ["core.a", "deps/all", "libaudio.so.1", "libaudio.so.1.2"]
+                defaults = [*common, app, first, probe, second]
+                outputs, executables = target_registry("\n".join([
+                    "core.a: C_STATIC_LIBRARY_LINKER__core_Debug",
+                    "deps/all: phony",
+                    "libaudio.so.1: CMAKE_SYMLINK_LIBRARY",
+                    "libaudio.so.1.2: CXX_SHARED_LIBRARY_LINKER__audio_Debug",
+                    f"{app}: CXX_EXECUTABLE_LINKER__app_Debug",
+                    f"{extra_path}: C_EXECUTABLE_LINKER__extra_Debug",
+                    f"{first}: C_EXECUTABLE_LINKER__first_Debug",
+                    f"{probe}: CXX_EXECUTABLE_LINKER__probe_Debug",
+                    f"{second}: CXX_EXECUTABLE_LINKER__second_Debug",
+                ]), build)
+                commands = {
+                    "setup": [str(build / first)],
+                    "consumer": [
+                        "cmake", "-E", "env", "python", "--drivers",
+                        f"candidate={build / second};{build / 'work'}", f"-DEXE={build / extra}",
+                    ],
+                    "independent": ["python", "check.py"],
+                }
+                plans = partition_build_targets(
+                    [["setup", "consumer"], ["independent"]], commands, build, outputs, defaults, executables,
+                )
+                self.assertEqual(plans, [sorted([*common, app, extra_path, first, second]),
+                                         sorted([*common, probe])])
+                self.assertTrue(set(defaults) <= set().union(*plans))
 
-    def test_refuses_an_unmapped_generated_executable(self):
+    def test_refuses_unmapped_generated_executables(self):
         build = Path.cwd() / "build"
-        commands = {"test": ["python", "check.py", f"driver={build / 'missing.exe'}"]}
-        with self.assertRaisesRegex(ValueError, "missing from Ninja"):
-            partition_build_targets([["test"]], commands, build, {}, [])
+        for command in ([str(build / "missing")], ["python", "check.py", f"driver={build / 'missing.exe'}"]):
+            with self.subTest(command=command), self.assertRaisesRegex(ValueError, "missing from Ninja"):
+                partition_build_targets([["test"]], {"test": command}, build, {}, [], set())
 
     def test_recovers_unbuilt_commands_and_nested_test_files(self):
         with tempfile.TemporaryDirectory() as temp:

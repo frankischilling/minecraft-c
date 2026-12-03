@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from windows_shard_targets import windows_shard_targets
+from ninja_shard_targets import ninja_shard_targets
 
 
 def partition_tests(tests, shard_count, costs=None):
@@ -66,14 +66,16 @@ def main():
     parser.add_argument("--config")
     parser.add_argument("--count", type=int, required=True)
     parser.add_argument("--shard", type=int, required=True)
-    parser.add_argument("--parallel", type=int, required=True)
+    parser.add_argument("--parallel", type=int, help="Build or test concurrency (required for testing)")
     parser.add_argument("--costs", type=Path, help="JSON object of test names and positive integer costs")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--build-only", action="store_true", help="Build the selected Windows Ninja targets")
+    mode.add_argument("--build-only", action="store_true", help="Build the selected Ninja targets")
     mode.add_argument("--use-selection", action="store_true", help="Run the tests selected by --build-only")
     args = parser.parse_args()
     if not 1 <= args.shard <= args.count:
         parser.error("--shard must be between 1 and --count")
+    if not args.build_only and args.parallel is None:
+        parser.error("--parallel is required for test execution")
 
     build = args.build.resolve()
     ctest = ["ctest", "--test-dir", str(build)]
@@ -99,13 +101,15 @@ def main():
         print(f"Shard {args.shard}/{args.count}: {len(selected)} of {len(tests)} tests", flush=True)
 
     if args.build_only:
-        command = ["cmake", "--build", str(build), "--parallel", str(args.parallel)]
+        command = ["cmake", "--build", str(build)]
+        if args.parallel is not None:
+            command.extend(["--parallel", str(args.parallel)])
         if args.config:
             command.extend(["--config", args.config])
         try:
-            plans = windows_shard_targets(build, args.config, build / "shard-ctest-commands.txt", shards)
+            plans, executables = ninja_shard_targets(build, args.config, build / "shard-ctest-commands.txt", shards)
             selected_targets = plans[args.shard - 1]
-            executable_count = sum(Path(target).suffix.lower() == ".exe" for target in selected_targets)
+            executable_count = sum(target in executables for target in selected_targets)
             print(f"Building {len(selected_targets)} targets including {executable_count} executables", flush=True)
             if selected_targets:
                 command.extend(["--target", *selected_targets])

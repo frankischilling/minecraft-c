@@ -72,6 +72,21 @@ following wall times. [Baseline](https://github.com/frankischilling/minecraft-c/
 The larger Linux test steps lasted longer in both trials. The workflow
 returned to the previous weights.
 
+### Executables per shard
+
+Linux and Windows save each job's CTest selection before building. Ninja
+builds the executables that those tests use and any default executables
+assigned to the shard for build coverage. Each shard keeps the common
+default targets. Taken together, the five shards still cover the full
+default Ninja build.
+
+On a clean Clang 21.1.8 ASan and UBSan configuration in WSL, the default
+graph contains 740 executable links and 3,196 commands. The five shard
+graphs contain 178 to 195 executable links and 2,052 to 2,087 commands
+each. They partition all 1,469 locally configured tests. A clean Windows
+MSVC Debug configuration produces the same five target sets as the
+previous Windows planner.
+
 ## SDK cleanup
 
 The native Linux jobs remove the hosted Android and .NET SDKs while CMake
