@@ -381,6 +381,15 @@ def host_cpu_load(stdout):
             'aggregate_busy_percent': 100 * (1 - idle / (kernel + user))}
 
 
+def check_observer_exit(returncode, stderr):
+    if returncode == 0:
+        return
+    frontier = [line for line in stderr.decode('utf-8', errors='replace').splitlines()
+                if line.startswith(('PERF_FRONTIER ', 'PERF_FRONTIER_DETAIL '))]
+    detail = '\n'.join(frontier) or 'See stderr.txt for native observer output.'
+    raise RuntimeError(f'Native observer exited with status {returncode}.\n{detail}')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--executable', type=Path, required=True)
@@ -490,6 +499,7 @@ def main():
         (evidence / 'stderr.txt').write_bytes(result.stderr)
         report['ended_ns'] = time.time_ns()
         report['returncode'] = result.returncode
+        check_observer_exit(result.returncode, result.stderr)
         stdout = result.stdout.decode('utf8', errors='strict')
         report['summary'] = summarize(stdout, expected_view_distance=view_distance,
                                       expected_warmup_seconds=args.warmup_seconds,
@@ -513,7 +523,7 @@ def main():
         report['monitor_windows'] = monitor_rows
         report['save_after'] = world.snapshot(saves)
         report['save_changed_by_normal_source_execution'] = report['save_before'] != report['save_after']
-        if result.returncode != 0 or not report['summary']['comparison_qualified']:
+        if not report['summary']['comparison_qualified']:
             raise RuntimeError('Probe did not return a complete focused fixed-pose interval with World work')
         report['status'] = 'PASS'
     except BaseException as error:

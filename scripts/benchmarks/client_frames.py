@@ -138,6 +138,8 @@ def main():
                                        'retained_report': str(path), 'observation': observation})
             (output / 'run.json').write_text(json.dumps(report, indent=2) + '\n')
             print(label, round_index, observation['status'], flush=True)
+            if observation['status'] != 'PASS' and 'error' in observation:
+                print(observation['error']['message'], file=sys.stderr, flush=True)
     report.update(qualify_cohort(report['profiles']))
     (output / 'run.json').write_text(json.dumps(report, indent=2) + '\n')
     summary = [{'label': p['label'], 'round': p['round'], 'status': p['observation']['status'],

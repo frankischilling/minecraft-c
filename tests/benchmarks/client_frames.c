@@ -6,6 +6,7 @@ int mc_perf_unused_auto_main(int, char **);
 #include "../client/gameplay/test_workbench_auto_close.c"
 #undef MC_WORKBENCH_AUTO_CLOSE_FIXTURE_MAIN
 #include "client/display/sdk_update.h"
+#include "client/runtime/world_tick.h"
 #include <windows.h>
 
 enum {
@@ -115,6 +116,56 @@ static void perf_work(fixture *f, const char *stage) {
            time, (int)atomic_load(&f->app->o), f->state.random_chunk_calls,
            f->state.random_chunk_samples, f->state.random_display_calls,
            f->state.random_display_samples, f->state.random_display_random_calls);
+}
+
+static const char *perf_known(const char *text) {
+    return text == NULL ? "unknown" : text;
+}
+
+static void perf_frontier(const mc_client_menu_loop_state *state, const char *stage) {
+    fprintf(stderr, "PERF_FRONTIER %s.%s:%" PRId64 " %s (stage=%s)\n",
+            perf_known(state->source_class), perf_known(state->source_method), state->source_pc,
+            perf_known(state->operation), stage);
+    const mc_client_world_tick *tick = state->world_tick;
+    if (tick == NULL || !tick->failed || !tick->entities_entered || tick->entities_returned)
+        return;
+    const mc_world_entity_tick_error *error = &tick->entities;
+    const char *operation;
+    int status, child;
+    switch (error->child) {
+        case MC_WORLD_ENTITY_TICK_CHILD_MOB:
+            operation = error->child_error.mob.operation;
+            status = (int)error->child_error.mob.status;
+            child = (int)error->child_error.mob.child;
+            break;
+        case MC_WORLD_ENTITY_TICK_CHILD_PLAYER:
+            operation = error->child_error.player.operation;
+            status = (int)error->child_error.player.status;
+            child = (int)error->child_error.player.child;
+            break;
+        case MC_WORLD_ENTITY_TICK_CHILD_ITEM:
+            operation = error->child_error.item.operation;
+            status = (int)error->child_error.item.status;
+            child = (int)error->child_error.item.child;
+            break;
+        case MC_WORLD_ENTITY_TICK_CHILD_FALLING_SAND:
+            operation = error->child_error.falling.operation;
+            status = (int)error->child_error.falling.status;
+            child = (int)error->child_error.falling.child;
+            break;
+        default:
+            return;
+    }
+    fprintf(stderr,
+            "PERF_FRONTIER_DETAIL Entity %s.%s world-pc=%u status=%d child=%d loaded-index=%"
+            PRId32 " %s\n",
+            perf_known(error->virtual_class), perf_known(error->virtual_method),
+            error->bytecode, status, child, error->loaded_index, perf_known(operation));
+    if (error->child == MC_WORLD_ENTITY_TICK_CHILD_MOB) {
+        const mc_mob_tick_error *mob = &error->child_error.mob;
+        fprintf(stderr, "PERF_FRONTIER_DETAIL Mob site %s.%s:%u\n",
+                perf_known(mob->site.class_name), perf_known(mob->site.method), mob->site.pc);
+    }
 }
 
 /* No raw Chunk/provider/cache binding occurs on this setup path. Existing
@@ -293,6 +344,8 @@ static int perf_run(fixture *f, int warmup_seconds) {
         CHECK(perf_qpc(&end));
     }
     const int64_t warmup_qpc = end - start;
+    if (!healthy && mc_client_menu_loop_inspect(f->loop, &f->state))
+        perf_frontier(&f->state, "warmup");
     CHECK(healthy && mc_client_menu_loop_inspect(f->loop, &f->state));
     CHECK(perf_cache_receipt(f, "warmup-returned") == 0);
     CHECK(perf_read_camera(f, &pose));
@@ -370,6 +423,8 @@ static int perf_run(fixture *f, int warmup_seconds) {
         }
     }
     /* END TIMED SECTION. Final inspection/disk/provenance work is external. */
+    if (!healthy && mc_client_menu_loop_inspect(f->loop, &f->state))
+        perf_frontier(&f->state, "timed");
     CHECK(GetSystemTimes(&si1, &sk1, &su1));
     capacity = count == PERF_ROWS && end - start < 10 * hz;
     CHECK(GetProcessTimes(GetCurrentProcess(), &pc1, &pe1, &pk1, &pu1));
@@ -399,11 +454,6 @@ static int perf_run(fixture *f, int warmup_seconds) {
         hz, start, end, warmup_seconds, warmup_qpc, warm_frames, count,
         f->state.world_tick_returns - ticks_before, (int)healthy, (int)capacity, focus_invalid,
         pose_invalid, perf_ft(pk1) - perf_ft(pk0), perf_ft(pu1) - perf_ft(pu0));
-    if (!healthy)
-        fprintf(stderr, "PERF_FRONTIER %s.%s:%" PRId64 " %s\n",
-                f->state.source_class == NULL ? "native" : f->state.source_class,
-                f->state.source_method == NULL ? "frame" : f->state.source_method,
-                f->state.source_pc, f->state.operation == NULL ? "unknown" : f->state.operation);
     for (size_t i = 0; i < count; ++i) {
         const perf_row *r = &rows[i];
         if (i == 0 || r->foreground != rows[i - 1].foreground)

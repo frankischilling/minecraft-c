@@ -107,7 +107,9 @@ Observation version 2 adds the existing pre-HUD source clock and its reached and
 returned flags to each raw row. It does not query another source clock. The
 parser still accepts version 1. It applies Java signed-long wrapping when
 subtracting source clocks, and rejects reversed, overlapping or out-of-range
-host intervals. Public parser checks need no display or assets:
+host intervals. A failed native process keeps both raw streams and reports its
+exit status and any reached frame failure details before timing validation.
+Public parser checks need no display or assets:
 
 ```powershell
 python -B tests/tools/benchmarks/test_client_frames_run.py

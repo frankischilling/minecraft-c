@@ -301,6 +301,23 @@ class FrameWorkObservations(unittest.TestCase):
 
 
 class FrameObservations(unittest.TestCase):
+    def test_native_failure_reports_frontier_and_detail(self):
+        stderr = (b'Missing optional texture\n'
+                  b'PERF_FRONTIER Minecraft.k:1216 World Entity tick (stage=timed)\n'
+                  b'PERF_FRONTIER_DETAIL Entity Spider.w_ status=3 Creature Path request\n'
+                  b'Unrelated byte: \xff\n')
+        with self.assertRaises(RuntimeError) as failure:
+            FRAMES.check_observer_exit(1, stderr)
+        self.assertEqual(str(failure.exception),
+                         'Native observer exited with status 1.\n'
+                         'PERF_FRONTIER Minecraft.k:1216 World Entity tick (stage=timed)\n'
+                         'PERF_FRONTIER_DETAIL Entity Spider.w_ status=3 Creature Path request')
+        self.assertIsNone(FRAMES.check_observer_exit(0, stderr))
+
+    def test_native_failure_without_frontier_points_to_raw_stderr(self):
+        with self.assertRaisesRegex(RuntimeError, r'exited with status 7\.\nSee stderr\.txt'):
+            FRAMES.check_observer_exit(7, b'Failed before entering warmup')
+
     def test_frame_cadence_includes_delays_between_callbacks(self):
         wire = receipt().replace('8,1101,1200,', '8,1185,1200,')
         result = FRAMES.summarize(wire, include_frame_cadence=True)
