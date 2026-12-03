@@ -363,12 +363,17 @@ static bool draw(mc_world_random_tick_call *c, unsigned int pc, int32_t bound, i
     return true;
 }
 
+static inline uint32_t advance_lcg(mc_world_runtime *world) {
+    const uint32_t next = (uint32_t)world->fields.g * UINT32_C(3) + UINT32_C(1013904223);
+    memcpy(&world->fields.g, &next, sizeof(next));
+    return next;
+}
+
 static void lcg(mc_world_random_tick_call *c, unsigned int pc, bool height) {
     at(c, pc);
-    mc_world_runtime *w = c->state.world;
-    const uint32_t next = (uint32_t)w->fields.g * UINT32_C(3) + UINT32_C(1013904223);
-    memcpy(&w->fields.g, &next, sizeof(next));
-    c->state.last_g = w->fields.g;
+    mc_world_runtime *world = c->state.world;
+    const uint32_t next = advance_lcg(world);
+    c->state.last_g = world->fields.g;
     ++c->state.lcg_updates;
     /* The coordinate masks discard the sign extension of the Java shifts. */
     c->state.local_x = (int32_t)((next >> 2u) & 15u);
@@ -942,20 +947,49 @@ static bool snow_ice(mc_world_random_tick_call *c) {
 }
 
 static bool samples(mc_world_random_tick_call *c) {
-    for (c->state.sample = 0; c->state.sample < 80; ++c->state.sample) {
-        lcg(c, 887, true);
-        ++c->state.samples_started;
-        at(c, 944);
-        if (mc_world_chunk_tick_raw_block_failure(c->chunk, c->state.local_x, c->state.local_y,
-                                                  c->state.local_z, &c->state.block_id,
-                                                  &c->chunk_error) != MC_WORLD_STORAGE_OK)
+    const int32_t sample_count = 80;
+    mc_world_runtime *world = c->state.world;
+    const size_t started = c->state.samples_started;
+    const size_t returned = c->state.samples_returned;
+    const size_t updates = c->state.lcg_updates;
+    int32_t block_id = c->state.block_id;
+
+    for (int32_t sample = 0; sample < sample_count; ++sample) {
+        const uint32_t next = advance_lcg(world);
+        const int32_t x = (int32_t)((next >> 2u) & 15u);
+        const int32_t z = (int32_t)((next >> 10u) & 15u);
+        const int32_t y = (int32_t)((next >> 18u) & 127u);
+        const bool block_read =
+            mc_world_chunk_tick_raw_block_failure(c->chunk, x, y, z, &block_id, &c->chunk_error) ==
+            MC_WORLD_STORAGE_OK;
+        bool enabled = false;
+        const bool ready = block_read && mc_registry_block_n_read_ready(world->classes->registry,
+                                                                        block_id, &enabled);
+        if (ready && !enabled && sample + 1 < sample_count)
+            continue;
+
+        /* A ready, inactive sample only touches the live LCG and checked reads.
+         * Publish its diagnostics before callbacks, errors or the loop exit. */
+        c->state.sample = sample;
+        c->state.samples_started = started + (size_t)sample + 1;
+        c->state.samples_returned = returned + (size_t)sample;
+        c->state.lcg_updates = updates + (size_t)sample + 1;
+        c->state.last_g = world->fields.g;
+        c->state.local_x = x;
+        c->state.local_y = c->state.y = y;
+        c->state.local_z = z;
+        c->state.x = c->state.offset_x + x;
+        c->state.z = c->state.offset_z + z;
+        c->state.block_id = block_id;
+        if (!block_read) {
+            at(c, 944);
             return chunk_fail(c);
-        at(c, 951);
-        mc_registry_classes *registry = c->state.world->classes->registry;
-        bool enabled;
-        if (!mc_registry_block_n_read_ready(registry, c->state.block_id, &enabled)) {
+        }
+        if (!ready) {
+            at(c, 951);
             mc_registry_block_n_view active;
-            if (mc_registry_block_n_get_failure(registry, &active, &c->registry) != MC_REGISTRY_OK)
+            if (mc_registry_block_n_get_failure(world->classes->registry, &active, &c->registry) !=
+                MC_REGISTRY_OK)
                 return registry_fail(c);
             at(c, 956);
             if (mc_registry_block_n_at_failure(&active, c->state.block_id, &enabled,
@@ -992,6 +1026,7 @@ static bool samples(mc_world_random_tick_call *c) {
         at(c, 985);
         ++c->state.samples_returned;
     }
+    c->state.sample = sample_count;
     return true;
 }
 

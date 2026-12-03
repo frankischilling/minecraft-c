@@ -264,6 +264,25 @@ transcripts and all 75 observation hashes matched, including enabled Block
 updates, callback reentry and failure paths. The registry tests cover live flag
 changes, array replacement, invalid indices and refusal during initialization.
 
+### Random block sample diagnostics
+
+Inactive samples advance the live coordinate generator and still read the
+current Chunk array and registry flag. The scheduler records accumulated sample
+counts, coordinates and the last Block ID at a callback, failure or loop exit.
+
+A Windows MSVC Release comparison against `0fa8c917` measured six alternating
+pairs, with 84 calls per workload and build. Every call sampled all 28,880
+positions. The candidate lowered the median in all six pairs for both workloads.
+
+| Workload | Median before / after | p95 before / after |
+| --- | ---: | ---: |
+| Air with ambient cooldown | 5.531 / 3.941 ms | 9.289 / 5.453 ms |
+| Stone with ambient checks | 5.234 / 4.175 ms | 7.301 / 5.757 ms |
+
+Both builds passed 89,842 checks across 15 controls and produced the same 75
+observation hashes. The stone maximum rose from 8.144 to 8.303 ms.
+The timing measures the scheduler child on authored saved Chunks.
+
 ### Active Chunk indexing and registry reads
 
 Random ticks build a 2 KiB ordinal index while gathering active Chunks. It

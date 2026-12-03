@@ -6467,7 +6467,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938979,
-      "sha256": "8a1e81641373238d889d74842edd2fd855930896cef6f3e61fab698f3b8de873"
+      "sha256": "675b4f21408cc2d06be4558705a90de14760f0b956405a524327b46fa45fdc7e"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6531,7 +6531,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "41ff92fa6308935a9a698f1ba679796bf9b96471998bccc91ba95f7f900badc8"
+      "sha256": "37aa248d3974c727632835b4cff0dcf0330b8442e9cec9a2d6bee9201e05ea14"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6663,7 +6663,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935804,
-      "sha256": "77715ee1cc84243ea63b2de387afc1965d1e92383ae075dbb775b9c23d1660c7"
+      "sha256": "d557ef482181feaef151866d65eb7cd50f44c54eb84a599294f2d39d2b2682de"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -11154,8 +11154,8 @@
       "sha256": "410ab56706abf7ff30a9bc13a1d64b092cc2161d26adc3c88c8a42682dc86994"
     },
     "src/client/world/frustum.c": {
-      "bytes": 20914,
-      "sha256": "29b0d4539c2bb168fe528aa0450257bc54f8cb6dd5bf6fdd4c4458bb530401d6"
+      "bytes": 20148,
+      "sha256": "331222d931ebd59848591e92ae2aadb8e4126784233a09ac59c2d7ba2dee1ecd"
     },
     "src/world/biome/sky_color.c": {
       "bytes": 6501,
@@ -11178,8 +11178,8 @@
       "sha256": "1f96d08c372aaf621ebdb522265fdc0cfd64d780d1a960f1ee49ce4c765c8004"
     },
     "tests/client/world/test_frustum.c": {
-      "bytes": 21506,
-      "sha256": "f6bd0668b32cdf7b51397751f09e66726b3b0e29dc0bfcde2634d82d9c7cfdfa"
+      "bytes": 22779,
+      "sha256": "ff7e48abcf4f9371077ba8331afc1decd1d9f9ca169c3f914c4b161c01824a26"
     },
     "tests/client/world/test_renderer_camera.c": {
       "bytes": 8221,
@@ -13398,8 +13398,8 @@
       "sha256": "95a24a00bb4793f293899c51bdb32bfa1716939bcab7e3890609adfdb3e8041c"
     },
     "src/world/runtime/world_tick_random.c": {
-      "bytes": 51612,
-      "sha256": "3b4f45ed2cb716a943b8a00290df272970ca67ad188639957d343c41e416afdc"
+      "bytes": 52994,
+      "sha256": "209389345a95f60e43088b1921e47e95c1e2cef8973a8f02188dbcb5f667d35c"
     },
     "src/world/runtime/world_tick_random_internal.h": {
       "bytes": 562,
@@ -17266,8 +17266,8 @@
       "sha256": "b2d6ac38897342c4b5976947b8b64337dfa3287144b44c062605ca98068bfffe"
     },
     "docs/performance/world-queries.md": {
-      "bytes": 48567,
-      "sha256": "599631a08c1b3ab07fb630242db38a14f9ba9a252ffdf756ccbe57ae42421347"
+      "bytes": 49501,
+      "sha256": "a78ee1b7e9723d3ea9c770e6f2a8ba4fae1538126fba7fb12107b2b4b1976543"
     },
     "include/mc/item/mining/destroy.h": {
       "bytes": 1894,
@@ -21178,8 +21178,8 @@
       "sha256": "c139f7e3ef971d333fd08805edbdc162a294ac1a17652febd922ee691baf76a3"
     },
     "docs/performance/chunk-rendering.md": {
-      "bytes": 69567,
-      "sha256": "ba44492a42231df1b813904716e226e5f832249e208d118f71fc9b0d94e19e12"
+      "bytes": 70412,
+      "sha256": "109edaa88a5fd615c480cae5be8d1a5c3cabfdf5fdf09ebf1851652d96d40c87"
     },
     "tests/benchmarks/chunk_cache_render_windows.json": {
       "bytes": 2023922,

@@ -73,28 +73,43 @@ static bool box_original(const float planes[6][4], const double box[6]) {
     return true;
 }
 
-static bool box_compare(float planes[6][4], const double box[6], unsigned int outcomes[2]) {
+static bool box_compare(float planes[6][4], const double box[6], unsigned int outcomes[2],
+                        unsigned int initial_flags) {
     float *rows[6];
     for (size_t plane = 0; plane < 6; ++plane)
         rows[plane] = planes[plane];
     const mc_client_source_dr dr = {.a = rows};
-    const bool expected = box_original((const float(*)[4])planes, box);
+    const unsigned int saved_control = _mm_getcsr();
+    const unsigned int control = (saved_control & ~0x3fu) | initial_flags;
+    _mm_setcsr(control);
+    const bool expected = box_original((const float (*)[4])planes, box);
+    const unsigned int expected_control = _mm_getcsr();
     bool visible = !expected;
     mc_client_frustum_error error;
     memset(&error, 0xa5, sizeof(error));
-    CHECK(mc_client_frustum_box(&dr, box[0], box[1], box[2], box[3], box[4], box[5], &visible,
-                                &error) == MC_CLIENT_FRUSTUM_OK &&
-          visible == expected && error.status == MC_CLIENT_FRUSTUM_OK && error.operation == NULL &&
-          !error.native_policy && error.site.class_name == NULL && error.site.method == NULL &&
+    _mm_setcsr(control);
+    const mc_client_frustum_status reported = mc_client_frustum_box(
+        &dr, box[0], box[1], box[2], box[3], box[4], box[5], &visible, &error);
+    const unsigned int reported_control = _mm_getcsr();
+    _mm_setcsr(saved_control);
+    CHECK(reported_control == expected_control);
+    CHECK(reported == MC_CLIENT_FRUSTUM_OK && visible == expected &&
+          error.status == MC_CLIENT_FRUSTUM_OK && error.operation == NULL && !error.native_policy &&
+          error.site.class_name == NULL && error.site.method == NULL &&
           error.site.descriptor == NULL && error.site.pc == 0 && error.parent.class_name == NULL &&
           error.parent.method == NULL && error.parent.descriptor == NULL && error.parent.pc == 0);
     unsigned char sentinel[sizeof(error)];
     memset(sentinel, 0xa5, sizeof(sentinel));
     memcpy(&error, sentinel, sizeof(error));
     visible = !expected;
-    CHECK(mc_client_frustum_box_test(&dr, box[0], box[1], box[2], box[3], box[4], box[5], &visible,
-                                     &error, false) == MC_CLIENT_FRUSTUM_OK &&
-          visible == expected && memcmp(&error, sentinel, sizeof(error)) == 0);
+    _mm_setcsr(control);
+    const mc_client_frustum_status quiet = mc_client_frustum_box_test(
+        &dr, box[0], box[1], box[2], box[3], box[4], box[5], &visible, &error, false);
+    const unsigned int quiet_control = _mm_getcsr();
+    _mm_setcsr(saved_control);
+    CHECK(quiet_control == expected_control);
+    CHECK(quiet == MC_CLIENT_FRUSTUM_OK && visible == expected &&
+          memcmp(&error, sentinel, sizeof(error)) == 0);
     ++outcomes[expected ? 1 : 0];
     return true;
 }
@@ -113,6 +128,7 @@ static bool box_differential_controls(void) {
     const double near_one = box_double(UINT64_C(0x3ff0000000000001));
     const double infinity = box_double(UINT64_C(0x7ff0000000000000));
     const double nan = box_double(UINT64_C(0x7ff8000000001234));
+    const double signaling_nan = box_double(UINT64_C(0x7ff0000000001234));
     const double boxes[][6] = {{-1, -1, -1, 1, 1, 1},
                                {1, 2, 3, -1, -2, -3},
                                {-0.0, 0.0, -0.0, 0.0, -0.0, 0.0},
@@ -144,6 +160,16 @@ static bool box_differential_controls(void) {
     coefficients[17][3] = box_float(UINT32_C(0x7fc12345));
     unsigned int outcomes[2] = {0};
     float planes[6][4] = {{0}};
+    const double early_visible[6] = {1, 0, 0, signaling_nan, 1, 1};
+    const double second_visible[6] = {-1, 0, 0, 1, 0x1p-100, 0};
+    for (unsigned int flags = 0; flags < 64; ++flags) {
+        for (size_t plane = 0; plane < 6; ++plane)
+            memcpy(planes[plane], coefficients[2], sizeof(planes[plane]));
+        CHECK(box_compare(planes, early_visible, outcomes, flags));
+        for (size_t plane = 0; plane < 6; ++plane)
+            planes[plane][1] = 1.0f;
+        CHECK(box_compare(planes, second_visible, outcomes, flags));
+    }
     for (size_t selected = 0; selected < 6; ++selected) {
         for (size_t plane = 0; plane < 6; ++plane) {
             memset(planes[plane], 0, sizeof(planes[plane]));
@@ -153,7 +179,7 @@ static bool box_differential_controls(void) {
              ++coefficient) {
             memcpy(planes[selected], coefficients[coefficient], sizeof(planes[selected]));
             for (size_t box = 0; box < sizeof(boxes) / sizeof(*boxes); ++box)
-                CHECK(box_compare(planes, boxes[box], outcomes));
+                CHECK(box_compare(planes, boxes[box], outcomes, 0));
         }
     }
     uint64_t random = UINT64_C(0x7f3d481a96e2b5c1);
@@ -172,7 +198,7 @@ static bool box_differential_controls(void) {
                 planes[plane][coefficient] =
                     box_float((raw & UINT32_C(0x807fffff)) | (exponent << 23u));
             }
-        CHECK(box_compare(planes, box, outcomes));
+        CHECK(box_compare(planes, box, outcomes, sample & 0x3fu));
     }
     CHECK(outcomes[0] != 0 && outcomes[1] != 0);
     float *rows[6];

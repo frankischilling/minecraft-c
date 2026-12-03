@@ -359,25 +359,43 @@ bool mc_client_frustum_inspect(const mc_client_render_classes *models,
     return true;
 }
 
-static inline bool box_corner_visible(const float *coefficients, double x, double y, double z) {
-    __m128d value = _mm_mul_sd(_mm_set_sd((double)coefficients[0]), _mm_set_sd(x));
-    value = _mm_add_sd(value, _mm_mul_sd(_mm_set_sd((double)coefficients[1]), _mm_set_sd(y)));
-    value = _mm_add_sd(value, _mm_mul_sd(_mm_set_sd((double)coefficients[2]), _mm_set_sd(z)));
-    value = _mm_add_sd(value, _mm_set_sd((double)coefficients[3]));
-    return _mm_cvtsd_f64(value) > 0.0;
+static inline bool box_corner_visible(__m128d xy, __m128d z, __m128d w) {
+    return _mm_cvtsd_f64(_mm_add_sd(_mm_add_sd(xy, z), w)) > 0.0;
 }
 
-static inline bool finite_plane(const float *coefficients) {
-    const __m128i exponent = _mm_set1_epi32(0x7f800000);
-    const __m128i bits = _mm_castps_si128(_mm_loadu_ps(coefficients));
-    return _mm_movemask_epi8(_mm_cmpeq_epi32(_mm_and_si128(bits, exponent), exponent)) == 0;
-}
+static inline bool box_plane_visible(const float *coefficients, double min_x, double min_y,
+                                     double min_z, double max_x, double max_y, double max_z) {
+    const __m128d a = _mm_set_sd((double)coefficients[0]);
+    const __m128d b = _mm_set_sd((double)coefficients[1]);
+    const __m128d c = _mm_set_sd((double)coefficients[2]);
+    const __m128d d = _mm_set_sd((double)coefficients[3]);
 
-static inline bool box_max_corner_visible(const float *coefficients, double min_x, double min_y,
-                                          double min_z, double max_x, double max_y, double max_z) {
-    return box_corner_visible(coefficients, coefficients[0] > 0.0f ? max_x : min_x,
-                              coefficients[1] > 0.0f ? max_y : min_y,
-                              coefficients[2] > 0.0f ? max_z : min_z);
+    /* Count only operations reached in corner order. Each repeated product or
+     * partial sum can reuse its first result and its already-raised FP flags. */
+    const __m128d x0 = _mm_mul_sd(a, _mm_set_sd(min_x));
+    const __m128d y0 = _mm_mul_sd(b, _mm_set_sd(min_y));
+    const __m128d z0 = _mm_mul_sd(c, _mm_set_sd(min_z));
+    const __m128d xy00 = _mm_add_sd(x0, y0);
+    if (box_corner_visible(xy00, z0, d))
+        return true;
+
+    const __m128d x1 = _mm_mul_sd(a, _mm_set_sd(max_x));
+    const __m128d xy10 = _mm_add_sd(x1, y0);
+    if (box_corner_visible(xy10, z0, d))
+        return true;
+
+    const __m128d y1 = _mm_mul_sd(b, _mm_set_sd(max_y));
+    const __m128d xy01 = _mm_add_sd(x0, y1);
+    if (box_corner_visible(xy01, z0, d))
+        return true;
+
+    const __m128d xy11 = _mm_add_sd(x1, y1);
+    if (box_corner_visible(xy11, z0, d))
+        return true;
+
+    const __m128d z1 = _mm_mul_sd(c, _mm_set_sd(max_z));
+    return box_corner_visible(xy00, z1, d) || box_corner_visible(xy10, z1, d) ||
+           box_corner_visible(xy01, z1, d) || box_corner_visible(xy11, z1, d);
 }
 
 mc_client_frustum_status mc_client_frustum_box_test(const mc_client_source_dr *d, double min_x,
@@ -398,33 +416,8 @@ mc_client_frustum_status mc_client_frustum_box_test(const mc_client_source_dr *d
     if ((_mm_getcsr() & 0xffc0u) != 0x1f80u)
         return result(error, MC_CLIENT_FRUSTUM_UNSUPPORTED_FP, "frustum box FP admission");
 
-    /* With float coefficients and these ordered coordinates, double products
-     * and their sum stay finite. Each rounded addition is monotone, so the
-     * corner with the greatest product on each axis has the greatest score. */
-    const double limit = 0x1p512;
-    const bool bounded = -limit <= min_x && min_x <= max_x && max_x <= limit && -limit <= min_y &&
-                         min_y <= max_y && max_y <= limit && -limit <= min_z && min_z <= max_z &&
-                         max_z <= limit;
     for (size_t plane = 0; plane < 6; ++plane) {
-        const float *coefficients = d->a[plane];
-        if (box_corner_visible(coefficients, min_x, min_y, min_z))
-            continue;
-        bool visible = false;
-        if (bounded && finite_plane(coefficients)) {
-            visible =
-                box_max_corner_visible(coefficients, min_x, min_y, min_z, max_x, max_y, max_z);
-        } else {
-            for (unsigned int corner = 1; corner < 8; ++corner) {
-                const double x = (corner & 1u) != 0 ? max_x : min_x;
-                const double y = (corner & 2u) != 0 ? max_y : min_y;
-                const double z = (corner & 4u) != 0 ? max_z : min_z;
-                if (box_corner_visible(coefficients, x, y, z)) {
-                    visible = true;
-                    break;
-                }
-            }
-        }
-        if (!visible) {
+        if (!box_plane_visible(d->a[plane], min_x, min_y, min_z, max_x, max_y, max_z)) {
             *out = false;
             return result(report_success ? error : NULL, MC_CLIENT_FRUSTUM_OK, NULL);
         }

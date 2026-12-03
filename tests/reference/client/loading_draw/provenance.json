@@ -6514,8 +6514,8 @@
       "sha256": "410ab56706abf7ff30a9bc13a1d64b092cc2161d26adc3c88c8a42682dc86994"
     },
     "src/client/world/frustum.c": {
-      "bytes": 20914,
-      "sha256": "29b0d4539c2bb168fe528aa0450257bc54f8cb6dd5bf6fdd4c4458bb530401d6"
+      "bytes": 20148,
+      "sha256": "331222d931ebd59848591e92ae2aadb8e4126784233a09ac59c2d7ba2dee1ecd"
     },
     "src/world/biome/sky_color.c": {
       "bytes": 6501,
@@ -6538,8 +6538,8 @@
       "sha256": "1f96d08c372aaf621ebdb522265fdc0cfd64d780d1a960f1ee49ce4c765c8004"
     },
     "tests/client/world/test_frustum.c": {
-      "bytes": 21506,
-      "sha256": "f6bd0668b32cdf7b51397751f09e66726b3b0e29dc0bfcde2634d82d9c7cfdfa"
+      "bytes": 22779,
+      "sha256": "ff7e48abcf4f9371077ba8331afc1decd1d9f9ca169c3f914c4b161c01824a26"
     },
     "tests/client/world/test_renderer_camera.c": {
       "bytes": 8221,
@@ -7370,8 +7370,8 @@
       "sha256": "95a24a00bb4793f293899c51bdb32bfa1716939bcab7e3890609adfdb3e8041c"
     },
     "src/world/runtime/world_tick_random.c": {
-      "bytes": 51612,
-      "sha256": "3b4f45ed2cb716a943b8a00290df272970ca67ad188639957d343c41e416afdc"
+      "bytes": 52994,
+      "sha256": "209389345a95f60e43088b1921e47e95c1e2cef8973a8f02188dbcb5f667d35c"
     },
     "src/world/runtime/world_tick_random_internal.h": {
       "bytes": 562,

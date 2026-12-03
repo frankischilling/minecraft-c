@@ -533,6 +533,21 @@ sections throughout the timing window. Each run completed 200 World ticks.
 Median FPS rose from 74.11 to 74.55, p95 fell from 15.05 to 14.87 ms, and p99
 fell from 16.00 to 15.73 ms. Two pairs were faster.
 
+### Frustum corner order
+
+The frustum predicate reuses products and partial sums in corner order. The
+previous bound check could raise an invalid-operation flag on an unreached
+signaling NaN or a precision flag from a corner after the first visible one.
+The scalar SSE controls compare visibility and final MXCSR for both public and
+quiet calls. They test all 64 initial sticky-flag combinations on these cases.
+
+Eight alternating Windows MSVC Release pairs against `0fa8c917` matched
+the culling work counters and visibility digest across 1,500 walks of 5,408
+sections per process and workload. Median paired wall time fell by 7.4% with a
+steady camera and 4.7% with a sweeping camera. Five of eight pairs were faster
+in each workload. Median paired thread cycles fell by 4.8% and 4.7% respectively.
+These measurements cover the culling walk.
+
 ## Local culling counters
 
 The exclusive culling walk keeps the current index, last accepted section
