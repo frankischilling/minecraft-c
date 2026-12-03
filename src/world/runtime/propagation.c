@@ -214,8 +214,13 @@ static bool outside(int32_t x, int32_t z) {
 
 static bool type_get(mc_world_runtime *world, mc_light_kind kind, const mc_world_light_type **out,
                      mc_world_light_operation_error *frame) {
+    mc_world_runtime_classes *classes = world->classes;
+    if (classes != NULL && classes->light_types_initialized) {
+        *out = classes->light_statics[kind == MC_LIGHT_SKY ? 0u : 1u];
+        return true;
+    }
     mc_world_storage_error cause = {0};
-    if (mc_world_runtime_light_type_get(world->classes, kind, out, &cause) != MC_WORLD_STORAGE_OK)
+    if (mc_world_runtime_light_type_get(classes, kind, out, &cause) != MC_WORLD_STORAGE_OK)
         return storage_failed(frame, cause);
     return true;
 }
@@ -352,6 +357,18 @@ static bool saved(mc_world_runtime *world, const mc_world_light_type *type, int3
     if (mc_world_runtime_saved_light_canonical(world, type, x, y, z, out, &frame->query) !=
         MC_WORLD_STORAGE_OK)
         return storage_failed(frame, frame->query.cause);
+    return true;
+}
+
+static inline bool saved_max(mc_world_runtime *world, const mc_world_light_type *type, int32_t x,
+                             int32_t y, int32_t z, unsigned int pc, int32_t *target,
+                             mc_world_light_operation_error *frame) {
+    int32_t sample;
+    frame->region_bytecode = pc;
+    if (!saved(world, type, x, y, z, &sample, frame))
+        return false;
+    if (sample > *target)
+        *target = sample;
     return true;
 }
 
@@ -600,20 +617,14 @@ static bool propagate(mc_world_runtime *world, mc_world_light_region *region, si
                 }
                 int32_t target = 0;
                 if (opacity < 15 || intrinsic != 0) {
-                    const int32_t coordinates[6][3] = {
-                        {mc_java_i32_sub(x, 1), y, z}, {mc_java_i32_add(x, 1), y, z},
-                        {x, mc_java_i32_sub(y, 1), z}, {x, mc_java_i32_add(y, 1), z},
-                        {x, y, mc_java_i32_sub(z, 1)}, {x, y, mc_java_i32_add(z, 1)}};
-                    static const unsigned int pcs[6] = {375, 393, 411, 429, 447, 465};
-                    for (size_t i = 0; i < 6; ++i) {
-                        int32_t sample;
-                        frame->region_bytecode = pcs[i];
-                        if (!saved(world, type, coordinates[i][0], coordinates[i][1],
-                                   coordinates[i][2], &sample, frame))
-                            return false;
-                        if (i == 0 || sample > target)
-                            target = sample;
-                    }
+                    frame->region_bytecode = 375;
+                    if (!saved(world, type, mc_java_i32_sub(x, 1), y, z, &target, frame) ||
+                        !saved_max(world, type, mc_java_i32_add(x, 1), y, z, 393, &target, frame) ||
+                        !saved_max(world, type, x, mc_java_i32_sub(y, 1), z, 411, &target, frame) ||
+                        !saved_max(world, type, x, mc_java_i32_add(y, 1), z, 429, &target, frame) ||
+                        !saved_max(world, type, x, y, mc_java_i32_sub(z, 1), 447, &target, frame) ||
+                        !saved_max(world, type, x, y, mc_java_i32_add(z, 1), 465, &target, frame))
+                        return false;
                     target = mc_java_i32_sub(target, opacity);
                     if (target < 0)
                         target = 0;

@@ -1,6 +1,9 @@
 #include "../../src/block/registry/registry_internal.h"
 #include "../../src/core/java/random_profile_internal.h"
+#include "../../src/world/chunk/object_state_internal.h"
+#include "../../src/world/runtime/construction_internal.h"
 #include "../../src/world/runtime/runtime_internal.h"
+#include "../../src/world/storage/objects_internal.h"
 #include "mc/resources/files/files.h"
 #include "mc/world/runtime/entities.h"
 #include "mc/world/runtime/propagation.h"
@@ -335,9 +338,15 @@ int main(int argc, char **argv) {
           MC_WORLD_STORAGE_OK);
     mc_world_reference_list *queue = world->fields.C;
     world->fields.C = NULL;
+    const mc_world_light_type *previous_sky = classes->light_statics[0];
+    classes->light_statics[0] = NULL;
+    const mc_world_storage_status no_sky_static =
+        mc_world_runtime_light_recheck(world, sky, 1, 110, 1, 0, &light);
+    classes->light_statics[0] = previous_sky;
     const mc_world_storage_status rechecked =
         mc_world_runtime_light_recheck(world, sky, 1, 110, 1, 0, &light);
     world->fields.C = queue;
+    CHECK(no_sky_static == MC_WORLD_STORAGE_OK);
     CHECK(rechecked == MC_WORLD_STORAGE_UNSUPPORTED_STATE && light.point_bytecode == 115 &&
           light.submit.bytecode == 109 && light.submit.acquisition == MC_CHUNK_ACQUIRE_OK &&
           light.submit.cause.status == rechecked);
@@ -370,6 +379,43 @@ int main(int argc, char **argv) {
     mc_light_bounds point = {
         .min_x = 1, .min_y = 110, .min_z = 1, .max_x = 1, .max_y = 110, .max_z = 1};
     mc_light_submit_result submitted;
+
+    /* A neighboring Chunk can refuse its light read after the region has
+     * reached the first or last sample. The popped region stays retired. */
+    static const struct {
+        int32_t x, z, neighbor_x, neighbor_z;
+        unsigned int pc;
+    } edge_reads[] = {{0, 1, -1, 0, 375}, {1, 15, 0, 1, 465}};
+
+    for (size_t i = 0; i < sizeof(edge_reads) / sizeof(edge_reads[0]); ++i) {
+        const int32_t x = edge_reads[i].x, z = edge_reads[i].z;
+        const mc_light_bounds edge = {x, 110, z, x, 110, z};
+        int32_t id = -1;
+        CHECK(mc_world_runtime_block_get(world, x, 110, z, &id, NULL) == MC_WORLD_STORAGE_OK &&
+              id == 0);
+        mc_chunk_state *neighbor;
+        CHECK(mc_world_runtime_get_detailed(world, edge_reads[i].neighbor_x,
+                                            edge_reads[i].neighbor_z, &neighbor,
+                                            NULL) == MC_CHUNK_ACQUIRE_OK);
+        mc_world_chunk *object = mc_world_store_chunk_object(world->fields.w, neighbor);
+        CHECK(object != NULL && object->g != NULL);
+        CHECK(mc_world_runtime_light_submit(world, block, &edge, false, &submitted, NULL) ==
+                  MC_WORLD_STORAGE_OK &&
+              submitted == MC_LIGHT_SUBMIT_APPENDED);
+        mc_world_chunk_nibble *plane = object->g;
+        object->g = NULL;
+        more = true;
+        const mc_world_storage_status refused =
+            mc_world_runtime_light_drain(world, SIZE_MAX, &more, &light);
+        object->g = plane;
+        CHECK(refused == MC_WORLD_STORAGE_UNSUPPORTED_STATE && more && light.drain_bytecode == 82 &&
+              light.region_bytecode == edge_reads[i].pc && light.query.bytecode == 105 &&
+              light.query.chunk_bytecode == 34);
+        CHECK(world->fields.M == 0 &&
+              mc_world_runtime_light_list_get(world, &list, NULL) == MC_WORLD_STORAGE_OK &&
+              list.count == 0);
+    }
+
     /* A successful static capture can still reach a null array at iaload. */
     int32_t **arrays[] = {&registry->blocks.q, &registry->blocks.s};
     const unsigned int element_pcs[] = {282, 341};

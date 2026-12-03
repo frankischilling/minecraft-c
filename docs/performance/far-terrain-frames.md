@@ -47,6 +47,38 @@ Each timed sample built and retired 65,536 caches. All nine cells acquired
 their Chunk lease, and each sample ended with the original World holds
 and cache size.
 
+## Light propagation neighbor reads
+
+Propagation reads an initialized Light static from its live namespace. An
+uninitialized namespace still uses the original initializer. The six neighbor
+reads use coordinates directly and retain their order, signed maximum and
+failure sites. The regression controls replace the live Sky static and
+exercise a missing light plane at the first and last neighbor reads.
+
+The fixed Windows MSVC Release comparison used the same nine saved Chunks and
+one logical CPU. Across 12 rounds, the median time for the 499-region drain
+moved from 3.168 to 3.045 ms. Eight pairs were faster. The changed-light drain
+moved from 4.773 to 4.627 ms, with seven faster pairs. Both builds retained
+37,924 Chunk GETs per fixed drain and 43,465 GETs, 1,536 callbacks and the same
+light arrays and callback order per changed-light drain.
+
+A separate run generated terrain at 289 startup positions through the
+source-owned provider. Eight alternating Windows Release pairs matched four
+Chunk snapshots, the light queue, 801 drain calls and the provider counters.
+Median time inside those drain calls moved from 1.795 to 1.760 seconds, with
+five faster pairs. Median thread cycles in the same calls moved from 4.948
+to 4.894 billion. The median paired change across the full startup process
+was +0.31%. These measurements cover CPU work while terrain is loading.
+
+Four alternating Windows Far-view pairs changed only the propagation object
+in the benchmark executable. After ten seconds of warmup, all eight runs
+completed a focused ten-second interval. Median FPS moved from 51.12 to
+53.34 and median frame-interval p99 from 45.50 to 40.92 ms. FPS improved
+in three pairs. The faster candidates generated fewer Chunks in each of those
+pairs. These runs advanced 200 World ticks per interval except for one
+baseline with 201 ticks. Differences in generated work limit the FPS
+comparison.
+
 ## Opaque terrain vertex cache
 
 After ten seconds of warmup, the two slowest frames in a 64 MiB probe run
@@ -106,9 +138,9 @@ committed and pending definitions as commands arrive.
 A Windows x64 Release observer timed actual autosave phases in a ten-second
 Far-view window after 90 seconds of warmup. The focused client advanced 200
 World ticks and generated 20 Chunks during measurement. Each of five
-autosaves wrote 24 chunks. Saves took 47–77 ms, with 29–43 ms in deflate calls
-and 1–3.4 ms in region commits. Compression accounted for 56% of the measured
-save time across the five events. World metadata took 3.6–4.2 ms per save.
+autosaves wrote 24 chunks. Saves took 47â€“77 ms, with 29â€“43 ms in deflate calls
+and 1â€“3.4 ms in region commits. Compression accounted for 56% of the measured
+save time across the five events. World metadata took 3.6â€“4.2 ms per save.
 
 The [compression comparison](../storage/compression.md#hash-chain-filtering-and-sliding)
 uses Chunk records from that run and also verifies the full save output.

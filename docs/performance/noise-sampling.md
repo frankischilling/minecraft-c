@@ -66,6 +66,28 @@ side, including 158,250 exact double values, 399,872 permutation entries and
 3,468 following Random longs. Its added grids cover the density shape and both
 sides of the stack cache boundary.
 
+## Gravel surface sampling
+
+The height-one sampler reuses up to 16 masked Z coordinates and fade
+values across X rows. It computes each coordinate with the original
+floating-point operations. Larger grids calculate the Z coordinate
+as each row is sampled. The test compares individual columns with full
+grids at depths 1, 15, 16, 17 and 33.
+
+Eight alternating Windows MSVC Release pairs on one logical CPU shared
+the same benchmark object and linked different Perlin objects. Every
+pair matched the output hashes, generator and cave Random state, and live
+allocation bytes.
+
+| Workload | Calls per process | Median before | Median after | Faster pairs |
+| --- | ---: | ---: | ---: | ---: |
+| Gravel surface channel | 5,000 | 18.65 µs | 12.17 µs | 8 of 8 |
+| Complete unpublished Overworld generation | 500 | 1.750 ms | 1.684 ms | 5 of 8 |
+
+The gravel channel uses four layers of a 16×1×16 grid. Run
+`mc_benchmark_noise_axes surface 5000` for that channel and
+`mc_benchmark_noise_axes terrain 500` for complete generation.
+
 ## Integrated client frames
 
 A separate Windows cohort measured frame times during Chunk loading. It compared `a0291b2f` with the combined Button, Player,

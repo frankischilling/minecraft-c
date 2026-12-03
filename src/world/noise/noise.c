@@ -134,13 +134,24 @@ static bool noise_grid_valid(const mc_noise_grid *grid, const double *output, si
 static void noise_add_height_one(const mc_noise_perlin *noise, const mc_noise_grid *grid,
                                  double reciprocal, double *output) {
     const uint16_t *permutation = noise->permutation;
+    /* The gravel surface grid reuses up to 16 Z coordinates across its X rows. */
+    noise_axis z_axes[16];
+    const bool cached_z = grid->size_x > 1 && grid->size_z <= sizeof(z_axes) / sizeof(z_axes[0]);
+    if (cached_z) {
+        for (size_t z = 0; z < grid->size_z; ++z) {
+            z_axes[z] =
+                noise_coordinate((grid->origin_z + (double)z) * grid->scale_z + noise->offset_z);
+        }
+    }
     size_t index = 0;
     for (size_t x = 0; x < grid->size_x; ++x) {
         noise_axis ax =
             noise_coordinate((grid->origin_x + (double)x) * grid->scale_x + noise->offset_x);
         for (size_t z = 0; z < grid->size_z; ++z) {
-            noise_axis az =
-                noise_coordinate((grid->origin_z + (double)z) * grid->scale_z + noise->offset_z);
+            noise_axis az = cached_z
+                                ? z_axes[z]
+                                : noise_coordinate((grid->origin_z + (double)z) * grid->scale_z +
+                                                   noise->offset_z);
             size_t left = permutation[ax.cell];
             size_t left_corner = (size_t)permutation[left] + az.cell;
             size_t right = permutation[ax.cell + 1];

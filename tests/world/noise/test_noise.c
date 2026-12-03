@@ -235,14 +235,19 @@ static int test_invalid_constructors(void) {
     return 0;
 }
 
-static int test_y_axis_cache_boundaries(void) {
-    static const size_t heights[] = {2, 16, 17, 18, 33};
+static int test_axis_cache_boundaries(void) {
+    static const struct {
+        size_t height, depth;
+    } shapes[] = {{2, 2}, {16, 2}, {17, 2}, {18, 2}, {33, 2},
+                  {1, 1}, {1, 15}, {1, 16}, {1, 17}, {1, 33}};
+
     mc_java_random random;
     mc_java_random_seed(&random, -17);
     mc_noise_perlin noise;
     CHECK(mc_noise_perlin_init(&noise, &random));
-    for (size_t height = 0; height < sizeof(heights) / sizeof(heights[0]); ++height) {
-        mc_noise_grid grid = {-7.25, -256.0, 9.5, 3, heights[height], 2, 0.125, 0.0625, 0.25};
+    for (size_t i = 0; i < sizeof(shapes) / sizeof(shapes[0]); ++i) {
+        mc_noise_grid grid = {-7.25,           -256.0, -9.5,   3,   shapes[i].height,
+                              shapes[i].depth, 0.125,  0.0625, 0.25};
         double output[3 * 33 * 2] = {0};
         CHECK(mc_noise_perlin_add(&noise, &grid, 2.0, output, sizeof(output) / sizeof(output[0])));
         for (size_t x = 0; x < grid.size_x; ++x) {
@@ -340,7 +345,7 @@ static int test_grid_validation_and_zero_sizes(void) {
 int main(void) {
     if (test_constructor_state() || test_scalar_observations() || test_bulk_observations() ||
         test_octave_observations_and_order() || test_invalid_constructors() ||
-        test_grid_validation_and_zero_sizes() || test_y_axis_cache_boundaries())
+        test_grid_validation_and_zero_sizes() || test_axis_cache_boundaries())
         return 1;
     printf("Noise: %u checks passed\n", checks);
     return 0;

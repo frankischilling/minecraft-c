@@ -3134,8 +3134,8 @@
       "sha256": "eaa7978484086e6d6470a10e4b0fff4ba135ed19cdf81b5d820fc5b6ad3cb606"
     },
     "src/world/noise/noise.c": {
-      "bytes": 13294,
-      "sha256": "6ceb8178094d744ae95d52b89032ceb9a3da6d0ad9936c396dd97a6e4e8f899c"
+      "bytes": 13834,
+      "sha256": "0ca7943f5c4523959e6e6d14860374d7ff0aba7cbb0058ecfbeb52230a2a99ef"
     },
     "src/world/noise/simplex.c": {
       "bytes": 8358,
@@ -3554,8 +3554,8 @@
       "sha256": "83dcab52704f6387fdb89785cad96bf527672aa5eb62be5b5e489136f3596413"
     },
     "src/world/runtime/propagation.c": {
-      "bytes": 33422,
-      "sha256": "428c21aa5289e6af5ecfe602d98790b1d512cadf22d5079fe5338c807782e7b2"
+      "bytes": 33896,
+      "sha256": "5d70e485757db2bcd3c14b67d0d68cdc737fde59dc85ce5e417fe2056a751957"
     },
     "src/world/runtime/queries.c": {
       "bytes": 31941,
@@ -4990,8 +4990,8 @@
       "sha256": "b95dbdc482d520fc228bc553dbdebe31bab8c54e237aa60422a0023c41929a2e"
     },
     "tests/world/noise/test_noise.c": {
-      "bytes": 15862,
-      "sha256": "30a00260dca71607f8d70950423ba2a87cd566bfe783af7e344d328dd3574a1c"
+      "bytes": 16027,
+      "sha256": "2de1f99d2ac8d499e727c0138fba6262b6de31e32efa949c06351507f25d26a9"
     },
     "tests/world/noise/test_simplex.c": {
       "bytes": 22799,
@@ -5394,8 +5394,8 @@
       "sha256": "141f021819ab36a1c6339bce18ff2c4d6180cb328b6f29c9dcd3a7e938c84203"
     },
     "tests/world/test_propagation.c": {
-      "bytes": 29530,
-      "sha256": "6c79864ef3a3bc3195ebfe5912e33e629f3f9a50150c3ce142f6cdbb2898edf7"
+      "bytes": 31942,
+      "sha256": "fd93501a6811bb7d29cc5385a54504803909fa21054525d4703b5fedf09da8ae"
     },
     "cmake/client_application_services.cmake": {
       "bytes": 174,

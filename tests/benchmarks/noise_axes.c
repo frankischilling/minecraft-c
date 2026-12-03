@@ -2,6 +2,7 @@
 #include "mc/world/generation/overworld.h"
 
 #include "../../src/platform/time/nanotime.h"
+#include "../../src/world/terrain/surface_internal.h"
 
 #include <inttypes.h>
 #include <stdio.h>
@@ -62,9 +63,11 @@ static bool parse_iterations(const char *text, unsigned int *out) {
 int main(int argc, char **argv) {
     unsigned int iterations;
     if (argc != 3 || !parse_iterations(argv[2], &iterations) ||
-        (strcmp(argv[1], "noise") != 0 && strcmp(argv[1], "terrain") != 0))
+        (strcmp(argv[1], "noise") != 0 && strcmp(argv[1], "terrain") != 0 &&
+         strcmp(argv[1], "surface") != 0))
         return 2;
     const bool terrain = strcmp(argv[1], "terrain") == 0;
+    const bool surface = strcmp(argv[1], "surface") == 0;
     mc_platform_nanotime clock;
     mc_chunk_cache cache;
     mc_light_queue queue;
@@ -90,6 +93,8 @@ int main(int argc, char **argv) {
     const mc_noise_octaves noise = {generator.terrain.low_layers, 16};
     mc_noise_grid grid = {0, 0, 68, 5, 17, 5, 684.412, 684.412, 684.412};
     double output[MC_TERRAIN_OVERWORLD_DENSITY_VALUES];
+    const size_t output_length =
+        surface ? MC_TERRAIN_OVERWORLD_SURFACE_VALUES : MC_TERRAIN_OVERWORLD_DENSITY_VALUES;
     uint64_t hash = UINT64_C(1469598103934665603);
     uint64_t elapsed = 0;
     uint64_t cycles = 0;
@@ -110,9 +115,12 @@ int main(int argc, char **argv) {
             generated = mc_overworld_generator_generate(&generator, chunk_x, chunk_z, &resources,
                                                         &result, blocks, sizeof(blocks)) ==
                         MC_OVERWORLD_GENERATOR_OK;
+        } else if (surface) {
+            generated = mc_terrain_overworld_surface_channel(
+                &generator.terrain, MC_TERRAIN_SURFACE_GRAVEL, chunk_x, chunk_z,
+                (mc_terrain_double_span){output, output_length});
         } else {
-            generated =
-                mc_noise_octaves_fill(&noise, &grid, output, MC_TERRAIN_OVERWORLD_DENSITY_VALUES);
+            generated = mc_noise_octaves_fill(&noise, &grid, output, output_length);
         }
         if (mc_platform_nanotime_sample(&clock, &finish) != MC_PLATFORM_NANOTIME_OK ||
             !thread_cycles(&last_cycles) || !generated || finish < start ||
@@ -139,7 +147,7 @@ int main(int argc, char **argv) {
             hash = hash_bytes(hash, manager.a.data, manager.a.length * sizeof(double));
             hash = hash_bytes(hash, manager.b.data, manager.b.length * sizeof(double));
         } else {
-            hash = hash_bytes(hash, output, sizeof(output));
+            hash = hash_bytes(hash, output, output_length * sizeof(*output));
         }
     }
     const size_t live_bytes = memory.live_allocation_bytes;
