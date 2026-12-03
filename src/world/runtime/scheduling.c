@@ -133,12 +133,16 @@ static bool immediate(mc_world_runtime *world, mc_scheduled_tick *record,
             MC_WORLD_STORAGE_OK)
             return storage_fail(world, frame, cause);
     } else {
-        owned->lower = (mc_world_block_execution){.execution = owned->execution,
-                                                  .code = owned->code,
-                                                  .receiver_site = {"fd", "c", "(IIIII)V", 96},
-                                                  .owned = owned->owned};
+        /* Initialize the retained read in place. A full aggregate temporary
+         * grows the native stack even for the ordinary, recursive branch. */
+        mc_world_block_execution *lower = &owned->lower;
+        memset(lower, 0, sizeof(*lower));
+        lower->execution = owned->execution;
+        lower->code = owned->code;
+        lower->receiver_site = (mc_entity_tick_execution_site){"fd", "c", "(IIIII)V", 96};
+        lower->owned = owned->owned;
         const bool completed = mc_world_runtime_block_get_in_execution(
-            &owned->lower, world, fields.x, fields.y, fields.z, &current, &owned->lower_cause,
+            lower, world, fields.x, fields.y, fields.z, &current, &owned->lower_cause,
             &owned->lower_status);
         owned->native_stopped =
             owned->lower.native_stopped || owned->owned->ownership_status != MC_WORLD_STORAGE_OK;

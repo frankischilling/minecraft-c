@@ -9186,8 +9186,8 @@
       "sha256": "21a8c0072d46153e4901f53e2d523cacfc00b3d6e042690a0380d678048baac1"
     },
     "tests/world/runtime/test_fluids.c": {
-      "bytes": 67032,
-      "sha256": "3df0a0313e27eb41beb196832659dff074c02f8aa64386f2b4f903f82ddebc2e"
+      "bytes": 66870,
+      "sha256": "b6bf2283234e53c622cf019b5788f56913f07ff429f02cb20100ec304873ba14"
     },
     "tests/world/runtime/tile_entities/test_tile_entities.c": {
       "bytes": 68642,

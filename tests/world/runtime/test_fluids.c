@@ -284,7 +284,7 @@ static const patch patches[] = {
     {9, 56, 22, MIX_DEEP},       {9, 72, 22, DROP_FRONTIER},  {22, 24, 22, QUOTA},
     {22, 88, 22, FIRE_IGNITION}, {1, 104, 8, CACHE_FRONTIER}, {22, 104, 22, NULL_RANDOM}};
 
-enum { CHANNEL_X = 16, CHANNEL_Z = 16, CHANNEL_FLOOR = 110, CHANNEL_SOURCE = 118 };
+enum { CHANNEL_X = 16, CHANNEL_Z = 16, CHANNEL_FLOOR = 0, CHANNEL_SOURCE = 126 };
 
 static const patch *location(enum pattern kind) {
     for (size_t i = 0; i < COUNT(patches); ++i)
@@ -371,8 +371,8 @@ static input_cell prepared(int32_t x, int32_t y, int32_t z) {
         }
     }
     /* This enclosed column crosses four real Chunk footprints at its walls.
-     * Its source must descend through seven empty cells by synchronous tick
-     * reentry. The input is stored before any World acquires these records. */
+     * Its source descends through 125 empty cells by synchronous tick reentry.
+     * The input is stored before any World acquires these records. */
     if (x >= CHANNEL_X - 1 && x <= CHANNEL_X + 1 && z >= CHANNEL_Z - 1 && z <= CHANNEL_Z + 1 &&
         y >= CHANNEL_FLOOR && y <= CHANNEL_SOURCE + 1) {
         if (x != CHANNEL_X || z != CHANNEL_Z || y == CHANNEL_FLOOR || y == CHANNEL_SOURCE + 1)
@@ -703,12 +703,10 @@ static bool synchronous_channel(fixture *f, size_t slot) {
     const mc_world_storage_status status =
         mc_world_runtime_schedule(w, CHANNEL_X, CHANNEL_SOURCE, CHANNEL_Z, 8, INT32_MIN, &error);
     w->fields.a = false;
-    /* One outer request and seven new-flow additions. Each addition notifies
-     * its still upper neighbor; six also notify their still lower neighbor.
-     * Each conversion schedules twice, on addition and explicitly. All 34
-     * requests execute synchronously; neither deferred set receives a record. */
+    /* Check the complete request count and both deferred queues after the
+     * synchronous cascade, including reentry through still-water conversions. */
     CHECK(status == MC_WORLD_STORAGE_OK);
-    CHECK(delta(w, &before, 34, 0));
+    CHECK(delta(w, &before, 624, 0));
     CHECK(!w->fields.o);
     CHECK(error.status == MC_WORLD_STORAGE_OK && error.cause.status == MC_WORLD_STORAGE_OK &&
           error.operation == NULL && error.bytecode == 0 &&

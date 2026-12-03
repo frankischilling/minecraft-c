@@ -107,12 +107,29 @@ completed 56 subject calls per side, including nine genuine prepared World cases
 Their exported Contexts contain array fingerprints. They have no native replay
 or complete fluid/population qualification claim.
 
-The public fluid regression includes an enclosed column with seven empty cells
+The public fluid regression includes an enclosed column with 125 empty cells
 below a water source, crossing four Chunk footprints at its walls. Client and
-base-server GAME Worlds each execute exactly 34 synchronous schedule requests,
+base-server GAME Worlds each execute exactly 624 synchronous schedule requests,
 fill the column with the expected still-water metadata and leave both deferred
-sets unchanged. The Windows/MSVC development run passes these checks, including
-unchanged World Random/Math state and balanced calls and leases. A separate
+sets unchanged. It also checks World Random and Math state and balanced calls
+and leases.
+
+MSVC Release previously reserved 5,464 bytes of local stack for each immediate
+tick. Initializing the retained Block read in place reduces that reservation to
+424 bytes. The column overflows the baseline build's 1 MiB Windows stack.
+It completes with the same checks on the baseline with an 8 MiB stack and on
+the updated build with 1 MiB. A separate startup with 1,089 generated Chunks
+reproduced the same overflow on the default baseline stack. The updated build
+and the baseline with 8 MiB produce byte-identical Chunk snapshots and complete
+3,938 lighting drains with the same constructor inputs.
+
+In twelve alternating MSVC Release pairs pinned to the same logical CPU, both
+builds used 8 MiB stacks for timing. The Client's median time for the column
+cascade was 15.37 ms before and 13.80 ms after. The median paired change was
+−15.0%, with ten faster pairs. The interval covers the synchronous schedule
+call in this fixture.
+
+A separate
 [dedicated population comparison](../reference/dedicated-world-construction.md)
 passes its finite 17-call development profile; committed-code, platform and
 public replay qualification remain open.
