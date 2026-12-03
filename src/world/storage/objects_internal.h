@@ -228,6 +228,14 @@ mc_world_storage_status mc_world_store_borrow_chunk_object(mc_world_store *store
                                                            mc_world_chunk **out,
                                                            mc_world_storage_error *error);
 
+/* Apply the concrete source-kind check before Store admission. A missing or
+ * source-disabled object returns OK and NULL. This borrow has the same
+ * callback-free lifetime as mc_world_store_borrow_chunk_object. */
+mc_world_storage_status mc_world_store_borrow_source_chunk_object(mc_world_store *store,
+                                                                  const mc_chunk_state *state,
+                                                                  mc_world_chunk **out,
+                                                                  mc_world_storage_error *error);
+
 /* Allocation-free actual d guard, including bound loaded objects. Retiring a
  * World is allowed first; every such Chunk must retire before freeing World. */
 bool mc_world_store_has_chunks_for_world(const mc_world_store *store,

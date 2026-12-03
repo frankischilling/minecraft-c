@@ -181,6 +181,20 @@ static bool failure_prefixes(fixture *f, size_t side) {
     CHECK(matched == MC_WORLD_STORAGE_OK && value &&
           missing == MC_WORLD_STORAGE_UNSUPPORTED_STATE && liquid && second.bytecode == 151 &&
           second.registry.status == MC_REGISTRY_NULL_REFERENCE);
+    mc_world_chunk *const chunk = mc_world_store_chunk_object(f->stores[side], f->states[side]);
+    CHECK(mc_world_chunk_source_enabled(chunk));
+    value = false;
+    mc_world_chunk_source_disable(chunk);
+    const mc_world_storage_status disabled =
+        mc_world_runtime_contains_material(world, &b, water, NULL, &value, &error);
+    chunk->source_disabled = false;
+    CHECK(disabled == MC_WORLD_STORAGE_UNSUPPORTED_STATE && !value && error.bytecode == 101 &&
+          error.cell_work == 1 && error.operation != NULL &&
+          strcmp(error.operation, "Collision concrete Chunk owner") == 0 &&
+          error.block.nearby.query.bytecode == 60 && error.block.nearby.query.chunk_bytecode == 0);
+    CHECK(mc_world_runtime_contains_material(world, &b, water, NULL, &value, &error) ==
+              MC_WORLD_STORAGE_OK &&
+          value);
     mc_entity_vector_snapshot before, after;
     CHECK(mc_entity_vector_get_snapshot(classes, &before) == MC_ENTITY_OK);
     mc_chunk_provider *saved_provider = world->fields.v;

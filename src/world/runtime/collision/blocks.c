@@ -8,7 +8,7 @@
 #include "../../../block/registry/runtime_internal.h"
 #include "../../chunk/object_state_internal.h"
 #include "../../storage/objects_internal.h"
-#include "../chunk_provider_internal.h"
+#include "../chunk_provider_state_internal.h"
 #include "../construction_internal.h"
 #include "../tile_entities/piston_math_internal.h"
 #include "../world_access_internal.h"
@@ -195,15 +195,10 @@ static bool acquire(mc_world_runtime *world, int32_t x, int32_t z, mc_chunk_stat
         fail(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "Collision provider receiver");
         return false;
     }
-    mc_chunk_provider_fields provider;
-    mc_world_storage_error native = {0};
-    if (mc_chunk_provider_internal_fields(world->fields.v, &provider, &native) !=
-        MC_WORLD_STORAGE_OK) {
-        cause(error, native);
-        return false;
-    }
-    if (provider.world != world || provider.cache != world->acquisition.cache ||
-        provider.pending != world->acquisition.pending || provider.store != world->options.store) {
+    const mc_chunk_provider *const provider = world->fields.v;
+    if (provider->world != world || &provider->cache != world->acquisition.cache ||
+        &provider->pending != world->acquisition.pending ||
+        provider->store != world->options.store) {
         fail(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "Collision replacement provider binding");
         return false;
     }
@@ -308,48 +303,40 @@ static mc_world_storage_status block_value_body(mc_world_runtime *world, int32_t
                 status = fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
                               "Collision acquired Chunk receiver");
             else if (!state->blank) {
-                /* Concrete-kind dispatch precedes normal header resolution. */
-                mc_world_store *const store = world->fields.w;
-                mc_world_chunk *const chunk = mc_world_store_chunk_object(store, state);
-                if (chunk == NULL || !mc_world_chunk_source_enabled(chunk))
+                mc_world_chunk *chunk;
+                mc_world_storage_error child;
+                status = mc_world_store_borrow_source_chunk_object(world->fields.w, state, &chunk,
+                                                                   &child);
+                if (status != MC_WORLD_STORAGE_OK)
+                    cause(frame, child);
+                else if (chunk == NULL)
                     status = fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
                                   "Collision concrete Chunk owner");
                 else {
-                    mc_world_storage_error child = {0};
-                    status = mc_world_store_lease_chunk(store, state, &child);
-                    if (status != MC_WORLD_STORAGE_OK)
-                        cause(frame, child);
-                    else {
-                        const int32_t local_x = (int32_t)((uint32_t)x & 15u);
-                        const int32_t local_z = (int32_t)((uint32_t)z & 15u);
-                        const int32_t cell =
-                            mc_java_i32_shl(local_x, 11) | mc_java_i32_shl(local_z, 7) | y;
-                        frame->nearby.query.chunk_bytecode = 1;
-                        if (metadata) {
-                            const mc_world_chunk_nibble *const nibble = chunk->e;
-                            frame->nearby.query.chunk_bytecode = 7;
-                            const int32_t index = mc_java_i32_shr(cell, 1);
-                            if (nibble == NULL || nibble->a == NULL || index < 0 ||
-                                (size_t)index >= nibble->length)
-                                status = fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                                              "Collision metadata Nibble backing/index");
-                            else
-                                value = (int32_t)(((uint32_t)nibble->a[(size_t)index] >>
-                                                   (((uint32_t)cell & 1u) * 4u)) &
-                                                  15u);
-                        } else if (chunk->data == NULL)
+                    /* The payload read does not call into another owner. */
+                    const size_t cell =
+                        (((uint32_t)x & 15u) << 11u) | (((uint32_t)z & 15u) << 7u) | (uint32_t)y;
+                    frame->nearby.query.chunk_bytecode = 1;
+                    if (metadata) {
+                        const mc_world_chunk_nibble *const nibble = chunk->e;
+                        frame->nearby.query.chunk_bytecode = 7;
+                        const size_t index = cell >> 1u;
+                        if (nibble == NULL || nibble->a == NULL || index >= nibble->length)
                             status = fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                                          "Collision Chunk block owner");
-                        else {
-                            frame->nearby.query.chunk_bytecode = 15;
-                            if (chunk->data->blocks == NULL || cell < 0 ||
-                                (size_t)cell >= chunk->data->blocks_capacity)
-                                status = fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                                              "Collision Chunk block backing/index");
-                            else
-                                value = (int32_t)chunk->data->blocks[(size_t)cell];
-                        }
-                        (void)mc_world_store_release_chunk(store, state, NULL);
+                                          "Collision metadata Nibble backing/index");
+                        else
+                            value =
+                                (int32_t)(((uint32_t)nibble->a[index] >> ((cell & 1u) * 4u)) & 15u);
+                    } else if (chunk->data == NULL)
+                        status = fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                                      "Collision Chunk block owner");
+                    else {
+                        frame->nearby.query.chunk_bytecode = 15;
+                        if (chunk->data->blocks == NULL || cell >= chunk->data->blocks_capacity)
+                            status = fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                                          "Collision Chunk block backing/index");
+                        else
+                            value = (int32_t)chunk->data->blocks[cell];
                     }
                 }
             }

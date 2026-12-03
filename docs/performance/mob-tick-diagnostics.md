@@ -372,3 +372,34 @@ per-run tick medians.
 The Bounds index stores its slots after its header in the same allocation,
 using the Store index layout. This also compiles with the strict MSVC C17
 warning settings used by Windows CI.
+
+## Scalar block reads
+
+The shared ID and metadata reader uses one checked Store borrow for the
+callback-free payload read. It still performs the provider lookup at every
+reached cell. [Scalar reader and controls](../world/collision/block-values.md)
+
+Four alternating Windows Release pairs used the same 25 stored Chunks and
+84 measured intervals per build and cohort. All 1,288 intervals, including
+warmups, matched the ordered actor tick words and simulation, RNG, Chunk and
+ownership digests. The medians cover the complete World entity tick.
+
+| Cohort | Before (ms) | After (ms) |
+| --- | ---: | ---: |
+| Empty | 0.043 | 0.044 |
+| 1 Pig | 0.223 | 0.211 |
+| 8 Pigs | 1.218 | 1.285 |
+| 64 Pigs | 9.856 | 10.097 |
+| 1 Zombie | 0.212 | 0.238 |
+| 8 Zombies | 1.416 | 1.498 |
+| 64 Zombies | 11.812 | 11.367 |
+
+The 64-Zombie cohort improved in two of four pairs. The fixed scalar
+read improved in all six pairs.
+
+A separate four-pair Far replay at 854×480 on DISPLAY2 used the same saved
+world, camera and ten-second warmup. Every pair delivered more frames after
+the change. Median FPS rose from 43.25 to 45.06 and median p99 frame time fell
+from 55.09 to 48.23 ms. The p99 improved in three pairs. Each run completed
+200–201 World ticks. The net number of resident Chunks added during measurement
+varied from 64 to 93 before and 71 to 93 after.

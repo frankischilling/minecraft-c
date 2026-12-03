@@ -7,11 +7,25 @@ its defining Chunk code sites plus a fresh required acquisition result. The
 reader checks that current ownership before source fields, pairs its own native
 World call, and leaves that exact World on every entered return.
 
-The actual query retains the original bounds, provider validation, one get,
-normal/Blank dispatch and block or Nibble read. It loads World.w after the get,
-leases the actual Store/state pair and releases that same pair before publishing
-the scalar. Existing box, state-shape and contribution callers keep their held
-route. Public error layouts and Entity fields are unchanged.
+The query keeps the bounds, provider validation, one get, normal/Blank dispatch
+and block or Nibble read in that order. Provider validation reads the four live
+bindings used by the get. After acquisition, the reader loads World.w and
+borrows the actual Store/state pair for the scalar read. The Store checks the
+concrete Chunk before native Store admission and checks the lease limit. The
+borrow ends at the last payload read before publishing the scalar.
+
+Both the held and owned entry points share this reader. The material-movement
+control disables a live Chunk and checks the concrete-owner error, reached
+positions and caller output. It then restores the Chunk and reads the same
+cell successfully.
+
+Six alternating Windows Release pairs each read 524,288 ID or metadata values
+per interval from a loaded Chunk with different values in both packed metadata
+positions. All intervals matched the value digest, and both builds passed the
+fixture's World and Store cleanup checks. The median across 42 timed intervals
+per build fell from 103.38 to 66.76 ns per read. The
+[mob-tick comparison](../../performance/mob-tick-diagnostics.md#scalar-block-reads)
+measures the effect on whole entity ticks.
 
 ## Loader results and source order
 

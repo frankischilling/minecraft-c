@@ -1116,13 +1116,12 @@ static mc_world_storage_status chunk_lease(store_chunk *entry, bool hold,
     return store_error(error, MC_WORLD_STORAGE_OK, NULL);
 }
 
-static mc_world_storage_status access_chunk_object(mc_world_store *store,
-                                                   const mc_chunk_state *state,
-                                                   mc_world_chunk **out, bool hold,
-                                                   mc_world_storage_error *error) {
+static mc_world_storage_status
+access_chunk_object(mc_world_store *store, const mc_chunk_state *state, mc_world_chunk **out,
+                    bool hold, bool require_source, mc_world_storage_error *error) {
     store_chunk *entry = store_find_chunk(store, state);
     mc_world_chunk *object = store_chunk_object(entry);
-    if (object == NULL) {
+    if (object == NULL || (require_source && !mc_world_chunk_source_enabled(object))) {
         *out = NULL;
         return store_error(error, MC_WORLD_STORAGE_OK, NULL);
     }
@@ -1141,14 +1140,21 @@ mc_world_storage_status mc_world_store_lease_chunk_object(mc_world_store *store,
                                                           const mc_chunk_state *state,
                                                           mc_world_chunk **out,
                                                           mc_world_storage_error *error) {
-    return access_chunk_object(store, state, out, true, error);
+    return access_chunk_object(store, state, out, true, false, error);
 }
 
 mc_world_storage_status mc_world_store_borrow_chunk_object(mc_world_store *store,
                                                            const mc_chunk_state *state,
                                                            mc_world_chunk **out,
                                                            mc_world_storage_error *error) {
-    return access_chunk_object(store, state, out, false, error);
+    return access_chunk_object(store, state, out, false, false, error);
+}
+
+mc_world_storage_status mc_world_store_borrow_source_chunk_object(mc_world_store *store,
+                                                                  const mc_chunk_state *state,
+                                                                  mc_world_chunk **out,
+                                                                  mc_world_storage_error *error) {
+    return access_chunk_object(store, state, out, false, true, error);
 }
 
 mc_world_storage_status mc_world_store_lease_chunk(mc_world_store *store,

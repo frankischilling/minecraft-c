@@ -4674,8 +4674,8 @@
       "sha256": "a5508eef58b78dc8f3626b4871d55380883ba13882e105af3c6bc811897a0a2f"
     },
     "src/world/runtime/collision/blocks.c": {
-      "bytes": 99268,
-      "sha256": "725915d83ea5e96bd4f6ec41f5e2c74caf6beb043b50b2c0a39904820ce3fc9b"
+      "bytes": 98443,
+      "sha256": "f6cb7b9706885c70ee236868d92fbae727857a94768fc82fc4a0358ddebb1f39"
     },
     "src/world/runtime/collision/blocks_internal.h": {
       "bytes": 9564,
@@ -5254,8 +5254,8 @@
       "sha256": "3a71fc1afcad9c6934c5d527636c6c08d2e2a5a58096fc01d473c30ccc0be392"
     },
     "src/world/storage/objects_internal.h": {
-      "bytes": 16492,
-      "sha256": "cddc585869b217d2e50d6ac93060614a3c5098cc98ebabcf6007c8ecc00d48a7"
+      "bytes": 17080,
+      "sha256": "cff7ebd5cfccc6733c3e9171cdc44d5b0c802f0d5a794c78ed3f625827f8d9d4"
     },
     "src/world/storage/regions.c": {
       "bytes": 15614,
@@ -5274,8 +5274,8 @@
       "sha256": "c893d4830456d23265164eeec268ab167fbb570120f485b0c981f3276a61c09a"
     },
     "src/world/storage/store.c": {
-      "bytes": 138402,
-      "sha256": "0f0dc3de5cd8f7f5b217dc966f788f2d07faec91fe80e00c5d3eb03bda61502f"
+      "bytes": 138811,
+      "sha256": "f347f2d056752e3b600a6fb93e6bb7953b29116595686e5ab8d20557bfc71ced"
     },
     "src/world/storage/store_source.inc": {
       "bytes": 38805,
@@ -6459,7 +6459,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938979,
-      "sha256": "6e33884349756f10716ca01e294a222e3bf8afbd6ff2252ef12b8387c0b7fd9b"
+      "sha256": "341663a5a965c523e9524a51e8fec498f84901d764502a22b8fb6f5ff769b87a"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6523,7 +6523,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "590ef9e9ce6df5626a552ed6ef964a51011e2040b206b086c7868c53dd25bfbf"
+      "sha256": "c7391fe3420b08a1077baf30b12ba735edd8d9d93e4054cbeb5a7a6d3311d25d"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6655,7 +6655,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935804,
-      "sha256": "3dae13da2554fb9d35aab41a26424f35e6f8afb91a32c3e7693f15a58c3176ad"
+      "sha256": "107c34d8a3b1f1b299a051eb9714e948d3162be72d9283120c63fec796c29dcb"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -9310,8 +9310,8 @@
       "sha256": "6999d8105deb9489eb36bbe795a0b6648f998da4ee793c9b49b400fb80d8d979"
     },
     "tests/world/runtime/test_material_movement.c": {
-      "bytes": 28324,
-      "sha256": "235f6d0150cc1c8b75ea373be5bd33f165e59eb8af415f3ee3b6b94b8ac58c2d"
+      "bytes": 29171,
+      "sha256": "00ddf1fee3c010f488619bcf708754418080fe6627b8d46052185dd4ea36cc92"
     },
     "tests/world/runtime/test_mutations.c": {
       "bytes": 49433,
@@ -22774,8 +22774,8 @@
       "sha256": "a713dcbfe1c1dc85f9bb98f663871ba74a0b30595bdf239dc5a116f3789c3650"
     },
     "docs/performance/mob-tick-diagnostics.md": {
-      "bytes": 21868,
-      "sha256": "8e7c073eb2d28017495fcca1d81f635a9df7c2fc1545b699a5384225484e3e9f"
+      "bytes": 23212,
+      "sha256": "f31073063446029f7e415937384f090b4c7ee165d205ae0507985a66f78ab73c"
     },
     "src/entity/mob/tick/workspace_internal.h": {
       "bytes": 2232,
@@ -23399,11 +23399,11 @@
     },
     "tests/tools/world/test_world_query_controls.py": {
       "bytes": 76652,
-      "sha256": "dd6089d5ef0ae58adcbb16a9ec4683af6a41e3d55e196e6367b096bf60e9c25f"
+      "sha256": "289880fcac7da67317c10530eb723d5760edd2f27b11dc8f58b0a685d61b61ce"
     },
     "tests/tools/world/world_query_controls_bundle.json": {
       "bytes": 61484,
-      "sha256": "8b4b600fa55d9dc0b014e7c1486e43840aad23daa4285900c94ed77c52b8e817"
+      "sha256": "dc48de9c79aec197863eb8c3da150bf4b303ef24314c5a68d0ce0156d584d93f"
     },
     "tests/tools/world/world_query_controls_protocol.json": {
       "bytes": 33175,
@@ -23426,8 +23426,8 @@
       "sha256": "d80a01f031ba9152dfd2546846606a0f742e7aae45bc4d0664118f3d6253c36a"
     },
     "docs/world/collision/block-values.md": {
-      "bytes": 7680,
-      "sha256": "43cf7578ae61167b03ecdac4c49cf1c446e9e7f380e330910ba11cf3dd63d4bd"
+      "bytes": 8502,
+      "sha256": "ceee53d3a48a1f898f103a41c60d6a4da51da8afec36278e88f7d295d56c3710"
     },
     "tests/tools/world/activation_close_inputs.py": {
       "bytes": 433,
@@ -23603,11 +23603,11 @@
     },
     "tests/tools/client/arrow_world_tick_cleanup_bundle.json": {
       "bytes": 9794,
-      "sha256": "9c0d9095473e2b3d1c5056eddb69669eb057c22be0982ed73520b1fdbaf312f4"
+      "sha256": "3b3f6368b213c23166cfa05dfcd319b1ed9711f0b5a959324507bc37f4c8d4c0"
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "725c42102a49cb3c25399200314ecc59ebe36393e64c894dc816a294e93a86a1"
+      "sha256": "907133b93a6d2e1eb2d98a3c86d4bb2fc412c1e8349dc4fdb2c8eaae66ea8c31"
     },
     "docs/entity/arrow-flight.md": {
       "bytes": 12048,
