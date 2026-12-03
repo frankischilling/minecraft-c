@@ -33,10 +33,11 @@ estimated load. It gives unlisted tests one unit of cost and keeps CTest's
 registration order within each shard. CTest still schedules tests inside each
 job and enforces its resource locks.
 
-The initial table used median durations across MSVC, GCC and Clang in
-[the baseline run](https://github.com/frankischilling/minecraft-c/actions/runs/46552585519).
-It listed 100 tests with medians of at least six seconds, rounded up to
-whole seconds.
+The table uses the median reported duration for each test across MSVC, GCC
+and Clang in [the baseline run](https://github.com/frankischilling/minecraft-c/actions/runs/46552585519).
+It lists the 100 tests with medians of at least six seconds, rounded up to
+whole seconds. For tests present on only one or two hosts, the median uses
+the available observations.
 
 | Job | Largest shard sum with striping | Largest shard sum with costs |
 | --- | ---: | ---: |
@@ -53,27 +54,23 @@ on Clang and 150 to 146 seconds on Windows. Each run passed the same 1,382
 Windows tests and 1,441 tests per Linux compiler. Total workflow elapsed time
 was 8m 57s before and 8m 31s after. Runner load and build times varied.
 
-### Current timing weights
+### Refreshed weights trial
 
-The updated table uses the median of available MSVC, GCC and Clang
-observations across two complete runs. It records 269 tests with medians
-of at least two seconds, rounded to the nearest centisecond. [First
-training run](https://github.com/frankischilling/minecraft-c/actions/runs/47066885420) ·
-[Second training run](https://github.com/frankischilling/minecraft-c/actions/runs/47074078034)
+Weights from two newer matrices reduced the projected maximum shard sum
+in a third run. The hosted trials then ran the same 1,414 Windows tests
+and 1,475 tests per Linux compiler. Their slowest test steps took the
+following wall times. [Baseline](https://github.com/frankischilling/minecraft-c/actions/runs/47078590536) ·
+[First trial](https://github.com/frankischilling/minecraft-c/actions/runs/47080867019) ·
+[Second trial](https://github.com/frankischilling/minecraft-c/actions/runs/47083055175)
 
-The check below redistributes the durations from a third run using the
-updated weights. The totals cover the same 1,414 Windows tests and 1,475
-tests per Linux compiler. [Independent timing
-run](https://github.com/frankischilling/minecraft-c/actions/runs/47078590536)
+| Job | Previous weights | First trial | Second trial |
+| --- | ---: | ---: | ---: |
+| Windows MSVC | 140 s | 155 s | 139 s |
+| Linux GCC | 148 s | 186 s | 195 s |
+| Linux Clang | 148 s | 187 s | 192 s |
 
-| Job | Largest shard sum with previous weights | Largest shard sum with updated weights |
-| --- | ---: | ---: |
-| Windows MSVC | 554.60 s | 471.92 s |
-| Linux GCC | 556.74 s | 510.71 s |
-| Linux Clang | 571.88 s | 552.63 s |
-
-The sums represent recorded test durations. Elapsed test steps also depend
-on parallel scheduling, resource locks and runner load.
+The larger Linux test steps lasted longer in both trials. The workflow
+returned to the previous weights.
 
 ## SDK cleanup
 
