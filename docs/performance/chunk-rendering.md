@@ -127,6 +127,21 @@ saved Player position and World time through ordinary Save and Quit.
 The frame results vary by pair. The fixed-work improvement belongs to the
 lookup and flat section compile measurements.
 
+### Tessellator lookup after a scene vertex
+
+A successful scene vertex or color call can leave its graphics diagnostic
+already clear. The next lookup uses that record when the Tessellator class
+is ready, reads the live singleton and writes the caller and entry sites.
+That write consumes the clear-record flag.
+
+Six alternating Windows MSVC Release pairs ran 1.2 million lookups per
+sample, alternating caller sites. The already-clear case went from 18.96
+to 10.24 ns per call at the median. Every pair was faster with the same
+result digest. The ordinary diagnostic case went from 18.06 to 17.37 ns.
+An earlier out-of-line helper slowed the ordinary case and was dropped.
+The native controls compare the full diagnostic, including a live null
+singleton and a caller record filled with sentinel bytes.
+
 ## Render-distance rebuilds
 
 The authored Windows rebuild case reached its 8 MiB arena limit on the

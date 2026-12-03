@@ -109,6 +109,19 @@ int main(void) {
     CHECK(error.site.class_name == NULL && error.site.pc == 0 && error.parent.class_name == NULL &&
           error.class_cause.operation == NULL && error.dependency_class_cause.operation == NULL &&
           !error.native_policy && error.retained_count == 0 && !error.cleanup_failed);
+    mc_client_graphics_error scene_error;
+    memset(&scene_error, 0, sizeof(scene_error));
+    bool error_clear = true;
+    classes->nw.a = NULL;
+    const bool null_lookup =
+        mc_client_nw_active_use_in_scene(classes, ready_caller, &ready, &scene_error, &error_clear);
+    classes->nw.a = nw;
+    CHECK(null_lookup && ready == NULL && !error_clear &&
+          memcmp(&scene_error, &error, sizeof(error)) == 0);
+    memset(&scene_error, 0xa5, sizeof(scene_error));
+    CHECK(mc_client_nw_active_use_in_scene(classes, ready_caller, &ready, &scene_error,
+                                           &error_clear) &&
+          ready == nw && !error_clear && memcmp(&scene_error, &error, sizeof(error)) == 0);
     /* Unchanged original nw.b(DDD) stores arbitrary binary64 values without
      * arithmetic, a begin predicate, buffer work or FP-control admission. */
     static const uint64_t offsets[][3] = {

@@ -60,11 +60,11 @@ bool mc_cv_nw(mc_cv_context *c, unsigned int pc) {
     const mc_cv_frame *f = c->depth == 0 ? NULL : &c->frames[c->depth - 1];
     return graphics_result(
         c,
-        mc_client_nw_active_use(c->graphics,
-                                (mc_client_graphics_site){"cv", f == NULL ? NULL : f->method,
-                                                          f == NULL ? NULL : f->descriptor,
-                                                          (int32_t)pc},
-                                &c->tessellator, mc_cv_graphics_error_for_call(c)),
+        mc_client_nw_active_use_in_scene(
+            c->graphics,
+            (mc_client_graphics_site){"cv", f == NULL ? NULL : f->method,
+                                      f == NULL ? NULL : f->descriptor, (int32_t)pc},
+            &c->tessellator, &c->failure.graphics, &c->graphics_error_clear),
         pc);
 }
 

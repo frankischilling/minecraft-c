@@ -123,6 +123,23 @@ struct mc_client_render_engine_classes {
     mc_client_graphics_error u_failure;
 };
 
+static inline bool mc_client_nw_active_use_in_scene(mc_client_render_engine_classes *c,
+                                                    mc_client_graphics_site caller,
+                                                    mc_client_tessellator **out,
+                                                    mc_client_graphics_error *e,
+                                                    bool *error_clear) {
+    if (error_clear != NULL && *error_clear) {
+        /* Active use records its caller, so this record is no longer empty. */
+        *error_clear = false;
+        if (c != NULL && out != NULL && c->nw.phase == MC_CLIENT_RENDER_ENGINE_READY) {
+            e->entry = e->caller = caller;
+            *out = c->nw.a;
+            return true;
+        }
+    }
+    return mc_client_nw_active_use(c, caller, out, e);
+}
+
 struct mc_client_render_engine {
     size_t holds;
     mc_client_render_arena arena;

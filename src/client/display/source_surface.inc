@@ -86,6 +86,20 @@ static void source_attribute_colors(const uint8_t rgba[4], bool multiply, float 
                                   : _mm_div_ps(bytes, _mm_set1_ps(255.0f)));
 }
 
+static inline void source_decode_vertex_prefix(const uint8_t *raw, bool has_uv,
+                                               const float *current_color, bool multiply_color,
+                                               float position[3], float uv[2], float color[4]) {
+    memcpy(position, raw, 3u * sizeof(float));
+    if (has_uv)
+        memcpy(uv, raw + 12, 2u * sizeof(float));
+    else
+        uv[0] = uv[1] = 0;
+    if (current_color == NULL)
+        source_attribute_colors(raw + 20, multiply_color, color);
+    else
+        memcpy(color, current_color, 4u * sizeof(float));
+}
+
 static void source_attribute_batch_complete(mc_client_source_state *s,
                                             mc_client_source_attribute_profile profile,
                                             unsigned arrays, bool compiled, int32_t count,
@@ -655,31 +669,40 @@ static bool source_execute_batch(mc_client_display *display, mc_client_source_dr
                                                  attribute_profile, current_color, current_normal);
     /* Unlit replay can use the converted buffer and its final attributes. */
     const size_t conversion_count = hit ? 0 : (size_t)count;
-    mc_client_source_gpu_vertex *vertices = conversion_count == 0 ? NULL : malloc(allocation);
-    if (conversion_count != 0 && vertices == NULL)
+    const bool compact = entry != NULL && current_normal != NULL;
+    const size_t conversion_bytes = compact ? cached_bytes : allocation;
+    void *storage = conversion_count == 0 ? NULL : malloc(conversion_bytes);
+    if (conversion_count != 0 && storage == NULL)
         return fail(error, MC_CLIENT_DISPLAY_ALLOCATION_FAILED, "source draw conversion",
                     "allocation failed", 0);
     const bool multiply_color =
         attribute_profile == SOURCE_ATTRIBUTE_PROFILE_MESA_LLVMPIPE ? !compiled : compiled;
-    for (size_t i = 0; i < conversion_count; ++i) {
-        const uint8_t *raw = data + i * 32u;
-        memcpy(vertices[i].position, raw, 3u * sizeof(float));
-        if ((arrays & uv_bit) != 0)
-            memcpy(vertices[i].uv, raw + 12, 2u * sizeof(float));
-        else
-            vertices[i].uv[0] = vertices[i].uv[1] = 0;
-        if ((arrays & color_bit) != 0)
-            source_attribute_colors(raw + 20, multiply_color, vertices[i].color);
-        else
-            memcpy(vertices[i].color, candidate.color, sizeof(candidate.color));
-        if ((arrays & normal_bit) != 0)
-            source_attribute_normals(attribute_profile, compiled, raw + 24, vertices[i].normal);
-        else
-            memcpy(vertices[i].normal, candidate.fog.normal, sizeof(vertices[i].normal));
+    const bool has_uv = (arrays & uv_bit) != 0;
+    mc_client_source_gpu_vertex *vertices = compact ? NULL : storage;
+    mc_client_source_gpu_vertex compact_last;
+    if (compact && conversion_count != 0) {
+        /* An unlit cache entry with a current normal needs that normal only
+         * in its final source attributes. Decode the vertex prefix in place. */
+        source_cached_vertex_prefix *packed = storage;
+        for (size_t i = 0; i < conversion_count; ++i)
+            source_decode_vertex_prefix(data + i * 32u, has_uv, current_color, multiply_color,
+                                        packed[i].position, packed[i].uv, packed[i].color);
+        memcpy(&compact_last, &packed[conversion_count - 1u], SOURCE_CACHE_VERTEX_BYTES);
+        memcpy(compact_last.normal, current_normal, sizeof(compact_last.normal));
+    } else {
+        for (size_t i = 0; i < conversion_count; ++i) {
+            const uint8_t *raw = data + i * 32u;
+            source_decode_vertex_prefix(raw, has_uv, current_color, multiply_color,
+                                        vertices[i].position, vertices[i].uv, vertices[i].color);
+            if (current_normal == NULL)
+                source_attribute_normals(attribute_profile, compiled, raw + 24, vertices[i].normal);
+            else
+                memcpy(vertices[i].normal, current_normal, sizeof(vertices[i].normal));
+        }
     }
     if (!source_lighting_numeric_admit(&candidate, vertices, (size_t)count, normal_matrix,
                                        normal_scale, error)) {
-        free(vertices);
+        free(storage);
         return false;
     }
     if (full_snapshot)
@@ -703,7 +726,7 @@ static bool source_execute_batch(mc_client_display *display, mc_client_source_dr
             } else {
                 ok = source_vertex_cache_upload(display, entry, draw, cached_bytes,
                                                 attribute_profile, current_color, current_normal,
-                                                vertices, error);
+                                                storage, compact ? &compact_last : NULL, error);
             }
             if (ok) {
                 replay->vao = entry->vao;
@@ -792,7 +815,7 @@ static bool source_execute_batch(mc_client_display *display, mc_client_source_dr
                 replay->drew = true;
         }
     }
-    free(vertices);
+    free(storage);
     return ok;
 }
 

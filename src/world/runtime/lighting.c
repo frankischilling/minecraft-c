@@ -102,11 +102,13 @@ static mc_chunk_acquire_status light_get_legacy(mc_world_runtime *world, int32_t
                                                 mc_chunk_state **chunk,
                                                 mc_world_storage_error *cause,
                                                 mc_world_population_context *population) {
-    mc_world_runtime_acquisition_error detail;
-    /* Only a failed acquisition contributes to the light diagnostic. */
+    mc_world_query_acquisition_failure failure;
     const mc_chunk_acquire_status acquired =
-        mc_world_runtime_get_failure(world, x, z, chunk, &detail);
-    light_acquisition_cause(acquired, &detail, cause, population);
+        mc_world_runtime_get_query_failure(world, x, z, chunk, &failure);
+    if (acquired != MC_CHUNK_ACQUIRE_OK) {
+        *cause = failure.cause;
+        *population = failure.population;
+    }
     return acquired;
 }
 

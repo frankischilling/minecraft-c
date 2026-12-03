@@ -1262,12 +1262,12 @@
       "sha256": "7b02fadfaf8310e34b2649de9dc5a7c9b79b2773185f035ff5681d9077a8e5e1"
     },
     "src/client/display/source_surface.inc": {
-      "bytes": 67600,
-      "sha256": "2029bf8cedb00c644030d6862e70227bb3be9017f7796b9d85a79c6391f0aa4c"
+      "bytes": 68943,
+      "sha256": "92df2cc99a9c7678db9ed53fa2b42fdf970a26aeeb8ecad81e9b68f3abf9fac2"
     },
     "src/client/display/source_vertex_cache.inc": {
-      "bytes": 18391,
-      "sha256": "f8b431506aa20f56c1982784119ac7f9207caa7026526ae664fbb11823c0302b"
+      "bytes": 19508,
+      "sha256": "5a0ff4b42e584d003347103284768b470345c29caad5f759a38aaa43751a2e5c"
     },
     "src/client/display/source_viewport.inc": {
       "bytes": 3343,
@@ -1602,8 +1602,8 @@
       "sha256": "afea1fc77e43e745b354a231e4a6801406d69873fcca700bf50270a8b1c7814e"
     },
     "src/client/render_engine/internal.h": {
-      "bytes": 5403,
-      "sha256": "df808827fcd11b6fcd7c923dd7204bb8fd1ea35b1a2072a8ec0c4de6e97502a7"
+      "bytes": 6225,
+      "sha256": "250d215f2444ae5017832e17f8a300e62f84aba26957fa6e99fd0ece22e8ae3a"
     },
     "src/client/render_engine/nw.c": {
       "bytes": 33686,
@@ -3314,8 +3314,8 @@
       "sha256": "c95a3f33d1a960b2368be4bd4bcff3b55d07955be2dba6cc9d94a62c2afa8ae3"
     },
     "src/world/runtime/lighting.c": {
-      "bytes": 25846,
-      "sha256": "8eb138b22ce1753b4a230196671eaf33c87cf1c155a382d3d70935f935be5280"
+      "bytes": 25837,
+      "sha256": "e6dc58d53563f435bcdf7a36960e015361a0ba08c257e8cf793e7a654360c34b"
     },
     "src/world/runtime/lighting_internal.h": {
       "bytes": 980,
@@ -4018,8 +4018,8 @@
       "sha256": "517f230e6f5a1e01366a5ae0f2fb84cda93236a09ec979d23e6749d5f48f7ff5"
     },
     "tests/client/render_engine/test_source_resources.c": {
-      "bytes": 13587,
-      "sha256": "e560037b8229a9b2f58a931e70c433a73cd5c2eb3738411f1439efcfd37fdabb"
+      "bytes": 14300,
+      "sha256": "23bb302958b5d85d98bb4a0db6e0636f652756dc2b65edd3bebc2d6736ec37f6"
     },
     "tests/client/render_engine/test_texture_lookup.c": {
       "bytes": 19152,
@@ -6042,8 +6042,8 @@
       "sha256": "619946b5733bc9ba5dc95f880e115a07e05d6592fc4840e1501fc1458bec5396"
     },
     "tests/client/display/test_source_lists.c": {
-      "bytes": 77952,
-      "sha256": "da645757f0a26042c4f05355b24031e86ef2e8303b91524169f30ce374ace6e6"
+      "bytes": 77970,
+      "sha256": "7cf63e084a600dc13657d2bc4a61d94507a81bda0143b32aecb71d0662827562"
     },
     "tests/client/render_engine/test_image_buffer.c": {
       "bytes": 17961,
@@ -6722,8 +6722,8 @@
       "sha256": "db48725dd52b8f9b466cb9d98768104adf93ce762818eedcb3015c2597f2497f"
     },
     "src/client/render/blocks/access.c": {
-      "bytes": 25607,
-      "sha256": "f712ce8c788f4815e9eb2614398a088c5bc7a0173dcc3a5ed65a74a5af94a61c"
+      "bytes": 25525,
+      "sha256": "ec6e7cfc3ed5840374a8f150cd392ced77047ed098679728c6ebee3b06ee8265"
     },
     "src/client/render/blocks/ambient_occlusion.c": {
       "bytes": 14963,

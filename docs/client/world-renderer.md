@@ -635,9 +635,9 @@ section order, and submitted work. It uses generated geometry.
 #### Compact unlit buffers
 
 Cached unlit draws upload position, UV and color, reducing each vertex
-from 48 to 36 bytes. The CPU still converts all attributes and retains the
-final normal and color in the cache entry for source state updates. Lit
-recorded draws and immediate draws use the full streaming layout.
+from 48 to 36 bytes. The cache entry retains the final normal and color
+for source state updates. Lit recorded draws and immediate draws use the
+full streaming layout.
 
 Eight alternating Windows Release pairs ran each textured workload on an
 RTX 3060. Each process warmed up for 12 frames and timed 32 frames through
@@ -658,6 +658,35 @@ scenes use generated geometry and a 2×2 texture.
 Run `mc_benchmark_terrain_frames 33 0 15 128 2 --textured` or
 `mc_benchmark_terrain_frames 33 0 7 16 3 --textured` for these workloads.
 [Per-frame times and instrumented upload counts](../../tests/benchmarks/vertex_cache_compact_windows.json)
+
+#### Direct compact vertex conversion
+
+An unlit cache miss with a current normal decodes position, UV and color
+directly into the 36-byte upload layout. It copies the current normal
+into the final vertex record used for source attribute publication.
+
+Six alternating Windows Release pairs used textured terrain on an RTX 3060.
+Mode 2 changed the current color every frame, forcing conversion and upload
+of the same vertices. The framebuffer hashes, pixel coverage, section order
+and submitted work matched in every pair.
+
+| Visible sections per pass, quads per list | Median before / after | p95 before / after | Faster pairs |
+| --- | ---: | ---: | ---: |
+| 450, 16/3 | 5.373 / 4.560 ms | 8.551 / 7.506 ms | 6 of 6 |
+| 882, 64/8 | 15.042 / 13.872 ms | 22.063 / 19.419 ms | 5 of 6 |
+
+Reproduce those workloads with `mc_benchmark_terrain_frames 33 2 7 16 3
+--textured` and `mc_benchmark_terrain_frames 33 2 10 64 8 --textured`.
+
+The resident control varied from 1.796 to 1.441 ms at the median even
+though its timed draws hit the cache. The device test reads back the
+packed VBO bytes and checks the final normal and color against the
+full vertex layout.
+
+Four Far-view pairs used authored assets and a two-second warmup.
+Each focused interval advanced 200 World ticks, with varying Chunk update
+counts. Median FPS went from 66.51 to 66.28 and median frame p99 went
+from 23.55 to 23.53 ms. FPS improved in two pairs, and p99 fell in three.
 
 #### Spare slots and vertex copies
 

@@ -422,6 +422,22 @@ All six runs in the separate repeat also qualified. Median FPS was
 63.88 to 64.47 ms. Two of three pairs had a higher p99, and the longest
 candidate frame took 102 ms.
 
+#### Light submission acquisition records
+
+Ordinary light work uses the existing failed-GET projection to retrieve
+the acquisition cause and population detail. Successful GETs leave those
+outputs untouched.
+
+Six alternating Windows Release pairs ran the changed-light workload.
+The median drain took 6.191 ms, down from 7.413 ms. Wall time fell in
+all six pairs and thread cycles fell in five. Each recorded drain matched
+43,465 GETs, 1,536 callbacks, callback order, final Chunk planes and Random
+state. The benchmark measures the light drain and its changed-cell callbacks.
+The generated startup control matched all four snapshots and drained the
+289-Chunk lighting queue in 801 calls.
+Build `mc_benchmark_light_callbacks` and run it through the
+[changed-light benchmark driver](../../tests/tools/world/benchmark_light_callbacks.py).
+
 ### Tree placement diagnostics
 
 Tree placement uses quiet Block setters that write the caller's diagnostic

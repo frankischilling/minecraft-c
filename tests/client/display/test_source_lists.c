@@ -1016,7 +1016,7 @@ static bool eviction_controls(void) {
     mc_client_source_gpu_vertex vertex = {0};
     source_vertex_cache_touch(cache, incoming);
     CHECK(source_vertex_cache_upload(&display, incoming, &draw, charge,
-                                     SOURCE_ATTRIBUTE_PROFILE_UNKNOWN, NULL, NULL, &vertex,
+                                     SOURCE_ATTRIBUTE_PROFILE_UNKNOWN, NULL, NULL, &vertex, NULL,
                                      &error));
     CHECK(cache->bytes == SOURCE_CACHE_BYTES && replaced->bytes == 0 && incoming->bytes == charge &&
           eviction_calls == 8 && eviction_names[6] == 3 && eviction_names[7] == 4 &&
@@ -1048,12 +1048,12 @@ static bool eviction_controls(void) {
     eviction_calls = 0;
     eviction_error = GL_INVALID_OPERATION;
     CHECK(!source_vertex_cache_upload(&display, incoming, &draw, small,
-                                      SOURCE_ATTRIBUTE_PROFILE_UNKNOWN, NULL, NULL, &vertex,
+                                      SOURCE_ATTRIBUTE_PROFILE_UNKNOWN, NULL, NULL, &vertex, NULL,
                                       &error));
     CHECK(cache->tiny_bytes == 3 * tiny && cache->bytes == SOURCE_CACHE_BYTES &&
           tiny_victim->bytes == 2 * tiny && eviction_calls == 2 && draw.cache_slot_hint == 0);
     CHECK(source_vertex_cache_upload(&display, incoming, &draw, small,
-                                     SOURCE_ATTRIBUTE_PROFILE_UNKNOWN, NULL, NULL, &vertex,
+                                     SOURCE_ATTRIBUTE_PROFILE_UNKNOWN, NULL, NULL, &vertex, NULL,
                                      &error));
     CHECK(cache->tiny_bytes == 0 && cache->bytes == SOURCE_CACHE_BYTES && tiny_victim->bytes == 0 &&
           eviction_calls == 4 && eviction_names[2] == 12 && eviction_names[3] == 11 &&

@@ -22,6 +22,19 @@ _Static_assert(SOURCE_CACHE_GROUP_SIZE <= 64, "one occupancy bit per slot in a g
 _Static_assert((SOURCE_CACHE_GROUPS & (SOURCE_CACHE_GROUPS - 1)) == 0,
                "the eviction tree has a power-of-two leaf count");
 
+typedef struct source_cached_vertex_prefix {
+    float position[3], uv[2], color[4];
+} source_cached_vertex_prefix;
+
+_Static_assert(sizeof(source_cached_vertex_prefix) == SOURCE_CACHE_VERTEX_BYTES &&
+                   offsetof(source_cached_vertex_prefix, position) ==
+                       offsetof(mc_client_source_gpu_vertex, position) &&
+                   offsetof(source_cached_vertex_prefix, uv) ==
+                       offsetof(mc_client_source_gpu_vertex, uv) &&
+                   offsetof(source_cached_vertex_prefix, color) ==
+                       offsetof(mc_client_source_gpu_vertex, color),
+               "cached vertex prefix matches the shader's attribute layout");
+
 typedef struct source_cached_vertices {
     /* Recorded draw bytes identify one immutable, committed command. */
     const uint8_t *data;
@@ -313,11 +326,30 @@ static bool source_vertex_cache_make_room(mc_client_display *display,
     return true;
 }
 
+static mc_client_source_gpu_vertex source_vertex_cache_pack(mc_client_source_gpu_vertex *vertices,
+                                                            size_t count) {
+    /* Keep the complete final attributes for source-state publication. The
+     * private conversion buffer can then be packed forward in place. */
+    const mc_client_source_gpu_vertex last = vertices[count - 1u];
+    uint8_t *packed = (uint8_t *)vertices;
+    /* Once the gap between source and destination covers one packed vertex,
+     * the remaining copies cannot overlap. */
+    const size_t removed_bytes = sizeof(*vertices) - SOURCE_CACHE_VERTEX_BYTES;
+    const size_t first_disjoint = (SOURCE_CACHE_VERTEX_BYTES + removed_bytes - 1) / removed_bytes;
+    size_t i = 1;
+    for (; i < count && i < first_disjoint; ++i)
+        memmove(packed + i * SOURCE_CACHE_VERTEX_BYTES, &vertices[i], SOURCE_CACHE_VERTEX_BYTES);
+    for (; i < count; ++i)
+        memcpy(packed + i * SOURCE_CACHE_VERTEX_BYTES, &vertices[i], SOURCE_CACHE_VERTEX_BYTES);
+    return last;
+}
+
+/* A supplied final vertex accompanies input already in the cached layout. */
 static bool source_vertex_cache_upload(mc_client_display *display, source_cached_vertices *entry,
                                        mc_client_source_draw_command *draw, size_t bytes,
                                        mc_client_source_attribute_profile profile,
-                                       const float *color, const float *normal,
-                                       mc_client_source_gpu_vertex *vertices,
+                                       const float *color, const float *normal, void *vertices,
+                                       const mc_client_source_gpu_vertex *compact_last,
                                        mc_client_display_error *error) {
     entry->data = NULL;
     if (!source_vertex_cache_make_room(display, entry, bytes, error))
@@ -341,20 +373,9 @@ static bool source_vertex_cache_upload(mc_client_display *display, source_cached
     } else {
         source_vertex_cache_bind(display, entry);
     }
-    /* Keep the complete final attributes for source-state publication. The
-     * private conversion buffer can then be packed forward in place. */
-    const mc_client_source_gpu_vertex last = vertices[draw->count - 1];
-    uint8_t *packed = (uint8_t *)vertices;
-    /* Once the gap between source and destination covers one packed vertex,
-     * the remaining copies cannot overlap. */
-    const size_t removed_bytes = sizeof(*vertices) - SOURCE_CACHE_VERTEX_BYTES;
-    const size_t first_disjoint = (SOURCE_CACHE_VERTEX_BYTES + removed_bytes - 1) / removed_bytes;
-    const size_t count = (size_t)draw->count;
-    size_t i = 1;
-    for (; i < count && i < first_disjoint; ++i)
-        memmove(packed + i * SOURCE_CACHE_VERTEX_BYTES, &vertices[i], SOURCE_CACHE_VERTEX_BYTES);
-    for (; i < count; ++i)
-        memcpy(packed + i * SOURCE_CACHE_VERTEX_BYTES, &vertices[i], SOURCE_CACHE_VERTEX_BYTES);
+    const mc_client_source_gpu_vertex last =
+        compact_last != NULL ? *compact_last
+                             : source_vertex_cache_pack(vertices, (size_t)draw->count);
     if (entry->bytes == bytes) {
         display->gl.BufferSubData(GL_ARRAY_BUFFER, 0, (GLsizeiptr)bytes, vertices);
         if (!gl_check(display, "source VBO upload", error))
