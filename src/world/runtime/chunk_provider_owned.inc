@@ -11,8 +11,13 @@ typedef struct mc_source_owned_cache {
     size_t capacity, insertion_capacity, count, insertion_count;
     size_t slots_count, mutation_depth;
     uint32_t recent_index;
-    uint32_t slots[]; /* Entry index+1; zero is empty. */
 } mc_source_owned_cache;
+
+/* The same allocation holds the table immediately after the owner.
+ * Each slot stores an entry index+1, with zero marking an empty slot. */
+static uint32_t *owned_cache_slots(mc_source_owned_cache *owner) {
+    return (uint32_t *)(void *)(owner + 1);
+}
 
 static void owned_cache_discard(mc_chunk_provider *provider) {
     if (provider == NULL || provider->owned_cache == NULL)
@@ -41,12 +46,13 @@ static bool owned_cache_rebuild(mc_chunk_provider *provider) {
         cache->insertions != owner->insertions || cache->capacity != owner->capacity ||
         cache->insertion_capacity != owner->insertion_capacity || !mc_chunk_cache_validate(cache))
         return false;
-    memset(owner->slots, 0, owner->slots_count * sizeof(*owner->slots));
+    uint32_t *const slots = owned_cache_slots(owner);
+    memset(slots, 0, owner->slots_count * sizeof(*slots));
     for (size_t i = 0; i < cache->count; ++i) {
         size_t slot = owned_cache_hash(cache->entries[i].key, owner->slots_count - 1);
-        while (owner->slots[slot] != 0)
+        while (slots[slot] != 0)
             slot = (slot + 1) & (owner->slots_count - 1);
-        owner->slots[slot] = (uint32_t)(i + 1);
+        slots[slot] = (uint32_t)(i + 1);
     }
     owner->count = cache->count;
     owner->insertion_count = cache->insertion_count;
@@ -126,12 +132,13 @@ void mc_chunk_provider_cache_mutation_end(mc_chunk_provider *provider) {
  * Compaction or replacement may have changed every stored ordinal: accept one
  * only after checking the CURRENT live entry's key. Empty/stale/exhausted hints
  * prove nothing about absence and always leave the live linear path available. */
-static bool owned_cache_scoped_hint(const mc_source_owned_cache *owner, const mc_chunk_cache *cache,
+static bool owned_cache_scoped_hint(mc_source_owned_cache *owner, const mc_chunk_cache *cache,
                                     int32_t key, size_t *out) {
+    const uint32_t *const slots = owned_cache_slots(owner);
     const size_t mask = owner->slots_count - 1;
     size_t slot = owned_cache_hash(key, mask);
     for (size_t inspected = 0; inspected < owner->slots_count && inspected < 16u; ++inspected) {
-        const uint32_t word = owner->slots[slot];
+        const uint32_t word = slots[slot];
         if (word == 0)
             break;
         const size_t index = (size_t)word - 1;
@@ -188,6 +195,7 @@ bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
         return true;
     }
     const int32_t key = mc_chunk_cache_key(x, z);
+    uint32_t *const slots = owned_cache_slots(owner);
     /* Neighbor queries often touch the same entry. Check the live ordinal
      * even inside a mutation scope, where positions and payloads can change. */
     size_t recent = owner->recent_index;
@@ -215,7 +223,7 @@ bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
              * mandatory depth-zero full rebuild restores negative lookup use. */
             owned_cache_return_get(provider, entry, true, out, status);
             if (*status == MC_CHUNK_ACQUIRE_OK) {
-                owner->slots[owned_cache_hash(key, owner->slots_count - 1)] = (uint32_t)(index + 1);
+                slots[owned_cache_hash(key, owner->slots_count - 1)] = (uint32_t)(index + 1);
                 owner->recent_index = (uint32_t)index;
             }
             return true;
@@ -224,7 +232,7 @@ bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
     }
     size_t slot = owned_cache_hash(key, owner->slots_count - 1);
     for (size_t inspected = 0; inspected < owner->slots_count; ++inspected) {
-        const uint32_t word = owner->slots[slot];
+        const uint32_t word = slots[slot];
         if (word == 0) {
             ++provider->cache_misses;
             ++provider->cache_generic_gets;
@@ -251,7 +259,7 @@ bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
 
 static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, int32_t z,
                                  bool *out) {
-    const mc_source_owned_cache *owner = provider->owned_cache;
+    mc_source_owned_cache *owner = provider->owned_cache;
     if (owner == NULL)
         return false;
     const mc_chunk_cache *cache = &provider->cache;
@@ -280,8 +288,9 @@ static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, i
         return true;
     }
     size_t slot = owned_cache_hash(key, owner->slots_count - 1);
+    const uint32_t *const slots = owned_cache_slots(owner);
     for (size_t inspected = 0; inspected < owner->slots_count; ++inspected) {
-        const uint32_t word = owner->slots[slot];
+        const uint32_t word = slots[slot];
         if (word == 0) {
             *out = false;
             return true;

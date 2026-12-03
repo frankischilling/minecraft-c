@@ -8242,8 +8242,8 @@
       "sha256": "cf7dc5ea927d06aa75a21b81fe971c26f78030ee35b1d942b2f4ff88308b3897"
     },
     "src/world/runtime/chunk_provider_owned.inc": {
-      "bytes": 14680,
-      "sha256": "7de0dc4752526e3acbd121ffc1428d84b07368aa563fe75c585360ea269cfff4"
+      "bytes": 15038,
+      "sha256": "72a4a56b2244420712058d9b9c319cbfd2305524064b105e6867ea6a27bd83d2"
     },
     "tests/tools/world/test_owned_cache.py": {
       "bytes": 13878,
