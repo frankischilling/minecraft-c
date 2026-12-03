@@ -157,10 +157,10 @@ static void perf_frontier(const mc_client_menu_loop_state *state, const char *st
             return;
     }
     fprintf(stderr,
-            "PERF_FRONTIER_DETAIL Entity %s.%s world-pc=%u status=%d child=%d loaded-index=%"
-            PRId32 " %s\n",
-            perf_known(error->virtual_class), perf_known(error->virtual_method),
-            error->bytecode, status, child, error->loaded_index, perf_known(operation));
+            "PERF_FRONTIER_DETAIL Entity %s.%s world-pc=%u status=%d child=%d loaded-index=%" PRId32
+            " %s\n",
+            perf_known(error->virtual_class), perf_known(error->virtual_method), error->bytecode,
+            status, child, error->loaded_index, perf_known(operation));
     if (error->child == MC_WORLD_ENTITY_TICK_CHILD_MOB) {
         const mc_mob_tick_error *mob = &error->child_error.mob;
         fprintf(stderr, "PERF_FRONTIER_DETAIL Mob site %s.%s:%u\n",

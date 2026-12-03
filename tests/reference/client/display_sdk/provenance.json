@@ -7255,7 +7255,7 @@
     },
     "tests/benchmarks/client_frames.c": {
       "bytes": 26812,
-      "sha256": "76f4b6d83f60bd7ea6b8c0263656b9f35f985dfd9d53926593c77ad667682f2b"
+      "sha256": "7ad4fcf99bf9c91b21cf1cee0a56d65e3ededba3f3b7c373439ffa7bd8d55449"
     },
     "tests/benchmarks/world_queries.c": {
       "bytes": 20229,
