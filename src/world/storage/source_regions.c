@@ -14,7 +14,8 @@ typedef struct source_region {
     int32_t growth;
     int64_t modified;
     uint32_t hash;
-    struct source_region *next;
+    struct source_region *next, *parent, *children[2];
+    bool red, tree;
 } source_region;
 
 struct mc_world_source_regions {
@@ -169,7 +170,7 @@ static mc_world_source_status pending_clear(mc_world_source_regions *r,
 
 /* Native pressure policy retains the same qj strongly until this source
  * capacity flush/explicit flush. Java SoftReference GC timing is not modeled.
- * HashMap bucket order is retained for the selected JDK8+ ordinary-bin profile. */
+ * HashMap bucket and chain order is retained for the selected JDK8+ profile. */
 static mc_world_source_status flush_body(mc_world_source_regions *r,
                                          mc_world_source_region_error *e) {
     for (size_t i = 0; i < r->capacity; ++i) {
@@ -314,23 +315,45 @@ static bool file_hash(mc_java_file *file, uint32_t *out) {
     return true;
 }
 
-static bool file_equal(mc_java_file *a, mc_java_file *b) {
+static int file_compare(mc_java_file *a, mc_java_file *b) {
     mc_nbt_string x = mc_world_info_name_text(mc_java_file_path(a)),
                   y = mc_world_info_name_text(mc_java_file_path(b));
-    if (x.length != y.length)
-        return false;
-    for (size_t i = 0; i < x.length; ++i) {
+    const size_t length = x.length < y.length ? x.length : y.length;
+    for (size_t i = 0; i < length; ++i) {
         uint16_t p = x.units[i], q = y.units[i];
 #ifdef _WIN32
         if (p >= 'A' && p <= 'Z')
-            p = (uint16_t)(p + 32);
+            p = (uint16_t)(p + ('a' - 'A'));
         if (q >= 'A' && q <= 'Z')
-            q = (uint16_t)(q + 32);
+            q = (uint16_t)(q + ('a' - 'A'));
 #endif
         if (p != q)
-            return false;
+            return p < q ? -1 : 1;
     }
-    return true;
+    return x.length < y.length ? -1 : x.length > y.length;
+}
+
+static int key_compare(uint32_t hash, mc_java_file *file, const source_region *other) {
+    if (hash == other->hash)
+        return file_compare(file, other->file);
+    /* The tree's primary key is the signed Java int hash. */
+    return (hash ^ UINT32_C(0x80000000)) < (other->hash ^ UINT32_C(0x80000000)) ? -1 : 1;
+}
+
+static source_region *find_cached_region(source_region *head, uint32_t hash, mc_java_file *file) {
+    if (head == NULL || !head->tree) {
+        for (source_region *q = head; q != NULL; q = q->next)
+            if (q->hash == hash && file_compare(file, q->file) == 0)
+                return q;
+    } else {
+        for (source_region *q = head; q != NULL;) {
+            const int cmp = key_compare(hash, file, q);
+            if (cmp == 0)
+                return q;
+            q = q->children[cmp < 0 ? 0 : 1];
+        }
+    }
+    return NULL;
 }
 
 static mc_java_file_status read_exact(source_region *q, uint8_t *bytes, size_t length,
@@ -500,23 +523,125 @@ failed:
     return fs == MC_JAVA_FILE_IO_ERROR ? diagnostic(e, "qj", 433) : e->source.status;
 }
 
+/* A dense bucket keeps a balanced search tree alongside the chain used
+ * for close order. Rebalancing changes only tree links. The finished root
+ * moves to the front of the chain, as in the existing Java map owners. */
+static source_region *rotate_region(source_region *root, source_region *q, unsigned side) {
+    source_region *pivot = q->children[side], *parent = q->parent;
+    q->children[side] = pivot->children[1u - side];
+    if (q->children[side] != NULL)
+        q->children[side]->parent = q;
+    pivot->parent = parent;
+    if (parent == NULL) {
+        root = pivot;
+        root->red = false;
+    } else {
+        parent->children[parent->children[1] == q ? 1 : 0] = pivot;
+    }
+    pivot->children[1u - side] = q;
+    q->parent = pivot;
+    return root;
+}
+
+static source_region *balance_region(source_region *root, source_region *q) {
+    q->red = true;
+    for (;;) {
+        source_region *parent = q->parent;
+        if (parent == NULL) {
+            q->red = false;
+            return q;
+        }
+        source_region *grand = parent->parent;
+        if (!parent->red || grand == NULL)
+            return root;
+        const unsigned side = grand->children[1] == parent ? 1u : 0u;
+        source_region *uncle = grand->children[1u - side];
+        if (uncle != NULL && uncle->red) {
+            parent->red = false;
+            uncle->red = false;
+            grand->red = true;
+            q = grand;
+            continue;
+        }
+        if (q == parent->children[1u - side]) {
+            root = rotate_region(root, parent, 1u - side);
+            q = parent;
+            parent = q->parent;
+        }
+        parent->red = false;
+        grand->red = true;
+        return rotate_region(root, grand, side);
+    }
+}
+
+static source_region *insert_tree_region(source_region *root, source_region *q, bool link_chain) {
+    source_region *parent = NULL;
+    source_region **child = &root;
+    while (*child != NULL) {
+        parent = *child;
+        const int cmp = key_compare(q->hash, q->file, parent);
+        child = &parent->children[cmp < 0 ? 0 : 1];
+    }
+    *child = q;
+    q->parent = parent;
+    q->children[0] = q->children[1] = NULL;
+    q->tree = true;
+    if (link_chain) {
+        q->next = parent->next;
+        parent->next = q;
+    }
+    return balance_region(root, q);
+}
+
+static void front_tree_root(source_region **bucket, source_region *root) {
+    if (*bucket == root)
+        return;
+    source_region **link = bucket;
+    while (*link != root)
+        link = &(*link)->next;
+    *link = root->next;
+    root->next = *bucket;
+    *bucket = root;
+}
+
+static void treeify_regions(source_region **bucket) {
+    source_region *root = NULL;
+    for (source_region *q = *bucket; q != NULL; q = q->next)
+        root = insert_tree_region(root, q, false);
+    front_tree_root(bucket, root);
+}
+
 static void rehash(mc_world_source_regions *r) {
-    source_region *old[512];
-    memcpy(old, r->table, sizeof(old));
-    memset(r->table, 0, sizeof(r->table));
-    size_t old_capacity = r->capacity;
+    const size_t old_capacity = r->capacity;
     r->capacity *= 2;
     for (size_t i = 0; i < old_capacity; ++i) {
-        source_region *q = old[i];
+        source_region *q = r->table[i];
+        if (q == NULL)
+            continue;
+        const bool tree = q->tree;
+        source_region **buckets[] = {&r->table[i], &r->table[i + old_capacity]};
+        source_region **tails[] = {buckets[0], buckets[1]};
+        size_t counts[] = {0, 0};
         while (q != NULL) {
             source_region *next = q->next;
-            q->next = NULL;
-            size_t bucket = q->hash & (r->capacity - 1u);
-            source_region **tail = &r->table[bucket];
-            while (*tail != NULL)
-                tail = &(*tail)->next;
-            *tail = q;
+            const unsigned side = (q->hash & old_capacity) != 0 ? 1u : 0u;
+            *tails[side] = q;
+            tails[side] = &q->next;
+            ++counts[side];
             q = next;
+        }
+        *tails[0] = *tails[1] = NULL;
+        if (tree) {
+            for (unsigned side = 0; side < 2; ++side) {
+                if (counts[side] <= 6) {
+                    for (q = *buckets[side]; q != NULL; q = q->next) {
+                        q->tree = q->red = false;
+                        q->parent = q->children[0] = q->children[1] = NULL;
+                    }
+                } else if (counts[1u - side] != 0) {
+                    treeify_regions(buckets[side]);
+                }
+            }
         }
     }
 }
@@ -559,11 +684,11 @@ static mc_world_source_status find_region(mc_world_source_regions *r, mc_java_fi
     if (!file_hash(r->file, &hash))
         return result(e, MC_WORLD_SOURCE_UNIMPLEMENTED,
                       "WinNTFileSystem non-ASCII File hash/compare provider", "rj", "a", 63);
-    for (source_region *q = r->table[hash & (r->capacity - 1u)]; q != NULL; q = q->next)
-        if (q->hash == hash && file_equal(q->file, r->file)) {
-            *out = q;
-            return MC_WORLD_SOURCE_OK;
-        }
+    source_region *cached = find_cached_region(r->table[hash & (r->capacity - 1u)], hash, r->file);
+    if (cached != NULL) {
+        *out = cached;
+        return MC_WORLD_SOURCE_OK;
+    }
     bool exists;
     pc = 97;
     fs = mc_java_file_exists(r->directory, &exists, &fe);
@@ -586,16 +711,20 @@ static mc_world_source_status find_region(mc_world_source_regions *r, mc_java_fi
         return status;
     source_region *q = r->pending;
     q->hash = hash;
-    source_region **tail = &r->table[hash & (r->capacity - 1u)];
+    source_region **bucket = &r->table[hash & (r->capacity - 1u)];
     size_t bins = 0;
-    while (*tail != NULL) {
-        tail = &(*tail)->next;
-        ++bins;
+    if (*bucket != NULL && (*bucket)->tree) {
+        front_tree_root(bucket, insert_tree_region(*bucket, q, true));
+    } else {
+        source_region **tail = bucket;
+        while (*tail != NULL) {
+            tail = &(*tail)->next;
+            ++bins;
+        }
+        *tail = q;
+        if (bins >= 8 && r->capacity >= 64)
+            treeify_regions(bucket);
     }
-    if (bins >= 8 && r->capacity >= 64)
-        return result(e, MC_WORLD_SOURCE_UNIMPLEMENTED, "rj HashMap tree-bin SDK owner", "rj", "a",
-                      150);
-    *tail = q;
     r->pending = NULL;
     ++r->count;
     if (r->count > r->capacity * 3u / 4u || (bins >= 8 && r->capacity < 64))

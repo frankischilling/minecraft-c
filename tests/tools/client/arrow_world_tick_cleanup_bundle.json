@@ -177,7 +177,7 @@
   "helpers": {
     "tests/tools/world/test_world_query_controls.py": {
       "bytes": 76652,
-      "sha256": "1146917a84cd4532747fb78f51a7bf62bc959e8e09d4d00b6efece4caa1edea7"
+      "sha256": "dd6089d5ef0ae58adcbb16a9ec4683af6a41e3d55e196e6367b096bf60e9c25f"
     },
     "tests/tools/world/test_execution_ownership.py": {
       "bytes": 8350,

@@ -100,3 +100,15 @@ seconds of measurement. It advanced 200 World ticks and generated 44
 Chunks during measurement, ending with 245.2 MiB of retained commands.
 The display checks individual commands and ranges separately. It allocates
 committed and pending definitions as commands arrive.
+
+## Autosave attribution after 90 seconds
+
+A Windows x64 Release observer timed actual autosave phases in a ten-second
+Far-view window after 90 seconds of warmup. The focused client advanced 200
+World ticks and generated 20 Chunks during measurement. Each of five
+autosaves wrote 24 chunks. Saves took 47–77 ms, with 29–43 ms in deflate calls
+and 1–3.4 ms in region commits. Compression accounted for 56% of the measured
+save time across the five events. World metadata took 3.6–4.2 ms per save.
+
+The [compression comparison](../storage/compression.md#hash-chain-filtering-and-sliding)
+uses Chunk records from that run and also verifies the full save output.

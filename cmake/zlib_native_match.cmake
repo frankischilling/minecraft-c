@@ -17,7 +17,7 @@ endif()
 
 set(_mc_zlib_match_header "${CMAKE_CURRENT_LIST_DIR}/../src/storage/compression/zlib_match_x64.h")
 string(REPLACE [=[#include "deflate.h"]=]
-    "#include \"deflate.h\"\n\n/* Modified by Minecraft C to use SSE2 for the bounded match comparison. */\n#include \"${_mc_zlib_match_header}\""
+    "#include \"deflate.h\"\n\n/* Modified by Minecraft C to use SSE2 for bounded matches and hash sliding. */\n#include \"${_mc_zlib_match_header}\""
     _mc_zlib_source "${_mc_zlib_source}")
 string(REPLACE [=[    Bytef *strend = s->window + s->strstart + MAX_MATCH;
 ]=] [=[#ifndef MC_ZLIB_MATCH_X64
@@ -26,14 +26,73 @@ string(REPLACE [=[    Bytef *strend = s->window + s->strstart + MAX_MATCH;
 ]=] _mc_zlib_source "${_mc_zlib_source}")
 string(REPLACE [=[        scan += 2, match++;
 ]=] [=[#ifdef MC_ZLIB_MATCH_X64
-        Assert(scan[2] == match[1], "match[2]?");
-        len = (int)mc_zlib_match_x64(scan, match - 1);
+        Assert(scan[2] == match[2], "match[2]?");
+        len = (int)mc_zlib_match_x64(scan, match);
 #else
         scan += 2, match++;
 ]=] _mc_zlib_source "${_mc_zlib_source}")
 string(REPLACE [=[        scan = strend - MAX_MATCH;
 ]=] [=[        scan = strend - MAX_MATCH;
 #endif
+]=] _mc_zlib_source "${_mc_zlib_source}")
+
+# Make the two-byte prefix check and the four-byte suffix check in native
+# words. Every suffix byte must match before a candidate can beat best_len.
+# At length 2 the suffix is the first three bytes.
+string(REPLACE [=[    Byte scan_end1  = scan[best_len - 1];
+    Byte scan_end   = scan[best_len];
+]=] [=[#ifdef MC_ZLIB_MATCH_X64
+    int filter_offset = best_len < 3 ? 0 : best_len - 3;
+    uint32_t filter_mask = best_len < 3 ? UINT32_C(0x00ffffff) : UINT32_MAX;
+    uint32_t scan_end = mc_zlib_match_word(scan + filter_offset) & filter_mask;
+    uint16_t scan_start;
+    memcpy(&scan_start, scan, sizeof(scan_start));
+#else
+    Byte scan_end1  = scan[best_len - 1];
+    Byte scan_end   = scan[best_len];
+#endif
+]=] _mc_zlib_source "${_mc_zlib_source}")
+string(REPLACE [=[        if (match[best_len]     != scan_end  ||
+            match[best_len - 1] != scan_end1 ||
+            *match              != *scan     ||
+            *++match            != scan[1])      continue;
+]=] [=[#ifdef MC_ZLIB_MATCH_X64
+        uint16_t match_start;
+        memcpy(&match_start, match, sizeof(match_start));
+        if ((mc_zlib_match_word(match + filter_offset) & filter_mask) != scan_end ||
+            match_start != scan_start) continue;
+#else
+        if (match[best_len]     != scan_end  ||
+            match[best_len - 1] != scan_end1 ||
+            *match              != *scan     ||
+            *++match            != scan[1])      continue;
+#endif
+]=] _mc_zlib_source "${_mc_zlib_source}")
+string(REPLACE [=[            scan_end1  = scan[best_len - 1];
+            scan_end   = scan[best_len];
+]=] [=[#ifdef MC_ZLIB_MATCH_X64
+            filter_offset = best_len - 3;
+            filter_mask = UINT32_MAX;
+            scan_end = mc_zlib_match_word(scan + filter_offset);
+#else
+            scan_end1  = scan[best_len - 1];
+            scan_end   = scan[best_len];
+#endif
+]=] _mc_zlib_source "${_mc_zlib_source}")
+
+# Preserve zlib's original scalar slide for non-x64 builds.
+string(REPLACE [=[local void slide_hash(deflate_state *s) {
+]=] [=[local void slide_hash(deflate_state *s) {
+#ifdef MC_ZLIB_MATCH_X64
+    mc_zlib_slide_x64(s->head, s->hash_size, s->w_size);
+    mc_zlib_slide_x64(s->prev, s->w_size, s->w_size);
+#else
+]=] _mc_zlib_source "${_mc_zlib_source}")
+string(REPLACE [=[    s->slid = 1;
+}
+]=] [=[#endif
+    s->slid = 1;
+}
 ]=] _mc_zlib_source "${_mc_zlib_source}")
 
 set(_mc_zlib_generated "${CMAKE_CURRENT_BINARY_DIR}/mc-zlib-native/deflate.c")

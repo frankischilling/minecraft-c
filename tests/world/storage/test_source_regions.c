@@ -103,8 +103,33 @@ static int replace_payload(const char *region, const char *root) {
     return 0;
 }
 
+static int colliding_regions(int count, char **coordinates, mc_world_source_regions *regions,
+                             mc_java_file *root, mc_java_file *equal) {
+    mc_world_source_region_error error;
+    for (int phase = 0; phase < 2; ++phase) {
+        for (int i = 0; i < count; ++i) {
+            char *end;
+            const long x = strtol(coordinates[i], &end, 10);
+            CHECK(end != coordinates[i] && *end == '\0' && x >= 0 && x <= INT32_MAX);
+            for (int alias = 0; alias < 2; ++alias) {
+                mc_world_source_region_record *record = NULL;
+                CHECK(mc_world_source_regions_read(regions, alias ? equal : root, (int32_t)x, 0,
+                                                   &record, &error) == MC_WORLD_SOURCE_OK &&
+                      record != NULL);
+                CHECK(parse_record(record, (int32_t)x, 253, false) == 0);
+                mc_world_source_region_record_free(record);
+            }
+        }
+        mc_world_source_regions_state state;
+        CHECK(mc_world_source_regions_inspect(regions, &state) && state.entries == (size_t)count);
+        CHECK(mc_world_source_regions_flush(regions, &error) == MC_WORLD_SOURCE_OK);
+        CHECK(mc_world_source_regions_inspect(regions, &state) && state.entries == 0);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
-    CHECK(argc == 2);
+    CHECK(argc >= 2);
     mc_java_files *files = NULL;
     mc_java_file_error fe;
     CHECK(mc_java_files_create(NULL, &files, &fe) == MC_JAVA_FILE_OK);
@@ -116,6 +141,15 @@ int main(int argc, char **argv) {
     mc_world_source_regions_state rs;
     CHECK(mc_world_source_regions_inspect(regions, &rs) && !rs.activated && rs.entries == 0 &&
           rs.files == files);
+    if (argc > 2) {
+        CHECK(colliding_regions(argc - 2, argv + 2, regions, root, equal) == 0);
+        CHECK(mc_world_source_regions_release(&regions, &error) == MC_WORLD_SOURCE_OK);
+        CHECK(mc_java_file_release(&equal, &fe) == MC_JAVA_FILE_OK);
+        CHECK(mc_java_file_release(&root, &fe) == MC_JAVA_FILE_OK);
+        CHECK(mc_java_files_release(&files, &fe) == MC_JAVA_FILE_OK);
+        printf("source region collisions checks=%u\n", checks);
+        return 0;
+    }
     mc_world_source_region_record *record = NULL;
     CHECK(mc_world_source_regions_read(regions, root, 0, 0, &record, &error) ==
               MC_WORLD_SOURCE_OK &&

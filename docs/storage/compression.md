@@ -75,3 +75,25 @@ save path, then rewrote all of them twice. The initial pass fell from
 to 284.99 ms and from 303.27 to 275.81 ms. The median paired reductions
 were 11.7%, 4.7%, and 10.1%. The resulting region files matched byte for
 byte outside their timestamp sectors.
+
+### Hash-chain filtering and sliding
+
+The x86-64 build compares candidate prefix and suffix bytes in native words.
+For a candidate to beat the current match, all bytes through the current
+length must match. The same search order and stopping rules continue to
+select the match. When zlib slides its window, SSE2 unsigned saturating
+subtraction adjusts eight 16-bit hash positions at a time. Positions below
+the slide distance become zero.
+
+Six paired Windows x64 Release runs compared the combined change with the
+earlier SSE2 matcher. Median paired compression time fell 9.7% on 423 records
+captured from a live Far-view client, 3.8% on 256 earlier generated records,
+and 13.3% on 128 authored records. The generated CMake build matched stock
+zlib byte for byte on 5,127 streams, including boundary, level, strategy,
+window, and flush controls. An independent decoder reproduced each input.
+
+Twelve paired runs through the complete save path compared the codec versions
+with the same region cache. Median paired elapsed time fell 6.2% for the first
+512-Chunk write and 8.4% for the first rewrite. The second rewrite was 2.9%
+slower at the paired median, with six pairs faster and six slower. Region
+contents matched outside the wall-clock timestamp sectors.

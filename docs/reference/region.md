@@ -289,7 +289,7 @@ File native-path conversion as the other source File operations.
 | Incremental compression | Default 1 MiB stream-owner and 128 MiB inflater-allocation budgets, 64 MiB compressed-input and output bounds, and 1024 gzip members. |
 | NBT | Default 64 MiB input/output and 128 MiB allocation bounds, 1,000,000 tags/elements, and depth 64. No whole-container validation is forced after a completed source parse. |
 | File keys | Exact UTF-16 comparison on Unix. The Windows source cache admits ASCII case-insensitive File keys; non-ASCII WinNTFileSystem case mapping is an explicit dependency. |
-| HashMap profile | Ordinary JDK 8+ bucket behavior is admitted. A required tree bin reports its unfinished SDK dependency. |
+| HashMap profile | JDK 8+ list and tree buckets use signed spread hashes and File pathname ordering. Bucket traversal follows the separate linked chain. |
 
 These budgets are separate native allocation and intake policies, not a shared
 Java heap bound. The source decoder also retains its fixed-array shape policy.
@@ -302,11 +302,25 @@ method, including GZIP construction. Decompression or NBT failures reached
 later through `ld` retain a fatal loader cause; they cannot trigger replacement
 generation. Constructor and flush IOException diagnostics stop at their
 unfinished `printStackTrace` calls. Missing chunk data and relocation retain
-their source printing dependencies. Source saving checks the session and then
-stops at bytecode 16 of `ld.a(fd,lm)`, before completing `rj.d` output/deflater
-ownership.
-Source save allocation/reuse, restart compatibility and failed-I/O durability
-remain unqualified.
+their source printing dependencies.
+
+The current [region output](../world/region-output.md) and
+[World save contract](../world/saving.md) describe the native write paths,
+session checks, and qualified failure prefixes.
+
+### Colliding File keys
+
+Dense buckets retain a red-black tree for lookup and a linked chain for flush
+order. On growth, each bucket splits in a single pass. Partitions of six
+entries or fewer return to list lookup. File path ordering follows the
+[Java File contract](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/File.html)
+within the admitted platform profiles.
+
+The authored region regression constructs 56 Files that build a tree, split
+it into a list and a tree, and fill the list until it becomes a tree again. It
+reads through equal File keys, flushes, and repeats with the retained
+capacity. Windows native close order matched a Java 17 HashMap for all
+112 positions across the two flushes.
 
 ### Focused native results
 
