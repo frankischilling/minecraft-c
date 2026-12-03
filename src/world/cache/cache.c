@@ -34,7 +34,7 @@ bool mc_chunk_cache_init(mc_chunk_cache *cache, mc_chunk_cache_entry *entries, s
     return true;
 }
 
-static bool compact_entries_valid(const mc_chunk_cache *cache) {
+static bool compact_hashed_entries_valid(const mc_chunk_cache *cache) {
     /* Validate caller-mutable entries on every call. Store indices in bounded
      * scratch space so no allocation, cache mutation or stale validity flag is
      * needed. At most half the slots are occupied; all int keys remain valid. */
@@ -49,6 +49,28 @@ static bool compact_entries_valid(const mc_chunk_cache *cache) {
             slot = (slot + 1u) & 1023u;
         }
         seen[slot] = (uint16_t)(i + 1u);
+    }
+    return true;
+}
+
+static bool compact_entries_valid(const mc_chunk_cache *cache) {
+    /* A resident neighborhood usually fits near the first packed key.
+     * Each key has two independent 16-bit coordinates. Modular offsets
+     * also cover neighborhoods that cross either packed coordinate seam. */
+    const uint32_t first = (uint32_t)cache->entries[0].key;
+    const uint32_t origin_x = (first >> 16u) - 32u;
+    const uint32_t origin_z = (first & UINT16_MAX) - 32u;
+    uint64_t seen[64] = {0};
+    for (size_t i = 0; i < cache->count; ++i) {
+        const uint32_t key = (uint32_t)cache->entries[i].key;
+        const uint32_t x = ((key >> 16u) - origin_x) & UINT16_MAX;
+        const uint32_t z = (key - origin_z) & UINT16_MAX;
+        if ((x | z) >= 64u)
+            return compact_hashed_entries_valid(cache);
+        const uint64_t bit = UINT64_C(1) << x;
+        if ((seen[z] & bit) != 0 || !chunk_valid(cache->entries[i].chunk))
+            return false;
+        seen[z] |= bit;
     }
     return true;
 }

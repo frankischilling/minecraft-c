@@ -854,6 +854,21 @@ static int test_invalid_resources(void) {
     CHECK(mc_chunk_acquire_mark_drop(&f.context, 99, 99) == MC_CHUNK_ACQUIRE_INVALID_ARGUMENT);
     CHECK(strcmp(mc_chunk_acquire_status_string(MC_CHUNK_ACQUIRE_PARTIAL_LIMIT),
                  "resource limit after partial effects") == 0);
+
+    /* The live keys straddle zero in both packed coordinates. */
+    CHECK(build_grid() == 0);
+    CHECK(mc_chunk_cache_publish(&f.cache, 0, 0, &f.chunks[0]));
+    CHECK(mc_chunk_cache_validate(&f.cache));
+    f.entries[8].key = mc_chunk_cache_key(30, 30);
+    CHECK(mc_chunk_cache_validate(&f.cache));
+    f.entries[8].key = f.entries[0].key;
+    CHECK(!mc_chunk_cache_validate(&f.cache));
+
+    /* A distant key sends validation through the general path. */
+    f.entries[8].key = mc_chunk_cache_key(31, 30);
+    CHECK(mc_chunk_cache_publish(&f.cache, 0, 0, &f.chunks[0]));
+    f.entries[9].key = f.entries[0].key;
+    CHECK(!mc_chunk_cache_validate(&f.cache));
     return 0;
 }
 

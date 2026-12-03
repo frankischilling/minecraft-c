@@ -10,7 +10,8 @@ typedef struct mc_source_owned_cache {
     mc_chunk_state **insertions;
     size_t capacity, insertion_capacity, count, insertion_count;
     size_t slots_count, mutation_depth;
-    uint32_t *slots; /* Same-allocation tail. Entry index+1; zero is empty. */
+    uint32_t recent_index;
+    uint32_t slots[]; /* Entry index+1; zero is empty. */
 } mc_source_owned_cache;
 
 static void owned_cache_discard(mc_chunk_provider *provider) {
@@ -81,7 +82,7 @@ static void owned_cache_create_optional(mc_chunk_provider *provider) {
                                      .capacity = provider->max_chunks,
                                      .insertion_capacity = provider->max_chunks,
                                      .slots_count = slots,
-                                     .slots = (uint32_t *)(void *)(owner + 1)};
+                                     .recent_index = UINT32_MAX};
     provider->owned_cache = owner;
     provider->owned_cache_bytes = bytes;
     provider->direct_bytes += bytes;
@@ -143,6 +144,20 @@ static bool owned_cache_scoped_hint(const mc_source_owned_cache *owner, const mc
     return false;
 }
 
+static void owned_cache_return_get(mc_chunk_provider *provider, const mc_chunk_cache_entry *entry,
+                                   bool mutating, mc_chunk_state **out,
+                                   mc_chunk_acquire_status *status) {
+    mc_chunk_state *const chunk = entry->chunk;
+    if (chunk == NULL || (!chunk->blank && chunk->data == NULL)) {
+        *status = MC_CHUNK_ACQUIRE_INVALID_ARGUMENT;
+        return;
+    }
+    *out = chunk;
+    *status = MC_CHUNK_ACQUIRE_OK;
+    if (!mutating)
+        ++provider->cache_hits;
+}
+
 bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
                                  const mc_chunk_acquire_context *context, int32_t x, int32_t z,
                                  mc_chunk_state **out, mc_chunk_acquire_status *status) {
@@ -173,16 +188,18 @@ bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
         return true;
     }
     const int32_t key = mc_chunk_cache_key(x, z);
+    /* Neighbor queries often touch the same entry. Check the live ordinal
+     * even inside a mutation scope, where positions and payloads can change. */
+    size_t recent = owner->recent_index;
+    if (recent < cache->count && cache->entries[recent].key == key) {
+        owned_cache_return_get(provider, &cache->entries[recent], mutating, out, status);
+        return true;
+    }
     if (mutating) {
         size_t hinted;
         if (owned_cache_scoped_hint(owner, cache, key, &hinted)) {
-            const mc_chunk_cache_entry *entry = &cache->entries[hinted];
-            if (entry->chunk == NULL || (!entry->chunk->blank && entry->chunk->data == NULL)) {
-                *status = MC_CHUNK_ACQUIRE_INVALID_ARGUMENT;
-                return true;
-            }
-            *out = entry->chunk;
-            *status = MC_CHUNK_ACQUIRE_OK;
+            owner->recent_index = (uint32_t)hinted;
+            owned_cache_return_get(provider, &cache->entries[hinted], true, out, status);
             return true;
         }
         /* The actual live map remains authoritative. A failed positive probe
@@ -192,17 +209,15 @@ bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
             const mc_chunk_cache_entry *entry = &cache->entries[index];
             if (entry->key != key)
                 continue;
-            if (entry->chunk == NULL || (!entry->chunk->blank && entry->chunk->data == NULL)) {
-                *status = MC_CHUNK_ACQUIRE_INVALID_ARGUMENT;
-                return true;
-            }
             /* One-word replacement learns newly published or shifted entries
              * without allocation or a saturation scan. It may evict another
              * hint, which merely restores that key's linear fallback. Only the
              * mandatory depth-zero full rebuild restores negative lookup use. */
-            owner->slots[owned_cache_hash(key, owner->slots_count - 1)] = (uint32_t)(index + 1);
-            *out = entry->chunk;
-            *status = MC_CHUNK_ACQUIRE_OK;
+            owned_cache_return_get(provider, entry, true, out, status);
+            if (*status == MC_CHUNK_ACQUIRE_OK) {
+                owner->slots[owned_cache_hash(key, owner->slots_count - 1)] = (uint32_t)(index + 1);
+                owner->recent_index = (uint32_t)index;
+            }
             return true;
         }
         return false;
@@ -223,13 +238,8 @@ bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
         }
         const mc_chunk_cache_entry *entry = &cache->entries[index];
         if (entry->key == key) {
-            if (entry->chunk == NULL || (!entry->chunk->blank && entry->chunk->data == NULL)) {
-                *status = MC_CHUNK_ACQUIRE_INVALID_ARGUMENT;
-                return true;
-            }
-            *out = entry->chunk;
-            *status = MC_CHUNK_ACQUIRE_OK;
-            ++provider->cache_hits;
+            owner->recent_index = (uint32_t)index;
+            owned_cache_return_get(provider, entry, false, out, status);
             return true;
         }
         slot = (slot + 1) & (owner->slots_count - 1);
@@ -257,6 +267,11 @@ static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, i
      * values, pending or acquisition bindings, and changes no diagnostics or
      * counters. Unknown/stale native index state falls back to live lookup. */
     const int32_t key = mc_chunk_cache_key(x, z);
+    size_t recent = owner->recent_index;
+    if (recent < cache->count && cache->entries[recent].key == key) {
+        *out = true;
+        return true;
+    }
     if (mutating) {
         size_t hinted;
         if (!owned_cache_scoped_hint(owner, cache, key, &hinted))

@@ -841,6 +841,25 @@ kept the owned index and counted zero calls to the new shortcut during
 measurement, so the scene provides no FPS attribution for the shortcut.
 A source-binding update during the initial attempt invalidated its last run.
 
+### Nearby Chunk validation and repeated lookups
+
+The source-owned provider checks the most recent GET ordinal against the live
+packed key before probing its table. Presence reads can use the same check.
+GET reads the current Chunk and validates its payload. An ordinal that leaves
+the map or points to a different key falls through to the existing lookup.
+
+For maps with 9–512 entries, cache validation can check key uniqueness in
+a 64×64 bitmap. Each coordinate uses its own 16-bit offset, which lets the
+window span the packed seam at zero. A key outside that window uses the
+general hash validator. Both paths check the current map and insertion data.
+
+In eight alternating Windows Release pairs, the 289-Chunk startup grid
+with the source-owned index active took 5.40 seconds at the median, down
+from 5.61. Six pairs improved. The four Chunk snapshots matched byte for
+byte, and each run spent 801 calls draining the startup-grid light queue.
+The 289-entry neighborhood validation benchmark took 5.73 ms at the
+median, down from 7.00, for 6,920 validations per sample.
+
 ## Reproduce one resident scene
 
 Configure with `-DMC_BUILD_BENCHMARKS=ON` and build the

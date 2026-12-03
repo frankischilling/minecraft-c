@@ -3042,8 +3042,8 @@
       "sha256": "63c366bbba04752846859dc87cec6e2db68d45c174ce3327a47b7675919f3fa5"
     },
     "src/world/cache/cache.c": {
-      "bytes": 6986,
-      "sha256": "1331810ed623d301f7d1ba0c24ff0a95920cf53ed8cab6e79942ecdbffe30a1a"
+      "bytes": 7994,
+      "sha256": "24711143372cee1397f43fb4b762673487ede3805897ba15ac858216ac199e23"
     },
     "src/world/cache/key_internal.h": {
       "bytes": 356,
@@ -4874,8 +4874,8 @@
       "sha256": "326fb97408d684d399de4b08fb111dcda5449821a7ef5950dbcf7f88ab016957"
     },
     "tests/world/cache/test_acquire.c": {
-      "bytes": 57995,
-      "sha256": "1658ee2c3d6e77a4159a5792274a076e085fb08529d5ca295f5a1b21014c11e4"
+      "bytes": 58660,
+      "sha256": "caa1c52999ac5c349199f2911386eae7cd8a7e2030acd0782b35e57d4f50975f"
     },
     "tests/world/cache/test_lifecycle.c": {
       "bytes": 27951,
@@ -8242,8 +8242,8 @@
       "sha256": "cf7dc5ea927d06aa75a21b81fe971c26f78030ee35b1d942b2f4ff88308b3897"
     },
     "src/world/runtime/chunk_provider_owned.inc": {
-      "bytes": 14083,
-      "sha256": "1aa5c8f36f9fd120d1dff61cc4e6515adae4ee3f31de8e0495f931e079ecd463"
+      "bytes": 14680,
+      "sha256": "7de0dc4752526e3acbd121ffc1428d84b07368aa563fe75c585360ea269cfff4"
     },
     "tests/tools/world/test_owned_cache.py": {
       "bytes": 13878,
