@@ -6538,8 +6538,8 @@
       "sha256": "1f96d08c372aaf621ebdb522265fdc0cfd64d780d1a960f1ee49ce4c765c8004"
     },
     "tests/client/world/test_frustum.c": {
-      "bytes": 22779,
-      "sha256": "ff7e48abcf4f9371077ba8331afc1decd1d9f9ca169c3f914c4b161c01824a26"
+      "bytes": 22778,
+      "sha256": "7ed3525945783e2d256e01cf60b328a6d6bbb3fb8a47e96d073efb7129439d8f"
     },
     "tests/client/world/test_renderer_camera.c": {
       "bytes": 8221,
