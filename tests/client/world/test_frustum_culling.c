@@ -185,19 +185,28 @@ static bool run(void) {
     /* Missing pass-array failure preserves earlier visibility stores and j. */
     mc_client_render_global *n = NULL;
     CHECK(prepare(graphics, app, 0, &n));
-    n->fields.o[1]->fields.E = true;
+    mc_client_source_dk *const written = n->fields.o[1];
+    mc_client_source_dk *const missing_passes = n->fields.o[2];
+    missing_passes->fields.E = true;
     mc_client_culling_call *call = NULL;
+    mc_client_culling_state failed_state;
+    CHECK(!written->fields.o);
     CHECK(mc_client_render_global_cull_begin(n, sr, 0, &call, &error) ==
               MC_CLIENT_FRUSTUM_SOURCE_NULL &&
           n->fields.j == 0 && error.child.pc == 14);
+    CHECK(mc_client_render_global_cull_inspect(call, &failed_state) && !failed_state.returned &&
+          failed_state.index == 2 && failed_state.chunk == missing_passes &&
+          failed_state.visited == 3 && failed_state.empty_skips == 1 &&
+          failed_state.throttle_skips == 0 && failed_state.tested == 1 &&
+          failed_state.stores == 1 && written->fields.o && written->last_store_pc == 11);
     CHECK(mc_client_render_global_cull_retire(&call, &error) == MC_CLIENT_FRUSTUM_OK);
-    n->fields.o[1]->fields.E = false;
+    missing_passes->fields.E = false;
+    written->fields.o = false;
     mc_entity_bounds *saved_bounds = n->fields.o[1]->fields.v;
     n->fields.o[1]->fields.v = NULL;
     const mc_client_frustum_status missing =
         mc_client_render_global_cull_begin(n, sr, 0, &call, &error);
     n->fields.o[1]->fields.v = saved_bounds;
-    mc_client_culling_state failed_state;
     CHECK(missing == MC_CLIENT_FRUSTUM_SOURCE_NULL && n->fields.j == 0 && error.site.pc == 54 &&
           error.child.pc == 2 && !error.native_policy &&
           mc_client_render_global_cull_inspect(call, &failed_state) && !failed_state.returned &&

@@ -206,78 +206,94 @@ mc_client_frustum_status mc_client_source_frustum_retire(mc_client_source_frustu
     return result(e, MC_CLIENT_FRUSTUM_OK, NULL, NULL, NULL, NULL, 0, false);
 }
 
-static bool cull_fail(mc_client_culling_call *c, mc_client_frustum_status status,
+static void cull_fail(mc_client_culling_call *c, mc_client_frustum_status status,
                       const char *operation, unsigned int pc, bool native) {
     result(&c->failure, status, operation, "n", "a", "(Lyn;F)V", pc, native);
     c->state.source_pc = pc;
-    return false;
 }
 
-static bool cull_body(mc_client_culling_call *c) {
+static void cull_body(mc_client_culling_call *c) {
     mc_client_render_global *n = c->state.owner;
     mc_client_source_dk *const *const chunks = n->fields.o;
-    c->state.index = 0;
-    if (chunks == NULL)
-        return cull_fail(c, MC_CLIENT_FRUSTUM_SOURCE_NULL, "actual N null DK array length", 7,
-                         false);
-    if (n->o_length > INT32_MAX)
-        return cull_fail(c, MC_CLIENT_FRUSTUM_LIMIT, "N DK array native extent", 7, true);
+    if (chunks == NULL) {
+        cull_fail(c, MC_CLIENT_FRUSTUM_SOURCE_NULL, "actual N null DK array length", 7, false);
+        return;
+    }
+    if (n->o_length > INT32_MAX) {
+        cull_fail(c, MC_CLIENT_FRUSTUM_LIMIT, "N DK array native extent", 7, true);
+        return;
+    }
     const int32_t length = (int32_t)n->o_length;
     const uint32_t phase = (uint32_t)n->fields.j;
-    /* The entered walk and its bounds tests cannot replace the array or its slots. */
-    for (; c->state.index < length; ++c->state.index) {
-        mc_client_source_dk *dk = chunks[c->state.index];
-        if (dk == NULL)
-            return cull_fail(c, MC_CLIENT_FRUSTUM_SOURCE_NULL, "actual N null DK receiver", 17,
-                             false);
-        if (dk->owner != n)
-            return cull_fail(c, MC_CLIENT_FRUSTUM_ARGUMENT, "N DK native occurrence provenance", 16,
-                             true);
-        c->state.chunk = dk;
-        ++c->state.visited;
+    mc_client_source_frustum *const frustum = c->state.frustum;
+
+    /* The exclusive walk publishes its progress on return, including on failure. */
+    int32_t index = 0;
+    size_t visited = 0, empty_skips = 0, throttle_skips = 0, tested = 0, stores = 0;
+    const mc_client_source_dk *last_chunk = NULL;
+    for (; index < length; ++index) {
+        mc_client_source_dk *dk = chunks[index];
+        if (dk == NULL) {
+            cull_fail(c, MC_CLIENT_FRUSTUM_SOURCE_NULL, "actual N null DK receiver", 17, false);
+            goto publish;
+        }
+        if (dk->owner != n) {
+            cull_fail(c, MC_CLIENT_FRUSTUM_ARGUMENT, "N DK native occurrence provenance", 16, true);
+            goto publish;
+        }
+        last_chunk = dk;
+        ++visited;
         if (dk->fields.E) {
             if (dk->fields.p == NULL) {
                 cull_fail(c, MC_CLIENT_FRUSTUM_SOURCE_NULL, "actual dk.e null pass array", 17,
                           false);
                 c->failure.child = (mc_client_graphics_site){"dk", "e", "()Z", 14};
-                return false;
+                goto publish;
             }
             if (dk->fields.p[0] && dk->fields.p[1]) {
-                ++c->state.empty_skips;
+                ++empty_skips;
                 continue;
             }
         }
-        if (dk->fields.o && (((uint32_t)c->state.index + phase) & 15u) != 0) {
-            ++c->state.throttle_skips;
+        if (dk->fields.o && (((uint32_t)index + phase) & 15u) != 0) {
+            ++throttle_skips;
             continue;
         }
-        ++c->state.tested;
+        ++tested;
         bool visible;
         mc_client_culling_error child;
-        if (c->state.frustum == NULL) {
+        if (frustum == NULL) {
             cull_fail(c, MC_CLIENT_FRUSTUM_SOURCE_NULL, "actual dk.a null frustum receiver", 54,
                       false);
             c->failure.child = (mc_client_graphics_site){"dk", "a", "(Lyn;)V", 6};
-            return false;
+            goto publish;
         }
-        const mc_client_frustum_status status = mc_client_source_frustum_bounds_test(
-            c->state.frustum, dk->fields.v, &visible, &child, false);
+        const mc_client_frustum_status status =
+            mc_client_source_frustum_bounds_test(frustum, dk->fields.v, &visible, &child, false);
         if (status != MC_CLIENT_FRUSTUM_OK) {
             cull_fail(c, status, child.operation, 54, child.native_policy);
             c->failure.child = child.site;
             c->failure.frustum = child.frustum;
-            return false;
+            goto publish;
         }
         dk->fields.o = visible;
         dk->last_store_pc = 11;
         dk->source_pc = 14;
-        ++c->state.stores;
+        ++stores;
     }
     n->fields.j = mc_java_i32_add(n->fields.j, 1);
     c->state.final_j = n->fields.j;
     c->state.source_pc = 73;
     c->state.returned = true;
-    return true;
+
+publish:
+    c->state.index = index;
+    c->state.chunk = last_chunk;
+    c->state.visited = visited;
+    c->state.empty_skips = empty_skips;
+    c->state.throttle_skips = throttle_skips;
+    c->state.tested = tested;
+    c->state.stores = stores;
 }
 
 mc_client_frustum_status mc_client_render_global_cull_begin(mc_client_render_global *n,
@@ -321,7 +337,7 @@ mc_client_frustum_status mc_client_render_global_cull_begin(mc_client_render_glo
     n->cull_call = c;
     *out = c;
     c->state.active = n->active = true;
-    (void)cull_body(c);
+    cull_body(c);
     c->state.active = n->active = false;
     if (e != NULL)
         *e = c->failure;

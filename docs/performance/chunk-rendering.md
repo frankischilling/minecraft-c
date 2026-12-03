@@ -514,6 +514,33 @@ sections throughout the timing window. Each run completed 200 World ticks.
 Median FPS rose from 74.11 to 74.55, p95 fell from 15.05 to 14.87 ms, and p99
 fell from 16.00 to 15.73 ms. Two pairs were faster.
 
+## Local culling counters
+
+The exclusive culling walk keeps the current index, last accepted section
+and counters in locals. It publishes them together when the walk returns or
+fails. Section visibility is still written immediately after each successful
+bounds test. The missing-pass test checks the published counts and the previous
+section's visibility store when a later section fails.
+
+Sampling the Windows Release client at Far distance found culling in
+4.4–8.9% of render-thread samples in frames without a World tick after a
+25-second warmup. Two runs with a two-second warmup and terrain still
+generating put it at 6.4–6.7%. The profiling tool interrupts the render thread
+to collect instruction addresses. Timing uses separate uninstrumented builds.
+
+Twelve order-balanced Windows Release comparisons ran 1,500 culling walks
+over 5,408 authored sections per workload and build. Both versions retained
+the same visibility digest and counts through signed phase wrap. Each walk
+used the usual begin, inspect and retire calls.
+
+| Camera | Median time per walk, before / after | Median paired reduction | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Fixed | 0.12224 / 0.11544 ms | 4.8% | 10/12 |
+| Sweeping | 0.12741 / 0.12453 ms | 6.9% | 7/12 |
+
+Three Windows standalone client captures also matched decoded framebuffer
+pixels and saved region headers, including the anaglyph case.
+
 ## Lighting admission for repeated normals
 
 A lit batch retains two successful normal proofs and replaces the older entry

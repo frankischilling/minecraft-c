@@ -3462,8 +3462,8 @@
       "sha256": "f577fc5410983a7bf2c121b4719264341fa79cddc8259c2907cc7ec2fd8eeafb"
     },
     "src/client/world/frustum_culling.c": {
-      "bytes": 16838,
-      "sha256": "4fb299683ea1bafd7474689a0268b1643bf56d237e080766485e58fef3fe8d58"
+      "bytes": 17152,
+      "sha256": "39dc178ff0f4fb971327d3fdf031e5aa44d9f2e340047e92eb47a6bb50cd8ee5"
     },
     "src/client/world/render_global_sky_draw.c": {
       "bytes": 30194,
@@ -3490,8 +3490,8 @@
       "sha256": "4c8e87ab583eb20b5c1a4237c6158d01e9cdf8d0ce73de062c5586d4cdb31e62"
     },
     "tests/client/world/test_frustum_culling.c": {
-      "bytes": 13530,
-      "sha256": "c28fe8d44471ac779b73f48cb40a8da52db9aba54d917b8eee6f55962f1a800f"
+      "bytes": 14123,
+      "sha256": "3e17bfce89f44e0bd4c1bc44e1f40dbe4f99df401969cd85df7a30cad03f1853"
     },
     "tests/client/world/test_render_global_sky_cpu.c": {
       "bytes": 5811,
