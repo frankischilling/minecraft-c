@@ -3050,8 +3050,8 @@
       "sha256": "63c366bbba04752846859dc87cec6e2db68d45c174ce3327a47b7675919f3fa5"
     },
     "src/world/cache/cache.c": {
-      "bytes": 9147,
-      "sha256": "d0887f1480f60501b0b0c27190bc3aea50778c9c0e02fb1782b9d90ca3eff3f1"
+      "bytes": 9812,
+      "sha256": "e7bd0b1f7d60bc60342e87c5fccef7831bdd9fef823dcfa471aca08c6fc05ddc"
     },
     "src/world/cache/cache_internal.h": {
       "bytes": 435,
@@ -3726,8 +3726,8 @@
       "sha256": "af1571864c355c8c4a7385469f40c2ad6b978cb3d9c9231f92bb5993b67a2a6d"
     },
     "src/world/storage/java_file_io.c": {
-      "bytes": 27884,
-      "sha256": "aef07edcec44ce24664c5f7c12960630bdf712ff411052c34bea0fbf7a39be3b"
+      "bytes": 28557,
+      "sha256": "f8490638f45b6e476fdd6e99fb59f411b4ec6ce313bc2a7a3d84d7c88e2a91f6"
     },
     "src/world/storage/java_file_list.c": {
       "bytes": 12266,
@@ -4886,8 +4886,8 @@
       "sha256": "326fb97408d684d399de4b08fb111dcda5449821a7ef5950dbcf7f88ab016957"
     },
     "tests/world/cache/test_acquire.c": {
-      "bytes": 58660,
-      "sha256": "caa1c52999ac5c349199f2911386eae7cd8a7e2030acd0782b35e57d4f50975f"
+      "bytes": 60109,
+      "sha256": "5ab2d19f9eb85d3f2498193a26cebde85cbe628af5e7f5d01d8464b1bd8e8777"
     },
     "tests/world/cache/test_lifecycle.c": {
       "bytes": 27951,

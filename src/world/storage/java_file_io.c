@@ -356,16 +356,30 @@ mc_java_file_status mc_java_file_stream_construct(mc_java_file_stream *s, mc_jav
         goto failed;
     }
     s->armed = true;
+    bool directory = false, regular = false;
+    int stat_result = 0;
 #ifdef _WIN32
-    struct _stat64 st;
-    int stat_result = _fstat64(s->descriptor, &st);
-    bool directory = stat_result == 0 && (st.st_mode & _S_IFMT) == _S_IFDIR;
-    bool regular = stat_result == 0 && (st.st_mode & _S_IFMT) == _S_IFREG;
+    /* _fstat64 uses the same handle queries for regular disk files. Admission
+     * does not use its converted timestamps or permission bits. Keep its
+     * descriptor classification and errno for all other outcomes. */
+    const HANDLE handle = (HANDLE)_get_osfhandle(s->descriptor);
+    BY_HANDLE_FILE_INFORMATION info;
+    if ((GetFileType(handle) & ~(DWORD)FILE_TYPE_REMOTE) == FILE_TYPE_DISK &&
+        GetFileInformationByHandle(handle, &info) &&
+        (info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0 &&
+        info.nFileSizeHigh <= (DWORD)LONG_MAX) {
+        regular = true;
+    } else {
+        struct _stat64 st;
+        stat_result = _fstat64(s->descriptor, &st);
+        directory = stat_result == 0 && (st.st_mode & _S_IFMT) == _S_IFDIR;
+        regular = stat_result == 0 && (st.st_mode & _S_IFMT) == _S_IFREG;
+    }
 #else
     struct stat st;
-    int stat_result = fstat(s->descriptor, &st);
-    bool directory = stat_result == 0 && S_ISDIR(st.st_mode);
-    bool regular = stat_result == 0 && S_ISREG(st.st_mode);
+    stat_result = fstat(s->descriptor, &st);
+    directory = stat_result == 0 && S_ISDIR(st.st_mode);
+    regular = stat_result == 0 && S_ISREG(st.st_mode);
 #endif
     if (directory) {
         int fd = s->descriptor;

@@ -872,6 +872,42 @@ static int test_invalid_resources(void) {
     return 0;
 }
 
+static int test_large_neighborhood_validation(void) {
+    static mc_chunk_cache_entry entries[4097];
+    mc_chunk_state blank = {.blank = true};
+    mc_chunk_cache cache;
+    CHECK(mc_chunk_cache_init(&cache, entries, 4097, NULL, 0));
+    for (size_t i = 0; i < 4096; ++i) {
+        /* Visit the center first, then cover a neighborhood across both seams. */
+        const size_t cell = (i + 32 * 64 + 32) % 4096;
+        const int32_t x = (int32_t)(cell / 64) - 32;
+        const int32_t z = (int32_t)(cell % 64) - 32;
+        entries[i] = (mc_chunk_cache_entry){mc_chunk_cache_key(x, z), &blank};
+    }
+    cache.count = 4096;
+    CHECK(mc_chunk_cache_validate(&cache));
+    const mc_chunk_cache_entry last = entries[4095];
+    entries[4095].key = entries[0].key;
+    CHECK(!mc_chunk_cache_validate(&cache));
+    entries[4095] = last;
+    entries[4095].chunk = NULL;
+    CHECK(!mc_chunk_cache_validate(&cache));
+    entries[4095] = last;
+
+    entries[512].key = mc_chunk_cache_key(256, -96);
+    CHECK(mc_chunk_cache_validate(&cache));
+    entries[4095].key = entries[0].key;
+    CHECK(!mc_chunk_cache_validate(&cache));
+    entries[4095] = last;
+
+    entries[4096] = (mc_chunk_cache_entry){mc_chunk_cache_key(-96, 256), &blank};
+    cache.count = 4097;
+    CHECK(mc_chunk_cache_validate(&cache));
+    entries[4096].key = entries[0].key;
+    CHECK(!mc_chunk_cache_validate(&cache));
+    return 0;
+}
+
 static int test_reference_validation_and_bypasses(void) {
     mc_chunk_state *out = &f.chunks[14];
     for (int missing = 0; missing < 2; ++missing) {
@@ -1276,9 +1312,10 @@ int main(void) {
         test_load_generate_and_activation() || test_live_population_gates() ||
         test_population_flags_virtuals_and_reentry() || test_recursive_outer_publication() ||
         test_limits_and_callback_failures() || test_invalid_resources() ||
-        test_reference_validation_and_bypasses() || test_reference_acquisition_routes() ||
-        test_reference_nested_population() || test_reference_replaced_outer() ||
-        test_reference_hook_failures() || test_reference_failure_releases())
+        test_large_neighborhood_validation() || test_reference_validation_and_bypasses() ||
+        test_reference_acquisition_routes() || test_reference_nested_population() ||
+        test_reference_replaced_outer() || test_reference_hook_failures() ||
+        test_reference_failure_releases())
         return 1;
     printf("chunk acquisition contracts: %u checks\n", checks);
     return 0;

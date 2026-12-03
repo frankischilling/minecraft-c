@@ -1766,8 +1766,8 @@
       "sha256": "af1571864c355c8c4a7385469f40c2ad6b978cb3d9c9231f92bb5993b67a2a6d"
     },
     "src/world/storage/java_file_io.c": {
-      "bytes": 27884,
-      "sha256": "aef07edcec44ce24664c5f7c12960630bdf712ff411052c34bea0fbf7a39be3b"
+      "bytes": 28557,
+      "sha256": "f8490638f45b6e476fdd6e99fb59f411b4ec6ce313bc2a7a3d84d7c88e2a91f6"
     },
     "src/world/storage/java_file_list.c": {
       "bytes": 12266,

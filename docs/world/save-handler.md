@@ -50,6 +50,25 @@ external FileInputStream and Handler holds each produce BUSY with passive state
 unchanged; releasing them permits retry. Metadata, region bytes and Info size
 are preserved. The token is restored only after final native retirement.
 
+### Windows input classification
+
+The input owner opens the descriptor and checks the handle's file type.
+For a regular disk file that fits the signed size range, the constructor
+uses the same Windows file information query as the CRT and reads the
+attributes directly. Other outcomes still use the CRT classifier and its
+error details. The existing descriptor handles sharing, reading and closing.
+[Windows file information API](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getfileinformationbyhandle)
+
+A Far-view Release trace captured five autosaves with one World check and two
+checks for each of the 24 Chunks saved. The checks still run at both Chunk
+call sites.
+Session checks took 4.68–6.05 ms per save. The former CRT classification
+accounted for 0.61–0.79 ms of that time. A fixed local-file benchmark reopened
+the same authored lock for each sample. Median classification time fell
+from 10.40 to 6.97 µs and median open, classify and close time fell from
+55.68 to 53.41 µs. The native controls also tested a changed token, missing
+lock, partial reads, and descriptor-close failure.
+
 ## Metadata output
 
 The World completes its actual first-Player selection and Info record before

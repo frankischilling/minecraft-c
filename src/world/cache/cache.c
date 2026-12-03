@@ -53,7 +53,9 @@ static bool compact_hashed_entries_valid(const mc_chunk_cache *cache) {
     return true;
 }
 
-static bool compact_entries_valid(const mc_chunk_cache *cache) {
+typedef enum compact_result { COMPACT_OUTSIDE, COMPACT_INVALID, COMPACT_VALID } compact_result;
+
+static inline compact_result compact_entries(const mc_chunk_cache *cache) {
     /* A resident neighborhood usually fits near the first packed key.
      * Each key has two independent 16-bit coordinates. Modular offsets
      * also cover neighborhoods that cross either packed coordinate seam. */
@@ -66,13 +68,19 @@ static bool compact_entries_valid(const mc_chunk_cache *cache) {
         const uint32_t x = ((key >> 16u) - origin_x) & UINT16_MAX;
         const uint32_t z = (key - origin_z) & UINT16_MAX;
         if ((x | z) >= 64u)
-            return compact_hashed_entries_valid(cache);
+            return COMPACT_OUTSIDE;
         const uint64_t bit = UINT64_C(1) << x;
         if ((seen[z] & bit) != 0 || !chunk_valid(cache->entries[i].chunk))
-            return false;
+            return COMPACT_INVALID;
         seen[z] |= bit;
     }
-    return true;
+    return COMPACT_VALID;
+}
+
+static bool compact_entries_valid(const mc_chunk_cache *cache) {
+    const compact_result result = compact_entries(cache);
+    return result == COMPACT_OUTSIDE ? compact_hashed_entries_valid(cache)
+                                     : result == COMPACT_VALID;
 }
 
 /* Keep the fallback body separate from the blocked validator on supported
@@ -140,6 +148,15 @@ static bool blocked_entries_valid(const mc_chunk_cache *cache) {
     return true;
 }
 
+static bool large_entries_valid(const mc_chunk_cache *cache) {
+    if (cache->count <= 64u * 64u) {
+        const compact_result result = compact_entries(cache);
+        if (result != COMPACT_OUTSIDE)
+            return result == COMPACT_VALID;
+    }
+    return blocked_entries_valid(cache);
+}
+
 static bool insertion_chunks_valid(const mc_chunk_cache *cache) {
     for (size_t i = 0; i < cache->insertion_count; ++i) {
         if (!chunk_valid(cache->insertions[i]))
@@ -155,7 +172,7 @@ bool mc_chunk_cache_validate(const mc_chunk_cache *cache) {
         if (!compact_entries_valid(cache))
             return false;
     } else if (cache->count > 512u) {
-        if (!blocked_entries_valid(cache))
+        if (!large_entries_valid(cache))
             return false;
     } else {
         for (size_t i = 0; i < cache->count; ++i) {

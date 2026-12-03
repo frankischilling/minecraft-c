@@ -137,6 +137,23 @@ The runner's explicit `--kind block` or `--kind cache`, `--baseline`,
 actual build/input identities and pass controls before timing; a new build
 does not inherit the retained measurements.
 
+### Compact neighborhoods above 512 entries
+
+A live cache whose packed coordinates fit in the 64×64 bitmap can validate
+more than 512 entries in one pass. The bitmap handles both packed coordinate
+seams. An out-of-window key falls back to bounded hash batches for larger
+caches. Both paths check each mapped payload and the ordered insertion list.
+The control covers a full neighborhood, an outlier, a duplicate across the
+former batch boundary, and an invalid payload.
+
+Eighteen interleaved Windows Release samples in one process compared both
+validators on compact and dispersed layouts. For compact caches, median
+time fell from 2.76 to 1.59 µs at 513 entries, 9.96 to 3.72 µs at 1,024, and
+392.09 to 15.14 µs at 4,096. The dispersed controls varied by size, with
+paired medians ranging from 8.8% faster to 16.4% slower across 289–4,096
+entries. Caches with 512 entries or fewer still use the existing small-cache
+validation and hash fallback.
+
 ## Source saving and passive observations
 
 The concrete GAME Source full-save caller now uses an internal owner/stage

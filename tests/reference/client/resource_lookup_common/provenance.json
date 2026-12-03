@@ -1054,8 +1054,8 @@
       "sha256": "6890c86f0c14a4561f7ff1aa1fd3d3752e1c5dd2f42459e81e4f00099a6e65bd"
     },
     "docs/world/save-handler.md": {
-      "bytes": 13168,
-      "sha256": "04ce9c41fa14e0104006800485ae9c200f0d34e891962ea7412fad88ead16abf"
+      "bytes": 14288,
+      "sha256": "dca134f7a599c9c6e3c415881551c792595b1decc830e2ebbcf8c752bef3c47d"
     },
     "docs/world/saved-data.md": {
       "bytes": 13468,
@@ -4542,8 +4542,8 @@
       "sha256": "63c366bbba04752846859dc87cec6e2db68d45c174ce3327a47b7675919f3fa5"
     },
     "src/world/cache/cache.c": {
-      "bytes": 9147,
-      "sha256": "d0887f1480f60501b0b0c27190bc3aea50778c9c0e02fb1782b9d90ca3eff3f1"
+      "bytes": 9812,
+      "sha256": "e7bd0b1f7d60bc60342e87c5fccef7831bdd9fef823dcfa471aca08c6fc05ddc"
     },
     "src/world/cache/cache_internal.h": {
       "bytes": 435,
@@ -5218,8 +5218,8 @@
       "sha256": "af1571864c355c8c4a7385469f40c2ad6b978cb3d9c9231f92bb5993b67a2a6d"
     },
     "src/world/storage/java_file_io.c": {
-      "bytes": 27884,
-      "sha256": "aef07edcec44ce24664c5f7c12960630bdf712ff411052c34bea0fbf7a39be3b"
+      "bytes": 28557,
+      "sha256": "f8490638f45b6e476fdd6e99fb59f411b4ec6ce313bc2a7a3d84d7c88e2a91f6"
     },
     "src/world/storage/java_file_list.c": {
       "bytes": 12266,
@@ -6459,7 +6459,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938979,
-      "sha256": "202af8f8de697c9b7a9d8946dc298a3bf89b0fbab833f69acf56c9cd72c85d08"
+      "sha256": "048d51bd633a72e3079ecf3b6819fd162d2ed7a1fde789bc2cd4efa8f022e017"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6523,7 +6523,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "f0b03cd01fbd18296d7dbaba4a8cfb8502119e29a033d41855db4cbd1a18696b"
+      "sha256": "0da8498f8f46b033f3efc75bc26ffcf50fa4777f15431ace68a656070c987cde"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -8990,8 +8990,8 @@
       "sha256": "326fb97408d684d399de4b08fb111dcda5449821a7ef5950dbcf7f88ab016957"
     },
     "tests/world/cache/test_acquire.c": {
-      "bytes": 58660,
-      "sha256": "caa1c52999ac5c349199f2911386eae7cd8a7e2030acd0782b35e57d4f50975f"
+      "bytes": 60109,
+      "sha256": "5ab2d19f9eb85d3f2498193a26cebde85cbe628af5e7f5d01d8464b1bd8e8777"
     },
     "tests/world/cache/test_lifecycle.c": {
       "bytes": 27951,
@@ -17254,8 +17254,8 @@
       "sha256": "b2d6ac38897342c4b5976947b8b64337dfa3287144b44c062605ca98068bfffe"
     },
     "docs/performance/world-queries.md": {
-      "bytes": 47619,
-      "sha256": "f88fe92cf13e9f23ff9ef0741228256c2865881d4d62616afeac64b7279c7eeb"
+      "bytes": 48567,
+      "sha256": "599631a08c1b3ab07fb630242db38a14f9ba9a252ffdf756ccbe57ae42421347"
     },
     "include/mc/item/mining/destroy.h": {
       "bytes": 1894,
