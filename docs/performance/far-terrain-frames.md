@@ -16,3 +16,33 @@ Generating terrain can run inside a renderer compile, and a compound operation i
 The scene used a seed-123 save with a 17×17 square of saved Chunks, Far render distance, an 854×480 window, performance setting 1 and swap interval zero. The camera stayed at yaw 180° and pitch −30°. After two seconds of natural warmup, the client ran ordinary frames for at least ten seconds. The host had an i9-10900F and an RTX 3060 with driver 581.42. The host averaged 60.80% CPU use during measurement. The observer sampled clocks at operation boundaries. Its overhead can affect how much work fits before a frame deadline, so the 45.46 FPS applies to this instrumented run.
 
 The measurement packet records the sources, compiler flags and captured work counters. [Reproduction and checks](../../tests/benchmarks/far_frame_attribution/README.md)
+
+## Population arithmetic and renderer cache bindings
+
+Ore and clay placement reuse the scaled trig value at each pair of endpoints.
+Each segment evaluates its shared half-extent once. The same binary32 and
+binary64 operations feed the candidate traversal, with scalar SSE2 retaining
+the double results in registers. Random draws, axis order and World calls
+follow the existing sequence.
+
+The renderer's ChunkCache constructor checks four live provider bindings
+before each getter. This avoids collecting a full descriptor for every
+cell. Acquisition still records the original cell and its Store lease
+before proceeding to the next cell.
+
+In six alternating Windows Release comparisons of the 289-Chunk startup
+grid, the source-owned fixture ran 20,992 ore placements and 12 accepted
+clay placements in each run. The median aggregate geometry time, including
+the reached World calls, fell from 1.478 to 1.414 seconds. All four Chunk
+snapshots matched byte for byte. Each run emptied the light queue in 801
+drain calls.
+
+Eight uninstrumented startup pairs matched those snapshots and drain
+counts. Median wall time moved from 5.456 to 5.378 seconds. Four pairs
+improved.
+
+In a separate set of six Windows Release pairs, creating and retiring a
+resident 3×3 ChunkCache took 1.804 µs at the median, down from 1.843 µs.
+Each timed sample built and retired 65,536 caches. All nine cells acquired
+their Chunk lease, and each sample ended with the original World holds
+and cache size.

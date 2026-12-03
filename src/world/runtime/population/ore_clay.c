@@ -123,8 +123,8 @@ static bool static_id(feature_frame *frame, const char *name, size_t slot, unsig
     return true;
 }
 
-/* Each volatile local is one source arithmetic/narrowing operation. Do not
- * replace these with a ratio, fma, extended expression or libc trigonometry. */
+/* Keep each source operation at its declared width. The double helpers use
+ * scalar SSE2 so their results can stay in registers between operations. */
 static float float_int(int32_t value) {
     volatile float result = (float)value;
     return result;
@@ -151,23 +151,19 @@ static float div_f32(float a, float b) {
 }
 
 static double add_f64(double a, double b) {
-    volatile double r = a + b;
-    return r;
+    return _mm_cvtsd_f64(_mm_add_sd(_mm_set_sd(a), _mm_set_sd(b)));
 }
 
 static double sub_f64(double a, double b) {
-    volatile double r = a - b;
-    return r;
+    return _mm_cvtsd_f64(_mm_sub_sd(_mm_set_sd(a), _mm_set_sd(b)));
 }
 
 static double mul_f64(double a, double b) {
-    volatile double r = a * b;
-    return r;
+    return _mm_cvtsd_f64(_mm_mul_sd(_mm_set_sd(a), _mm_set_sd(b)));
 }
 
 static double div_f64(double a, double b) {
-    volatile double r = a / b;
-    return r;
+    return _mm_cvtsd_f64(_mm_div_sd(_mm_set_sd(a), _mm_set_sd(b)));
 }
 
 static bool random_ready(feature_frame *frame, unsigned int pc) {
@@ -239,35 +235,34 @@ static double center(double start, double end, int32_t step, const int32_t *size
     return add_f64(start, value);
 }
 
-static double normalized(int32_t coordinate, double middle, double extent) {
+static double normalized(int32_t coordinate, double middle, double half_extent) {
     double value = add_f64((double)coordinate, 0.5);
     value = sub_f64(value, middle);
-    const double half = div_f64(extent, 2.0);
-    return div_f64(value, half);
+    return div_f64(value, half_extent);
 }
 
 static bool ore_candidates(feature_frame *frame, const int32_t *target, double cx, double cy,
-                           double cz, double horizontal, double vertical) {
+                           double cz, double half_extent) {
     /* fl/dr floor invocations276,290,304,318,332,346, in this order. */
-    const int32_t low_x = mc_math_floor_double(sub_f64(cx, div_f64(horizontal, 2.0)));
-    const int32_t low_y = mc_math_floor_double(sub_f64(cy, div_f64(vertical, 2.0)));
-    const int32_t low_z = mc_math_floor_double(sub_f64(cz, div_f64(horizontal, 2.0)));
-    const int32_t high_x = mc_math_floor_double(add_f64(cx, div_f64(horizontal, 2.0)));
-    const int32_t high_y = mc_math_floor_double(add_f64(cy, div_f64(vertical, 2.0)));
-    const int32_t high_z = mc_math_floor_double(add_f64(cz, div_f64(horizontal, 2.0)));
+    const int32_t low_x = mc_math_floor_double(sub_f64(cx, half_extent));
+    const int32_t low_y = mc_math_floor_double(sub_f64(cy, half_extent));
+    const int32_t low_z = mc_math_floor_double(sub_f64(cz, half_extent));
+    const int32_t high_x = mc_math_floor_double(add_f64(cx, half_extent));
+    const int32_t high_y = mc_math_floor_double(add_f64(cy, half_extent));
+    const int32_t high_z = mc_math_floor_double(add_f64(cz, half_extent));
     for (int32_t x = low_x; x <= high_x; x = mc_java_i32_add(x, 1)) {
-        const double nx = normalized(x, cx, horizontal);
+        const double nx = normalized(x, cx, half_extent);
         if (!(mul_f64(nx, nx) < 1.0))
             continue; /* dcmpg387/ifge388, including NaN. */
         for (int32_t y = low_y; y <= high_y; y = mc_java_i32_add(y, 1)) {
-            const double ny = normalized(y, cy, vertical);
+            const double ny = normalized(y, cy, half_extent);
             double sum = mul_f64(nx, nx);
             const double yy = mul_f64(ny, ny);
             sum = add_f64(sum, yy);
             if (!(sum < 1.0))
                 continue; /* dcmpg433/ifge434. */
             for (int32_t z = low_z; z <= high_z; z = mc_java_i32_add(z, 1)) {
-                const double nz = normalized(z, cz, horizontal);
+                const double nz = normalized(z, cz, half_extent);
                 sum = mul_f64(nx, nx);
                 const double yy_again = mul_f64(ny, ny);
                 sum = add_f64(sum, yy_again);
@@ -282,20 +277,20 @@ static bool ore_candidates(feature_frame *frame, const int32_t *target, double c
 }
 
 static bool clay_candidates(feature_frame *frame, const int32_t *target, double cx, double cy,
-                            double cz, double horizontal, double vertical) {
+                            double cz, double half_extent) {
     /* ms/ib has a different floor order and no X/XY pruning. */
-    const int32_t low_x = mc_math_floor_double(sub_f64(cx, div_f64(horizontal, 2.0)));
-    const int32_t high_x = mc_math_floor_double(add_f64(cx, div_f64(horizontal, 2.0)));
-    const int32_t low_y = mc_math_floor_double(sub_f64(cy, div_f64(vertical, 2.0)));
-    const int32_t high_y = mc_math_floor_double(add_f64(cy, div_f64(vertical, 2.0)));
-    const int32_t low_z = mc_math_floor_double(sub_f64(cz, div_f64(horizontal, 2.0)));
-    const int32_t high_z = mc_math_floor_double(add_f64(cz, div_f64(horizontal, 2.0)));
+    const int32_t low_x = mc_math_floor_double(sub_f64(cx, half_extent));
+    const int32_t high_x = mc_math_floor_double(add_f64(cx, half_extent));
+    const int32_t low_y = mc_math_floor_double(sub_f64(cy, half_extent));
+    const int32_t high_y = mc_math_floor_double(add_f64(cy, half_extent));
+    const int32_t low_z = mc_math_floor_double(sub_f64(cz, half_extent));
+    const int32_t high_z = mc_math_floor_double(add_f64(cz, half_extent));
     for (int32_t x = low_x; x <= high_x; x = mc_java_i32_add(x, 1)) {
         for (int32_t y = low_y; y <= high_y; y = mc_java_i32_add(y, 1)) {
             for (int32_t z = low_z; z <= high_z; z = mc_java_i32_add(z, 1)) {
-                const double nx = normalized(x, cx, horizontal); /*401..418*/
-                const double ny = normalized(y, cy, vertical);   /*420..437*/
-                const double nz = normalized(z, cz, horizontal); /*439..456*/
+                const double nx = normalized(x, cx, half_extent); /*401..418*/
+                const double ny = normalized(y, cy, half_extent); /*420..437*/
+                const double nz = normalized(z, cz, half_extent); /*439..456*/
                 double sum = mul_f64(nx, nx);
                 const double yy = mul_f64(ny, ny);
                 sum = add_f64(sum, yy);
@@ -318,46 +313,31 @@ static bool geometry(feature_frame *frame, const int32_t *target, const int32_t 
         return false;
     const float draw = mc_java_random_next_float(frame->random);
     const float angle = mul_f32(draw, 0x1.921fb6p+1f);
-    float origin, wave, scaled;
-    double x_start, x_end, z_start, z_end, y_start, y_end;
-
-    origin = float_int(mc_java_i32_add(x, 8));
+    float wave;
+    /* Each pair of endpoints uses the same origin and scaled trig value. */
+    const float x_origin = float_int(mc_java_i32_add(x, 8));
     if (!sine(frame, 16u + offset, angle, false, &wave))
         return false;
-    scaled = mul_f32(wave, float_int(*size));
-    scaled = div_f32(scaled, 8.0f);
-    x_start = (double)add_f32(origin, scaled);
+    const float x_delta = div_f32(mul_f32(wave, float_int(*size)), 8.0f);
+    const double x_start = (double)add_f32(x_origin, x_delta);
+    const double x_end = (double)sub_f32(x_origin, x_delta);
 
-    origin = float_int(mc_java_i32_add(x, 8));
-    if (!sine(frame, 39u + offset, angle, false, &wave))
-        return false;
-    scaled = mul_f32(wave, float_int(*size));
-    scaled = div_f32(scaled, 8.0f);
-    x_end = (double)sub_f32(origin, scaled);
-
-    origin = float_int(mc_java_i32_add(z, 8));
+    const float z_origin = float_int(mc_java_i32_add(z, 8));
     if (!sine(frame, 63u + offset, angle, true, &wave))
         return false;
-    scaled = mul_f32(wave, float_int(*size));
-    scaled = div_f32(scaled, 8.0f);
-    z_start = (double)add_f32(origin, scaled);
-
-    origin = float_int(mc_java_i32_add(z, 8));
-    if (!sine(frame, 87u + offset, angle, true, &wave))
-        return false;
-    scaled = mul_f32(wave, float_int(*size));
-    scaled = div_f32(scaled, 8.0f);
-    z_end = (double)sub_f32(origin, scaled);
+    const float z_delta = div_f32(mul_f32(wave, float_int(*size)), 8.0f);
+    const double z_start = (double)add_f32(z_origin, z_delta);
+    const double z_end = (double)sub_f32(z_origin, z_delta);
 
     frame->error.bytecode = 107u + offset;
     int32_t bounded;
     if (!mc_java_random_next_bounded(frame->random, 3, &bounded))
         return fail(frame, MC_WORLD_STORAGE_INVALID_ARGUMENT, "Ore/clay first nextInt bound");
-    y_start = (double)mc_java_i32_add(mc_java_i32_add(y, bounded), 2);
+    const double y_start = (double)mc_java_i32_add(mc_java_i32_add(y, bounded), 2);
     frame->error.bytecode = 120u + offset;
     if (!mc_java_random_next_bounded(frame->random, 3, &bounded))
         return fail(frame, MC_WORLD_STORAGE_INVALID_ARGUMENT, "Ore/clay second nextInt bound");
-    y_end = (double)mc_java_i32_add(mc_java_i32_add(y, bounded), 2);
+    const double y_end = (double)mc_java_i32_add(mc_java_i32_add(y, bounded), 2);
 
     for (int32_t step = 0; step <= *size; step = mc_java_i32_add(step, 1)) {
         /* Separate live size field reads153,173,193 (+17 for clay). */
@@ -374,22 +354,16 @@ static bool geometry(feature_frame *frame, const int32_t *target, const int32_t 
         phase = div_f32(phase, float_int(*size));
         if (!sine(frame, 229u + offset, phase, false, &wave))
             return false;
-        const float horizontal_wave = add_f32(wave, 1.0f);
-        double horizontal = mul_f64((double)horizontal_wave, radius);
-        horizontal = add_f64(horizontal, 1.0);
-
-        phase = mul_f32(float_int(step), 0x1.921fb6p+1f);
-        phase = div_f32(phase, float_int(*size));
-        if (!sine(frame, 254u + offset, phase, false, &wave))
-            return false;
-        const float vertical_wave = add_f32(wave, 1.0f);
-        double vertical = mul_f64((double)vertical_wave, radius);
-        vertical = add_f64(vertical, 1.0);
-
+        /* Both extents use the same phase and radius, with no callbacks
+         * between their calculations. The finite extent is at least one,
+         * so its half is exact and can be reused during candidate reads. */
+        const float extent_wave = add_f32(wave, 1.0f);
+        const double extent = add_f64(mul_f64((double)extent_wave, radius), 1.0);
+        const double half_extent = mul_f64(extent, 0.5);
         if (clay) {
-            if (!clay_candidates(frame, target, cx, cy, cz, horizontal, vertical))
+            if (!clay_candidates(frame, target, cx, cy, cz, half_extent))
                 return false;
-        } else if (!ore_candidates(frame, target, cx, cy, cz, horizontal, vertical)) {
+        } else if (!ore_candidates(frame, target, cx, cy, cz, half_extent)) {
             return false;
         }
     }

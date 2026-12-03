@@ -1,10 +1,10 @@
 #include "block_normal_internal.h"
 #include "chunk_cache_internal.h"
+#include "chunk_provider_state_internal.h"
 
 #include "../../block/registry/registry_internal.h"
 #include "../../block/registry/runtime_internal.h"
 #include "../../world/chunk/object_state_internal.h"
-#include "../../world/runtime/chunk_provider_internal.h"
 #include "../../world/runtime/construction_internal.h"
 #include "../../world/runtime/runtime_internal.h"
 #include "../../world/storage/objects_internal.h"
@@ -75,15 +75,13 @@ static bool acquire(mc_client_chunk_cache *c, int32_t x, int32_t z,
         return fail(e, MC_CLIENT_CHUNK_CACHE_SOURCE_NULL, "actual ew constructor World receiver",
                     112, false);
     e->child_bytecode = 6; /* fd.c(II)'s actual provider invocation. */
-    if (world->fields.v == NULL)
+    const mc_chunk_provider *const provider = world->fields.v;
+    if (provider == NULL)
         return fail(e, MC_CLIENT_CHUNK_CACHE_SOURCE_NULL, "actual World.c null provider", 112,
                     false);
-    mc_chunk_provider_fields provider;
-    if (!storage(e, mc_chunk_provider_internal_fields(world->fields.v, &provider, &e->storage),
-                 112))
-        return false;
-    if (provider.world != world || provider.cache != world->acquisition.cache ||
-        provider.pending != world->acquisition.pending || provider.store != world->options.store)
+    e->storage = (mc_world_storage_error){0};
+    if (provider->world != world || &provider->cache != world->acquisition.cache ||
+        &provider->pending != world->acquisition.pending || provider->store != world->options.store)
         return fail(e, MC_CLIENT_CHUNK_CACHE_CHILD_FAILED,
                     "ew actual World provider native binding", 112, true);
     mc_chunk_state *state = NULL;
