@@ -559,13 +559,13 @@ retain priority in the set.
 The 4,096-slot cache retains an eviction candidate in each group of 64.
 Under pressure it reclaims 6–17 vertex storage first, then compares age
 and slot index within each tier. A slot being resized is excluded.
-Hits, uploads, and invalidation mark affected groups for rescan. A binary
-tree combines the group candidates. Eviction refreshes the dirty groups
-and their ancestors. When the root candidate is excluded, only its group
-is rescanned and compared with the remaining subtrees. Groups holding
-at most 32 buffers visit occupied slots in ascending order. Denser
-groups use sequential reads of all 64 slots. The index and occupancy
-records occupy 1,608 bytes per cache on x86-64.
+Uploads and invalidation update each group's occupancy masks. A binary tree
+combines the group candidates. Eviction refreshes the dirty groups and their
+ancestors. When the root candidate is excluded, only its group is rescanned
+and compared with the remaining subtrees. The scan clears the excluded slot
+before selecting the eligible size tier. It visits slots in ascending order
+and compares their ages. A full tier uses sequential reads. The tree, occupancy
+masks and dirty-group bits occupy 2,056 bytes per cache on x86-64.
 
 Ten alternating Windows Release pairs per profile used 450 lists per pass
 on an RTX 3060. Framebuffer, section order, and work hashes matched.
@@ -646,6 +646,36 @@ touches. Ordered victim choices and final timestamps matched in every pair.
 | Warm touches | 2.55 ns/step | 2.66 ns/step |
 | Mixed touches and victim selection | 119.42 ns/step | 15.00 ns/step |
 | Mixed sequence crossing timestamp wrap | 118.94 ns/step | 15.78 ns/step |
+
+#### Size tiers under eviction pressure
+
+Eight alternating WSL Clang 21.1.8 Release pairs selected 180,000 victims per
+pressure profile. The requests touched slots and excluded an incoming slot on
+every third selection. Mixed profiles also changed buffer charges. Both builds matched the
+ordered victim digest, final slot charges and timestamps. A linear scan also
+checked the cached choice before and after each measured sequence.
+
+| Fixed CPU workload | Median thread time before | After |
+| --- | ---: | ---: |
+| Dense, mixed buffer sizes | 11.26 ms | 6.20 ms |
+| Sparse, mixed buffer sizes | 9.88 ms | 7.84 ms |
+| Dense, regular buffers | 6.74 ms | 5.76 ms |
+| Sparse, regular buffers | 8.28 ms | 7.59 ms |
+| 4,194,304 touches without victim selection | 15.57 ms | 14.66 ms |
+
+Eight alternating MSVC Release pairs drew authored geometry on an RTX 3060.
+The larger scene used 1,922 sections per pass, with 128 and two quads per
+section. Each process warmed up for 12 frames, then measured 32 frames through
+GPU completion. Median frame time fell from 77.90 to 74.27 ms in six of eight
+pairs. Median run p95 fell from 102.23 to 89.13 ms in seven pairs. The median
+completed eviction count moved from 56,816 to 56,704. Framebuffer hashes,
+coverage, section order, and submitted work matched. The three smaller GPU
+profiles had mixed results. [Per-pair results](../../tests/benchmarks/vertex_cache_tiers.json)
+
+Windows Release and Linux Clang ASan/UBSan passed the eviction and OpenGL
+readback tests. Coverage includes excluding the only tiny slot, replacing a
+tiny slot with a regular buffer, timestamp wrap, and retry after an injected
+driver error.
 
 ### Rendering and context ownership
 

@@ -923,7 +923,7 @@ static bool eviction_controls(void) {
     CHECK(!source_vertex_cache_make_room(&display, replaced, 3u * charge, &error));
     CHECK(error.status == MC_CLIENT_DISPLAY_GL_ERROR && cache->bytes == SOURCE_CACHE_BYTES &&
           cache->slots[65].bytes == charge && cache->occupied[1] == 3 &&
-          cache->occupied_count[1] == 2 && eviction_calls == 2);
+          cache->tiny_occupied[1] == 0 && eviction_calls == 2);
     CHECK(source_vertex_cache_make_room(&display, replaced, 3u * charge, &error));
     const GLuint expected[] = {5, 6, 5, 6, 7, 8};
     CHECK(eviction_calls == sizeof(expected) / sizeof(*expected) &&
@@ -931,7 +931,7 @@ static bool eviction_controls(void) {
     CHECK(cache->bytes == 2u * charge && replaced->bytes == charge && replaced->vbo == 3 &&
           cache->slots[63].bytes == charge && cache->slots[65].bytes == 0 &&
           cache->slots[SOURCE_CACHE_SLOTS - 1u].bytes == 0 && cache->occupied[1] == 1 &&
-          cache->occupied_count[1] == 1);
+          cache->tiny_occupied[1] == 0);
 
     /* The room check refreshes the incoming group while it is still empty.
      * The completed upload must refresh it again when storage is published. */
@@ -992,12 +992,26 @@ static bool eviction_controls(void) {
           source_vertex_cache_oldest(cache, kept) == neighbor && draw.cache_slot_hint == 65);
 
     memset(cache, 0, sizeof(*cache));
-    for (size_t i = 0; i <= SOURCE_CACHE_GROUP_SIZE / 2; ++i)
+    for (size_t i = 0; i < SOURCE_CACHE_GROUP_SIZE; ++i)
         source_vertex_cache_set_bytes(cache, &cache->slots[i], small);
-    CHECK(cache->occupied_count[0] == SOURCE_CACHE_GROUP_SIZE / 2 + 1 &&
+    CHECK(cache->occupied[0] == UINT64_MAX &&
+          source_vertex_cache_oldest(cache, NULL) == &cache->slots[0] &&
           source_vertex_cache_oldest(cache, &cache->slots[0]) == &cache->slots[1]);
+    source_cached_vertices *high = &cache->slots[63];
+    source_cached_vertices *middle = &cache->slots[32];
+    source_vertex_cache_touch(cache, high);
+    source_vertex_cache_set_bytes(cache, high, tiny);
+    CHECK(source_vertex_cache_oldest(cache, NULL) == high &&
+          source_vertex_cache_oldest(cache, high) == &cache->slots[0]);
+    source_vertex_cache_set_bytes(cache, middle, tiny);
+    CHECK(source_vertex_cache_oldest(cache, NULL) == middle &&
+          source_vertex_cache_oldest(cache, middle) == high);
+    source_vertex_cache_set_bytes(cache, high, small);
+    source_vertex_cache_set_bytes(cache, middle, 0);
+    CHECK(cache->tiny_occupied[0] == 0 &&
+          source_vertex_cache_oldest(cache, NULL) == &cache->slots[0]);
     source_vertex_cache_set_bytes(cache, &cache->slots[0], 0);
-    CHECK(cache->occupied_count[0] == SOURCE_CACHE_GROUP_SIZE / 2 &&
+    CHECK(cache->occupied[0] == (UINT64_MAX ^ ((UINT64_C(1) << 32) | UINT64_C(1))) &&
           source_vertex_cache_oldest(cache, &cache->slots[1]) == &cache->slots[2]);
 
     memset(cache, 0, sizeof(*cache));

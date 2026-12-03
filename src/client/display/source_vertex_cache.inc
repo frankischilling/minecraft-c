@@ -37,9 +37,9 @@ struct source_vertex_cache {
     source_cached_vertices slots[SOURCE_CACHE_SLOTS];
     source_cached_vertices *eviction_tree[2 * SOURCE_CACHE_GROUPS];
     uint64_t occupied[SOURCE_CACHE_GROUPS];
-    uint8_t occupied_count[SOURCE_CACHE_GROUPS];
     size_t bytes, tiny_bytes;
     uint64_t sequence, dirty_groups;
+    uint64_t tiny_occupied[SOURCE_CACHE_GROUPS];
 };
 
 static size_t source_vertex_cache_index(const uint8_t *data) {
@@ -139,15 +139,14 @@ static void source_vertex_cache_set_bytes(source_vertex_cache *cache, source_cac
 
     const size_t index = (size_t)(entry - cache->slots);
     const size_t group = index / SOURCE_CACHE_GROUP_SIZE;
+    const uint64_t slot = UINT64_C(1) << (index % SOURCE_CACHE_GROUP_SIZE);
     const bool occupancy_changed = (before == 0) != (bytes == 0);
-    if (occupancy_changed) {
-        cache->occupied[group] ^= UINT64_C(1) << (index % SOURCE_CACHE_GROUP_SIZE);
-        if (bytes != 0)
-            ++cache->occupied_count[group];
-        else
-            --cache->occupied_count[group];
-    }
-    if (occupancy_changed || (previous_tiny != 0) != (next_tiny != 0))
+    const bool tiny_changed = (previous_tiny != 0) != (next_tiny != 0);
+    if (occupancy_changed)
+        cache->occupied[group] ^= slot;
+    if (tiny_changed)
+        cache->tiny_occupied[group] ^= slot;
+    if (occupancy_changed || tiny_changed)
         cache->dirty_groups |= UINT64_C(1) << group;
 }
 
@@ -196,28 +195,32 @@ static source_cached_vertices *
 source_vertex_cache_group_oldest(source_vertex_cache *cache, size_t group,
                                  const source_cached_vertices *excluded) {
     const size_t start = group * SOURCE_CACHE_GROUP_SIZE;
-    source_cached_vertices *oldest = NULL;
-    /* Contiguous reads are cheaper when most of a group is occupied. */
-    if (cache->occupied_count[group] > SOURCE_CACHE_GROUP_SIZE / 2) {
-        for (size_t i = start; i < start + SOURCE_CACHE_GROUP_SIZE; ++i) {
-            source_cached_vertices *candidate = &cache->slots[i];
-            if (candidate != excluded && candidate->bytes != 0 &&
-                source_vertex_cache_eviction_before(candidate, oldest))
-                oldest = candidate;
-        }
-        return oldest;
-    }
-
     uint64_t occupied = cache->occupied[group];
     if (excluded != NULL) {
         const size_t offset = (size_t)(excluded - (cache->slots + start));
         occupied &= ~(UINT64_C(1) << offset);
     }
+    /* All eligible tiny slots precede regular slots. Each selected group
+     * then compares ages alone, with the lowest slot winning ties. */
+    const uint64_t tiny = occupied & cache->tiny_occupied[group];
+    if (tiny != 0)
+        occupied = tiny;
+
+    source_cached_vertices *oldest = NULL;
+    if (occupied == UINT64_MAX) {
+        oldest = &cache->slots[start];
+        for (size_t i = 1; i < SOURCE_CACHE_GROUP_SIZE; ++i) {
+            source_cached_vertices *candidate = &cache->slots[start + i];
+            if (candidate->last_used < oldest->last_used)
+                oldest = candidate;
+        }
+        return oldest;
+    }
     while (occupied != 0) {
         const size_t offset = source_vertex_cache_first_bit(occupied);
         occupied &= occupied - 1;
         source_cached_vertices *candidate = &cache->slots[start + offset];
-        if (source_vertex_cache_eviction_before(candidate, oldest))
+        if (oldest == NULL || candidate->last_used < oldest->last_used)
             oldest = candidate;
     }
     return oldest;
