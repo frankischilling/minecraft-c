@@ -487,7 +487,7 @@ bool mc_cv_block_statics(mc_cv_context *c, unsigned int pc) {
 
 bool mc_cv_block_statics_repeated(mc_cv_context *c, unsigned int pc) {
     mc_cv_pc(c, pc);
-    return mc_registry_block_statics_ready(c->registry, NULL) || block_statics_slow(c, pc);
+    return mc_registry_block_statics_available(c->registry) || block_statics_slow(c, pc);
 }
 
 bool mc_cv_grass(mc_cv_context *c, unsigned int pc, const mc_block **out) {

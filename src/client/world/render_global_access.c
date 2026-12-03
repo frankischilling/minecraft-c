@@ -289,8 +289,8 @@ static access_call *call_begin_kind(mc_render_global_access *access, const char 
                                           "RenderGlobal callback native frame allocation", 0};
         return NULL;
     }
-    /* Cell/range mark entry initializes the full error before inspection.
-     * Receipt creation only stores its address and invokes no callback. */
+    /* A marking callback only exposes diagnostics on failure. Receipt
+     * creation stores the error address without reading the record. */
     if (mark_frame) {
         memset(call, 0, offsetof(access_call, error));
 
@@ -321,30 +321,9 @@ static access_call *call_begin(mc_render_global_access *access, const char *desc
     return call_begin_kind(access, descriptor, error, failure, false);
 }
 
-static mc_world_storage_status call_end(mc_render_global_access *access, access_call *call,
-                                        mc_world_storage_error *error,
-                                        mc_world_access_failure *failure) {
-    if (call->error.status == MC_CLIENT_RENDER_GLOBAL_OK &&
-        !retire_children(access, call, &call->error)) {
-        /* Preserve this first post-source failure independently of later
-         * checked cleanup attempts, which own separate mutable diagnostics. */
-        if (call->error.image_download != NULL) {
-            copy_image_error(call, call->error.image_download, false);
-            call->error.image_download = &call->image_error;
-        }
-        if (call->error.image_buffer != NULL) {
-            call->buffer_error = *call->error.image_buffer;
-            call->error.image_buffer = &call->buffer_error;
-        }
-    }
-    if (call->auxiliary2001) {
-        call->auxiliary.source_returned = call->error.source_returned;
-        call->auxiliary.native_cleanup_returned =
-            call->error.source_returned && call->error.status == MC_CLIENT_RENDER_GLOBAL_OK;
-        call->auxiliary.source_pc = call->error.source_returned ? 716u : call->error.source_pc;
-        call->auxiliary.native_status = call->error.status;
-        access->auxiliary.last = call->auxiliary;
-    }
+static mc_world_storage_status finish_call(mc_render_global_access *access, access_call *call,
+                                           mc_world_storage_error *error,
+                                           mc_world_access_failure *failure) {
     --access->active_callbacks;
     if (call->error.status == MC_CLIENT_RENDER_GLOBAL_OK) {
         (void)mc_world_access_receipt_retire(&call->receipt, NULL);
@@ -372,6 +351,33 @@ static mc_world_storage_status call_end(mc_render_global_access *access, access_
     return status;
 }
 
+static mc_world_storage_status call_end(mc_render_global_access *access, access_call *call,
+                                        mc_world_storage_error *error,
+                                        mc_world_access_failure *failure) {
+    if (call->error.status == MC_CLIENT_RENDER_GLOBAL_OK &&
+        !retire_children(access, call, &call->error)) {
+        /* Preserve this first post-source failure independently of later
+         * checked cleanup attempts, which own separate mutable diagnostics. */
+        if (call->error.image_download != NULL) {
+            copy_image_error(call, call->error.image_download, false);
+            call->error.image_download = &call->image_error;
+        }
+        if (call->error.image_buffer != NULL) {
+            call->buffer_error = *call->error.image_buffer;
+            call->error.image_buffer = &call->buffer_error;
+        }
+    }
+    if (call->auxiliary2001) {
+        call->auxiliary.source_returned = call->error.source_returned;
+        call->auxiliary.native_cleanup_returned =
+            call->error.source_returned && call->error.status == MC_CLIENT_RENDER_GLOBAL_OK;
+        call->auxiliary.source_pc = call->error.source_returned ? 716u : call->error.source_pc;
+        call->auxiliary.native_status = call->error.status;
+        access->auxiliary.last = call->auxiliary;
+    }
+    return finish_call(access, call, error, failure);
+}
+
 static mc_world_storage_status cell(void *context, mc_world_runtime *world, int32_t x, int32_t y,
                                     int32_t z, mc_world_storage_error *error,
                                     mc_world_access_failure *failure) {
@@ -381,8 +387,9 @@ static mc_world_storage_status cell(void *context, mc_world_runtime *world, int3
     if (call == NULL)
         return error->status;
     if (call->error.status == MC_CLIENT_RENDER_GLOBAL_OK)
-        (void)mc_render_global_mark_cell(access->owner, x, y, z, &call->error);
-    return call_end(access, call, error, failure);
+        mc_render_global_mark_access(access->owner, x, y, z, x, y, z, false, &call->error);
+    /* Marking creates no child calls for the generic retirement path. */
+    return finish_call(access, call, error, failure);
 }
 
 static mc_world_storage_status range(void *context, mc_world_runtime *world, int32_t x0, int32_t y0,
@@ -395,8 +402,8 @@ static mc_world_storage_status range(void *context, mc_world_runtime *world, int
     if (call == NULL)
         return error->status;
     if (call->error.status == MC_CLIENT_RENDER_GLOBAL_OK)
-        (void)mc_render_global_mark_range(access->owner, x0, y0, z0, x1, y1, z1, &call->error);
-    return call_end(access, call, error, failure);
+        mc_render_global_mark_access(access->owner, x0, y0, z0, x1, y1, z1, true, &call->error);
+    return finish_call(access, call, error, failure);
 }
 
 static mc_client_source_dk *sky_chunk(mc_client_render_global *owner, access_call *call,

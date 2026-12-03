@@ -1526,8 +1526,8 @@
       "sha256": "80383992036a62df5e94307bbbdba1e6bf1fe3f5f2b0c7222c153e7b3ee71bca"
     },
     "src/client/world/render_global_internal.h": {
-      "bytes": 9348,
-      "sha256": "ff65f05388e5b1ce38dda7c0a3c9e289b92f89a6a67b1a36d7e09f77e2cee39c"
+      "bytes": 9696,
+      "sha256": "98f23631d6b5644168f206a6fc7ff01bdbc2e07f973300fb8817cd764eeba391"
     },
     "src/client/world/render_global_owner.c": {
       "bytes": 10096,
@@ -2754,16 +2754,16 @@
       "sha256": "4c27a952596ec7d60c0c0e851c4c7f200defcac1c6a00bcbed87a1d270c4e287"
     },
     "src/client/world/render_global_access.c": {
-      "bytes": 69200,
-      "sha256": "803dc6609b70b326346cc84cf4d11f84c99e80c3df76f2d6b9498ace1d0395fc"
+      "bytes": 69590,
+      "sha256": "08b0be501864049a8651aa9e9d7d457207547eb8a3999119592a7d066c1d5b23"
     },
     "src/client/world/render_global_access.h": {
       "bytes": 6118,
       "sha256": "c7d2a1667fc903c72067bb003212825ea047e91f4314371f6f721b81f5767e53"
     },
     "src/client/world/render_global_mark.c": {
-      "bytes": 6227,
-      "sha256": "53c54980592fceb71e8768e59aab4cb46d1a090fe5a21d852df3ad2807d81ac8"
+      "bytes": 7305,
+      "sha256": "56499eb38ef4d93762f2cd5fc4016c80e3667f821930f282a46d6d7dfa8a8585"
     },
     "src/client/world/render_global_world.c": {
       "bytes": 42036,
@@ -3902,8 +3902,8 @@
       "sha256": "db48725dd52b8f9b466cb9d98768104adf93ce762818eedcb3015c2597f2497f"
     },
     "src/client/render/blocks/access.c": {
-      "bytes": 25525,
-      "sha256": "ec6e7cfc3ed5840374a8f150cd392ced77047ed098679728c6ebee3b06ee8265"
+      "bytes": 25523,
+      "sha256": "d78b86bbb3ddc607cadaceeb2783c6529f718af6d672776114b3710155c7da7c"
     },
     "src/client/render/blocks/ambient_occlusion.c": {
       "bytes": 14963,

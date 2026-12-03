@@ -1,5 +1,28 @@
 # Chunk rendering and EW diagnostics
 
+## Repeated ambient occlusion Registry checks
+
+Repeated shading checks use the Registry's existing inline availability
+predicate. Later lookups still read the live Registry entry and use the
+same failure path if the table becomes unavailable.
+
+Eight alternating Windows Release pairs used seven measured samples per
+process, with 26 section compiles per sample. The same filled 16³ section
+and 16×1×16 surface produced identical vertex bytes, draw commands and
+World bindings in both builds.
+
+| Section and shading | Before | After | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Filled, ambient occlusion | 7.726 ms | 7.099 ms | 5 of 8 |
+| Surface, ambient occlusion | 0.940 ms | 0.909 ms | 4 of 8 |
+| Filled, flat | 3.023 ms | 3.025 ms | 3 of 8 |
+| Surface, flat | 0.336 ms | 0.339 ms | 5 of 8 |
+
+Values are medians of the per-process medians. Timing varied between runs,
+including the flat controls. The ambient-occlusion filled section showed
+the largest reduction.
+[Far-view frames with terrain generation](light-callbacks.md#deferred-marking-diagnostics)
+
 ## Block row scan diagnostics trial
 
 The section compiler calls the Block row scan to skip Air and find the next

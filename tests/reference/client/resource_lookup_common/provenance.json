@@ -3742,8 +3742,8 @@
       "sha256": "80383992036a62df5e94307bbbdba1e6bf1fe3f5f2b0c7222c153e7b3ee71bca"
     },
     "src/client/world/render_global_internal.h": {
-      "bytes": 9348,
-      "sha256": "ff65f05388e5b1ce38dda7c0a3c9e289b92f89a6a67b1a36d7e09f77e2cee39c"
+      "bytes": 9696,
+      "sha256": "98f23631d6b5644168f206a6fc7ff01bdbc2e07f973300fb8817cd764eeba391"
     },
     "src/client/world/render_global_owner.c": {
       "bytes": 10096,
@@ -6467,7 +6467,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938979,
-      "sha256": "9bdae80dabe976ec1f911a69d8e5a4b12c7e3b98255f88825643a4c62b3694c1"
+      "sha256": "868b3a9779e4a31e126f95c61f2b60b03313d64c46f2974ab8cffa3e68a5f0fc"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6531,7 +6531,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "65898513b3cc701bfce1e33021a24736c09b8b6869adb3fdf67aa7a80d03379f"
+      "sha256": "03f1972dbde41c0c38710704af83a823ac2e9ab0292b16fc183c1113f44cabfb"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6663,7 +6663,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935804,
-      "sha256": "a1583d2d93c9e4c61b679539212d0367759de296d36ca91a373ba2799e51e2d3"
+      "sha256": "048296cb9ca9c7a4e7e63fcd977c1c09d365ee2cfa1a7ec64a105682c75106db"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -10242,16 +10242,16 @@
       "sha256": "4c27a952596ec7d60c0c0e851c4c7f200defcac1c6a00bcbed87a1d270c4e287"
     },
     "src/client/world/render_global_access.c": {
-      "bytes": 69200,
-      "sha256": "803dc6609b70b326346cc84cf4d11f84c99e80c3df76f2d6b9498ace1d0395fc"
+      "bytes": 69590,
+      "sha256": "08b0be501864049a8651aa9e9d7d457207547eb8a3999119592a7d066c1d5b23"
     },
     "src/client/world/render_global_access.h": {
       "bytes": 6118,
       "sha256": "c7d2a1667fc903c72067bb003212825ea047e91f4314371f6f721b81f5767e53"
     },
     "src/client/world/render_global_mark.c": {
-      "bytes": 6227,
-      "sha256": "53c54980592fceb71e8768e59aab4cb46d1a090fe5a21d852df3ad2807d81ac8"
+      "bytes": 7305,
+      "sha256": "56499eb38ef4d93762f2cd5fc4016c80e3667f821930f282a46d6d7dfa8a8585"
     },
     "src/client/world/render_global_world.c": {
       "bytes": 42036,
@@ -11790,8 +11790,8 @@
       "sha256": "3e6e0b238dfe0d0ef272957574056d97be18b5d00060cf2258fff9b55e29fc17"
     },
     "src/client/render/blocks/access.c": {
-      "bytes": 25525,
-      "sha256": "ec6e7cfc3ed5840374a8f150cd392ced77047ed098679728c6ebee3b06ee8265"
+      "bytes": 25523,
+      "sha256": "d78b86bbb3ddc607cadaceeb2783c6529f718af6d672776114b3710155c7da7c"
     },
     "src/client/render/blocks/ambient_occlusion.c": {
       "bytes": 14963,
@@ -21178,8 +21178,8 @@
       "sha256": "c139f7e3ef971d333fd08805edbdc162a294ac1a17652febd922ee691baf76a3"
     },
     "docs/performance/chunk-rendering.md": {
-      "bytes": 71215,
-      "sha256": "34b63950d17199159119f1f488192716c24a6cd43d7c0f58f5b36f38bec7531c"
+      "bytes": 72573,
+      "sha256": "65a896c048d84dbc2cfa1c2237980db3f0b76267a16b53820638d28c4493e88c"
     },
     "tests/benchmarks/chunk_cache_render_windows.json": {
       "bytes": 2023922,

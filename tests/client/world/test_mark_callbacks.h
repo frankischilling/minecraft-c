@@ -46,6 +46,20 @@ static bool mark_callback_controls(mc_client_render_engine_classes *classes,
     CHECK(mc_world_access_call_range(identity, world, 7, 7, 7, 9, 9, 9, &cause, &failure) ==
               MC_WORLD_STORAGE_OK &&
           cause.status == MC_WORLD_STORAGE_OK && failure.receipt == NULL && section.fields.u);
+    section.fields.u = false;
+    CHECK(mc_world_access_call_cell(identity, world, 8, 8, 8, &cause, &failure) ==
+              MC_WORLD_STORAGE_UNSUPPORTED_STATE &&
+          failure.receipt != NULL && failure.render_global != NULL &&
+          failure.render_global->status == MC_CLIENT_RENDER_GLOBAL_NULL_REFERENCE &&
+          failure.render_global->source_pc == 196 && failure.render_global->parent.pc == 19 &&
+          mark_unreached_children(failure.render_global) && !section.fields.u);
+    void *members[1] = {NULL};
+    mc_client_render_list dirty = {.entries = members, .capacity = 1};
+    owner->fields.m = &dirty;
+    CHECK(mc_world_access_call_range(identity, world, 7, 7, 7, 9, 9, 9, &cause, &failure) ==
+              MC_WORLD_STORAGE_OK &&
+          failure.receipt == NULL && section.fields.u && dirty.count == 1 && dirty.mod_count == 1 &&
+          dirty.entries[0] == &section);
     const size_t limit = owner->arena.options.max_constructor_bytes;
     owner->arena.options.max_constructor_bytes = 0;
     mc_world_storage_status status =
@@ -53,9 +67,10 @@ static bool mark_callback_controls(mc_client_render_engine_classes *classes,
     owner->arena.options.max_constructor_bytes = limit;
     CHECK(status == MC_WORLD_STORAGE_LIMIT && failure.receipt == NULL &&
           strcmp(cause.operation, "RenderGlobal callback native frame limit") == 0);
+    const size_t receipt_holds = identity->receipt_holds;
     identity->receipt_holds = SIZE_MAX;
     status = mc_world_access_call_range(identity, world, 7, 7, 7, 9, 9, 9, &cause, &failure);
-    identity->receipt_holds = 0;
+    identity->receipt_holds = receipt_holds;
     CHECK(status == MC_WORLD_STORAGE_LIMIT && failure.receipt == NULL &&
           strcmp(cause.operation, "WorldAccess receipt owner limit") == 0);
     owner->fields.o = NULL;
@@ -91,11 +106,12 @@ static bool mark_callback_controls(mc_client_render_engine_classes *classes,
           mark_unreached_children(original.render_global));
     mc_render_global_access_state state;
     CHECK(mc_render_global_access_inspect(owner->access, &state) && state.active_callbacks == 0 &&
-          state.retained_failures == 3 && state.registrations == 0);
+          state.retained_failures == 4 && state.registrations == 0);
     ok = true;
 cleanup:
     mc_world_access_failure_release(&held);
     if (owner != NULL) {
+        owner->fields.m = NULL;
         owner->fields.o = NULL;
         owner->o_length = 0;
         owner->fields.p = owner->fields.q = owner->fields.r = 0;

@@ -120,6 +120,10 @@ mc_client_render_global_status
 mc_render_global_source_fail(mc_client_render_global_error *, mc_client_render_global_status,
                              const char *operation, const char *class_name, const char *method,
                              const char *descriptor, unsigned int pc, bool native_policy);
+/* Successful WorldAccess marks may initialize only status and source_returned.
+ * Failures retain a complete record. No child calls need retirement. */
+void mc_render_global_mark_access(mc_client_render_global *, int32_t, int32_t, int32_t, int32_t,
+                                  int32_t, int32_t, bool range, mc_client_render_global_error *);
 mc_client_render_global_status mc_render_global_mark_cell(mc_client_render_global *, int32_t,
                                                           int32_t, int32_t,
                                                           mc_client_render_global_error *);
