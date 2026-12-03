@@ -200,9 +200,9 @@ FPS measurement. Original geometry replays and loaded scenes cover the callers.
 ### Reuse the Block location for brightness
 
 A successful Block read already identifies the leased Chunk and its local
-block index. The light query reuses that location when the ready Registry
-selects the same block. It looks up a fresh location after Registry active
-use and for each neighbor sample. The SkyLight and BlockLight array checks
+block index. The light query reuses that location when a ready Registry
+requires no neighbor samples. It looks up a fresh location after Registry
+active use and for each neighbor sample. The SkyLight and BlockLight array checks
 still happen in order, with the SkyLight side effect between them.
 
 Eight alternating Windows MSVC Release pairs pinned to logical CPU 4

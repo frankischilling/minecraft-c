@@ -17242,8 +17242,8 @@
       "sha256": "b2d6ac38897342c4b5976947b8b64337dfa3287144b44c062605ca98068bfffe"
     },
     "docs/performance/world-queries.md": {
-      "bytes": 46331,
-      "sha256": "3e2036c4a1c61ad0f04ea56def965151701fee6f75156b2eeff1031eddf7458b"
+      "bytes": 47619,
+      "sha256": "f88fe92cf13e9f23ff9ef0741228256c2865881d4d62616afeac64b7279c7eeb"
     },
     "include/mc/item/mining/destroy.h": {
       "bytes": 1894,
