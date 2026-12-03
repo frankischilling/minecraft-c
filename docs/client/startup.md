@@ -103,6 +103,10 @@ Those overrides and earlier captures do not qualify the default source runtime.
 
 ## Diagnostic runs and tests
 
+If the native window fails to open, the client prints the failed SDL operation
+and its error message. Output distinguishes video-driver initialization,
+creation of the outer Frame, and creation of the OpenGL Canvas. The startup
+diagnostics test uses a deliberately unavailable SDL driver to check the message.
 
 `--frames N`, `--hidden` and `--capture OUTPUT.png` provide bounded native
 observations. Hidden runs require a frame limit. In the separate diagnostic

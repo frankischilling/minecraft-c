@@ -5698,8 +5698,8 @@
       "sha256": "253914a08f69c1a13527e24bbe43c9faa40fba294aa4da8369469a6995291498"
     },
     "src/client/runtime/bootstrap.c": {
-      "bytes": 51170,
-      "sha256": "8afde593bf727a05e197c779e36ba769dbe4c46b011afd56d48a9130f4265eb2"
+      "bytes": 51510,
+      "sha256": "7ee653f9194d1941269b9bced12ebbefe6a76d31dd7e66dafc5966e7cf39f2a7"
     },
     "src/client/runtime/bootstrap.h": {
       "bytes": 4398,
@@ -7854,12 +7854,12 @@
       "sha256": "991cd2364d4ae08f8fcb6cf6fe524d56ad77cf3522fb454f9d453cc10dcf2361"
     },
     "src/client/window/frame.c": {
-      "bytes": 8528,
-      "sha256": "061fceffe35d13af96b9a51e00ff2dc9c209c4f70743bec9fd131630b985c79b"
+      "bytes": 9080,
+      "sha256": "fde5984e9cfc0a7da1366605f5679f79252afe6773bf6f4d590c492692d43308"
     },
     "src/client/window/frame.h": {
-      "bytes": 1805,
-      "sha256": "c13984ad5b89124454e9b2e2f022ef89e16510e11bce9586e311a2159c3b99d6"
+      "bytes": 1830,
+      "sha256": "452ceb9bcacdd9073c12ba35ab2c1784a8ba0fe2a047dedc4b76db535a8d2280"
     },
     "src/client/window/frame_platform.c": {
       "bytes": 4520,

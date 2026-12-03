@@ -1,4 +1,4 @@
-"""Check native launcher diagnostics before the display or game directory opens."""
+"""Check asset and video initialization errors before game directory creation."""
 import argparse
 import os
 from pathlib import Path
@@ -19,7 +19,7 @@ def check(executable, directory):
         if result.returncode != code or message.encode('utf-8') not in result.stderr:
             raise RuntimeError(f'Expected exit {code} and {message!r}: {result.stderr!r}')
         if list(home.iterdir()):
-            raise RuntimeError('Missing assets must fail before writing the game directory')
+            raise RuntimeError('Startup failures must precede writes to the game directory')
 
     run([], 2, 'Pass the imported asset folder containing jar/ to --assets.')
     arguments = ['--assets', assets.as_posix(), '--hidden', '--frames', '1']
@@ -31,6 +31,12 @@ def check(executable, directory):
     run(arguments, 1, f'Missing SDK icon {assets.as_posix()}/sdk/lwjgl-icon-32.rgba. {guidance}')
     (icons / 'lwjgl-icon-32.rgba').write_bytes(b'too short')
     run(arguments, 1, f'Invalid SDK icon size for {assets.as_posix()}/sdk/lwjgl-icon-32.rgba.')
+
+    (icons / 'lwjgl-icon-32.rgba').write_bytes(bytes(32 * 32 * 4))
+    (assets / 'jar').mkdir()
+    environment['SDL_VIDEO_DRIVER'] = 'nonexistent_mc_test_driver'
+    run(['--assets', assets.as_posix(), '--frames', '1'], 1,
+        'Client window: SDL_InitSubSystem(SDL_INIT_VIDEO) (nonexistent_mc_test_driver')
 
 
 def main():

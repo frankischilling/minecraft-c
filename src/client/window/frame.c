@@ -73,15 +73,20 @@ bool mc_client_source_frame_open(int32_t width, int32_t height, mc_client_source
     if (f == NULL)
         return fail(e, MC_CLIENT_CANVAS_ALLOCATION, "Frame allocation");
     *out = f;
+    const char *sdl_operation = NULL;
     if (mc_client_source_canvas_allocate(&f->canvas, &e->canvas) != MC_CLIENT_CANVAS_OK)
         goto failed;
+    sdl_operation = "SDL_InitSubSystem(SDL_INIT_VIDEO)";
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
         goto failed;
     f->video = true;
+    sdl_operation = "SDL_CreateWindow(Frame)";
     f->window =
         SDL_CreateWindow("Minecraft", width, height, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
-    if (f->window == NULL ||
-        !SDL_SetWindowPosition(f->window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED))
+    if (f->window == NULL)
+        goto failed;
+    sdl_operation = "SDL_SetWindowPosition(Frame)";
+    if (!SDL_SetWindowPosition(f->window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED))
         goto failed;
     /* Real peer prerequisite, not SDK class initialization. The Canvas peer
      * needs the default SDK-capable visual before Graphics or a GL context.
@@ -105,14 +110,19 @@ bool mc_client_source_frame_open(int32_t width, int32_t height, mc_client_source
              {SDL_GL_MULTISAMPLESAMPLES, 0},
              {SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, 0}};
 
+    sdl_operation = "SDL_GL_SetAttribute(Canvas)";
     for (size_t i = 0; i < sizeof(a) / sizeof(*a); ++i)
         if (!SDL_GL_SetAttribute(a[i].key, a[i].value))
             goto failed;
+    sdl_operation = "SDL_CreateWindow(Canvas)";
     f->canvas_peer =
         SDL_CreateWindow("", width, height,
                          SDL_WINDOW_HIDDEN | SDL_WINDOW_OPENGL | SDL_WINDOW_BORDERLESS |
                              SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
-    if (f->canvas_peer == NULL || !mc_client_frame_native_embed(f->window, f->canvas_peer, e))
+    if (f->canvas_peer == NULL)
+        goto failed;
+    sdl_operation = NULL;
+    if (!mc_client_frame_native_embed(f->window, f->canvas_peer, e))
         goto failed;
     if (mc_client_source_canvas_bind_peer(f->canvas, f->canvas_peer, &e->canvas) !=
         MC_CLIENT_CANVAS_OK)
@@ -124,8 +134,12 @@ bool mc_client_source_frame_open(int32_t width, int32_t height, mc_client_source
     return true;
 failed:
     f->failed = true;
-    if (e->operation == NULL)
+    if (sdl_operation != NULL) {
+        SDL_strlcpy(e->sdl_error, SDL_GetError(), sizeof(e->sdl_error));
+        fail(e, MC_CLIENT_CANVAS_NATIVE_PLATFORM, sdl_operation);
+    } else if (e->operation == NULL) {
         fail(e, MC_CLIENT_CANVAS_NATIVE_PLATFORM, "Frame/Canvas real peer creation");
+    }
     f->failure = *e;
     return false;
 }

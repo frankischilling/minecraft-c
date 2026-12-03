@@ -404,9 +404,16 @@ static mc_client_bootstrap_status open_profile(const mc_client_application_optio
     if (status != MC_CLIENT_BOOTSTRAP_OK)
         return status;
     if (standalone && !mc_client_source_frame_open(options->width, options->height, &context->frame,
-                                                   &context->frame_error))
-        return owner_failure("standalone Frame/Canvas peer creation",
-                             (int)context->frame_error.status);
+                                                   &context->frame_error)) {
+        const mc_client_frame_error *error = &context->frame_error;
+        fprintf(stderr, "Client window: %s", text(error->operation));
+        if (error->sdl_error[0] != '\0')
+            fprintf(stderr, " (%s)", error->sdl_error);
+        if (error->system_error != 0)
+            fprintf(stderr, " (system error %lu)", error->system_error);
+        fputc('\n', stderr);
+        return owner_failure("standalone Frame/Canvas peer creation", (int)error->status);
+    }
     mc_client_application_construction_status constructed =
         mc_client_application_constructor_allocate(&context->constructor, NULL, &context->app,
                                                    &context->construction_error);

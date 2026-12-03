@@ -12,6 +12,7 @@ typedef struct mc_client_frame_error {
     mc_client_events_error events;
     int source_stop_status;
     unsigned long system_error;
+    char sdl_error[256];
 } mc_client_frame_error;
 
 /* Main-thread native host. Frame owns a decorated window and a distinct

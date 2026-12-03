@@ -54,12 +54,7 @@ ctest --test-dir build --output-on-failure
 ```
 
 Use the Linux filesystem for source and build trees when validating under WSL.
-If CMake stalls while looking for tools, check whether the build shell's
-`PATH` contains Windows-mounted directories. One local Release configuration
-was still running after 16 minutes with 70 mounted directories in `PATH`.
-Starting it from the Linux filesystem with the nine Linux entries and the
-same compiler, Ninja, and Python completed configuration in 44 seconds.
-The altered path applied only to the build process.
+For configuration stalls, see [WSL configure search paths](#wsl-configure-search-paths).
 
 Source-binding tests perform many small file operations; mounted Windows sources
 can exceed their existing deadlines. See [recorded test scope](testing.md).
