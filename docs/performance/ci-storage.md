@@ -81,9 +81,9 @@ from this log alone; later job durations retain their own runner/cache scope.
 
 ## Linking sanitizer executables
 
-Hosted Linux executable links use LLVM lld through the compiler driver. Debug
-line tables stay compressed, and the compiler still links the ASan and UBSan
-runtimes. Shared library links keep their default linker.
+Hosted Linux executable links use LLVM lld through the compiler driver.
+Builds retain debug line tables and the ASan and UBSan runtimes. Shared
+library links use the default linker.
 
 An Ubuntu WSL comparison relinked five storage and World-saving tests from the
 same Clang 21.1.8 ASan and UBSan objects. Both linkers compressed debug sections.
@@ -92,6 +92,25 @@ Median batch time fell from 1,297.84 to 427.95 ms with lld 21.1.8. The five
 executables grew from 122.85 to 124.84 MB in total. This sample measures local
 links for those five targets. Hosted build time also includes compilation,
 downloads and cache handling.
+
+### Debug section compression
+
+Linux runners with at least 80 GiB free during configuration link sanitizer
+executables with uncompressed DWARF. Below that threshold the runner uses
+zlib compression and removes the unused hosted SDKs.
+
+Eight alternating WSL2 pairs relinked the same 16 sanitizer executables
+with LLD 18.1.8 and up to six concurrent links on four logical CPUs. Omitting
+debug section compression reduced the median batch time from 6.65 to
+5.96 seconds and was faster in all eight pairs. Total output grew from
+1,351 to 1,478 MB. The comparison reused the same Clang 21.1.8 objects and
+archives for every link.
+
+For all 16 executables, the entry point, program headers, loaded sections
+apart from the build ID, and decoded DWARF matched. LLVM's symbolizer returned
+the same source file, line and column for each executable's main function.
+The measurements cover linker time and executable size. [Raw link samples
+and binary checks](../../tests/benchmarks/ci_linux_debug_links.json)
 
 ## Linking clean Windows Debug executables
 

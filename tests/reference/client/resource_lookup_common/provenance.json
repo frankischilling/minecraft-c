@@ -22,8 +22,8 @@
       "sha256": "68d7f9ee5349934b2ba924b57fee5e260de35ed28550897df73bc0048c6d6946"
     },
     ".github/workflows/ci.yml": {
-      "bytes": 20836,
-      "sha256": "30938701cbc9ecd6218444333101fb57115e25e5a8be8b0925c59e369c6e8018"
+      "bytes": 20931,
+      "sha256": "ffad22ebdb16b2349b8d2539065344d57b35b097154270aa1ac62883ecf285f1"
     },
     ".gitignore": {
       "bytes": 282,
@@ -19358,8 +19358,8 @@
       "sha256": "6b0e2e1e00a51237e15ca3418791b3e0a591386bb109081dc58c51fd7d63a8ff"
     },
     "docs/performance/ci-storage.md": {
-      "bytes": 9005,
-      "sha256": "b3b9bc7c676241d99e004aa3718ded66e5c6dda85c064afedabc053715005ede"
+      "bytes": 9972,
+      "sha256": "d518a9ca9a81a28bd3fdac3842800a205fa548bb6f42883110b9ff57c21111fa"
     },
     "cmake/client_torch_placement.cmake": {
       "bytes": 1864,

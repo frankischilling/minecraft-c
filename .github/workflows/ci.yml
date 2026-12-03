@@ -125,7 +125,6 @@ jobs:
             linux-ubuntu24.04-${{ matrix.compiler }}-ctest-costs-v2-${{ matrix.shard }}-
             linux-ubuntu24.04-${{ matrix.compiler }}-ctest-costs-v1-
       # Keep sanitizer file/line traces without full type data in every test ELF.
-      # Compress final DWARF sections; keep code, instrumentation and line tables.
       - name: Configure and make space for sanitizer executables
         id: configure
         run: |
@@ -135,7 +134,10 @@ jobs:
           # the test working directories before skipping hosted SDK cleanup.
           available_kib=$(df -Pk "$GITHUB_WORKSPACE" | awk 'NR == 2 {print $4}')
           cleanup_pid=
+          linker_flags=-fuse-ld=lld
           if [ "$available_kib" -lt $((80 * 1024 * 1024)) ]; then
+            linker_flags+=" -Wl,--compress-debug-sections=zlib"
+            echo "Compressing debug sections with $available_kib KiB available"
             (
               if [ -d /usr/local/lib/android ]; then
                 sudo rm -rf -- /usr/local/lib/android || exit
@@ -146,7 +148,7 @@ jobs:
             ) &
             cleanup_pid=$!
           else
-            echo "Keeping hosted SDKs with $available_kib KiB available"
+            echo "Keeping hosted SDKs and uncompressed debug sections with $available_kib KiB available"
           fi
           set +e
           python -B scripts/development/configure_with_retry.py -- cmake -S . -B build -G Ninja \
@@ -157,7 +159,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_C_FLAGS_DEBUG=-g1 \
             -DCMAKE_CXX_FLAGS_DEBUG=-g1 \
-            '-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -Wl,--compress-debug-sections=zlib' \
+            "-DCMAKE_EXE_LINKER_FLAGS=$linker_flags" \
             -DMC_ENABLE_SANITIZERS=ON \
             -DMC_ENABLE_JAVA_REFERENCE_TESTS=ON \
             -DMC_ENABLE_CLIENT_DISPLAY_TESTS=ON \
