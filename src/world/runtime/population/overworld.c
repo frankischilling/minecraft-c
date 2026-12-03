@@ -1,5 +1,6 @@
 #include "mc/world/runtime/population/overworld.h"
 #include "mc/block/registry/falling.h"
+#include "ore_clay_internal.h"
 
 #include "../chunk_provider_state_internal.h"
 #include "../construction_internal.h"
@@ -391,9 +392,9 @@ static bool ores(overworld_frame *f, int32_t ox, int32_t oz) {
             stage(f, s->ppc);
             f->error.child = MC_OVERWORLD_CHILD_ORE_CLAY;
             bool ignored;
-            status = mc_population_ore_place(&feature, f->world,
-                                             &f->provider->generator.generator_random, p.x, p.y,
-                                             p.z, &ignored, &f->error.ore_clay);
+            status = mc_population_ore_place_in_place(&feature, f->world,
+                                                      &f->provider->generator.generator_random, p.x,
+                                                      p.y, p.z, &ignored, &f->error.ore_clay);
             if (!child_result(f, status, &f->error.ore_clay.cause, &f->error.ore_clay.registry))
                 return false;
         }
@@ -926,14 +927,15 @@ mc_chunk_provider_populate_game(mc_chunk_provider *provider, int32_t chunk_x, in
         stage(&f, 469);
         f.error.child = MC_OVERWORLD_CHILD_ORE_CLAY;
         mc_world_storage_status status =
-            mc_population_clay_feature_init(&feature, f.world, 32, &f.error.ore_clay);
+            mc_population_clay_feature_init_in_place(&feature, f.world, 32, &f.error.ore_clay);
         if (!child_result(&f, status, &f.error.ore_clay.cause, &f.error.ore_clay.registry))
             goto leave;
         stage(&f, 486);
         f.error.child = MC_OVERWORLD_CHILD_ORE_CLAY;
         bool ignored;
-        status = mc_population_clay_place(&feature, f.world, &provider->generator.generator_random,
-                                          p.x, p.y, p.z, &ignored, &f.error.ore_clay);
+        status = mc_population_clay_place_in_place(&feature, f.world,
+                                                   &provider->generator.generator_random, p.x, p.y,
+                                                   p.z, &ignored, &f.error.ore_clay);
         if (!child_result(&f, status, &f.error.ore_clay.cause, &f.error.ore_clay.registry))
             goto leave;
     }

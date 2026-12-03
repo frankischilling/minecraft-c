@@ -47,6 +47,53 @@ Each timed sample built and retired 65,536 caches. All nine cells acquired
 their Chunk lease, and each sample ended with the original World holds
 and cache size.
 
+## Population diagnostics on successful placements
+
+The Overworld population loop supplies its active child record to ore and
+clay placement. Successful calls leave that scratch storage in place.
+A failure still produces the reached Registry, material and mutation
+diagnostics. Public placement calls still return a canonical success record.
+
+Four alternating Windows MSVC Release comparisons used the same seed-23
+World and 49 startup positions after initial view construction. All builds
+matched the population return order, the constructor clock prefix and
+four Chunk snapshots. Each sample ran 36 population calls, including
+2,952 ore placements and 360 clay placements. Clay timings include
+placements that return early after the starting material check.
+
+| Timed work | Median thread cycles before | Median thread cycles after | Lower-cycle pairs |
+| --- | ---: | ---: | ---: |
+| Whole population calls | 2,729.1M | 2,673.1M | 4 of 4 |
+| Ore placement | 1,778.8M | 1,736.1M | 4 of 4 |
+| Clay placement | 14.47M | 7.45M | 4 of 4 |
+
+Median elapsed time across whole population calls rose from 1.866 to
+2.024 seconds, with two faster pairs. A separate arithmetic
+trial saved fewer cycles than diagnostic reuse. Combining both changes
+also saved fewer cycles than diagnostic reuse alone, so the arithmetic
+change was dropped.
+
+The full 289-position startup check also matched all four snapshots,
+256 population calls, the return order and 801 light drains. Every tested
+build passed all 3,395 native checks. The full grid ran once per build
+for output verification.
+
+Four alternating graphical pairs ran the same authored route at Far
+distance and 854×480, with two seconds of warmup and terrain generation
+enabled. Both executables shared the same observer and dependencies.
+Only the two population objects differed.
+
+| Median of per-run results | Before | After | Improved pairs |
+| --- | ---: | ---: | ---: |
+| FPS | 37.35 | 36.16 | 2 of 4 |
+| Frame interval p95 | 56.09 ms | 56.76 ms | 2 of 4 |
+| Frame interval p99 | 87.03 ms | 80.35 ms | 3 of 4 |
+| Longest frame | 115.02 ms | 128.57 ms | 2 of 4 |
+
+The intervals advanced 185–195 World ticks. The paired runs generated
+21 → 22, 21 → 31, 22 → 24 and 30 → 24 Chunks. These differences in work
+leave the effect on stutter at equal generation work unresolved.
+
 ## Light propagation neighbor reads
 
 Propagation reads an initialized Light static from its live namespace. An

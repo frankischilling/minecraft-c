@@ -1,4 +1,4 @@
-#include "mc/world/runtime/population/ore_clay.h"
+#include "ore_clay_internal.h"
 
 #include "../../../block/registry/registry_internal.h"
 #include "../../../block/registry/runtime_internal.h"
@@ -27,7 +27,7 @@ typedef struct feature_frame {
     mc_world_runtime *world;
     mc_java_random *random;
     bool entered;
-    mc_population_ore_clay_error error;
+    mc_population_ore_clay_error *error;
 } feature_frame;
 
 static mc_registry_error empty_registry(void) {
@@ -46,65 +46,75 @@ static mc_population_ore_clay_error empty_error(void) {
 }
 
 static bool fail(feature_frame *frame, mc_world_storage_status status, const char *operation) {
-    frame->error.status = status;
-    frame->error.operation = operation;
-    frame->error.cause = (mc_world_storage_error){status, operation, 0};
+    frame->error->status = status;
+    frame->error->operation = operation;
+    frame->error->cause = (mc_world_storage_error){status, operation, 0};
     return false;
 }
 
 static bool storage_fail(feature_frame *frame, const mc_world_storage_error *cause) {
-    frame->error.status = cause->status;
-    frame->error.operation = cause->operation;
-    frame->error.cause = *cause;
+    frame->error->status = cause->status;
+    frame->error->operation = cause->operation;
+    frame->error->cause = *cause;
     return false;
 }
 
 static bool registry_fail(feature_frame *frame, const mc_registry_error *cause,
                           const char *operation) {
-    frame->error.registry = *cause;
-    frame->error.status = mc_world_runtime_registry_result(frame->world, cause->status, cause,
-                                                           operation, &frame->error.cause);
-    frame->error.operation = frame->error.cause.operation;
+    frame->error->registry = *cause;
+    frame->error->status = mc_world_runtime_registry_result(frame->world, cause->status, cause,
+                                                            operation, &frame->error->cause);
+    frame->error->operation = frame->error->cause.operation;
     return false;
 }
 
 static bool begin(feature_frame *frame, const void *feature, mc_world_runtime *world,
                   mc_java_random *random, bool *out, bool result_required, bool clay,
-                  const char *method) {
-    *frame = (feature_frame){.world = world, .random = random, .error = empty_error()};
+                  const char *method, mc_population_ore_clay_error *error) {
+    *error = empty_error();
+    *frame = (feature_frame){.world = world, .random = random, .error = error};
     if (feature == NULL || world == NULL || (result_required && out == NULL))
         return fail(frame, MC_WORLD_STORAGE_INVALID_ARGUMENT, "Ore/clay native arguments");
     if (world->construction.mode != MC_WORLD_RUNTIME_GAME ||
         world->construction.phase == MC_WORLD_RUNTIME_RETIRED)
         return fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "Ore/clay World phase");
-    if (mc_world_runtime_call_enter(world, &frame->error.cause) != MC_WORLD_STORAGE_OK)
-        return storage_fail(frame, &frame->error.cause);
+    if (mc_world_runtime_call_enter(world, &frame->error->cause) != MC_WORLD_STORAGE_OK)
+        return storage_fail(frame, &frame->error->cause);
     frame->entered = true;
     const bool client = world->classes->side == MC_WORLD_INFO_CLIENT;
-    frame->error.feature_class = clay ? (client ? "ms" : "ib") : (client ? "fl" : "dr");
-    frame->error.feature_method = method;
+    frame->error->feature_class = clay ? (client ? "ms" : "ib") : (client ? "fl" : "dr");
+    frame->error->feature_method = method;
     return true;
 }
 
 static mc_world_storage_status finish(feature_frame *frame, bool completed, bool ordinary,
-                                      bool *out, mc_population_ore_clay_error *error) {
+                                      bool *out) {
     if (completed) {
         if (out != NULL)
             *out = ordinary;
-        frame->error = empty_error();
     } else if (frame->entered) {
-        frame->world->last_error = frame->error.cause;
+        frame->world->last_error = frame->error->cause;
     }
     if (frame->entered)
         mc_world_runtime_call_leave(frame->world);
-    if (error != NULL)
-        *error = frame->error;
-    return frame->error.status;
+    return completed ? MC_WORLD_STORAGE_OK : frame->error->status;
+}
+
+static mc_world_storage_status publish(mc_world_storage_status status,
+                                       const mc_population_ore_clay_error *scratch,
+                                       mc_population_ore_clay_error *error) {
+    if (error != NULL) {
+        if (status == MC_WORLD_STORAGE_OK)
+            *error = empty_error();
+        else
+            *error = *scratch;
+    }
+    return status;
 }
 
 static bool static_id(feature_frame *frame, const char *name, size_t slot, unsigned int load_pc,
                       unsigned int field_pc, int32_t *out) {
-    frame->error.bytecode = load_pc;
+    frame->error->bytecode = load_pc;
     mc_registry_classes *classes = mc_world_runtime_registry(frame->world);
     const mc_block *block;
     mc_registry_error cause;
@@ -112,7 +122,7 @@ static bool static_id(feature_frame *frame, const char *name, size_t slot, unsig
         block = classes->blocks.named[slot];
     else if (mc_registry_block_static_get_failure(classes, name, &block, &cause) != MC_REGISTRY_OK)
         return registry_fail(frame, &cause, "Ore/clay Block static active use");
-    frame->error.bytecode = field_pc;
+    frame->error->bytecode = field_pc;
     if (block == NULL) {
         cause = empty_registry();
         cause.status = MC_REGISTRY_NULL_REFERENCE;
@@ -167,7 +177,7 @@ static double div_f64(double a, double b) {
 }
 
 static bool random_ready(feature_frame *frame, unsigned int pc) {
-    frame->error.bytecode = pc;
+    frame->error->bytecode = pc;
     if (frame->random == NULL)
         return fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "Ore/clay Random receiver");
     if ((_mm_getcsr() & 0xffc0u) != 0x1f80u)
@@ -176,7 +186,7 @@ static bool random_ready(feature_frame *frame, unsigned int pc) {
 }
 
 static bool sine(feature_frame *frame, unsigned int pc, float angle, bool cosine, float *out) {
-    frame->error.bytecode = pc;
+    frame->error->bytecode = pc;
     const mc_math_trig *trig = mc_world_runtime_class_trig(frame->world);
     if (trig == NULL)
         return fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
@@ -186,14 +196,14 @@ static bool sine(feature_frame *frame, unsigned int pc, float angle, bool cosine
 }
 
 static bool water(feature_frame *frame, int32_t x, int32_t y, int32_t z, bool *out) {
-    frame->error.bytecode = 6;
+    frame->error->bytecode = 6;
     mc_material *actual = NULL;
     if (mc_world_runtime_material_get_detailed(frame->world, x, y, z, &actual,
-                                               &frame->error.material) != MC_WORLD_STORAGE_OK) {
-        frame->error.registry = frame->error.material.registry;
-        return storage_fail(frame, &frame->error.material.cause);
+                                               &frame->error->material) != MC_WORLD_STORAGE_OK) {
+        frame->error->registry = frame->error->material.registry;
+        return storage_fail(frame, &frame->error->material.cause);
     }
-    frame->error.bytecode = 9;
+    frame->error->bytecode = 9;
     mc_material *expected = NULL;
     mc_registry_error cause = empty_registry();
     if (mc_registry_material_get(mc_world_runtime_registry(frame->world), MC_MATERIAL_g, &expected,
@@ -205,7 +215,7 @@ static bool water(feature_frame *frame, int32_t x, int32_t y, int32_t z, bool *o
 
 static bool candidate(feature_frame *frame, const int32_t *target, bool clay, int32_t x, int32_t y,
                       int32_t z) {
-    frame->error.bytecode = clay ? 487u : 496u;
+    frame->error->bytecode = clay ? 487u : 496u;
     int32_t existing;
     mc_world_storage_error cause = {0};
     if (mc_world_runtime_block_get(frame->world, x, y, z, &existing, &cause) != MC_WORLD_STORAGE_OK)
@@ -218,12 +228,12 @@ static bool candidate(feature_frame *frame, const int32_t *target, bool clay, in
         return true;
     /* Actual receiver.a getfield516/511 occurs after the late static comparison. */
     const int32_t replacement = *target;
-    frame->error.bytecode = clay ? 514u : 519u;
+    frame->error->bytecode = clay ? 514u : 519u;
     bool ignored;
     if (mc_world_runtime_block_set_quiet_in_place(frame->world, x, y, z, replacement, &ignored,
-                                                  &frame->error.mutation) != MC_WORLD_STORAGE_OK) {
-        frame->error.registry = frame->error.mutation.registry;
-        return storage_fail(frame, &frame->error.mutation.cause);
+                                                  &frame->error->mutation) != MC_WORLD_STORAGE_OK) {
+        frame->error->registry = frame->error->mutation.registry;
+        return storage_fail(frame, &frame->error->mutation.cause);
     }
     return true;
 }
@@ -329,12 +339,12 @@ static bool geometry(feature_frame *frame, const int32_t *target, const int32_t 
     const double z_start = (double)add_f32(z_origin, z_delta);
     const double z_end = (double)sub_f32(z_origin, z_delta);
 
-    frame->error.bytecode = 107u + offset;
+    frame->error->bytecode = 107u + offset;
     int32_t bounded;
     if (!mc_java_random_next_bounded(frame->random, 3, &bounded))
         return fail(frame, MC_WORLD_STORAGE_INVALID_ARGUMENT, "Ore/clay first nextInt bound");
     const double y_start = (double)mc_java_i32_add(mc_java_i32_add(y, bounded), 2);
-    frame->error.bytecode = 120u + offset;
+    frame->error->bytecode = 120u + offset;
     if (!mc_java_random_next_bounded(frame->random, 3, &bounded))
         return fail(frame, MC_WORLD_STORAGE_INVALID_ARGUMENT, "Ore/clay second nextInt bound");
     const double y_end = (double)mc_java_i32_add(mc_java_i32_add(y, bounded), 2);
@@ -379,18 +389,19 @@ mc_world_storage_status mc_population_ore_feature_init(mc_population_ore_feature
     return MC_WORLD_STORAGE_OK;
 }
 
-mc_world_storage_status mc_population_clay_feature_init(mc_population_clay_feature *feature,
-                                                        mc_world_runtime *world, int32_t size,
-                                                        mc_population_ore_clay_error *error) {
+mc_world_storage_status
+mc_population_clay_feature_init_in_place(mc_population_clay_feature *feature,
+                                         mc_world_runtime *world, int32_t size,
+                                         mc_population_ore_clay_error *error) {
     feature_frame frame;
-    if (!begin(&frame, feature, world, NULL, NULL, false, true, "<init>"))
-        return finish(&frame, false, false, NULL, error);
+    if (!begin(&frame, feature, world, NULL, NULL, false, true, "<init>", error))
+        return finish(&frame, false, false, NULL);
     int32_t id;
     if (!static_id(&frame, "aX", 81, 5, 8, &id))
-        return finish(&frame, false, false, NULL, error);
+        return finish(&frame, false, false, NULL);
     feature->a = id;   /* ms/ib.<init>11 */
     feature->b = size; /* ms/ib.<init>16 */
-    return finish(&frame, true, false, NULL, error);
+    return finish(&frame, true, false, NULL);
 }
 
 mc_world_storage_status mc_population_ore_feature_scale(mc_population_ore_feature *feature,
@@ -409,29 +420,58 @@ mc_world_storage_status mc_population_clay_feature_scale(mc_population_clay_feat
     return feature == NULL ? MC_WORLD_STORAGE_INVALID_ARGUMENT : MC_WORLD_STORAGE_OK;
 }
 
+mc_world_storage_status mc_population_ore_place_in_place(const mc_population_ore_feature *feature,
+                                                         mc_world_runtime *world,
+                                                         mc_java_random *random, int32_t x,
+                                                         int32_t y, int32_t z, bool *out,
+                                                         mc_population_ore_clay_error *error) {
+    feature_frame frame;
+    if (!begin(&frame, feature, world, random, out, true, false, "a", error))
+        return finish(&frame, false, false, out);
+    const bool completed = geometry(&frame, &feature->a, &feature->b, false, x, y, z);
+    return finish(&frame, completed, true, out);
+}
+
+mc_world_storage_status mc_population_clay_place_in_place(const mc_population_clay_feature *feature,
+                                                          mc_world_runtime *world,
+                                                          mc_java_random *random, int32_t x,
+                                                          int32_t y, int32_t z, bool *out,
+                                                          mc_population_ore_clay_error *error) {
+    feature_frame frame;
+    if (!begin(&frame, feature, world, random, out, true, true, "a", error))
+        return finish(&frame, false, false, out);
+    bool admitted;
+    if (!water(&frame, x, y, z, &admitted))
+        return finish(&frame, false, false, out);
+    if (!admitted)
+        return finish(&frame, true, false, out); /* literal return16 */
+    const bool completed = geometry(&frame, &feature->a, &feature->b, true, x, y, z);
+    return finish(&frame, completed, true, out);
+}
+
+mc_world_storage_status mc_population_clay_feature_init(mc_population_clay_feature *feature,
+                                                        mc_world_runtime *world, int32_t size,
+                                                        mc_population_ore_clay_error *error) {
+    mc_population_ore_clay_error scratch;
+    return publish(mc_population_clay_feature_init_in_place(feature, world, size, &scratch),
+                   &scratch, error);
+}
+
 mc_world_storage_status mc_population_ore_place(const mc_population_ore_feature *feature,
                                                 mc_world_runtime *world, mc_java_random *random,
                                                 int32_t x, int32_t y, int32_t z, bool *out,
                                                 mc_population_ore_clay_error *error) {
-    feature_frame frame;
-    if (!begin(&frame, feature, world, random, out, true, false, "a"))
-        return finish(&frame, false, false, out, error);
-    const bool completed = geometry(&frame, &feature->a, &feature->b, false, x, y, z);
-    return finish(&frame, completed, true, out, error);
+    mc_population_ore_clay_error scratch;
+    return publish(mc_population_ore_place_in_place(feature, world, random, x, y, z, out, &scratch),
+                   &scratch, error);
 }
 
 mc_world_storage_status mc_population_clay_place(const mc_population_clay_feature *feature,
                                                  mc_world_runtime *world, mc_java_random *random,
                                                  int32_t x, int32_t y, int32_t z, bool *out,
                                                  mc_population_ore_clay_error *error) {
-    feature_frame frame;
-    if (!begin(&frame, feature, world, random, out, true, true, "a"))
-        return finish(&frame, false, false, out, error);
-    bool admitted;
-    if (!water(&frame, x, y, z, &admitted))
-        return finish(&frame, false, false, out, error);
-    if (!admitted)
-        return finish(&frame, true, false, out, error); /* literal return16 */
-    const bool completed = geometry(&frame, &feature->a, &feature->b, true, x, y, z);
-    return finish(&frame, completed, true, out, error);
+    mc_population_ore_clay_error scratch;
+    return publish(
+        mc_population_clay_place_in_place(feature, world, random, x, y, z, out, &scratch), &scratch,
+        error);
 }

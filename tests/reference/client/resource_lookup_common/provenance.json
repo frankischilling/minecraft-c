@@ -5010,12 +5010,12 @@
       "sha256": "82da4a51c13cf49827ed8e3a1abf52d1881875f4ada1aa730f3e48cca51fcbe0"
     },
     "src/world/runtime/population/ore_clay.c": {
-      "bytes": 19783,
-      "sha256": "4c9d8b0e85fe908bd632054d9f58806bb7ba1bce03e26973b41f542778776026"
+      "bytes": 21856,
+      "sha256": "080c347b1af4c06277cc86158806126773aa8d6fa5503e5c72a699f32addf37e"
     },
     "src/world/runtime/population/overworld.c": {
-      "bytes": 47976,
-      "sha256": "9e6cf1969bf7ec139aa737e3afb3dbe7b8e7d1ee49b2e341fd91b14e6484cd02"
+      "bytes": 48112,
+      "sha256": "c6442353a54d7dfea3eca28b7648b26e487dedb35642bcbdf7f682c85b2c6ff5"
     },
     "src/world/runtime/population/plants.c": {
       "bytes": 24889,
@@ -6531,7 +6531,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "03f1972dbde41c0c38710704af83a823ac2e9ab0292b16fc183c1113f44cabfb"
+      "sha256": "3b639169d2a4634f8bc6b7378ad955f5536ef32466520e6745173771c2e7ee16"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
