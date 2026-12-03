@@ -314,6 +314,20 @@ class FrameObservations(unittest.TestCase):
                          'PERF_FRONTIER_DETAIL Entity Spider.w_ status=3 Creature Path request')
         self.assertIsNone(FRAMES.check_observer_exit(0, stderr))
 
+    def test_native_failure_preserves_chunk_and_block_sites(self):
+        lines = (
+            'PERF_FRONTIER n.a:442 actual specialized RenderBlocks geometry child (stage=setup)',
+            'PERF_FRONTIER_DETAIL Render update n.a(Lls;Z)Z:442 status=10',
+            'PERF_FRONTIER_DETAIL Chunk compile dk.a()V:464 pass=0 block=51 x=-1 y=65 z=2',
+            'PERF_FRONTIER_DETAIL Block renderer cv.b(Luu;III)Z:127 '
+            'actual specialized RenderBlocks geometry child',
+            'PERF_FRONTIER_DETAIL Render child cv.f(Luu;III)Z:0',
+        )
+        stderr = ('Missing optional texture\n' + '\n'.join(lines) + '\n').encode()
+        with self.assertRaises(RuntimeError) as failure:
+            FRAMES.check_observer_exit(1, stderr)
+        self.assertEqual(str(failure.exception).splitlines()[1:], list(lines))
+
     def test_native_failure_without_frontier_points_to_raw_stderr(self):
         with self.assertRaisesRegex(RuntimeError, r'exited with status 7\.\nSee stderr\.txt'):
             FRAMES.check_observer_exit(7, b'Failed before entering warmup')

@@ -62,6 +62,19 @@ the starting save, assets, timed-entry pose, GL version/profile, swap setting,
 window size, Tiny/performance mode and GPU strings. Natural work totals can
 differ between processes. No FPS threshold determines success.
 
+When a native frame fails during setup, warmup or measurement, the observer
+prints the retained failure before cleanup. For a render update, it reports
+the update site and the failing chunk compile site to stderr. The chunk row
+includes the render pass, block ID and world coordinates. If block rendering
+failed, the observer also reports its source site and any selected child
+method. The runner error and raw stderr preserve these rows alongside the
+original frontier.
+
+In a Windows Release control, block 51 at (1, 65, -1) in the authored save
+failed during world entry. The report retained the update at 442, the compile
+at 464 and the block renderer at 127. Cleanup completed. The companion save
+completed the focused measurement and reported no frontier.
+
 ## Eight-profile work-ledger cohort
 
 The [work-ledger receipt](client_frame_work_qualification_windows.json) retains

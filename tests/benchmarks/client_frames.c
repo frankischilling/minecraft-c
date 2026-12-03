@@ -6,7 +6,9 @@ int mc_perf_unused_auto_main(int, char **);
 #include "../client/gameplay/test_workbench_auto_close.c"
 #undef MC_WORKBENCH_AUTO_CLOSE_FIXTURE_MAIN
 #include "client/display/sdk_update.h"
+#include "client/render/blocks/internal.h"
 #include "client/runtime/world_tick.h"
+#include "client/world/source_chunk_compile_internal.h"
 #include <windows.h>
 
 enum {
@@ -122,10 +124,41 @@ static const char *perf_known(const char *text) {
     return text == NULL ? "unknown" : text;
 }
 
+static void perf_chunk_frontier(const mc_client_world_frame_state *frame) {
+    if (frame == NULL || frame->failure == NULL || frame->failure->update == NULL)
+        return;
+    const mc_client_render_global_error *update = frame->failure->update;
+    fprintf(stderr, "PERF_FRONTIER_DETAIL Render update %s.%s%s:%u status=%d\n",
+            perf_known(update->source_class), perf_known(update->source_method),
+            perf_known(update->source_descriptor), update->source_pc, (int)update->status);
+    const mc_client_chunk_compile_state *compile =
+        frame->update == NULL ? NULL : frame->update->compilation;
+    if (compile == NULL || compile->returned || compile->failure == NULL)
+        return;
+    const mc_client_render_global_error *chunk = compile->failure;
+    fprintf(stderr,
+            "PERF_FRONTIER_DETAIL Chunk compile %s.%s%s:%u pass=%" PRId32 " block=%" PRId32
+            " x=%" PRId32 " y=%" PRId32 " z=%" PRId32 "\n",
+            perf_known(chunk->source_class), perf_known(chunk->source_method),
+            perf_known(chunk->source_descriptor), chunk->source_pc, compile->pass,
+            compile->block_id, compile->x, compile->y, compile->z);
+    if (compile->render_blocks == NULL || !compile->render_blocks->failed)
+        return;
+    const mc_client_render_global_error *block = &compile->render_blocks->failure;
+    fprintf(stderr, "PERF_FRONTIER_DETAIL Block renderer %s.%s%s:%u %s\n",
+            perf_known(block->source_class), perf_known(block->source_method),
+            perf_known(block->source_descriptor), block->source_pc, perf_known(block->operation));
+    if (block->child.class_name != NULL)
+        fprintf(stderr, "PERF_FRONTIER_DETAIL Render child %s.%s%s:%" PRId32 "\n",
+                block->child.class_name, perf_known(block->child.method),
+                perf_known(block->child.descriptor), block->child.pc);
+}
+
 static void perf_frontier(const mc_client_menu_loop_state *state, const char *stage) {
     fprintf(stderr, "PERF_FRONTIER %s.%s:%" PRId64 " %s (stage=%s)\n",
             perf_known(state->source_class), perf_known(state->source_method), state->source_pc,
             perf_known(state->operation), stage);
+    perf_chunk_frontier(state->world_frame);
     const mc_client_world_tick *tick = state->world_tick;
     if (tick == NULL || !tick->failed || !tick->entities_entered || tick->entities_returned)
         return;
@@ -294,11 +327,16 @@ static int perf_world_ready(fixture *f) {
 
 static int perf_run(fixture *f, int warmup_seconds) {
     uint32_t frame_id = 0, canvas_id = 0;
-    CHECK(mc_client_menu_loop_create(f->bootstrap, &f->loop) &&
-          mc_client_menu_loop_inspect(f->loop, &f->state) &&
-          repeat_statistics_controls(f, true) == 0 && save_title_focus(f) == 0 &&
-          ticks(f, 2) == 0 && save_title_host(f, "perf-open", false, &frame_id, &canvas_id) == 0 &&
-          perf_choose(f) == 0 && perf_world_ready(f) == 0);
+    const bool setup = mc_client_menu_loop_create(f->bootstrap, &f->loop) &&
+                       mc_client_menu_loop_inspect(f->loop, &f->state) &&
+                       repeat_statistics_controls(f, true) == 0 && save_title_focus(f) == 0 &&
+                       ticks(f, 2) == 0 &&
+                       save_title_host(f, "perf-open", false, &frame_id, &canvas_id) == 0 &&
+                       perf_choose(f) == 0 && perf_world_ready(f) == 0;
+    if (!setup && f->loop != NULL && mc_client_menu_loop_inspect(f->loop, &f->state) &&
+        f->state.failed)
+        perf_frontier(&f->state, "setup");
+    CHECK(setup);
     /* Keep window focus and close events live during the stationary workload.
      * The observer is a separate process, so this affects only its input queue. */
     SDL_SetEventFilter(perf_fixed_input, NULL);
