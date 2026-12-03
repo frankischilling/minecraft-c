@@ -50,3 +50,28 @@ modern-JDK scope.
 
 This module does not implement region addressing, world schemas, atomic save
 replacement, copied-world round trips or writable-world compatibility.
+
+## Native match comparison
+
+On x86-64, the pinned zlib 1.3.2 build compares the body of each candidate
+match 16 bytes at a time with SSE2. zlib still selects the candidates,
+decides when to stop looking, and retains the first match at a given length.
+CMake compiles a separate generated copy from the verified source. Offline
+sources that differ from the pin and targets without the supported SSE2
+path use the upstream comparison.
+
+The Windows Release comparison compressed 128 authored and 256
+client-generated Chunk records. Across nine alternating rounds, the median
+paired time fell 9.6% for the authored records and 6.1% for the generated
+records. Each process took the median of four measured passes after a warmup.
+Windows Release and Linux Clang with sanitizers each matched all 4,704
+compressed streams against stock zlib. Those cases covered the Chunk
+records, match and window boundaries, compression levels, and explicit
+flushes. An independent decoder checked the input bytes for every stream.
+
+Twelve alternating Windows pairs also wrote 512 Chunks through the full
+save path, then rewrote all of them twice. The initial pass fell from
+352.62 to 318.45 ms at the median. The rewrite medians fell from 304.68
+to 284.99 ms and from 303.27 to 275.81 ms. The median paired reductions
+were 11.7%, 4.7%, and 10.1%. The resulting region files matched byte for
+byte outside their timestamp sectors.

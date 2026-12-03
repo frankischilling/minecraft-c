@@ -1,5 +1,7 @@
 #include "mc/storage/compression/compression.h"
 
+#include "../../../src/storage/compression/zlib_match_x64.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -513,11 +515,31 @@ static int test_bounded_mutations(void) {
     return 0;
 }
 
+static int test_native_match_prefix(void) {
+#ifdef MC_ZLIB_MATCH_X64
+    uint8_t scan_storage[258 + 15], match_storage[258 + 15];
+    for (unsigned int alignment = 0; alignment < 16; ++alignment) {
+        uint8_t *scan = scan_storage + alignment;
+        uint8_t *match = match_storage + (15u - alignment);
+        for (unsigned int i = 0; i < 258; ++i)
+            scan[i] = (uint8_t)(i * 113u);
+        memcpy(match, scan, 258);
+        CHECK(mc_zlib_match_x64(scan, match) == 258);
+        for (unsigned int i = 2; i < 258; ++i) {
+            match[i] ^= 0x80u;
+            CHECK(mc_zlib_match_x64(scan, match) == i);
+            match[i] = scan[i];
+        }
+    }
+#endif
+    return 0;
+}
+
 int main(void) {
     if (test_fixed_fixtures() || test_large_roundtrip_and_ownership() ||
         test_concatenation_and_trailing() || test_malformed_and_truncated() || test_byte_limits() ||
         test_allocation_limits() || test_invalid_arguments() || test_allocation_growth() ||
-        test_bounded_mutations())
+        test_bounded_mutations() || test_native_match_prefix())
         return 1;
     printf("Compression: %u checks passed\n", checks);
     return 0;

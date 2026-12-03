@@ -135,6 +135,7 @@ FetchContent_Declare(mc_zlib
     URL_HASH SHA256=bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(mc_zlib)
+include(cmake/zlib_native_match.cmake)
 target_link_libraries(zlibstatic PRIVATE mc_sanitizers)
 
 if(MC_BUILD_CLIENT)

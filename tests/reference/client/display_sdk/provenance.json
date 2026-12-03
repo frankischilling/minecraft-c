@@ -10055,7 +10055,7 @@
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "01338b0b69a0fe66db97d965bb149506704115c6ec72e76d6d20c1846e060cd9"
+      "sha256": "c12df06498b9aa550704ba1f89d0094e804d9113bebd3653fc0fe90f22db3b8f"
     },
     "cmake/tests/damage_native_close.cmake": {
       "bytes": 2115,
@@ -10063,7 +10063,7 @@
     },
     "tests/tools/entity/test_damage_native_close.py": {
       "bytes": 17605,
-      "sha256": "172f8eb12473b2eeb4883b81ddbeaddb181b94d84bafe02939efc52923423a71"
+      "sha256": "f5bc88e49664848bb0badaea88f2a7ff8efeaf71050b7299b7b0d2bd58bb78fc"
     },
     "tests/world/runtime/world_access/test_damage_close_execution.c": {
       "bytes": 30398,
@@ -10346,8 +10346,16 @@
       "sha256": "3b68ed26967b42555daa94bfc88d4c0eb445a2bea348d05f2d8b56fa38ec33f9"
     },
     "CMakeLists.txt": {
-      "bytes": 353375,
-      "sha256": "f6065c74f57ea8fe0e9d0da33caca5f73d816c9ac67f1990b8e7983c0c3e8f3f"
+      "bytes": 353414,
+      "sha256": "776e169221cb518d24e13eda36e9d91116f641152b49670fd0b640198fed32d0"
+    },
+    "cmake/zlib_native_match.cmake": {
+      "bytes": 2050,
+      "sha256": "90d6861ef4c84e61d8de06747129d5733a0cbe534a4faf860fef4a76932a8adb"
+    },
+    "src/storage/compression/zlib_match_x64.h": {
+      "bytes": 1549,
+      "sha256": "71007e19ea4d521c7939d1beb1384248bf962290009fd263d856939c508a98cf"
     },
     "cmake/client_arrow_pig.cmake": {
       "bytes": 2280,
