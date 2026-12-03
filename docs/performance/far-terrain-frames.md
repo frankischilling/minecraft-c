@@ -46,3 +46,43 @@ resident 3×3 ChunkCache took 1.804 µs at the median, down from 1.843 µs.
 Each timed sample built and retired 65,536 caches. All nine cells acquired
 their Chunk lease, and each sample ended with the original World holds
 and cache size.
+
+## Opaque terrain vertex cache
+
+After ten seconds of warmup, the two slowest frames in a 64 MiB probe run
+each uploaded about 65 MiB of converted vertices and evicted 584 and 601
+buffers. The opaque terrain pass took 96.63 and 111.58 ms. Both frames
+recorded zero generation and population calls. Across two instrumented
+intervals the 64 MiB cache recorded 42,632 evictions and 3,509.7 MiB of
+uploads. The 128 MiB cache recorded zero evictions and 163.1 MiB of uploads,
+peaking at 99.7 MiB resident.
+Opaque pass p99 fell from 86.78–98.19 ms to 4.03–5.76 ms. These are CPU-side
+spans around the actual opaque submission, including the graphics driver.
+
+The current byte limit is 128 MiB. The cache allocates storage as draws
+arrive, using the existing display-list commands and cache slots.
+
+Four uninstrumented Windows x64 MSVC Release pairs ran on the same
+i9-10900F and RTX 3060 with the same seed-123 save, camera, Far distance,
+854×480 window and graphics settings. Actual source work ran for ten seconds
+after ten seconds of warmup. All eight runs kept focus and passed the
+frame and simulation checks. The 64 MiB runs advanced 198–199 World ticks
+and generated 49–62 Chunks during measurement. The 128 MiB runs advanced
+200–201 World ticks and generated 79–93 Chunks. The frame rates include
+those differences in completed work.
+
+| Median of four runs | 64 MiB | 128 MiB |
+| --- | ---: | ---: |
+| FPS | 30.83 | 45.31 |
+| Frame interval p95 | 112.80 ms | 37.43 ms |
+| Frame interval p99 | 143.82 ms | 46.97 ms |
+
+The fixed device check replayed 1,764 authored lists with 79.9 MiB of
+converted vertices. Across four processes per budget, the median process
+time through GPU completion went from 78.91 to 3.55 ms. Each process
+timed 32 repeats. Framebuffer hashes, covered pixel counts, section order
+and draw work matched in all eight processes.
+
+The [frame observer](../../tests/benchmarks/client_frames.md) runs this
+scene with `--authored-assets --view-distance far --generate-terrain
+--warmup-seconds 10`.

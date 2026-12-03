@@ -553,7 +553,7 @@ timing each frame. Framebuffer hashes and submission order matched.
 The cache admits unlit recorded batches of at least six vertices, enough
 for one expanded quad. Batches of 6–17 vertices can use an unused slot
 or reuse another entry of that size in the same four-way set. They use the
-spare bytes in the 64 MiB budget. Batches of 18–95 vertices can also reclaim
+spare bytes in the 128 MiB budget. Batches of 18–95 vertices can also reclaim
 storage from 6–17 vertex batches. Live entries of 96 vertices or more
 retain priority in the set.
 

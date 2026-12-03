@@ -950,8 +950,8 @@
       "sha256": "2029bf8cedb00c644030d6862e70227bb3be9017f7796b9d85a79c6391f0aa4c"
     },
     "src/client/display/source_vertex_cache.inc": {
-      "bytes": 18390,
-      "sha256": "3fa715697c3d3c14729f8556f216e9e0af37763555fad8759ca6bedced558411"
+      "bytes": 18391,
+      "sha256": "f8b431506aa20f56c1982784119ac7f9207caa7026526ae664fbb11823c0302b"
     },
     "src/client/display/source_viewport.inc": {
       "bytes": 3343,

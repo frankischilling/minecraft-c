@@ -293,9 +293,11 @@ context had no support for the five `occlusion16` rows.
 ### GPU vertex cache during movement
 
 The vertex cache holds converted draws from committed display lists. It
-allocates buffer storage as draws arrive. Its byte budget is 64 MiB, and the
-existing 4,096 slots and eviction rule still apply. Cache identity still uses
-the recorded draw bytes, context generation, and relevant current attributes.
+allocates buffer storage as draws arrive. Cache identity uses the recorded draw
+bytes, context generation, and relevant current attributes. This measurement
+used 32 and 64 MiB budgets with 4,096 slots.
+The [Far terrain generation measurements](../performance/far-terrain-frames.md#opaque-terrain-vertex-cache)
+cover the current 128 MiB budget.
 
 One profiled run at each budget used the 30-second DISPLAY2 route described
 above. In the last ten seconds, the 32 MiB cache reached its budget and hit on
