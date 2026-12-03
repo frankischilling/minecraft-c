@@ -513,14 +513,18 @@ static int sign_second_target(fixture *f) {
 
 static int sign_loaded(fixture *f) {
     mc_world_runtime *world = f->app->active_world;
-    CHECK(world != NULL && world->fields.c != NULL && world->fields.c->count == 2);
+    CHECK(world != NULL && world->fields.c != NULL && world->fields.c->items != NULL &&
+          world->fields.c->count <= world->fields.c->capacity);
     bool seen[2] = {false, false};
     for (size_t i = 0; i < world->fields.c->count; ++i) {
         mc_tile_entity *tile = world->fields.c->items[i];
         mc_tile_entity_snapshot state;
         CHECK(mc_tile_entity_get_snapshot(tile, &state) == MC_TILE_ENTITY_OK &&
-              state.kind == MC_TILE_ENTITY_SIGN && state.world == world && !state.invalid &&
-              state.x >= 0 && state.x <= 1 && state.y == 64 && state.z == 2 &&
+              state.world == world && !state.invalid);
+        /* Normal Chunk population can also publish dungeon Tile Entities. */
+        if (state.kind != MC_TILE_ENTITY_SIGN)
+            continue;
+        CHECK(state.x >= 0 && state.x <= 1 && state.y == 64 && state.z == 2 &&
               state.sign_line_count == 4 && state.sign_edit_row == -1 && !state.sign_read_flag &&
               !seen[state.x]);
         seen[state.x] = true;

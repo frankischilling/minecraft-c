@@ -6459,7 +6459,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938979,
-      "sha256": "d7d58b51b9ab943d4aaccdc9291ba89654c635c3a4b16a54048f742d9d5f3db4"
+      "sha256": "de72742393997b0335108d0c4d718a4637a2cae18384e4ae42c25366b94bd1a0"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6523,7 +6523,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "d57850726f7ed88cc70f844e75f9a0248a1800cb75885ec4c79716364ddc9a82"
+      "sha256": "1998b9eee749f1c56ecbba961bb8a751a711594ea771a4b6b5d2626fece82b40"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6655,7 +6655,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935804,
-      "sha256": "f71675f582e9475caa917861e1a35f8e22662c1098f23e0f5221e1a68ccca730"
+      "sha256": "d66b8a331fbe73f59479daaf76fcf80735324527cd07239935f28f15d051b484"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -25966,8 +25966,8 @@
       "sha256": "84c2bb8f8182cffd74bc90f9330d99cf6854e76cdfd38a262874f6f14f4fb982"
     },
     "tests/client/gameplay/test_sign_editor.c": {
-      "bytes": 33184,
-      "sha256": "cb7d4f25ef18c5749810b568d3cd26353e2058cce9cdfb9f663e5d44cf6bcaa2"
+      "bytes": 33361,
+      "sha256": "16536c42a385738f7866f7b60a6a5441dfd7a28f8bc358b34313e72508ff9297"
     },
     "tests/client/gui/test_source_sign_drawing.c": {
       "bytes": 42425,
