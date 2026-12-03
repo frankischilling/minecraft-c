@@ -7214,8 +7214,8 @@
       "sha256": "739b6de123f289700efcaffa7ca052ece813c8f4d84f0342f904530947b673ca"
     },
     "tests/tools/client/test_render_global_clouds.py": {
-      "bytes": 8197,
-      "sha256": "da95375ead319c555bad7fa150e595946ba012f6a68a3c5e048cfaa88d506921"
+      "bytes": 8161,
+      "sha256": "a7fafbb588a8a209e3c7e201a82461c960056cfc128753021033c821489519a3"
     },
     "cmake/client_first_person_hand.cmake": {
       "bytes": 1494,
@@ -10858,8 +10858,8 @@
       "sha256": "0304dc80f5da9ea39c24b4f78898bd505072b775e7b7db8e0633f9896e82e62a"
     },
     "tests/tools/client/test_gui_ingame_draw.py": {
-      "bytes": 13783,
-      "sha256": "9c4f31197e732e79512c52a615d88594b381a9c80dd15daec7d654727892101f"
+      "bytes": 13931,
+      "sha256": "9fa5a33577a09276d3046c31ec805505b201e09f86a1100e6ac3cbecbac28174"
     },
     "tests/tools/entity/test_player_sleep_wake.py": {
       "bytes": 18880,

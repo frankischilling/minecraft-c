@@ -15,6 +15,7 @@
 *.tsv text eol=lf
 *.commands text eol=lf
 *.cmake text eol=lf
+/tests/tools/client/alsoft-null.conf text eol=lf
 *.plan text eol=lf
 *.java text eol=lf
 *.txt text eol=lf

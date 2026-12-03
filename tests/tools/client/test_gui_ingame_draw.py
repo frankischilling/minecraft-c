@@ -126,17 +126,19 @@ def main():
     resources = ROOT / "tests/client/startup/fixtures"
     reference = ROOT / "tests/reference/client/gui_ingame_draw/draw.json"
     expected = json.loads(reference.read_text())
-    inputs = [executable, Path(__file__), reference, world_helper,
+    audio_config = Path(__file__).with_name("alsoft-null.conf").resolve(strict=True)
+    inputs = [executable, Path(__file__), reference, world_helper, audio_config,
               Path(__file__).with_name("test_startup.py"),
               Path(__file__).with_name("test_render_global_clouds.py")]
     before = {str(p.resolve()): digest(p) for p in inputs}
     assets_before, resources_before = inventory(assets), inventory(resources)
     report = {"status": "FAIL", "input_before_sha256": before,
               "assets_before_sha256": assets_before, "resources_before_sha256": resources_before,
-              "audio_backend": "OpenAL Soft null playback device; capture is unavailable"}
+              "audio_backend": "OpenAL Soft null playback at normal mixer priority"}
     try:
         environment = os.environ.copy()
         environment["ALSOFT_DRIVERS"] = "null"
+        environment["ALSOFT_CONF"] = str(audio_config)
         for name in ("APPDATA", "HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
             path = out / name.lower()
             path.mkdir()

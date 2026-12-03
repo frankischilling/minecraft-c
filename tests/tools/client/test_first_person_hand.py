@@ -93,13 +93,14 @@ def main():
     reference = ROOT / "tests/reference/client/first_person_hand/outer.json"
     arm_reference = reference.with_name("arm.json")
     full_reference = reference.with_name("full.json")
-    inputs = [executable, Path(__file__), cloud_helper, world_helper,
+    audio_config = Path(__file__).with_name("alsoft-null.conf").resolve(strict=True)
+    inputs = [executable, Path(__file__), cloud_helper, world_helper, audio_config,
               Path(__file__).with_name("test_startup.py"), reference, arm_reference, full_reference]
     before = {str(p.resolve()): digest(p) for p in inputs}
     assets_before, resources_before = inventory(assets), inventory(resources)
     report = {"status": "FAIL", "input_before_sha256": before,
               "assets_before_sha256": assets_before, "resources_before_sha256": resources_before,
-              "audio_backend": "OpenAL Soft null playback device; capture is unavailable"}
+              "audio_backend": "OpenAL Soft null playback at normal mixer priority"}
     try:
         screenshot = out / "arm.png"
         expected_diagnostic = "[ALSOFT] (WW) No capture backend available!\n"
@@ -108,6 +109,7 @@ def main():
         for phase in ("outer", "arm"):
             environment = os.environ.copy()
             environment["ALSOFT_DRIVERS"] = "null"
+            environment["ALSOFT_CONF"] = str(audio_config)
             phase_root = out / phase
             for name in ("APPDATA", "HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
                 path = phase_root / name.lower()

@@ -76,9 +76,10 @@ describes that distinction.
 
 The native fixture uses actual App/startup/N owners with prepared World and
 camera operands, authored white textures and the real OpenAL Soft null playback
-backend. The fixture runs the mixer at normal priority, so Linux hosts without
-RTKit can exercise the same graphics controls. The report retains the expected
-no-capture warning. Any other stderr fails the fixture.
+backend. The cloud, first-person hand and HUD fixtures share a configuration
+that runs the null mixer at normal priority. These controls also run on Linux
+hosts without RTKit. The report retains the expected no-capture warning.
+Any other stderr fails the fixture.
 Additional controls cover visible cloud pixels, foreign texture ownership,
 pending-call guards, null App and checked cleanup.
 

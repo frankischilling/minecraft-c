@@ -89,7 +89,8 @@ def main():
         target.write_bytes(module.authored_png(32, 32, lambda x, y: (255, 255, 255, 255)))
     resource_before = inventory(resources)
     assets_before = inventory(assets)
-    inputs = [executable, Path(__file__), Path(__file__).with_name("test_startup.py")]
+    audio_config = Path(__file__).with_name("alsoft-null.conf").resolve(strict=True)
+    inputs = [executable, Path(__file__), Path(__file__).with_name("test_startup.py"), audio_config]
     reference_path = REFERENCE / "draw.json"
     if reference_path.exists():
         inputs.append(reference_path)
@@ -102,8 +103,6 @@ def main():
         # Keep the real null playback device independent of desktop audio
         # sessions and of permission to schedule a real-time mixer.
         environment["ALSOFT_DRIVERS"] = "null"
-        audio_config = out / "alsoft.conf"
-        audio_config.write_text("[general]\nrt-prio = 0\n", encoding="ascii", newline="\n")
         environment["ALSOFT_CONF"] = str(audio_config)
         for name in ("APPDATA", "HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
             path = out / name.lower()

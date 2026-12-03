@@ -4654,8 +4654,8 @@
       "sha256": "739b6de123f289700efcaffa7ca052ece813c8f4d84f0342f904530947b673ca"
     },
     "tests/tools/client/test_render_global_clouds.py": {
-      "bytes": 8197,
-      "sha256": "da95375ead319c555bad7fa150e595946ba012f6a68a3c5e048cfaa88d506921"
+      "bytes": 8161,
+      "sha256": "a7fafbb588a8a209e3c7e201a82461c960056cfc128753021033c821489519a3"
     },
     "cmake/client_first_person_hand.cmake": {
       "bytes": 1494,
@@ -4710,8 +4710,8 @@
       "sha256": "0fde4fb0a1bb065fbceac46cd9fdb69491fba048860dc4e9930541c87aea65f1"
     },
     "tests/tools/client/test_first_person_hand.py": {
-      "bytes": 10903,
-      "sha256": "ffd9026f2f46e9679e49e1db1a12612022c689a61aa68502ded65e3c367d655e"
+      "bytes": 11055,
+      "sha256": "e848fbe91006d87da96df9c5df1e0b0febdf6bb4f9b85b3309443bbc9e3c1b8b"
     },
     "cmake/client_gui_ingame_draw.cmake": {
       "bytes": 1477,
@@ -4742,8 +4742,8 @@
       "sha256": "a9e471c41bd8d37b363087be0104126ec6d6350920fa2b358e0d242c98d91387"
     },
     "tests/tools/client/test_gui_ingame_draw.py": {
-      "bytes": 13783,
-      "sha256": "9c4f31197e732e79512c52a615d88594b381a9c80dd15daec7d654727892101f"
+      "bytes": 13931,
+      "sha256": "9fa5a33577a09276d3046c31ec805505b201e09f86a1100e6ac3cbecbac28174"
     },
     "include/mc/entity/mob/construction.h": {
       "bytes": 5800,
