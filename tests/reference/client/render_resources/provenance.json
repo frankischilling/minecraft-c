@@ -3994,8 +3994,8 @@
       "sha256": "00eec8d86c8edfd5f2c99b9c26ed1c561a42ef4549d1b3a734c8ae3a865e0867"
     },
     "tests/client/display/test_lighting_raster.c": {
-      "bytes": 81769,
-      "sha256": "98b1e5c5c3a9e2d0e01ba5a5c63475962551f69f297714dd9d4ba62f012989a7"
+      "bytes": 83108,
+      "sha256": "be89e4d85ba9ba59b6057e1c73f2b2cbe9bfd52d82e30b5d059a09f1c312d04a"
     },
     "tests/client/render_engine/test_nw_normals.c": {
       "bytes": 16016,

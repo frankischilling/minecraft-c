@@ -694,10 +694,10 @@ enum { COMPILED_CONTROL_VERTICES = 96 };
 
 typedef struct compiled_submission {
     GLint vao, buffer;
-    float vertices[COMPILED_CONTROL_VERTICES][12];
+    float vertices[COMPILED_CONTROL_VERTICES][9];
 } compiled_submission;
 
-static void compiled_submission_read(compiled_submission *out) {
+static void compiled_submission_read(compiled_submission *out, const float normal[3]) {
 #define COMPILED_OBSERVATION_PROC(type, name, symbol)                                              \
     type name = NULL;                                                                              \
     do {                                                                                           \
@@ -719,13 +719,21 @@ static void compiled_submission_read(compiled_submission *out) {
     get_integer(GL_ARRAY_BUFFER_BINDING, &out->buffer);
     GLint capacity = 0;
     get_buffer(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &capacity);
-    CHECK(out->vao > 0 && out->buffer > 0 && capacity >= (GLint)sizeof(out->vertices));
+    const GLint stride_bytes = (GLint)((normal == NULL ? 9u : 12u) * sizeof(float));
+    const GLint submitted_bytes = COMPILED_CONTROL_VERTICES * stride_bytes;
+    CHECK(out->vao > 0 && out->buffer > 0 && capacity >= submitted_bytes);
+    if (normal == NULL)
+        CHECK(capacity == submitted_bytes);
     static const GLint components[4] = {3, 2, 4, 3};
     static const size_t offsets[4] = {0, 12, 20, 36};
     for (GLuint location = 0; location < 4; ++location) {
         GLint enabled = 0, size = 0, type = 0, stride = 0, normalized = 0, buffer = 0;
         void *pointer = NULL;
         get_attribute(location, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &enabled);
+        if (location == 3 && normal == NULL) {
+            CHECK(enabled == GL_FALSE);
+            continue;
+        }
         get_attribute(location, GL_VERTEX_ATTRIB_ARRAY_SIZE, &size);
         get_attribute(location, GL_VERTEX_ATTRIB_ARRAY_TYPE, &type);
         get_attribute(location, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &stride);
@@ -733,21 +741,30 @@ static void compiled_submission_read(compiled_submission *out) {
         get_attribute(location, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &buffer);
         get_pointer(location, GL_VERTEX_ATTRIB_ARRAY_POINTER, &pointer);
         CHECK(enabled == GL_TRUE && size == components[location] && type == GL_FLOAT &&
-              normalized == GL_FALSE && stride == 48 && buffer == out->buffer &&
+              normalized == GL_FALSE && stride == stride_bytes && buffer == out->buffer &&
               (size_t)(uintptr_t)pointer == offsets[location]);
     }
-    /* Read only the submitted prefix; the retained store may have more capacity. */
-    read_buffer(GL_ARRAY_BUFFER, 0, (GLsizeiptr)sizeof(out->vertices), out->vertices);
+    /* Read only the submitted prefix; the streaming store may have more capacity. */
+    if (normal == NULL) {
+        read_buffer(GL_ARRAY_BUFFER, 0, submitted_bytes, out->vertices);
+    } else {
+        float streamed[COMPILED_CONTROL_VERTICES][12];
+        read_buffer(GL_ARRAY_BUFFER, 0, submitted_bytes, streamed);
+        CHECK(get_error() == GL_NO_ERROR);
+        for (size_t vertex = 0; vertex < COMPILED_CONTROL_VERTICES; ++vertex) {
+            memcpy(out->vertices[vertex], streamed[vertex], sizeof(out->vertices[vertex]));
+            CHECK(memcmp(streamed[vertex] + 9, normal, 3u * sizeof(float)) == 0);
+        }
+    }
     CHECK(get_error() == GL_NO_ERROR);
 }
 
 static void compiled_submission_expect(const compiled_submission *submitted, const uint8_t *bytes,
-                                       const float color[4], const float normal[3]) {
+                                       const float color[4]) {
     for (size_t vertex = 0; vertex < COMPILED_CONTROL_VERTICES; ++vertex) {
-        float expected[12] = {0};
+        float expected[9] = {0};
         memcpy(expected, bytes + vertex * 32, 3u * sizeof(float));
         memcpy(expected + 5, color, 4u * sizeof(float));
-        memcpy(expected + 9, normal, 3u * sizeof(float));
         CHECK(memcmp(submitted->vertices[vertex], expected, sizeof(expected)) == 0);
     }
 }
@@ -782,32 +799,41 @@ static void compiled_cache_controls(mc_client_display *display,
     }
     compiled_submission first, repeated, changed, direct;
     CHECK(mc_client_display_list_call(display, id, &display_error));
-    compiled_submission_read(&first);
-    compiled_submission_expect(&first, recorded, color[0], normal[0]);
+    compiled_submission_read(&first, NULL);
+    compiled_submission_expect(&first, recorded, color[0]);
     CHECK(mc_client_display_list_call(display, id, &display_error));
-    compiled_submission_read(&repeated);
+    compiled_submission_read(&repeated, NULL);
     CHECK(first.vao == repeated.vao && first.buffer == repeated.buffer &&
           memcmp(first.vertices, repeated.vertices, sizeof(first.vertices)) == 0);
     CHECK(mc_client_display_source_color(display, color[1][0], color[1][1], color[1][2],
                                          color[1][3], &display_error));
     CHECK(mc_client_display_list_call(display, id, &display_error));
-    compiled_submission_read(&changed);
-    compiled_submission_expect(&changed, recorded, color[1], normal[0]);
+    compiled_submission_read(&changed, NULL);
+    compiled_submission_expect(&changed, recorded, color[1]);
     CHECK(memcmp(first.vertices, changed.vertices, sizeof(first.vertices)) != 0);
     CHECK(mc_client_display_source_normal(display, normal[1][0], normal[1][1], normal[1][2],
                                           &display_error));
     CHECK(mc_client_display_list_call(display, id, &display_error));
-    compiled_submission_read(&first);
-    compiled_submission_expect(&first, recorded, color[1], normal[1]);
-    CHECK(memcmp(first.vertices, changed.vertices, sizeof(first.vertices)) != 0);
+    compiled_submission_read(&first, NULL);
+    compiled_submission_expect(&first, recorded, color[1]);
+    CHECK(memcmp(first.vertices, changed.vertices, sizeof(first.vertices)) == 0);
+    mc_client_source_fog_state state;
+    CHECK(mc_client_display_source_fog_inspect(display, &state) && state.normal_known &&
+          memcmp(state.normal, normal[1], sizeof(state.normal)) == 0);
+    CHECK(mc_client_display_source_lighting_enable(display, true, &display_error));
+    CHECK(mc_client_display_list_call(display, id, &display_error));
+    compiled_submission_read(&direct, normal[1]);
+    compiled_submission_expect(&direct, recorded, color[1]);
+    CHECK(first.vao != direct.vao && first.buffer != direct.buffer);
+    CHECK(mc_client_display_source_lighting_enable(display, false, &display_error));
     CHECK(mc_client_display_source_batch(lease, bytes, bytes, sizeof(bytes),
                                          COMPILED_CONTROL_VERTICES, GL_TRIANGLES, &display_error));
-    compiled_submission_read(&direct);
-    compiled_submission_expect(&direct, bytes, color[1], normal[1]);
+    compiled_submission_read(&direct, normal[1]);
+    compiled_submission_expect(&direct, bytes, color[1]);
     CHECK(first.vao != direct.vao && first.buffer != direct.buffer);
     CHECK(mc_client_display_list_call(display, id, &display_error));
-    compiled_submission_read(&repeated);
-    compiled_submission_expect(&repeated, recorded, color[1], normal[1]);
+    compiled_submission_read(&repeated, NULL);
+    compiled_submission_expect(&repeated, recorded, color[1]);
     CHECK(first.vao == repeated.vao && first.buffer == repeated.buffer &&
           memcmp(first.vertices, repeated.vertices, sizeof(first.vertices)) == 0);
     /* Same-sized replacement may reuse native names, but must upload the new positions. */
@@ -816,8 +842,8 @@ static void compiled_cache_controls(mc_client_display *display,
                                          COMPILED_CONTROL_VERTICES, GL_TRIANGLES, &display_error));
     CHECK(mc_client_display_lists_end(display, &display_error));
     CHECK(mc_client_display_list_call(display, id, &display_error));
-    compiled_submission_read(&changed);
-    compiled_submission_expect(&changed, bytes, color[1], normal[1]);
+    compiled_submission_read(&changed, NULL);
+    compiled_submission_expect(&changed, bytes, color[1]);
     CHECK(memcmp(first.vertices, changed.vertices, sizeof(first.vertices)) != 0);
     CHECK(mc_client_display_lists_retire(range, &display_error));
     CHECK(mc_client_display_lists_generate(display, 1, 8, range, &id, &display_error));
@@ -827,8 +853,8 @@ static void compiled_cache_controls(mc_client_display *display,
                                          COMPILED_CONTROL_VERTICES, GL_TRIANGLES, &display_error));
     CHECK(mc_client_display_lists_end(display, &display_error));
     CHECK(mc_client_display_list_call(display, id, &display_error));
-    compiled_submission_read(&repeated);
-    compiled_submission_expect(&repeated, recorded, color[1], normal[1]);
+    compiled_submission_read(&repeated, NULL);
+    compiled_submission_expect(&repeated, recorded, color[1]);
     CHECK(memcmp(changed.vertices, repeated.vertices, sizeof(changed.vertices)) != 0);
 }
 
