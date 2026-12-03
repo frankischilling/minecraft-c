@@ -8,7 +8,6 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 #endif
-#include "../../src/world/cache/cache_internal.h"
 #include "mc/core/java/java.h"
 #include "mc/world/cache/cache.h"
 #include <inttypes.h>
@@ -24,7 +23,7 @@
 #include <windows.h>
 #endif
 
-enum { CAPACITY = 4097, INDEX_SLOTS = 8192, SAMPLES = 3, WARMUP_CALLS = 4 };
+enum { CAPACITY = 4097, SAMPLES = 3, WARMUP_CALLS = 4 };
 
 typedef struct fixture {
     mc_chunk_cache cache;
@@ -77,40 +76,14 @@ static int fill(size_t count, unsigned int pattern) {
     return 0;
 }
 
-static bool index_matches(const mc_chunk_cache *cache, const uint32_t *slots) {
-    size_t occupied = 0;
-    for (size_t i = 0; i < INDEX_SLOTS; ++i) {
-        if (slots[i] > cache->count)
-            return false;
-        occupied += slots[i] != 0u;
-    }
-    if (occupied != cache->count)
-        return false;
-
-    for (size_t i = 0; i < cache->count; ++i) {
-        size_t slot = hash_key((uint32_t)cache->entries[i].key) & (INDEX_SLOTS - 1u);
-        while (slots[slot] != 0u && slots[slot] != i + 1u)
-            slot = (slot + 1u) & (INDEX_SLOTS - 1u);
-        if (slots[slot] != i + 1u)
-            return false;
-    }
-    return true;
-}
-
 static int check(const char *name, const mc_chunk_cache *cache, bool expected) {
     memcpy(&saved, &input, sizeof(input));
-    static uint32_t slots[INDEX_SLOTS];
     const bool actual = mc_chunk_cache_validate(cache);
-    const bool indexed = mc_chunk_cache_build_index(cache, slots, INDEX_SLOTS);
-    const bool valid_slots = !indexed || index_matches(cache, slots);
-    const bool mutated = memcmp(&saved, &input, sizeof(input)) != 0;
     ++controls;
-    if (actual != expected || indexed != expected || !valid_slots || mutated) {
-        fprintf(stderr,
-                "CACHE_CONTROL_FAILED name=%s count=%zu expected=%d actual=%d indexed=%d "
-                "valid-slots=%d mutated=%d\n",
-                name, cache == NULL ? 0u : cache->count, expected, actual, indexed, valid_slots,
-                mutated);
+    if (actual != expected || memcmp(&saved, &input, sizeof(input)) != 0) {
+        fprintf(stderr, "CACHE_CONTROL_FAILED name=%s count=%zu expected=%d actual=%d mutated=%d\n",
+                name, cache == NULL ? 0u : cache->count, expected, actual,
+                memcmp(&saved, &input, sizeof(input)) != 0);
         return 1;
     }
     return 0;

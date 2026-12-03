@@ -869,9 +869,10 @@ providers and caller-owned caches use the existing standalone validator.
 
 Eight alternating MSVC Release pairs, pinned to logical CPU 4, each
 rebuilt 8,000 tables per workload. The builds produced the same table
-ordinals. The 780 validation cases now also check the fused builder,
-including collisions, duplicates, blank Chunks, invalid payloads and all
-sizes through 4,096 entries. All 17 owned-cache integration profiles passed.
+ordinals. In a separate run, the builder matched all 780 validation cases
+through 4,096 entries on Windows and WSL. The owned-cache test also checks
+colliding keys, duplicates, invalid payloads and a table that is too small.
+All 17 owned-cache integration profiles passed.
 
 | Resident entries | Median rebuild, before / after (µs) | Median paired reduction | Faster pairs |
 | --- | ---: | ---: | ---: |

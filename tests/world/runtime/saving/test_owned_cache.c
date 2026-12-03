@@ -2,6 +2,7 @@
 #include "../../../support/java_random.h"
 #include "mc/world/runtime/world_access.h"
 #include "mob_nbt_source_support.inc"
+#include "world/cache/cache_internal.h"
 #include "world/runtime/acquisition_internal.h"
 #include <inttypes.h>
 
@@ -420,7 +421,33 @@ static int oc_presence_foreign(source_save_fixture *s) {
     return 0;
 }
 
+static int oc_index_build(void) {
+    mc_chunk_state blank = {.blank = true};
+    mc_chunk_state invalid = {0};
+    mc_chunk_cache_entry entries[] = {{0, &blank}, {1, &blank}};
+    mc_chunk_state *insertions[] = {&blank, &blank};
+    mc_chunk_cache cache = {entries, 2, 2, insertions, 2, 2};
+    uint32_t slots[8];
+
+    /* Keys zero and one hash to the same home slot in this table. */
+    VERIFY(mc_chunk_cache_build_index(&cache, slots, 8) && slots[0] == 1 && slots[1] == 2 &&
+           cache.count == 2 && cache.insertion_count == 2);
+    entries[1].key = 0;
+    VERIFY(!mc_chunk_cache_build_index(&cache, slots, 8));
+    entries[1].key = 1;
+    entries[1].chunk = &invalid;
+    VERIFY(!mc_chunk_cache_build_index(&cache, slots, 8));
+    entries[1].chunk = &blank;
+    insertions[1] = NULL;
+    VERIFY(!mc_chunk_cache_build_index(&cache, slots, 8));
+    insertions[1] = &blank;
+    VERIFY(!mc_chunk_cache_build_index(&cache, slots, 2) &&
+           mc_chunk_cache_build_index(&cache, slots, 8) && slots[0] == 1 && slots[1] == 2);
+    return 0;
+}
+
 static int oc_owned(source_save_fixture *s) {
+    VERIFY(oc_index_build() == 0);
     mc_world_runtime *world = s->game.worlds[0];
     mc_chunk_provider_cache_observation initial, loaded, hit, after;
     mc_chunk_state *states[4] = {0}, *got = NULL;

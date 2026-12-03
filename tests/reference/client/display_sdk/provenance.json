@@ -5978,8 +5978,8 @@
       "sha256": "94353150799a171e6e6ed0454437132690d4abf44687dbc2ca4b543e95334c2e"
     },
     "tests/world/runtime/saving/test_owned_cache.c": {
-      "bytes": 70361,
-      "sha256": "6020b803141852fdac207a29664b3c13e18e7fd9647e19a9c72c282fac3b07e1"
+      "bytes": 71487,
+      "sha256": "b90b16a1aa5d905e990d66593f4bad297769ac6e396efe7b414e692e783b3593"
     },
     "src/world/storage/chunk_lookup.inc": {
       "bytes": 8386,
@@ -7974,8 +7974,8 @@
       "sha256": "f0a6429187cab952d1cef87c7c2f8774e4ac29ef5ee1a97900046d3c045482b0"
     },
     "tests/benchmarks/cache_validation.c": {
-      "bytes": 12192,
-      "sha256": "4eabed942f5083a4b0a5de43fa84a09baf7d1746f527e49fe10583fc2a399f7c"
+      "bytes": 11164,
+      "sha256": "0a21e3dcafd42409de0477373b2da0474c055c324ff25727d127fe9278b5b43d"
     },
     "tests/block/registry/static_index_cases.h": {
       "bytes": 2896,

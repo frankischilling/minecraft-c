@@ -6451,7 +6451,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938667,
-      "sha256": "117b880ab792e5da41c7234bc7fa39b36eb5a63ed4032c3e71093a474760cab4"
+      "sha256": "d4e67424037f9221b1dbfc83eff2ff4f3fbbbb76f3b3f7d2c111ce986dd747ec"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6515,7 +6515,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1068928,
-      "sha256": "eadd6394e1a698a517db6803b62fd70f4b7e6f2c1a46f606770e0a1c2ae703ac"
+      "sha256": "317d38cc7ded5a7cadad7532df1ab0a1234f16501e220272603251e0aacaa125"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6647,7 +6647,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935492,
-      "sha256": "bb85e2dcacde2c5662503de6c13b00d3376b780e3ae6e92344da4687508fd09c"
+      "sha256": "4537db93e40edd883341032521594a6a9d52e0b7cf6b4bab949b7de3b1af6547"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -15150,8 +15150,8 @@
       "sha256": "94353150799a171e6e6ed0454437132690d4abf44687dbc2ca4b543e95334c2e"
     },
     "tests/world/runtime/saving/test_owned_cache.c": {
-      "bytes": 70361,
-      "sha256": "6020b803141852fdac207a29664b3c13e18e7fd9647e19a9c72c282fac3b07e1"
+      "bytes": 71487,
+      "sha256": "b90b16a1aa5d905e990d66593f4bad297769ac6e396efe7b414e692e783b3593"
     },
     "src/world/storage/chunk_lookup.inc": {
       "bytes": 8386,
@@ -19010,8 +19010,8 @@
       "sha256": "f0a6429187cab952d1cef87c7c2f8774e4ac29ef5ee1a97900046d3c045482b0"
     },
     "tests/benchmarks/cache_validation.c": {
-      "bytes": 12192,
-      "sha256": "4eabed942f5083a4b0a5de43fa84a09baf7d1746f527e49fe10583fc2a399f7c"
+      "bytes": 11164,
+      "sha256": "0a21e3dcafd42409de0477373b2da0474c055c324ff25727d127fe9278b5b43d"
     },
     "tests/benchmarks/static_cpu_windows.json": {
       "bytes": 360313,
