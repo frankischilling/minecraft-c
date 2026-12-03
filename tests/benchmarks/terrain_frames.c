@@ -27,7 +27,7 @@ static mc_client_display_error display_error;
 static int radius = 3;
 static int visible;
 static int quads[2] = {3, 3};
-static bool textured;
+static bool textured, cycle_color;
 typedef void(APIENTRY *finish_fn)(void);
 static finish_fn finish_draws;
 static uint64_t work_hash;
@@ -66,8 +66,11 @@ static int define_tile(int32_t id, int32_t local_x, int32_t y, int32_t local_z, 
     for (int k = 0; k < quads[style]; ++k) {
         const double x0 = local_x + 2.0 + style * 2.0 + (k % 2) * 4.0;
         const double z0 = local_z + 2.0 + (k / 2) * 4.0 + style * 2.0;
-        const int red = 70 + (id * 17 + k * 9) % 160, green = 52 + (id * 7 + k * 41) % 160;
-        CHECK(mc_client_nw_color(mesh, red, green, 120 + style * 60, 255, &error.graphics));
+        if (!cycle_color) {
+            const int red = 70 + (id * 17 + k * 9) % 160;
+            const int green = 52 + (id * 7 + k * 41) % 160;
+            CHECK(mc_client_nw_color(mesh, red, green, 120 + style * 60, 255, &error.graphics));
+        }
         CHECK(terrain_vertex(mesh, x0, y, z0, 0, 0));
         CHECK(terrain_vertex(mesh, x0 + 4, y, z0, 1, 0));
         CHECK(terrain_vertex(mesh, x0 + 4, y, z0 + 4, 1, 1));
@@ -80,7 +83,11 @@ static int define_tile(int32_t id, int32_t local_x, int32_t y, int32_t local_z, 
 
 static int render(int mode, size_t frame) {
     /* Moving vertically crosses the recenter threshold without moving a section. */
-    camera->base.y = camera->base.bm = mode && (frame & 1u) ? 5.0 : 0.0;
+    camera->base.y = camera->base.bm = mode == 1 && (frame & 1u) ? 5.0 : 0.0;
+    if (cycle_color) {
+        const float red = (frame & 1u) != 0 ? 0.875f : 0.375f;
+        CHECK(mc_client_display_source_color(display, red, 0.75f, 1, 1, &display_error));
+    }
     CHECK(mc_client_display_source_clear(display, UINT32_C(0x4100), &display_error));
     for (int32_t pass = 0; pass < 2; ++pass) {
         mc_client_render_global_submit_call *call = NULL;
@@ -236,17 +243,19 @@ int main(int argc, char **argv) {
     argc -= textured;
     if ((argc != 3 && argc != 4 && argc != 6) ||
         (strcmp(argv[1], "17") != 0 && strcmp(argv[1], "33") != 0) ||
-        (strcmp(argv[2], "0") != 0 && strcmp(argv[2], "1") != 0) ||
+        (strcmp(argv[2], "0") != 0 && strcmp(argv[2], "1") != 0 && strcmp(argv[2], "2") != 0) ||
         (argc >= 4 && !read_option(argv[3], 1, max_radius, &radius)) ||
         (argc == 6 && (!read_option(argv[4], 1, max_quads, &quads[0]) ||
                        !read_option(argv[5], 1, max_quads, &quads[1]))) ||
         2 * radius + 1 > atoi(argv[1])) {
-        fprintf(stderr, "usage: mc_benchmark_terrain_frames 17|33 0|1 [radius [pass0-quads "
-                        "pass1-quads]] [--textured]\n");
+        fprintf(stderr, "usage: mc_benchmark_terrain_frames 17|33 0|1|2 [radius [pass0-quads "
+                        "pass1-quads]] [--textured]\n"
+                        "Modes are 0 stationary, 1 vertical motion, and 2 alternating color.\n");
         return 2;
     }
     visible = 2 * (2 * radius + 1) * (2 * radius + 1);
     const int dimension = atoi(argv[1]), mode = atoi(argv[2]);
+    cycle_color = mode == 2;
     DWORD_PTR available, machine;
     CHECK(GetProcessAffinityMask(GetCurrentProcess(), &available, &machine));
     CHECK(SetThreadAffinityMask(GetCurrentThread(), available & (0 - available)) != 0);

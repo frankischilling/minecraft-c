@@ -519,9 +519,10 @@ moved from 19.06 to 19.04 ms.
 
 A successful vertex upload records its slot on the draw command.
 Replay and retirement verify the payload in that slot. If a later draw
-has reclaimed the slot, replay chooses a replacement in the hashed set
-and retirement leaves the new resident intact. The device test checks
-slot publication on the first upload and invalidation on retirement.
+has reclaimed the slot, replay searches the hashed set before considering
+unused slots elsewhere in the cache. Retirement clears only a matching
+payload. The device test checks slot publication on the first upload and
+invalidation on retirement.
 The pressure test checks failed uploads and retries.
 
 Ten WSL2 Clang 18 `-O3` pairs ran two million lookups per profile with
@@ -550,9 +551,9 @@ timing each frame. Framebuffer hashes and submission order matched.
 ### Vertex cache evictions
 
 The cache admits unlit recorded batches of at least six vertices, enough
-for one expanded quad. Batches of 6–17 vertices can reuse an unused slot
-or another entry of that size in the same four-way set. They use the spare
-bytes in the 64 MiB budget. Batches of 18–95 vertices can also reclaim
+for one expanded quad. Batches of 6–17 vertices can use an unused slot
+or reuse another entry of that size in the same four-way set. They use the
+spare bytes in the 64 MiB budget. Batches of 18–95 vertices can also reclaim
 storage from 6–17 vertex batches. Live entries of 96 vertices or more
 retain priority in the set.
 
@@ -657,6 +658,35 @@ scenes use generated geometry and a 2×2 texture.
 Run `mc_benchmark_terrain_frames 33 0 15 128 2 --textured` or
 `mc_benchmark_terrain_frames 33 0 7 16 3 --textured` for these workloads.
 [Per-frame times and instrumented upload counts](../../tests/benchmarks/vertex_cache_compact_windows.json)
+
+#### Spare slots and vertex copies
+
+A draw keeps its slot while its payload is resident. If its four-way set
+would replace a live buffer or reject the draw, the cache can use an
+unallocated slot elsewhere when the new buffer fits in the available bytes.
+A 64-bit mask tracks which groups have no unused slots. Buffer allocation and
+eviction keep that mask current. During packing, the first two copies
+can overlap. The remaining copies use the nonoverlapping path.
+
+Eight Windows Release pairs per workload ran on an RTX 3060. Framebuffer
+hashes, pixel coverage, section order and submitted work matched in every
+pair. Both builds in the alternating-color workload converted 32,514,048
+vertices and uploaded 1,170,505,728 bytes per timed run.
+
+| Textured workload | Median, before → after | p95, before → after |
+| --- | ---: | ---: |
+| 1,922 visible sections per pass, warm replay | 13.07 → 6.23 ms | 17.81 → 10.12 ms |
+| 882 visible sections per pass, alternating color | 31.55 → 28.76 ms | 38.74 → 37.44 ms |
+
+Warm replay went from 160 MiB of cached vertex uploads at the median
+to zero. The alternating-color workload changes the current color each
+frame, so the same geometry needs a fresh upload. The figures cover
+generated terrain through GPU completion. [Per-frame times and work
+receipts](../../tests/benchmarks/vertex_cache_spare_slots_windows.json)
+
+Run `mc_benchmark_terrain_frames 33 0 15 128 2 --textured` for warm replay
+or `mc_benchmark_terrain_frames 33 2 10 128 64 --textured` for alternating
+color.
 
 #### Age updates under eviction pressure
 

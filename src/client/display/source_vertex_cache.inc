@@ -39,9 +39,19 @@ struct source_vertex_cache {
     source_cached_vertices *eviction_tree[2 * SOURCE_CACHE_GROUPS];
     uint64_t occupied[SOURCE_CACHE_GROUPS];
     size_t bytes, tiny_bytes;
-    uint64_t sequence, dirty_groups;
+    uint64_t sequence, dirty_groups, full_groups;
     uint64_t tiny_occupied[SOURCE_CACHE_GROUPS];
 };
+
+static size_t source_vertex_cache_first_bit(uint64_t bits) {
+#if defined(_MSC_VER)
+    unsigned long index;
+    _BitScanForward64(&index, bits);
+    return (size_t)index;
+#else
+    return (size_t)__builtin_ctzll(bits);
+#endif
+}
 
 static size_t source_vertex_cache_index(const uint8_t *data) {
     uint64_t hash = (uintptr_t)data;
@@ -103,6 +113,17 @@ static source_cached_vertices *source_vertex_cache_slot(mc_client_display *displ
         if (replacement == NULL || entry->last_used < replacement->last_used)
             replacement = entry;
     }
+    /* A crowded set can use an unallocated slot while the new buffer fits. */
+    const uint64_t groups_with_space =
+        (UINT64_MAX >> (64 - SOURCE_CACHE_GROUPS)) & ~cache->full_groups;
+    if ((replacement == NULL || replacement->data != NULL) && bytes <= free_bytes &&
+        groups_with_space != 0) {
+        const size_t group = source_vertex_cache_first_bit(groups_with_space);
+        const uint64_t free_slots =
+            (UINT64_MAX >> (64 - SOURCE_CACHE_GROUP_SIZE)) & ~cache->occupied[group];
+        const size_t slot = source_vertex_cache_first_bit(free_slots);
+        return &cache->slots[group * SOURCE_CACHE_GROUP_SIZE + slot];
+    }
     if (tiny_replacement != NULL && (replacement == NULL || replacement->data != NULL))
         return tiny_replacement;
     return replacement;
@@ -143,8 +164,14 @@ static void source_vertex_cache_set_bytes(source_vertex_cache *cache, source_cac
     const uint64_t slot = UINT64_C(1) << (index % SOURCE_CACHE_GROUP_SIZE);
     const bool occupancy_changed = (before == 0) != (bytes == 0);
     const bool tiny_changed = (previous_tiny != 0) != (next_tiny != 0);
-    if (occupancy_changed)
+    if (occupancy_changed) {
         cache->occupied[group] ^= slot;
+        const uint64_t group_bit = UINT64_C(1) << group;
+        if (cache->occupied[group] == (UINT64_MAX >> (64 - SOURCE_CACHE_GROUP_SIZE)))
+            cache->full_groups |= group_bit;
+        else
+            cache->full_groups &= ~group_bit;
+    }
     if (tiny_changed)
         cache->tiny_occupied[group] ^= slot;
     if (occupancy_changed || tiny_changed)
@@ -180,16 +207,6 @@ static bool source_vertex_cache_eviction_before(const source_cached_vertices *a,
     const bool a_tiny = source_vertex_cache_tiny_charge(a->bytes) != 0;
     const bool b_tiny = source_vertex_cache_tiny_charge(b->bytes) != 0;
     return a_tiny == b_tiny ? a->last_used < b->last_used : a_tiny;
-}
-
-static size_t source_vertex_cache_first_bit(uint64_t bits) {
-#if defined(_MSC_VER)
-    unsigned long index;
-    _BitScanForward64(&index, bits);
-    return (size_t)index;
-#else
-    return (size_t)__builtin_ctzll(bits);
-#endif
 }
 
 static source_cached_vertices *
@@ -328,8 +345,16 @@ static bool source_vertex_cache_upload(mc_client_display *display, source_cached
      * private conversion buffer can then be packed forward in place. */
     const mc_client_source_gpu_vertex last = vertices[draw->count - 1];
     uint8_t *packed = (uint8_t *)vertices;
-    for (size_t i = 1; i < (size_t)draw->count; ++i)
+    /* Once the gap between source and destination covers one packed vertex,
+     * the remaining copies cannot overlap. */
+    const size_t removed_bytes = sizeof(*vertices) - SOURCE_CACHE_VERTEX_BYTES;
+    const size_t first_disjoint = (SOURCE_CACHE_VERTEX_BYTES + removed_bytes - 1) / removed_bytes;
+    const size_t count = (size_t)draw->count;
+    size_t i = 1;
+    for (; i < count && i < first_disjoint; ++i)
         memmove(packed + i * SOURCE_CACHE_VERTEX_BYTES, &vertices[i], SOURCE_CACHE_VERTEX_BYTES);
+    for (; i < count; ++i)
+        memcpy(packed + i * SOURCE_CACHE_VERTEX_BYTES, &vertices[i], SOURCE_CACHE_VERTEX_BYTES);
     if (entry->bytes == bytes) {
         display->gl.BufferSubData(GL_ARRAY_BUFFER, 0, (GLsizeiptr)bytes, vertices);
         if (!gl_check(display, "source VBO upload", error))

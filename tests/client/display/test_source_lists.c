@@ -894,6 +894,23 @@ static bool eviction_invalidation_control(void) {
         source_vertex_cache_touch(cache, entry);
     }
     const uint8_t *extra = keys[SOURCE_CACHE_WAYS];
+    source_cached_vertices *spare = source_vertex_cache_slot(&display, extra, small, 0);
+    CHECK(spare != NULL && (spare < first || spare >= first + SOURCE_CACHE_WAYS));
+    CHECK(spare->bytes == 0 && spare->data == NULL &&
+          source_vertex_cache_slot(&display, extra, large, 0) == spare &&
+          source_vertex_cache_slot(&display, extra, tiny, 0) == spare);
+    spare->data = extra;
+    source_vertex_cache_set_bytes(cache, spare, small);
+    source_vertex_cache_touch(cache, spare);
+    const uint32_t spare_hint = (uint32_t)(spare - cache->slots) + 1u;
+    CHECK(source_vertex_cache_slot(&display, extra, small, spare_hint) == spare);
+    source_vertex_cache_invalidate(&display, extra, spare_hint);
+    CHECK(spare->data == NULL &&
+          source_vertex_cache_slot(&display, extra, small, spare_hint) != spare);
+    source_vertex_cache_set_bytes(cache, spare, 0);
+
+    const size_t set_bytes = cache->bytes;
+    cache->bytes = SOURCE_CACHE_BYTES;
     CHECK(source_vertex_cache_slot(&display, extra, small, 0) == NULL &&
           source_vertex_cache_slot(&display, extra, tiny, 0) == NULL);
     const uint32_t first_hint = (uint32_t)(first - cache->slots) + 1u;
@@ -903,6 +920,7 @@ static bool eviction_invalidation_control(void) {
     source_vertex_cache_touch(cache, first);
     CHECK(source_vertex_cache_slot(&display, extra, small, first_hint) == NULL);
     CHECK(source_vertex_cache_slot(&display, extra, large, first_hint) == first + 1);
+    cache->bytes = set_bytes;
     source_vertex_cache_invalidate(&display, extra, first_hint);
     CHECK(first->data == keys[0]);
     source_cached_vertices *last = first + SOURCE_CACHE_WAYS - 1;
@@ -1043,7 +1061,7 @@ static bool eviction_controls(void) {
     memset(cache, 0, sizeof(*cache));
     for (size_t i = 0; i < SOURCE_CACHE_GROUP_SIZE; ++i)
         source_vertex_cache_set_bytes(cache, &cache->slots[i], small);
-    CHECK(cache->occupied[0] == UINT64_MAX &&
+    CHECK(cache->occupied[0] == UINT64_MAX && cache->full_groups == UINT64_C(1) &&
           source_vertex_cache_oldest(cache, NULL) == &cache->slots[0] &&
           source_vertex_cache_oldest(cache, &cache->slots[0]) == &cache->slots[1]);
     source_cached_vertices *high = &cache->slots[63];
@@ -1057,7 +1075,7 @@ static bool eviction_controls(void) {
           source_vertex_cache_oldest(cache, middle) == high);
     source_vertex_cache_set_bytes(cache, high, small);
     source_vertex_cache_set_bytes(cache, middle, 0);
-    CHECK(cache->tiny_occupied[0] == 0 &&
+    CHECK(cache->tiny_occupied[0] == 0 && cache->full_groups == 0 &&
           source_vertex_cache_oldest(cache, NULL) == &cache->slots[0]);
     source_vertex_cache_set_bytes(cache, &cache->slots[0], 0);
     CHECK(cache->occupied[0] == (UINT64_MAX ^ ((UINT64_C(1) << 32) | UINT64_C(1))) &&
