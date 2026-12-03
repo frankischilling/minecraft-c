@@ -96,12 +96,15 @@ def main():
     before = {str(p.resolve()): digest(p) for p in inputs}
     report = {"status": "FAIL", "input_before_sha256": before,
               "resource_before_sha256": resource_before, "assets_before_sha256": assets_before,
-              "audio_backend": "OpenAL Soft null playback device; capture is unavailable"}
+              "audio_backend": "OpenAL Soft null playback at normal mixer priority"}
     try:
         environment = os.environ.copy()
-        # Graphics controls still initialize a real OpenAL device. The null
-        # backend makes that prerequisite independent of desktop audio sessions.
+        # Keep the real null playback device independent of desktop audio
+        # sessions and of permission to schedule a real-time mixer.
         environment["ALSOFT_DRIVERS"] = "null"
+        audio_config = out / "alsoft.conf"
+        audio_config.write_text("[general]\nrt-prio = 0\n", encoding="ascii", newline="\n")
+        environment["ALSOFT_CONF"] = str(audio_config)
         for name in ("APPDATA", "HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
             path = out / name.lower()
             path.mkdir()

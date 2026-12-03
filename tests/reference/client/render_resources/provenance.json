@@ -4458,8 +4458,8 @@
       "sha256": "739b6de123f289700efcaffa7ca052ece813c8f4d84f0342f904530947b673ca"
     },
     "tests/tools/client/test_render_global_clouds.py": {
-      "bytes": 8028,
-      "sha256": "65e198ef13dcbac8b96ce9003805053827b06aeeefe59b95313fceca0ff4ff0a"
+      "bytes": 8197,
+      "sha256": "da95375ead319c555bad7fa150e595946ba012f6a68a3c5e048cfaa88d506921"
     },
     "cmake/client_first_person_hand.cmake": {
       "bytes": 1494,

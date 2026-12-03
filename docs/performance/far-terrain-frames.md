@@ -79,6 +79,22 @@ pairs. These runs advanced 200 World ticks per interval except for one
 baseline with 201 ticks. Differences in generated work limit the FPS
 comparison.
 
+### Chunk owner access trials
+
+A Windows Release trial borrowed the Chunk during the sky-exposure and
+column-blank reads. Setters still held their Chunk across callbacks. In
+eight alternating pairs, the 499-region drain's median rose from 5.05 to
+5.49 ms. The changed-light drain kept all 43,465 GETs and 1,536 ordered
+callbacks. Its median thread cycles rose from 18.02 to 19.81 million.
+Four generated-startup pairs matched all four Chunk snapshots and 801
+drain calls. Other activity on the host limits the startup timing.
+
+A second trial recorded positive presence lookups in the provider's
+existing recent-entry hint. Eight Windows Release pairs alternated
+saved-light reads across x=15 and x=16 in a fixture with 289 loaded
+Chunks. Values, query counts and owner checks matched. Median time per
+read rose from 141.38 to 146.33 ns. Both trials were dropped.
+
 ## Opaque terrain vertex cache
 
 After ten seconds of warmup, the two slowest frames in a 64 MiB probe run
