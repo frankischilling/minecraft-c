@@ -176,7 +176,8 @@ def decode_chunks(parser, directory):
             for entity in level['Entities'][1][1]:
                 require(entity.get('id', [None])[0] == 8 and entity['id'][1] != 'Player',
                         'Source Player appears in metadata, never saved Chunk Entity list')
-            nonair += sum(value != 0 for value in level['Blocks'][1])
+            blocks = level['Blocks'][1]
+            nonair += len(blocks) - blocks.count(0)
             chunks[coordinate] = hashlib.sha256(raw[offset + 5:offset + 4 + size]).hexdigest()
             require(len(chunks) <= 4096, 'Bounded complete natural saved Chunk inventory')
     require(chunks and nonair > 0, 'Generated natural terrain persisted without authored terrain input')

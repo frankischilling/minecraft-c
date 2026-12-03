@@ -32,8 +32,8 @@ jobs:
           fi
       - name: Check C formatting
         run: python3 scripts/development/format_code.py --check --clang-format clang-format-18
-      - name: Check CTest shard selection
-        run: python3 -B tests/tools/development/test_run_test_shard.py
+      - name: Check development scripts
+        run: python3 -B -m unittest discover -s tests/tools/development
 
   linux:
     runs-on: ubuntu-24.04

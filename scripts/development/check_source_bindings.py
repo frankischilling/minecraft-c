@@ -31,19 +31,27 @@ LIVE_BUNDLES = (
 )
 
 
-def current_pin(root, relative, observed, label):
-    if type(relative) is not str:
-        raise ValueError(f"{label}: expected relative source path")
-    path = (root / relative).resolve(strict=True)
-    if not path.is_relative_to(root):
-        raise ValueError(f"{label}: path outside source root: {relative}")
-    if path not in observed:
-        data = path.read_bytes()
-        observed[path] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-    return observed[path]
+class InputPins:
+    def __init__(self, root):
+        self.root = root
+        self.paths = {}
+        self.digests = {}
+
+    def read(self, relative, label):
+        if type(relative) is not str:
+            raise ValueError(f"{label}: expected relative source path")
+        if relative not in self.paths:
+            path = (self.root / relative).resolve(strict=True)
+            if not path.is_relative_to(self.root):
+                raise ValueError(f"{label}: path outside source root: {relative}")
+            if path not in self.digests:
+                data = path.read_bytes()
+                self.digests[path] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            self.paths[relative] = path
+        return self.digests[self.paths[relative]]
 
 
-def check_current_table(root, label, files, observed):
+def check_current_table(label, files, pins):
     if type(files) is not dict or not files:
         raise ValueError(f"{label}: expected declared input table")
     for relative, expected in files.items():
@@ -52,15 +60,12 @@ def check_current_table(root, label, files, observed):
                 type(expected["sha256"]) is not str or
                 re.fullmatch(r"[0-9a-f]{64}", expected["sha256"]) is None):
             raise ValueError(f"{label}: invalid binding for {relative}")
-        if current_pin(root, relative, observed, label) != expected:
+        if pins.read(relative, label) != expected:
             raise ValueError(f"{label}: stale source binding: {relative}")
     return len(files)
 
 
-def check_live_bundles(root, observed=None):
-    root = root.resolve(strict=True)
-    if observed is None:
-        observed = {}
+def check_live_bundles(root, pins):
     declared = {bundle for bundle, _, _ in LIVE_BUNDLES}
     actual = {path.relative_to(root).as_posix()
               for path in (root / "tests/tools").rglob("*_bundle.json")}
@@ -72,11 +77,11 @@ def check_live_bundles(root, observed=None):
         if type(proof) is not dict:
             raise ValueError(f"{bundle}: expected declared bundle")
         for group in groups:
-            count += check_current_table(root, f"{bundle}.{group}", proof.get(group), observed)
+            count += check_current_table(f"{bundle}.{group}", proof.get(group), pins)
         literals = re.findall(r"^BUNDLE_SHA = '([0-9a-f]{64})'$",
                               (root / helper).read_text(encoding="utf-8"), re.MULTILINE)
         if (len(literals) != 1 or
-                literals[0] != current_pin(root, bundle, observed, bundle)["sha256"]):
+                literals[0] != pins.read(bundle, bundle)["sha256"]):
             raise ValueError(f"{helper}: stale or invalid BUNDLE_SHA for {bundle}")
     return count
 
@@ -96,17 +101,17 @@ def check_scene_inputs(root):
 def check(root):
     root = root.resolve(strict=True)
     check_scene_inputs(root)
-    observed = {}
+    pins = InputPins(root)
     count = 0
     for profile, groups in PROFILES:
         metadata = root / "tests/reference/client" / profile / "provenance.json"
         proof = json.loads(metadata.read_text(encoding="utf-8"))
         for group in groups:
-            count += check_current_table(root, f"{profile}.{group}", proof.get(group), observed)
-    bundle_count = check_live_bundles(root, observed)
+            count += check_current_table(f"{profile}.{group}", proof.get(group), pins)
+    bundle_count = check_live_bundles(root, pins)
     print(f"Live bundles: {len(LIVE_BUNDLES)} bundles, {bundle_count} source/helper entries, "
           f"{len(LIVE_BUNDLES)} bundle SHA constants")
-    print(f"Source bindings: {count} entries, {len(observed)} distinct current files")
+    print(f"Source bindings: {count} entries, {len(pins.digests)} distinct current files")
     # The sealed Workbench receipt describes its captured checkpoint. Later
     # source changes neither invalidate that history nor inherit its native
     # qualification. Its separate --current-sources check requires byte equality.

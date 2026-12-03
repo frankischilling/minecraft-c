@@ -1,5 +1,16 @@
 # Reference-reader performance
 
+## Saved terrain validation
+
+The Create World test counts zero entries in each decoded Blocks byte array
+and subtracts them from its length. The decoder and file checks still run on
+every saved Chunk.
+
+On Ubuntu under WSL, four alternating pairs per save scanned three generated
+saves with 368, 397, and 426 Chunks. The scans matched every Chunk coordinate,
+compressed payload hash, and non-Air count. Median scan times dropped from
+519–626 ms to 94–108 ms across the three saves.
+
 ## Callback helper compilation
 
 The callback validator caches compiled Python code by source bytes,

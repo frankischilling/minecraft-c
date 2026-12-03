@@ -8,9 +8,21 @@ The CMake object library now compiles the four sources once. In the same configu
 
 ## libcurl example targets
 
-The resource downloader links the pinned libcurl library. CMake now disables libcurl’s optional examples when configuring that dependency. In a Windows Debug Ninja build, this removed 128 example executable targets and 256 example compile rules. The generated Ninja file shrank from 8,290,891 to 7,694,367 bytes.
+The resource downloader links the pinned libcurl library. CMake now disables the optional libcurl examples when configuring that dependency. In a Windows Debug Ninja build, this removed 128 example executable targets and 256 example compile rules. The generated Ninja file shrank from 8,290,891 to 7,694,367 bytes.
 
 All 3,089 default build commands and the full CTest descriptions for all 1,406 configured tests matched before and after. The examples were already excluded from the default build. One warm configuration took 24.05 seconds with the examples and 26.65 seconds without them.
+
+## Source binding checks
+
+The checker resolves each manifest path once per run and hashes each canonical
+file once. It still compares every manifest entry against the resulting digest.
+Temporary-file tests cover conflicting entries for the same path, different
+names for one file, and missing files and paths outside the checkout.
+
+Six alternating Windows pairs with CPython 3.14.3 matched the full checker
+output. Median wall time fell from 6.71 to 4.16 seconds. A separate trace counted
+17,003 path resolutions before the change and 6,612 afterward. Both versions
+reported 6,576 distinct current files.
 
 ## CTest shard balance
 

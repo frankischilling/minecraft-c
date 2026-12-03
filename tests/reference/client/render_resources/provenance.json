@@ -6238,8 +6238,8 @@
       "sha256": "d99b7d51d6a25ba741eb896d9be3e3af08b2135a0251790ef72e5b323225e6c3"
     },
     "tests/tools/client/test_create_world_loop.py": {
-      "bytes": 18627,
-      "sha256": "ce17af335cefe770ef648f1da025fb28ef2154148e33bca7ad5a96ae1e5663ee"
+      "bytes": 18649,
+      "sha256": "f75085d65bd4b0cc8509ca81395b94c204d2e6110295b89cf9f2e48f19b86c43"
     },
     "tests/tools/client/test_fluid.py": {
       "bytes": 2245,
