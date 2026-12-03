@@ -1203,10 +1203,12 @@ static bool tessellator_context_controls(mc_client_display *display) {
     nw_flush_probe.draws = 0;
     nw_flush_probe.active = false;
     display->gl.DrawArrays = observe_nw_flush;
-    const bool flushed =
-        mc_client_nw_vertex_uv_in_scene(tessellator, 0, 0, 0, 0, 0, classes, &graphics);
+    bool error_clear = true;
+    memset(&graphics, 0, sizeof(graphics));
+    const bool flushed = mc_client_nw_vertex_uv_in_scene(tessellator, 0, 0, 0, 0, 0, classes,
+                                                         &graphics, &error_clear);
     display->gl.DrawArrays = nw_flush_probe.draw;
-    CHECK(flushed && nw_flush_probe.draws == 1 && nw_flush_probe.active &&
+    CHECK(flushed && !error_clear && nw_flush_probe.draws == 1 && nw_flush_probe.active &&
           graphics.status == MC_CLIENT_GRAPHICS_OK && tessellator->fields.w &&
           tessellator->fields.h == 0 && !tessellator->active && classes->active_source_calls == 0 &&
           atomic_load_explicit(&classes->holds, memory_order_acquire) == holds);

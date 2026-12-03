@@ -25,7 +25,7 @@ struct mc_client_render_global_clouds_call {
     mc_entity *cameras[16];
     size_t world_count, dimension_count, camera_count;
     mc_client_render_engine *engine;
-    bool lookup_owned;
+    bool lookup_owned, graphics_error_clear;
     mc_entity_vector *color;
     mc_entity_classes *color_classes;
 };
@@ -272,6 +272,11 @@ static bool height(mc_client_render_global_clouds_call *c) {
     return true;
 }
 
+static mc_client_graphics_error *graphics_error_for_call(mc_client_render_global_clouds_call *c) {
+    c->graphics_error_clear = false;
+    return &c->failure.graphics;
+}
+
 static bool nw_color(mc_client_render_global_clouds_call *c, float r, float g, float b,
                      unsigned int pc) {
     if (!fp(c, pc))
@@ -281,7 +286,7 @@ static bool nw_color(mc_client_render_global_clouds_call *c, float r, float g, f
                                        mc_java_float_to_i32(at_fmul(g, 255)),
                                        mc_java_float_to_i32(at_fmul(b, 255)),
                                        mc_java_float_to_i32(at_fmul(0.8f, 255)),
-                                       &c->failure.graphics),
+                                       graphics_error_for_call(c)),
                     pc);
 }
 
@@ -290,7 +295,7 @@ static bool vertex(mc_client_render_global_clouds_call *c, double x, double y, d
     if (!fp(c, pc) ||
         !graphics(c,
                   mc_client_nw_vertex_uv_in_scene(c->nw, x, y, z, u, v, c->state.owner->classes,
-                                                  &c->failure.graphics),
+                                                  &c->failure.graphics, &c->graphics_error_clear),
                   pc))
         return false;
     ++c->state.vertices;
@@ -298,7 +303,8 @@ static bool vertex(mc_client_render_global_clouds_call *c, double x, double y, d
 }
 
 static bool draw(mc_client_render_global_clouds_call *c, unsigned int pc) {
-    if (!graphics(c, mc_client_nw_draw(c->nw, c->state.owner->display, &c->failure.graphics), pc))
+    if (!graphics(c, mc_client_nw_draw(c->nw, c->state.owner->display, graphics_error_for_call(c)),
+                  pc))
         return false;
     ++c->state.draws;
     return true;
@@ -329,7 +335,7 @@ static bool flat(mc_client_render_global_clouds_call *c) {
     if (!graphics(c,
                   mc_client_nw_active_use(c->state.owner->classes,
                                           (mc_client_graphics_site){"n", "b", "(F)V", 89}, &c->nw,
-                                          &c->failure.graphics),
+                                          graphics_error_for_call(c)),
                   89) ||
         !texture(c) ||
         !gl(c, mc_client_display_source_blend_enable(d, true, &c->failure.display), 112) ||
@@ -352,7 +358,7 @@ static bool flat(mc_client_render_global_clouds_call *c) {
     const float scale = 0.00048828125f;
     c->state.offset_u = (float)at_mul(c->state.scroll_x, (double)scale);
     c->state.offset_v = (float)at_mul(c->state.scroll_z, (double)scale);
-    if (!graphics(c, mc_client_nw_begin_quads(c->nw, &c->failure.graphics), 410) ||
+    if (!graphics(c, mc_client_nw_begin_quads(c->nw, graphics_error_for_call(c)), 410) ||
         !nw_color(c, c->state.rgb[0], c->state.rgb[1], c->state.rgb[2], 423))
         return false;
     for (int32_t xx = -256; xx < 256; xx += 32)
@@ -377,11 +383,12 @@ static bool flat(mc_client_render_global_clouds_call *c) {
 
 static bool normal(mc_client_render_global_clouds_call *c, float x, float y, float z,
                    unsigned int pc) {
-    return graphics(c, mc_client_nw_normal(c->nw, x, y, z, &c->failure.graphics), pc);
+    return graphics(c, mc_client_nw_normal(c->nw, x, y, z, graphics_error_for_call(c)), pc);
 }
 
 static bool fancy_cell(mc_client_render_global_clouds_call *c, int32_t cell_x, int32_t cell_z) {
-    if (!graphics(c, mc_client_nw_begin_quads(c->nw, &c->failure.graphics), 541) || !fp(c, 549))
+    if (!graphics(c, mc_client_nw_begin_quads(c->nw, graphics_error_for_call(c)), 541) ||
+        !fp(c, 549))
         return false;
     const float tx = (float)(cell_x * 8), tz = (float)(cell_z * 8);
     const float x = at_fsub(tx, c->state.fraction_x), z = at_fsub(tz, c->state.fraction_z);
@@ -504,7 +511,7 @@ static bool fancy(mc_client_render_global_clouds_call *c) {
     if (!graphics(c,
                   mc_client_nw_active_use(c->state.owner->classes,
                                           (mc_client_graphics_site){"n", "c", "(F)V", 43}, &c->nw,
-                                          &c->failure.graphics),
+                                          graphics_error_for_call(c)),
                   43) ||
         !interpolation(c, 0, 1, xpc, 85, &c->state.scroll_x))
         return false;

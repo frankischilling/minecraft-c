@@ -1,4 +1,4 @@
-"""Real SDK live Workbench, Source window stop and native-only terminal join."""
+"""Check save-on-exit and native retirement with a live Workbench window."""
 import argparse
 import gzip
 import importlib.util
@@ -92,12 +92,48 @@ def receipts(mining, stdout, profile):
     return values
 
 
+def saved_on_exit(mining, world, result, evidence, saves):
+    require(mining.rows(result.stdout, 'WORKBENCH_OPEN_SAVED') ==
+            [{'stopped': '1', 'drops': '2', 'idempotent': '1'}],
+            'The stopped client saved one completed Workbench close')
+    finish = mining.rows(result.stdout, 'WORKBENCH_OPEN_FINISH')
+    require(len(finish) == 1 and finish[0]['profile'] == 'save' and
+            finish[0]['native-cleanup'] == finish[0]['windows-absent'] ==
+            finish[0]['source-close'] == finish[0]['source-save'] == '1',
+            'Completed save and native cleanup')
+    parser = module('window_exit_saved_nbt', ROOT / 'tests/tools/world/test_source_saving.py')
+    snapshots = evidence / 'snapshots'
+    stopped = snapshots / 'open-stopped/alpha'
+    saved = snapshots / 'open-saved/alpha'
+    before, after = (mining.selected_chunk(parser, path) for path in (stopped, saved))
+    index = (4 << 11) | (4 << 7) | 65
+    require(before['Blocks'][1][index] == 0 and after['Blocks'][1][index] == 1,
+            'Full save persisted a live block change absent from the stopped disk')
+    def stacks(path):
+        rows, _ = mining.saved_items(parser, path)
+        return sorted((stack['id'][1], stack['Count'][1], stack['Damage'][1])
+                      for row in rows if (stack := row['entity']['Item'][1])['id'][1] in (5, 17))
+    require(stacks(stopped) == [] and stacks(saved) == [(5, 7, 0), (17, 2, 0)],
+            'Cursor and crafting stocks save as exactly one live World Item each')
+    player = parser.Nbt(gzip.decompress((saved / 'level.dat').read_bytes())).root()['Data'][1]['Player'][1]
+    kind, inventory = player['Inventory'][1]
+    require(kind == 10 and len(inventory) == 1 and
+            all(inventory[0].get(name) == tag for name, tag in
+                {'Slot': [1, 0], 'id': [2, 270], 'Count': [1, 1], 'Damage': [2, 0]}.items()),
+            'Exit persists the Player tool without duplicating the dropped stacks')
+    saved_files = world.snapshot(snapshots / 'open-saved')
+    for path in (snapshots / 'open-saved-repeat', snapshots / 'open-after-native-close', saves):
+        require(world.snapshot(path) == saved_files,
+                'A repeated exit request and native teardown preserve the completed save')
+    return {'block_before': 0, 'block_after': 1, 'saved_drops': stacks(saved), 'player_tool': 270}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--executable', type=Path, required=True)
     parser.add_argument('--assets', type=Path, required=True)
     parser.add_argument('--artifacts', type=Path, required=True)
-    parser.add_argument('--profile', choices=('clean', 'container', 'player', 'world'), default='clean')
+    parser.add_argument('--profile', choices=('clean', 'container', 'player', 'world', 'save'), default='clean')
     args = parser.parse_args()
     require(os.name == 'nt', 'Windows source-window SDK qualification')
     mining = module('open_shutdown_mining', ROOT / 'tests/tools/client/test_mining_loop.py')
@@ -120,7 +156,8 @@ def main():
               'inputs_before': before_inputs, 'assets_before': before_assets,
               'authored_inventory': [[0, 270, 1, 0], [9, 17, 2, 0], [10, 5, 7, 0]],
               'authored_table': [0, 64, 2, 58, 0],
-              'terminal_scope': 'Native-only graph join after actual windowClosing/source f; Minecraft.d, Source close and forced save are not supplied.',
+              'terminal_scope': ('Normal stop, full local save, then native retirement' if args.profile == 'save'
+                                 else 'Native-only graph join after actual window close'),
               'input_scope': 'Selected source/harness/CMake/executable/siblingDLLs and imported resources; excludes toolchain and Desktop state'}
     try:
         with tempfile.TemporaryDirectory(prefix='appdata-', dir=evidence) as temporary:
@@ -168,23 +205,26 @@ def main():
                 report['stopped_disk'] = world.snapshot(stopped)
                 report['prepared_disk'] = world.snapshot(prepared)
                 report['native_prepare_disk_unchanged'] = report['stopped_disk'] == report['prepared_disk']
-            require(result.returncode == 0, 'Native live-OO terminal preparation and retirement must return')
-            report['receipts'] = receipts(mining, result.stdout, args.profile)
+            require(result.returncode == 0, 'The live Workbench exit must return')
             require(report['live_ui_capture'], 'Actual returned source-window capture before quit')
-            phases = ['open-after-prepare', 'open-after-release', 'open-after-native-close']
-            if args.profile == 'container':
-                phases.append('open-container-busy')
-            elif args.profile in ('player', 'world'):
-                phases.append('open-audit-busy')
-            report['phase_disks'] = {}
-            for phase in phases:
-                directory = evidence / 'snapshots' / phase
-                require(directory.is_dir(), 'Actual stopped-phase disk snapshot ' + phase)
-                report['phase_disks'][phase] = world.snapshot(directory)
-                require(report['phase_disks'][phase] == report['stopped_disk'],
-                        'Selected save tree unchanged through native phase ' + phase)
-            require(world.snapshot(saves) == report['stopped_disk'],
-                    'Selected save tree unchanged through native cleanup; no forced World save')
+            if args.profile == 'save':
+                report['exit_save'] = saved_on_exit(mining, world, result, evidence, saves)
+            else:
+                report['receipts'] = receipts(mining, result.stdout, args.profile)
+                phases = ['open-after-prepare', 'open-after-release', 'open-after-native-close']
+                if args.profile == 'container':
+                    phases.append('open-container-busy')
+                elif args.profile in ('player', 'world'):
+                    phases.append('open-audit-busy')
+                report['phase_disks'] = {}
+                for phase in phases:
+                    directory = evidence / 'snapshots' / phase
+                    require(directory.is_dir(), 'Actual stopped-phase disk snapshot ' + phase)
+                    report['phase_disks'][phase] = world.snapshot(directory)
+                    require(report['phase_disks'][phase] == report['stopped_disk'],
+                            'Selected save tree unchanged through native phase ' + phase)
+                require(world.snapshot(saves) == report['stopped_disk'],
+                        'Selected save tree unchanged through native cleanup; no forced World save')
             require(unrelated.read_bytes() == unrelated_before, 'Unrelated region bytes preserved')
         report['status'] = 'PASS'
     except BaseException as error:

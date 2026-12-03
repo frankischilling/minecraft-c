@@ -243,6 +243,31 @@ static bool face(fixture *f, unsigned int shape, int32_t side, int32_t rotation,
     return true;
 }
 
+static bool scene_diagnostics(fixture *f) {
+    mc_client_render_global *scene = NULL;
+    mc_client_render_global_error scene_error;
+    CHECK(mc_client_render_global_allocate(f->graphics, NULL, &scene, &scene_error) ==
+          MC_CLIENT_RENDER_GLOBAL_OK);
+    mc_cv_context *const c = f->context;
+    mc_client_graphics_error empty;
+    memset(&empty, 0, sizeof(empty));
+    const mc_block_fields *fields;
+    CHECK(prepare(f, 0, 0, 0, false, false, 0, -1) && mc_cv_nw(c, 10) &&
+          c->failure.graphics.entry.pc == 10 && !c->graphics_error_clear);
+    CHECK(mc_cv_vertex(c, 0, 0, 0, 0, 0, 20) && mc_cv_vertex(c, 0, 0, 0, 0, 0, 21) &&
+          c->graphics_error_clear && memcmp(&c->failure.graphics, &empty, sizeof(empty)) == 0);
+    CHECK(mc_cv_nw(c, 30) && !c->graphics_error_clear && !mc_cv_fields(c, NULL, 31, &fields) &&
+          c->failure.source_pc == 31 && c->failure.graphics.entry.pc == 30 &&
+          c->failure.graphics.caller.pc == 30);
+    CHECK(prepare(f, 0, 0, 0, false, true, 0, -1) && mc_cv_nw(c, 10) &&
+          mc_cv_color(c, 1, 1, 1, 12) && c->graphics_error_clear &&
+          mc_cv_vertex(c, 0, 0, 0, 0, 0, 20) && c->graphics_error_clear &&
+          !mc_cv_fields(c, NULL, 31, &fields) && c->failure.source_pc == 31 &&
+          memcmp(&c->failure.graphics, &empty, sizeof(empty)) == 0);
+    CHECK(mc_client_render_global_release(&scene, &scene_error) == MC_CLIENT_RENDER_GLOBAL_OK);
+    return true;
+}
+
 static bool run(void) {
     fixture f = {0};
     f.context = calloc(1, sizeof(*f.context));
@@ -270,6 +295,7 @@ static bool run(void) {
         f.graphics, (mc_client_graphics_site){"native-test", "faces", "()V", 0}, &f.nw, &error));
     f.original_words = f.nw->fields.g;
     f.original_capacity = f.nw->fields.B;
+    CHECK(scene_diagnostics(&f));
     for (unsigned int shape = 0; shape < 4; ++shape)
         for (int32_t side = 0; side < 6; ++side)
             for (int32_t rotation = 0; rotation < 4; ++rotation)

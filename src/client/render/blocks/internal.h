@@ -80,7 +80,7 @@ typedef struct mc_cv_context {
     mc_cv_frame frames[16];
     size_t depth;
     unsigned int source_pc, last_store_pc;
-    bool failed, returned;
+    bool failed, returned, graphics_error_clear;
     size_t inventory_faces;
     mc_client_render_global_error failure;
     mc_client_chunk_cache_error cache_error;
@@ -135,6 +135,11 @@ static inline void mc_cv_pc(mc_cv_context *c, unsigned int pc) {
 static inline void mc_cv_store(mc_cv_context *c, unsigned int pc) {
     mc_cv_pc(c, pc);
     c->last_store_pc = pc;
+}
+
+static inline mc_client_graphics_error *mc_cv_graphics_error_for_call(mc_cv_context *c) {
+    c->graphics_error_clear = false;
+    return &c->failure.graphics;
 }
 
 bool mc_cv_nw(mc_cv_context *, unsigned int);

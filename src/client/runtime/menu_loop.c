@@ -7,6 +7,7 @@
 #include "../gui/source_furnace_drawing.h"
 #include "../gui/source_inventory_drawing.h"
 #include "../gui/source_screen_initialize.h"
+#include "../gui/source_screen_internal.h"
 #include "../gui/source_sign_drawing.h"
 #include "../gui/source_workbench_drawing.h"
 #include "../window/canvas.h"
@@ -52,6 +53,7 @@
 #include "mc/world/runtime/construction.h"
 #include "mc/world/runtime/propagation.h"
 #include "mc/world/runtime/random_tick.h"
+#include "mc/world/runtime/saving/saving.h"
 
 #include <SDL3/SDL.h>
 #include <inttypes.h>
@@ -101,7 +103,7 @@ struct mc_client_menu_loop {
     mc_game_settings_error frame_settings;
     mc_singleplayer_render_interpolation_report interpolation;
     mc_singleplayer_render_interpolation_error interpolation_error;
-    bool active, retiring, setup_complete;
+    bool active, retiring, setup_complete, exit_save_returned;
     mc_world_storage_error retirement_world;
     mc_client_menu_loop_state state;
     int64_t last_second;
@@ -1415,6 +1417,59 @@ void mc_client_menu_loop_free(mc_client_menu_loop *loop) {
         fputs("Native menu still owns an active or externally retained screen\n", stderr);
 }
 
+static bool save_local_world_on_exit(mc_client_menu_loop *loop) {
+    client_application *const app = loop->app;
+    mc_world_runtime *const world = app->active_world;
+    if (world == NULL)
+        return true;
+    mc_world_runtime_fields fields;
+    if (mc_world_runtime_fields_get(world, &fields) != MC_WORLD_STORAGE_OK)
+        return stop(loop, "Inspect world before exit save", NULL, "exit", -1);
+    if (fields.B)
+        return true;
+
+    if (!retire_completed_draws(loop))
+        return false;
+    if (app->r != NULL) {
+        mc_client_screen_state screen;
+        if (!screen_state(loop, &screen))
+            return false;
+        mc_client_screen_status closed = MC_CLIENT_SCREEN_OK;
+        if (mc_screen_container_kind(screen.kind))
+            closed =
+                mc_client_screen_transitions_player_close(loop->transitions, app->h, &loop->screen);
+        else if (screen.kind == MC_CLIENT_SCREEN_SIGN)
+            closed = mc_client_screen_transitions_close(loop->transitions, app->r, &loop->screen);
+        if (closed != MC_CLIENT_SCREEN_OK)
+            return stop(loop,
+                        loop->screen.operation == NULL ? "Close screen before exit save"
+                                                       : loop->screen.operation,
+                        NULL, "exit", -1);
+    }
+    if (app->active_world != world)
+        return stop(loop, "World changed during exit save", NULL, "exit", -1);
+
+    mc_world_runtime_lifecycle_error saved;
+    if (mc_world_runtime_save_with_progress_detailed(world, true, NULL, NULL, &saved) !=
+        MC_CHUNK_LIFECYCLE_OK)
+        return stop(
+            loop, saved.cause.operation == NULL ? "Save world before exit" : saved.cause.operation,
+            NULL, "exit", -1);
+    return true;
+}
+
+bool mc_client_menu_loop_save_on_exit(mc_client_menu_loop *loop) {
+    if (loop == NULL || !loop->setup_complete || loop->active || loop->retiring ||
+        loop->state.running || loop->state.failed || atomic_load(&loop->app->J))
+        return false;
+    if (loop->exit_save_returned)
+        return true;
+    loop->active = true;
+    loop->exit_save_returned = save_local_world_on_exit(loop);
+    loop->active = false;
+    return loop->exit_save_returned;
+}
+
 static bool capture(mc_client_menu_loop *loop, const char *path) {
     mc_client_capture pixels = {0};
     if (!mc_client_display_capture_rgba(loop->app->display, &pixels, &loop->display))
@@ -1450,6 +1505,8 @@ int mc_client_menu_run(const mc_client_application_options *options) {
         if (options->frame_limit != 0 && loop->state.frames >= options->frame_limit)
             break;
     }
+    if (!loop->state.running && !mc_client_menu_loop_save_on_exit(loop))
+        goto cleanup;
     fprintf(stdout,
             "Source menu: %" PRIu64 " frames, %" PRIu64 " ticks, %" PRIu64 " texture ticks\n",
             loop->state.frames, loop->state.ticks, loop->state.texture_ticks);

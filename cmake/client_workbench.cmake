@@ -104,7 +104,7 @@ if(BUILD_TESTING AND TARGET mc_test_world_selection_loop)
     endif()
     if(WIN32 AND MC_ENABLE_CLIENT_WORKBENCH_OPEN_SHUTDOWN_TESTS AND MC_ENABLE_CLIENT_DISPLAY_TESTS
        AND MC_APPLICATION_STARTUP_IMPORTED_RESOURCES)
-        foreach(_mc_shutdown_profile IN ITEMS clean container player world)
+        foreach(_mc_shutdown_profile IN ITEMS clean container player world save)
             add_test(NAME "client.workbench_open_shutdown_${_mc_shutdown_profile}"
                 COMMAND Python3::Interpreter -B
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/tools/client/test_workbench_open_shutdown.py"

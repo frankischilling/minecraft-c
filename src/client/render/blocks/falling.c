@@ -19,7 +19,7 @@ static bool falling_prepare(mc_cv_context *c, const mc_block *block, mc_world_ru
     if (!mc_cv_push(c, "a", "(Luu;Lfd;III)V") || !mc_cv_nw(c, 15))
         return false;
     mc_client_tessellator *const nw = c->tessellator;
-    if (!falling_nw(c, mc_client_nw_begin_quads(nw, &c->failure.graphics), 22))
+    if (!falling_nw(c, mc_client_nw_begin_quads(nw, mc_cv_graphics_error_for_call(c)), 22))
         return false;
     float center;
     if (!mc_cv_brightness_bound(c, block, world, x, y, z, 32, &center))
@@ -60,7 +60,9 @@ static bool falling_prepare(mc_cv_context *c, const mc_block *block, mc_world_ru
 bool mc_cv_falling_draw(mc_cv_context *c, const mc_block *block, mc_world_runtime *world, int32_t x,
                         int32_t y, int32_t z) {
     if (!falling_prepare(c, block, world, x, y, z) ||
-        !falling_nw(c, mc_client_nw_draw(c->tessellator, c->display, &c->failure.graphics), 429))
+        !falling_nw(c,
+                    mc_client_nw_draw(c->tessellator, c->display, mc_cv_graphics_error_for_call(c)),
+                    429))
         return false;
     mc_cv_pc(c, 432);
     c->returned = true;

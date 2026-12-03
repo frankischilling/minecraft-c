@@ -64,7 +64,7 @@ bool mc_cv_nw(mc_cv_context *c, unsigned int pc) {
                                 (mc_client_graphics_site){"cv", f == NULL ? NULL : f->method,
                                                           f == NULL ? NULL : f->descriptor,
                                                           (int32_t)pc},
-                                &c->tessellator, &c->failure.graphics),
+                                &c->tessellator, mc_cv_graphics_error_for_call(c)),
         pc);
 }
 
@@ -72,14 +72,16 @@ bool mc_cv_color(mc_cv_context *c, float red, float green, float blue, unsigned 
     mc_cv_pc(c, pc);
     return graphics_result(c,
                            mc_client_nw_color_float_in_scene(c->tessellator, red, green, blue,
-                                                             c->graphics, &c->failure.graphics),
+                                                             c->graphics, &c->failure.graphics,
+                                                             &c->graphics_error_clear),
                            pc);
 }
 
 bool mc_cv_translation_add(mc_cv_context *c, float x, float y, float z, unsigned int pc) {
     mc_cv_pc(c, pc);
     return graphics_result(
-        c, mc_client_nw_translation_add(c->tessellator, x, y, z, &c->failure.graphics), pc);
+        c, mc_client_nw_translation_add(c->tessellator, x, y, z, mc_cv_graphics_error_for_call(c)),
+        pc);
 }
 
 bool mc_cv_vertex(mc_cv_context *c, double x, double y, double z, double u, double v,
@@ -87,7 +89,8 @@ bool mc_cv_vertex(mc_cv_context *c, double x, double y, double z, double u, doub
     mc_cv_pc(c, pc);
     return graphics_result(c,
                            mc_client_nw_vertex_uv_in_scene(c->tessellator, x, y, z, u, v,
-                                                           c->graphics, &c->failure.graphics),
+                                                           c->graphics, &c->failure.graphics,
+                                                           &c->graphics_error_clear),
                            pc);
 }
 

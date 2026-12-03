@@ -21,9 +21,7 @@ static bool draw(mc_client_tessellator *, mc_client_display *, mc_client_graphic
 #define MC_NW_INLINE inline
 #endif
 
-static MC_NW_INLINE bool admit(mc_client_tessellator *o, mc_client_graphics_error *e) {
-    /* Clear the native error record in place on the hot entry path. */
-    memset(e, 0, sizeof(*e));
+static MC_NW_INLINE bool admit_initialized(mc_client_tessellator *o, mc_client_graphics_error *e) {
     if (o == NULL || o->classes == NULL || o->classes->nw.published != o ||
         o->classes->nw.phase != MC_CLIENT_RENDER_ENGINE_READY) {
         mc_client_graphics_fail(
@@ -39,6 +37,20 @@ static MC_NW_INLINE bool admit(mc_client_tessellator *o, mc_client_graphics_erro
         return false;
     }
     return true;
+}
+
+static MC_NW_INLINE bool admit(mc_client_tessellator *o, mc_client_graphics_error *e) {
+    memset(e, 0, sizeof(*e));
+    return admit_initialized(o, e);
+}
+
+static MC_NW_INLINE bool admit_scene(mc_client_tessellator *o, mc_client_graphics_error *e,
+                                     bool *error_clear) {
+    if (error_clear == NULL || !*error_clear)
+        memset(e, 0, sizeof(*e));
+    if (error_clear != NULL)
+        *error_clear = false;
+    return admit_initialized(o, e);
 }
 
 static bool retain_call(mc_client_tessellator *o, mc_client_graphics_error *e) {
@@ -268,8 +280,8 @@ bool mc_client_nw_color_float(mc_client_tessellator *o, float r, float g, float 
 
 bool mc_client_nw_color_float_in_scene(mc_client_tessellator *o, float r, float g, float b,
                                        const mc_client_render_engine_classes *scene_classes,
-                                       mc_client_graphics_error *e) {
-    if (!admit(o, e))
+                                       mc_client_graphics_error *e, bool *error_clear) {
+    if (!admit_scene(o, e, error_clear))
         return false;
     const bool borrow = scene_can_borrow(o, scene_classes);
     if (!borrow && !retain_call(o, e))
@@ -279,6 +291,8 @@ bool mc_client_nw_color_float_in_scene(mc_client_tessellator *o, float r, float 
     if (!borrow)
         return leave(o, ok, e);
     deactivate(o);
+    if (error_clear != NULL)
+        *error_clear = ok;
     return ok;
 }
 
@@ -617,8 +631,8 @@ static bool scene_vertex_can_borrow(const mc_client_tessellator *o,
 bool mc_client_nw_vertex_uv_in_scene(mc_client_tessellator *o, double x, double y, double z,
                                      double u, double v,
                                      const mc_client_render_engine_classes *scene_classes,
-                                     mc_client_graphics_error *e) {
-    if (!admit(o, e))
+                                     mc_client_graphics_error *e, bool *error_clear) {
+    if (!admit_scene(o, e, error_clear))
         return false;
     const bool borrow = scene_vertex_can_borrow(o, scene_classes);
     if (!borrow && !retain_call(o, e))
@@ -628,6 +642,8 @@ bool mc_client_nw_vertex_uv_in_scene(mc_client_tessellator *o, double x, double 
     if (!borrow)
         return leave(o, ok, e);
     deactivate(o);
+    if (error_clear != NULL)
+        *error_clear = ok;
     return ok;
 }
 

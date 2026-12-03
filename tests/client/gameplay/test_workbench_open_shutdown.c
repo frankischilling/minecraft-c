@@ -290,9 +290,38 @@ static int shutdown_setup(fixture *f, mc_client_source_id **out) {
     return 0;
 }
 
+static int save_stopped_workbench(fixture *f, mc_client_source_id *screen) {
+    mc_entity *const player = f->app->h;
+    mc_world_runtime *const world = f->app->active_world;
+    CHECK(mc_client_menu_loop_save_on_exit(f->loop));
+    CHECK(f->app->r == NULL && f->app->h == player && f->app->active_world == world &&
+          player->local_player->fields.player.e == player->local_player->fields.player.d &&
+          screen->inherited_closed_returned && screen->direct_closed_returned);
+    mc_player_container_state inherited, direct;
+    CHECK(screen->closed_parent != NULL && screen->closed_direct != NULL &&
+          mc_player_container_inspect(screen->closed_parent->call, &inherited) &&
+          mc_player_container_inspect(screen->closed_direct->call, &direct) && inherited.returned &&
+          direct.returned && inherited.drop_calls == 1 && direct.drop_calls == 1);
+    CHECK(reload_snapshot("open-saved") == 0 && mc_client_menu_loop_save_on_exit(f->loop) &&
+          reload_snapshot("open-saved-repeat") == 0);
+    puts("WORKBENCH_OPEN_SAVED stopped=1 drops=2 idempotent=1");
+    return 0;
+}
+
 static int shutdown_run(fixture *f, uint32_t frame_id, const char *profile) {
     mc_client_source_id *o = NULL;
     CHECK(shutdown_setup(f, &o) == 0);
+    const bool should_save = strcmp(profile, "save") == 0;
+    if (should_save) {
+        int32_t block;
+        bool changed = false;
+        mc_world_runtime *const world = f->app->active_world;
+        CHECK(mc_world_runtime_block_get(world, 4, 65, 4, &block, NULL) == MC_WORLD_STORAGE_OK &&
+              block == 0 &&
+              mc_world_runtime_block_set(world, 4, 65, 4, 1, &changed, NULL) ==
+                  MC_WORLD_STORAGE_OK &&
+              changed);
+    }
     SDL_Event event = {0};
     event.type = SDL_EVENT_WINDOW_CLOSE_REQUESTED;
     event.window.windowID = frame_id;
@@ -313,6 +342,8 @@ static int shutdown_run(fixture *f, uint32_t frame_id, const char *profile) {
           mc_client_source_frame_inspect(mc_client_bootstrap_frame(f->bootstrap), &frame_state) &&
           frame_state.close_dispatched && !o->inherited_closed_returned &&
           !o->direct_closed_returned && reload_snapshot("open-stopped") == 0);
+    if (should_save)
+        return save_stopped_workbench(f, o);
     shutdown_snapshot *before = calloc(1, sizeof(*before)), *after = calloc(1, sizeof(*after));
     CHECK(before != NULL && after != NULL && shutdown_read(f, o, before) == 0);
     const bool container_hold = strcmp(profile, "container") == 0;
@@ -386,7 +417,8 @@ static int shutdown_run(fixture *f, uint32_t frame_id, const char *profile) {
 
 int main(int argc, char **argv) {
     CHECK(argc == 4 && (strcmp(argv[3], "clean") == 0 || strcmp(argv[3], "container") == 0 ||
-                        strcmp(argv[3], "player") == 0 || strcmp(argv[3], "world") == 0));
+                        strcmp(argv[3], "player") == 0 || strcmp(argv[3], "world") == 0 ||
+                        strcmp(argv[3], "save") == 0));
     fixture *f = calloc(1, sizeof(*f));
     workbench = calloc(1, sizeof(*workbench));
     CHECK(f != NULL && workbench != NULL);
@@ -425,9 +457,10 @@ int main(int argc, char **argv) {
           f->bootstrap == NULL && SDL_GetWindowFromID(frame_id) == NULL &&
           SDL_GetWindowFromID(canvas_id) == NULL &&
           reload_snapshot("open-after-native-close") == 0);
-    printf("WORKBENCH_OPEN_FINISH profile=%s native-cleanup=1 windows-absent=1 source-close=0 "
-           "source-save=0 checks=%u\n",
-           argv[3], checks);
+    const int saved = strcmp(argv[3], "save") == 0;
+    printf("WORKBENCH_OPEN_FINISH profile=%s native-cleanup=1 windows-absent=1 source-close=%d "
+           "source-save=%d checks=%u\n",
+           argv[3], saved, saved, checks);
     free(workbench);
     free(f);
     return 0;

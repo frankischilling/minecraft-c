@@ -239,7 +239,7 @@ static int scene_colors(mc_client_tessellator *nw, mc_client_render_engine_class
         int32_t expected_color = 0, expected_pc = 0;
         unsigned int expected_controls = 0;
         mc_client_graphics_error expected_error;
-        for (int variant = 0; variant < 2; ++variant) {
+        for (int variant = 0; variant < 4; ++variant) {
             nw->fields = original;
             nw->fields.q = sample == DISABLED;
             nw->last_store_pc = original_pc;
@@ -248,11 +248,16 @@ static int scene_colors(mc_client_tessellator *nw, mc_client_render_engine_class
             atomic_store(&classes->holds, expected_holds);
             _mm_setcsr(incoming);
             mc_client_graphics_error error;
-            memset(&error, 0xa5, sizeof(error));
-            const bool ok = variant == 0 ? mc_client_nw_color_float(nw, 0.15f, -0.25f, 1.5f, &error)
-                                         : mc_client_nw_color_float_in_scene(
-                                               nw, 0.15f, -0.25f, 1.5f,
-                                               sample == FOREIGN_SCENE ? other : classes, &error);
+            bool error_clear = variant == 3;
+            memset(&error, error_clear ? 0 : 0xa5, sizeof(error));
+            const bool ok =
+                variant == 0
+                    ? mc_client_nw_color_float(nw, 0.15f, -0.25f, 1.5f, &error)
+                    : mc_client_nw_color_float_in_scene(nw, 0.15f, -0.25f, 1.5f,
+                                                        sample == FOREIGN_SCENE ? other : classes,
+                                                        &error, variant == 1 ? NULL : &error_clear);
+            if (variant >= 2)
+                CHECK(error_clear == (ok && (sample == COLOR || sample == DISABLED)));
             const unsigned int outgoing = _mm_getcsr();
             _mm_setcsr(controls);
             CHECK(atomic_load(&classes->holds) == expected_holds &&
@@ -354,7 +359,7 @@ static int scene_vertices(void) {
         int32_t words[64], expected_foreign[64], expected_pc = 0;
         unsigned int expected_controls = 0;
         bool expected_result = false;
-        for (unsigned int pass = 0; pass < 2; ++pass) {
+        for (unsigned int pass = 0; pass < 4; ++pass) {
             memcpy(&nw->fields, &initial, sizeof(initial));
             nw->last_store_pc = initial_pc;
             nw->active = sample == RECEIVER_BUSY;
@@ -424,17 +429,29 @@ static int scene_vertices(void) {
                 default:
                     break;
             }
+            bool error_clear = pass == 3;
             memset(&error, 0, sizeof(error));
-            error.status = MC_CLIENT_GRAPHICS_LIMIT;
-            error.actual_index = 123;
-            error.retained_count = 456;
-            error.cleanup_failed = true;
-            error.cleanup_display.status = MC_CLIENT_DISPLAY_BUSY;
-            error.print.frame_count = 3;
+            if (!error_clear) {
+                error.status = MC_CLIENT_GRAPHICS_LIMIT;
+                error.actual_index = 123;
+                error.retained_count = 456;
+                error.cleanup_failed = true;
+                error.cleanup_display.status = MC_CLIENT_DISPLAY_BUSY;
+                error.print.frame_count = 3;
+            }
             _mm_setcsr(sample == STRICT_FP ? 0x9fc0u : 0x1f80u);
-            const bool result = pass == 0 ? mc_client_nw_vertex_uv(nw, 1, -2, 3, u, v, &error)
-                                          : mc_client_nw_vertex_uv_in_scene(nw, 1, -2, 3, u, v,
-                                                                            scene_classes, &error);
+            const bool result =
+                pass == 0
+                    ? mc_client_nw_vertex_uv(nw, 1, -2, 3, u, v, &error)
+                    : mc_client_nw_vertex_uv_in_scene(nw, 1, -2, 3, u, v, scene_classes, &error,
+                                                      pass == 1 ? NULL : &error_clear);
+            if (pass >= 2) {
+                if (!result || sample == WRONG_SCENE || sample == NULL_SCENE ||
+                    sample == NO_SCENE_LEASE || sample == FOREIGN_ARRAY || sample == BEFORE_FLUSH)
+                    CHECK(!error_clear);
+                if (result && sample == TRIANGLE)
+                    CHECK(error_clear);
+            }
             const unsigned int controls = _mm_getcsr();
             _mm_setcsr(saved_controls);
             CHECK(atomic_load(&classes->holds) == holds &&

@@ -99,18 +99,20 @@ static bool inventory_faces(mc_cv_context *c, const mc_block *block, int32_t met
                                           {{-.0625f, 0, 0}, {.0625f, 0, 0}}};
     static const unsigned int offset_pc[4][2] = {{474, 497}, {525, 547}, {575, 598}, {626, 648}};
     for (int32_t side = 0; side < 6; ++side) {
-        if (!inventory_nw(c, mc_client_nw_begin_quads(c->tessellator, &c->failure.graphics),
-                          sites->begin[side]) ||
+        if (!inventory_nw(
+                c, mc_client_nw_begin_quads(c->tessellator, mc_cv_graphics_error_for_call(c)),
+                sites->begin[side]) ||
             !inventory_nw(c,
                           mc_client_nw_normal(c->tessellator, normals[side][0], normals[side][1],
-                                              normals[side][2], &c->failure.graphics),
+                                              normals[side][2], mc_cv_graphics_error_for_call(c)),
                           sites->normal[side]))
             return false;
         if (cactus && side >= 2) {
             const float *delta = offset[side - 2][0];
             if (!inventory_nw(c,
                               mc_client_nw_translation_add(c->tessellator, delta[0], delta[1],
-                                                           delta[2], &c->failure.graphics),
+                                                           delta[2],
+                                                           mc_cv_graphics_error_for_call(c)),
                               offset_pc[side - 2][0]))
                 return false;
         }
@@ -130,12 +132,14 @@ static bool inventory_faces(mc_cv_context *c, const mc_block *block, int32_t met
             const float *delta = offset[side - 2][1];
             if (!inventory_nw(c,
                               mc_client_nw_translation_add(c->tessellator, delta[0], delta[1],
-                                                           delta[2], &c->failure.graphics),
+                                                           delta[2],
+                                                           mc_cv_graphics_error_for_call(c)),
                               offset_pc[side - 2][1]))
                 return false;
         }
-        if (!inventory_nw(c, mc_client_nw_draw(c->tessellator, c->display, &c->failure.graphics),
-                          sites->draw[side]))
+        if (!inventory_nw(
+                c, mc_client_nw_draw(c->tessellator, c->display, mc_cv_graphics_error_for_call(c)),
+                sites->draw[side]))
             return false;
         ++c->inventory_faces;
     }

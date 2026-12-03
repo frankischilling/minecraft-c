@@ -25,12 +25,15 @@ struct mc_client_tessellator {
 };
 
 /* The caller must hold the exact scene's class owner for the duration of this
- * call. The scene lease prevents context cleanup during these no-draw calls. */
+ * call. The scene lease prevents context cleanup during these no-draw calls.
+ * An optional flag belongs to this error record and starts false. The caller
+ * clears the flag whenever it gives the record to another operation. Only a
+ * successful scene borrow certifies that the record is still empty. */
 bool mc_client_nw_color_float_in_scene(mc_client_tessellator *o, float r, float g, float b,
                                        const mc_client_render_engine_classes *scene_classes,
-                                       mc_client_graphics_error *e);
+                                       mc_client_graphics_error *e, bool *error_clear);
 bool mc_client_nw_vertex_uv_in_scene(mc_client_tessellator *o, double x, double y, double z,
                                      double u, double v,
                                      const mc_client_render_engine_classes *scene_classes,
-                                     mc_client_graphics_error *e);
+                                     mc_client_graphics_error *e, bool *error_clear);
 #endif

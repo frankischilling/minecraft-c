@@ -472,6 +472,25 @@ path and 3.504 µs with the combined call. The combined call was faster in
 three pairs and slower in three. The trial was dropped. The measurement
 isolates CPU construction and retirement from the frame loop.
 
+## Reusing the scene graphics error
+
+The scene color and UV vertex calls reuse an already empty graphics error.
+A successful no-draw call leaves that record empty. A lookup or other graphics
+call invalidates the flag before writing to the same record. Automatic draws
+keep the full checked path and invalidate the flag before any device callback.
+
+Across six alternating Windows MSVC Release pairs, median submission time fell
+from 63.54 to 39.27 ns per input triangle vertex and from 64.56 to 37.98 ns per
+input quad vertex. The complete vertex allocations, fields, graphics diagnostics
+and MXCSR matched. The vertex and color controls cover dirty and empty records,
+partial writes and failed automatic draws. The device test exercises automatic
+draw reentry with the actual context and temporary class hold.
+
+Four Far pairs at 854×480 used a 25-second warmup and completed 200–201 World
+ticks per run. Median FPS was 48.27 before and 48.58 after. Median p99 frame
+time fell from 35.31 to 34.55 ms. FPS rose in two pairs and p99 fell in three.
+Chunks continued to load during measurement.
+
 ## Settled Far culling and terrain selection
 
 Two sampled Windows Far runs after a 25-second warmup recorded 6,045

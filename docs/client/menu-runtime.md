@@ -190,6 +190,23 @@ response. The local-name runtime omits that account worker and records the
 omission in native diagnostics. It supplies no request, response or completed
 worker. A prepared counter-boundary test checks continued menu operation.
 
+## Saving on window close
+
+When the standalone loop stops normally, it saves the active local World
+before native retirement. Any open container closes through the Player
+transition, so the cursor and crafting items reach the World before the
+save. An open Sign editor closes through its screen transition. The save
+writes the current World and Player through the existing full-save path.
+A failed close or save reports the reached cause and returns a failed
+client exit.
+
+A Windows SDK test requests window close with an open Workbench and a
+newly changed block. The stopped snapshot still has Air at that coordinate.
+After exit save, independent decoding finds Stone, one Item for each
+of the cursor and crafting stacks, and the Player's tool in saved
+inventory. A repeated save request and native retirement leave the
+completed save byte-for-byte identical.
+
 ## Scope and retirement
 
 Native cleanup stops and joins workers and retires screens, renderers, effects,

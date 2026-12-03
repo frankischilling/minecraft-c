@@ -1606,16 +1606,16 @@
       "sha256": "df808827fcd11b6fcd7c923dd7204bb8fd1ea35b1a2072a8ec0c4de6e97502a7"
     },
     "src/client/render_engine/nw.c": {
-      "bytes": 33103,
-      "sha256": "fe655bae97837ee94c67074a045a902ba92d32dae22bb7fe3553f7269cba6214"
+      "bytes": 33686,
+      "sha256": "316d365b704e428cc8b23047bd8b610ab917d7c9cb233a8f081ce24d1e5173d1"
     },
     "src/client/render_engine/nw.h": {
       "bytes": 6588,
       "sha256": "cc9cb6065749299dceb2cf03db2ac355958a8c83d43a9e8d0aa3f31c541f1109"
     },
     "src/client/render_engine/nw_internal.h": {
-      "bytes": 1661,
-      "sha256": "7eefaea9075418efa3739d33585ea6e4512050866491357e7b4e4ea1a2637aab"
+      "bytes": 1923,
+      "sha256": "3bf813273d8ac296c25ee79ae3ab19d9c374677c0e21fbf4a336b3549765c30e"
     },
     "src/client/render_engine/nw_owner.c": {
       "bytes": 7251,
@@ -4302,8 +4302,8 @@
       "sha256": "672b01888e78ebb65ecd8a7f650c18b8af6d43b7fdb9cd6e0418404435904df1"
     },
     "tests/client/world/test_render_global_cpu.c": {
-      "bytes": 28020,
-      "sha256": "e707ebf11d60b6c033ee425797fe573df7bf91a9401b0d7220f85a61372729c0"
+      "bytes": 28758,
+      "sha256": "01b0640eeb04213667a29b89ef8300cfaef2cc4f75e43a3335a4f03000453f39"
     },
     "tests/client/world/test_render_global_device.c": {
       "bytes": 23372,
@@ -5718,12 +5718,12 @@
       "sha256": "f94228a30a9409f9df8756c8e796d0a37a6aa23a1066799ac1b1f2c966e8622b"
     },
     "src/client/runtime/menu_loop.c": {
-      "bytes": 75705,
-      "sha256": "2f4198068204369bfe75dfd1d1c38b4e51d416439f5d9b38ad3c55c42afc4e6a"
+      "bytes": 78139,
+      "sha256": "73763f610c9869d5a3ff9a4332860687df0d679937e5a596c97898e9e87d74b6"
     },
     "src/client/runtime/menu_loop.h": {
-      "bytes": 7945,
-      "sha256": "d81c3198c5dd08c87854b4d0f70a7ba877a9ac0a7b99f0915e9be54d5613fb2c"
+      "bytes": 8164,
+      "sha256": "2a183d04fe2749374e9ce6aed31147621b76588c25ef95390f2cd426843034df"
     },
     "tests/client/gui/test_source_screen_events.c": {
       "bytes": 11463,
@@ -6042,8 +6042,8 @@
       "sha256": "619946b5733bc9ba5dc95f880e115a07e05d6592fc4840e1501fc1458bec5396"
     },
     "tests/client/display/test_source_lists.c": {
-      "bytes": 77800,
-      "sha256": "efb00591d195d012ec3a4bae80a76857045f10c0f72e215cd93ba3479da7b497"
+      "bytes": 77952,
+      "sha256": "da645757f0a26042c4f05355b24031e86ef2e8303b91524169f30ce374ace6e6"
     },
     "tests/client/render_engine/test_image_buffer.c": {
       "bytes": 17961,
@@ -6722,8 +6722,8 @@
       "sha256": "db48725dd52b8f9b466cb9d98768104adf93ce762818eedcb3015c2597f2497f"
     },
     "src/client/render/blocks/access.c": {
-      "bytes": 25403,
-      "sha256": "67190cc934a8d98f4cccb5002ca87f88e899501e71d0fb0b7fcabaa250dfaadc"
+      "bytes": 25607,
+      "sha256": "f712ce8c788f4815e9eb2614398a088c5bc7a0173dcc3a5ed65a74a5af94a61c"
     },
     "src/client/render/blocks/ambient_occlusion.c": {
       "bytes": 14963,
@@ -6750,8 +6750,8 @@
       "sha256": "4eb109dad24b3d7d43e397a91eea5c4f0d6417fb386c0bf84d254e2687187d84"
     },
     "src/client/render/blocks/internal.h": {
-      "bytes": 14041,
-      "sha256": "f68d06d71504ca1ace300bc3ffea24388a6982195decb180019b3758b5b680dc"
+      "bytes": 14226,
+      "sha256": "824c48dbde72bcadc57d58edde03c32944be2a010a680258d20fa65f06f7ed3a"
     },
     "src/client/render/blocks/render.c": {
       "bytes": 9425,
@@ -6770,8 +6770,8 @@
       "sha256": "1151af7c34327c65355fa56f51ff3c23fb159fe94ba455f006fad4a2f73962d4"
     },
     "tests/client/render/test_render_blocks_faces.c": {
-      "bytes": 16519,
-      "sha256": "ba9f1b02de5a64f7b79b0d5e9181e87d09cd9c22cee40cacd36776e0a89f2215"
+      "bytes": 17994,
+      "sha256": "9b44160d15ff59df6af91e0a030bd6160adf6acc40695796c3a7521cb9d7ac3c"
     },
     "tests/client/render/test_render_blocks_flat.c": {
       "bytes": 12180,
@@ -7182,8 +7182,8 @@
       "sha256": "5cdc7648cb7398c7af658eeb7ce4c5ac4aaf01b12b274b1799e504cde1063597"
     },
     "src/client/world/render_global_clouds.c": {
-      "bytes": 34695,
-      "sha256": "3841450f0981b942fafb1da9960333ed6b707b601ec0fb2f2d1c8bc3b30abf41"
+      "bytes": 34983,
+      "sha256": "413925a5a45f23827c8d22dcd854e023e2fff72e56c91dc2b89018d1de3888db"
     },
     "src/client/world/render_global_clouds_internal.h": {
       "bytes": 197,
@@ -8358,8 +8358,8 @@
       "sha256": "b9e942c3bc3e27bb65317bbbfe71b0230cc5f028a71fa3b2617ab5d60f8860a8"
     },
     "src/client/render/blocks/inventory.c": {
-      "bytes": 13074,
-      "sha256": "6811b7b217396b9f76dc87bf472e919b118d5358b47e39bfaf957a2e2d246c96"
+      "bytes": 13266,
+      "sha256": "3bd6d3aff3691e08f3b84dedb8f279192e8bf57720f9cff88afe4aacb8c5717d"
     },
     "src/client/render/item_draw.c": {
       "bytes": 24318,
@@ -9218,8 +9218,8 @@
       "sha256": "ba2fcd6926a18468bd1945464bc6cfe5a9d759d29fbf62775227ffadb5d447b9"
     },
     "cmake/client_workbench.cmake": {
-      "bytes": 11867,
-      "sha256": "964fdba561101a8f6e975d7718ac512e0b5655607c2deabfb94f97db2404eac4"
+      "bytes": 11872,
+      "sha256": "d7cc9a9176610eaa2e20653bfcafc450cdb88649ddb81492dafd74480281909e"
     },
     "src/client/gui/source_container_screen_internal.h": {
       "bytes": 5901,
@@ -9522,8 +9522,8 @@
       "sha256": "de6f4ec72e73f143cebb83458a7be17ece1dc46322b9e2a814b394bd10c283a6"
     },
     "tests/client/gameplay/test_workbench_open_shutdown.c": {
-      "bytes": 22467,
-      "sha256": "6bd6583deb98dff2060782dcb495f4fde9f2e272ef18cfae03818cfabb34b6a9"
+      "bytes": 24240,
+      "sha256": "d7cf3518736b5918e4f66218487ddd06237b1bc50b1bd0df6e793d0b1039e7f4"
     },
     "tests/entity/player/test_terminal_inventory.c": {
       "bytes": 15274,
@@ -9562,8 +9562,8 @@
       "sha256": "18627ed4115349c42bbd8aa06d3ec5c11e6f8a364ddbafe4e09b294163e3771a"
     },
     "tests/tools/client/test_workbench_open_shutdown.py": {
-      "bytes": 12651,
-      "sha256": "1a00db11d69fb7a61a98d5dfc853161c5e25293ed6642a56a634287c5af91b7b"
+      "bytes": 15248,
+      "sha256": "c000943ced57098f8fffdffd7b0d23546459ec36ddb9844341be1ae8802403f3"
     },
     "tests/tools/inventory/test_terminal_inventory.py": {
       "bytes": 2429,

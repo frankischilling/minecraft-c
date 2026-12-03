@@ -90,6 +90,9 @@ typedef struct mc_client_menu_loop_state {
  * Source run's exception handlers and d() shutdown are separate dependencies. */
 bool mc_client_menu_loop_create(mc_client_bootstrap *, mc_client_menu_loop **);
 bool mc_client_menu_loop_frame(mc_client_menu_loop *);
+/* Once a healthy loop has stopped, finish open inventory or sign edits and
+ * save a local World before native teardown. Repeated success is idempotent. */
+bool mc_client_menu_loop_save_on_exit(mc_client_menu_loop *);
 bool mc_client_menu_loop_inspect(const mc_client_menu_loop *, mc_client_menu_loop_state *);
 /* End inspection of a healthy completed frame's native Notice/HUD/World draw
  * records before direct component invocations. Requires an inactive loop and
