@@ -62,7 +62,13 @@ def main():
         world = output / 'world'
         module('native_chat_world_author', Path(__file__).with_name('test_picking.py')).authored_world(world)
         command.extend((str(assets), str(world), str(output / 'chat.png')))
+    environment = os.environ.copy()
+    environment['ALSOFT_DRIVERS'] = 'null'
     paths = {executable, Path(__file__).resolve(), ROOT / 'CMakeLists.txt', ROOT / '.clang-format'}
+    if not args.cpu:
+        audio_config = Path(__file__).with_name('alsoft-null.conf').resolve(strict=True)
+        environment['ALSOFT_CONF'] = str(audio_config)
+        paths.add(audio_config)
     for directory in ('src', 'include', 'cmake', 'tests/client', 'tests/tools/client',
                        'tests/reference/client/gui_ingame_chat', 'tests/reference/client/controller'):
         paths.update(p for p in (ROOT / directory).rglob('*') if p.is_file() and
@@ -75,8 +81,6 @@ def main():
     report = {'status': 'FAIL', 'scope': __doc__, 'mode': 'cpu' if args.cpu else 'gl-component',
               'inputs_before': before, 'authored_inputs_before': inputs,
               'original_scope': packet.SCOPE, 'original_replay_rows': 0}
-    environment = os.environ.copy()
-    environment['ALSOFT_DRIVERS'] = 'null'
     for name in ('APPDATA', 'LOCALAPPDATA', 'USERPROFILE', 'HOME', 'XDG_DATA_HOME',
                  'XDG_CONFIG_HOME', 'XDG_CACHE_HOME'):
         directory = output / name.lower()

@@ -6467,7 +6467,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938979,
-      "sha256": "6ca238b7cbc092f1f2b51716ae05d26df9d3b80a6702c8b23fc8727cc6f6f772"
+      "sha256": "8a1e81641373238d889d74842edd2fd855930896cef6f3e61fab698f3b8de873"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6531,7 +6531,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "b7480fbe539d8f845b6349e5980f7ff8a05905034b73a5d6896304ac22081718"
+      "sha256": "41ff92fa6308935a9a698f1ba679796bf9b96471998bccc91ba95f7f900badc8"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6663,7 +6663,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935804,
-      "sha256": "d0a53df5843881a742be361f9e70fb4bccdfa8bbd2ed3d16c403e3d34009291f"
+      "sha256": "77715ee1cc84243ea63b2de387afc1965d1e92383ae075dbb775b9c23d1660c7"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -13054,8 +13054,8 @@
       "sha256": "c11a279641214e6b500ebf3ec67ce44bb661cfd7cd3ab724179ed8a5d04db188"
     },
     "docs/client/clouds.md": {
-      "bytes": 5857,
-      "sha256": "3e5019e25367e9e453f39bb64a870125d0c706832373d3be6cc7fb160afcf357"
+      "bytes": 5863,
+      "sha256": "2142e66b36e742f7739ab4814e780d6c066bc5265a94a17e4d1baf7a144e0fd0"
     },
     "docs/client/first-person-hand.md": {
       "bytes": 8141,
@@ -21702,8 +21702,8 @@
       "sha256": "1bebc17b0c392a8882c9698477188dcad480566d50a29e2a73f70dfa466b2a29"
     },
     "tests/tools/client/test_gui_ingame_chat.py": {
-      "bytes": 6348,
-      "sha256": "b834b60f0ecc5f729aea379f42a99d7ceec068d6de7406de8b77a923bd47dbe7"
+      "bytes": 6545,
+      "sha256": "dcef42159116d22198ed44d7d019a2bc054c1c0c5925f9b39c2a20d9fad181b8"
     },
     "tests/tools/world/test_bed_spawn.py": {
       "bytes": 476,

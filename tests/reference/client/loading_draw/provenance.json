@@ -10678,8 +10678,8 @@
       "sha256": "1bebc17b0c392a8882c9698477188dcad480566d50a29e2a73f70dfa466b2a29"
     },
     "tests/tools/client/test_gui_ingame_chat.py": {
-      "bytes": 6348,
-      "sha256": "b834b60f0ecc5f729aea379f42a99d7ceec068d6de7406de8b77a923bd47dbe7"
+      "bytes": 6545,
+      "sha256": "dcef42159116d22198ed44d7d019a2bc054c1c0c5925f9b39c2a20d9fad181b8"
     },
     "tests/tools/storage/test_world_storage.py": {
       "bytes": 76845,
