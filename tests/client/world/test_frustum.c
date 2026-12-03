@@ -82,7 +82,7 @@ static bool box_compare(float planes[6][4], const double box[6], unsigned int ou
     const unsigned int saved_control = _mm_getcsr();
     const unsigned int control = (saved_control & ~0x3fu) | initial_flags;
     _mm_setcsr(control);
-    const bool expected = box_original((const float (*)[4])planes, box);
+    const bool expected = box_original((const float(*)[4])planes, box);
     const unsigned int expected_control = _mm_getcsr();
     bool visible = !expected;
     mc_client_frustum_error error;
