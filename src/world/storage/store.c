@@ -29,6 +29,7 @@ struct mc_world_store_game_save {
     store_chunk *entry;
     mc_world_runtime *world;
     mc_world_info *account;
+    struct mc_world_store_game_save *next;
 };
 
 struct store_chunk {
@@ -51,7 +52,6 @@ struct store_chunk {
     const mc_nbt_tag *entity_source_root, *entity_source_list;
     bool *entity_consumed;
     size_t entity_source_count, entity_processed;
-    bool game_save_open;
     mc_world_store_game_save save;
     struct store_chunk *next;
 };
@@ -81,6 +81,7 @@ struct mc_world_store {
     mc_level_info info;
     bool has_info;
     store_chunk *chunks, *last_chunk;
+    mc_world_store_game_save *open_saves;
     size_t chunk_count;
     struct store_chunk_lookup *chunk_lookup;
     size_t chunk_lookup_peak_bytes;
@@ -987,7 +988,7 @@ static mc_world_storage_status store_write_chunk(mc_world_store *store, mc_chunk
     store_chunk *entry = store_find_chunk(store, chunk);
     if (entry == NULL)
         return store_error(error, MC_WORLD_STORAGE_INVALID_ARGUMENT, "foreign chunk identity");
-    if (entry->game_save_open)
+    if (entry->save.entry != NULL)
         return store_error(error, MC_WORLD_STORAGE_BUSY, "GAME save already open");
     if (entry->phase != MC_WORLD_STORE_GAME_COMMITTED)
         return store_error(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
@@ -1271,7 +1272,7 @@ mc_world_storage_status mc_world_store_retire_chunk(mc_world_store *store, mc_ch
     store_chunk *entry = *link;
     const mc_world_chunk *runtime_chunk =
         entry->kind == STORE_CHUNK_GENERATED ? entry->owner.generated : entry->loaded_binding;
-    if (entry->leases != 0 || entry->coordinator_lease || entry->game_save_open || referenced ||
+    if (entry->leases != 0 || entry->coordinator_lease || entry->save.entry != NULL || referenced ||
         (entry->imports_started && entry->phase != MC_WORLD_STORE_GAME_COMMITTED &&
          !mc_world_chunk_entity_containers_retired(runtime_chunk)) ||
         (chunk->active && !mc_world_chunk_entity_containers_retired(runtime_chunk)))
@@ -1458,9 +1459,8 @@ static mc_world_chunk *store_runtime_chunk(const store_chunk *entry) {
 }
 
 static bool store_chunk_save_valid(const store_chunk *entry) {
-    if (!entry->game_save_open)
-        return entry->save.entry == NULL && entry->save.world == NULL &&
-               entry->save.account == NULL;
+    if (entry->save.entry == NULL)
+        return entry->save.world == NULL && entry->save.account == NULL && entry->save.next == NULL;
     return entry->phase == MC_WORLD_STORE_GAME_COMMITTED && !entry->coordinator_lease &&
            entry->leases != 0 && entry->save.entry == entry && entry->save.world != NULL &&
            (entry->save.account == NULL || mc_world_info_live_get(entry->save.account) != NULL);
@@ -1481,13 +1481,13 @@ static bool store_chunk_owner_valid(const store_chunk *entry) {
     mc_world_chunk *chunk = store_runtime_chunk(entry);
     if (chunk == NULL)
         return entry->kind == STORE_CHUNK_STORED &&
-               (!entry->game_stage || entry->source_header_failed) && !entry->game_save_open;
+               (!entry->game_stage || entry->source_header_failed) && entry->save.entry == NULL;
     if (mc_world_chunk_state(chunk) != state || !mc_world_chunk_entities_validate(chunk))
         return false;
     mc_world_chunk_fields fields;
     return mc_world_chunk_fields_get(chunk, &fields) == MC_WORLD_STORAGE_OK &&
            fields.b == state->data->blocks &&
-           (!entry->game_save_open ||
+           (entry->save.entry == NULL ||
             (fields.d == entry->save.world && mc_world_chunk_source_enabled(chunk)));
 }
 
@@ -1495,9 +1495,10 @@ static store_chunk *store_find_game_save(const mc_world_store *store,
                                          const mc_world_store_game_save *save) {
     if (store == NULL || save == NULL)
         return NULL;
-    for (store_chunk *entry = store->chunks; entry != NULL; entry = entry->next)
-        if (entry->game_save_open && &entry->save == save && entry->save.entry == entry)
-            return entry;
+    /* Compare with live handles before reading through the caller's pointer. */
+    for (const mc_world_store_game_save *open = store->open_saves; open != NULL; open = open->next)
+        if (open == save)
+            return open->entry;
     return NULL;
 }
 
@@ -1513,7 +1514,7 @@ store_game_save_begin_actual(mc_world_store *store, mc_world_runtime *world, mc_
     store_chunk *entry = store_find_chunk(store, state);
     if (entry == NULL)
         return store_error(error, MC_WORLD_STORAGE_INVALID_ARGUMENT, "foreign chunk identity");
-    if (entry->game_save_open)
+    if (entry->save.entry != NULL)
         return store_error(error, MC_WORLD_STORAGE_BUSY, "GAME save already open");
     if (!store_chunk_owner_valid(entry))
         return store_error(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
@@ -1552,8 +1553,8 @@ store_game_save_begin_actual(mc_world_store *store, mc_world_runtime *world, mc_
         (void)mc_world_store_release_chunk(store, state, NULL);
         return status;
     }
-    entry->save = (mc_world_store_game_save){entry, world, account};
-    entry->game_save_open = true;
+    entry->save = (mc_world_store_game_save){entry, world, account, store->open_saves};
+    store->open_saves = &entry->save;
     mc_world_store_game_save_view snapshot = {
         .chunk = chunk, .state = state, .limits = store->limits.nbt};
     if (store->source != NULL) {
@@ -1694,13 +1695,18 @@ mc_world_storage_status mc_world_store_game_save_write(
 mc_world_storage_status mc_world_store_game_save_end(mc_world_store *store,
                                                      mc_world_store_game_save *save,
                                                      mc_world_storage_error *error) {
-    store_chunk *entry = store_find_game_save(store, save);
-    if (entry == NULL)
+    if (store == NULL || save == NULL)
         return store_error(error, MC_WORLD_STORAGE_INVALID_ARGUMENT, "foreign GAME save");
+    mc_world_store_game_save **link = &store->open_saves;
+    while (*link != NULL && *link != save)
+        link = &(*link)->next;
+    if (*link == NULL)
+        return store_error(error, MC_WORLD_STORAGE_INVALID_ARGUMENT, "foreign GAME save");
+    store_chunk *entry = save->entry;
     if (entry->leases == 0)
         return store_error(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "GAME save lease metadata");
+    *link = save->next;
     --entry->leases;
-    entry->game_save_open = false;
     entry->save = (mc_world_store_game_save){0};
     return store_error(error, MC_WORLD_STORAGE_OK, NULL);
 }
@@ -2070,7 +2076,8 @@ static mc_world_storage_status store_free_admit(const mc_world_store *store,
         ++chunks;
         last = entry;
         const mc_world_chunk *chunk = store_runtime_chunk(entry);
-        busy = busy || entry->leases != 0 || entry->coordinator_lease || entry->game_save_open ||
+        busy = busy || entry->leases != 0 || entry->coordinator_lease ||
+               entry->save.entry != NULL ||
                (chunk != NULL && !mc_world_chunk_entity_containers_retired(chunk)) ||
                (chunk == NULL && store_chunk_state(entry)->active);
     }
@@ -2146,7 +2153,8 @@ mc_world_storage_status mc_world_store_terminal_validate(const mc_world_store *s
                                "Store terminal Chunk ownership metadata");
         ++chunks;
         last = entry;
-        busy = busy || entry->leases != 0 || entry->coordinator_lease || entry->game_save_open ||
+        busy = busy || entry->leases != 0 || entry->coordinator_lease ||
+               entry->save.entry != NULL ||
                (entry->imports_started && entry->phase != MC_WORLD_STORE_GAME_COMMITTED);
         const mc_world_chunk *chunk = store_runtime_chunk(entry);
         if (chunk != NULL) {
@@ -2210,7 +2218,7 @@ mc_world_storage_status mc_world_store_entity_containers_validate(const mc_world
                                "Store entity retirement Chunk identity");
         if (fields.d != world)
             continue;
-        if (entry->leases != 0 || entry->coordinator_lease || entry->game_save_open)
+        if (entry->leases != 0 || entry->coordinator_lease || entry->save.entry != NULL)
             return store_error(error, MC_WORLD_STORAGE_BUSY,
                                "Store Chunk lease during entity retirement");
         if (!store_chunk_owner_valid(entry))

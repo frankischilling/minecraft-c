@@ -63,6 +63,28 @@ attempt blocks further loader reads and saves while permitting passive
 terminal inspection and native retirement. Reached exception-printing calls
 remain explicit diagnostic dependencies.
 
+### Open save handles
+
+The Store links an open save to its existing Chunk entry after the first session
+check finishes successfully. Record admission and close search that list, which
+only contains open saves. Each handle retains its own Chunk lease. A failed
+begin leaves the list unchanged, and multiple handles can close in any order.
+The Store checks handle identity before reading a caller's handle.
+
+Eight alternating Windows Release pairs measured 200,000 admission calls per
+position in a source Store with 512 retained Chunks and one open save. Median
+time at the middle position fell from 343 to 24 ns. At the last position it
+fell from 2,199 to 24 ns. At the first position the medians were 54 and 52 ns.
+These intervals measure native save-handle and record admission.
+
+Twelve pairs also wrote all 512 Chunks through the full source path three
+times. Median time for the first pass was 333.17 ms before and 335.13 ms
+after. The two rewrite passes moved from 307.78 to 306.17 ms and from
+298.95 to 298.31 ms. Whole-save times varied across pairs. Region files
+matched byte for byte outside the timestamp sectors.
+
+### Retained session mismatch
+
 A full-save session mismatch precedes metadata and Chunk writes. The known
 `fm.b:42` native exception-allocation prefix can reach checked terminal
 retirement while its actual FileInputStream remains open and source-unclosed.

@@ -3,6 +3,7 @@
 #include "world/runtime/terminal_inventory_internal.h"
 #include "world/storage/chunk_lookup_internal.h"
 #include "world/storage/generated_internal.h"
+#include "world/storage/objects_internal.h"
 #include <inttypes.h>
 
 enum { SI_MAX = 512, SI_REUSE_ATTEMPTS = 32 };
@@ -428,6 +429,59 @@ static int si_stop(si_work *w) {
     return 0;
 }
 
+static int si_save_handles(si_work *w) {
+    source_save_fixture *source = &w->source;
+    mc_world_store *store = source->game.stores[0];
+    mc_world_runtime *world = source->game.worlds[0];
+    mc_world_store *foreign = NULL;
+    VERIFY(mc_world_store_source_allocate(source->handlers, &foreign, &source->source) ==
+           MC_WORLD_SOURCE_OK);
+
+    size_t last = w->count - 1u;
+    while (last > 1 && !w->entries[last].generated)
+        --last;
+    VERIFY(last > 1);
+    const size_t indices[] = {0, 1, last};
+    mc_world_store_game_save *saves[3] = {0};
+    mc_world_store_game_save_view view = {0};
+    mc_world_storage_error *error = &source->error;
+    for (size_t i = 0; i < sizeof(indices) / sizeof(*indices); ++i) {
+        const si_entry *entry = &w->entries[indices[i]];
+        VERIFY(mc_world_store_game_save_begin(store, world, entry->state, world->fields.x,
+                                              &saves[i], &view, error) == MC_WORLD_STORAGE_OK &&
+               saves[i] != NULL && view.state == entry->state && view.chunk == entry->object &&
+               mc_world_store_game_save_source_records_admit(store, saves[i], error) ==
+                   MC_WORLD_STORAGE_OK);
+    }
+
+    mc_world_store_game_save *untouched = saves[0];
+    VERIFY(mc_world_store_game_save_begin(store, world, w->entries[1].state, world->fields.x,
+                                          &untouched, &view, error) == MC_WORLD_STORAGE_BUSY &&
+           untouched == saves[0] && view.state == w->entries[last].state &&
+           view.chunk == w->entries[last].object);
+    VERIFY(mc_world_store_game_save_end(foreign, saves[0], error) ==
+               MC_WORLD_STORAGE_INVALID_ARGUMENT &&
+           mc_world_store_game_save_source_records_admit(foreign, saves[2], error) ==
+               MC_WORLD_STORAGE_INVALID_ARGUMENT);
+
+    VERIFY(mc_world_store_game_save_end(store, saves[1], error) == MC_WORLD_STORAGE_OK &&
+           mc_world_store_game_save_end(store, saves[1], error) ==
+               MC_WORLD_STORAGE_INVALID_ARGUMENT &&
+           mc_world_store_game_save_source_records_admit(store, saves[1], error) ==
+               MC_WORLD_STORAGE_INVALID_ARGUMENT &&
+           mc_world_store_game_save_source_records_admit(store, saves[0], error) ==
+               MC_WORLD_STORAGE_OK &&
+           mc_world_store_game_save_source_records_admit(store, saves[2], error) ==
+               MC_WORLD_STORAGE_OK);
+    VERIFY(mc_world_store_game_save_end(store, saves[0], error) == MC_WORLD_STORAGE_OK &&
+           mc_world_store_game_save_end(store, saves[2], error) == MC_WORLD_STORAGE_OK &&
+           mc_world_store_game_save_source_records_admit(store, saves[2], error) ==
+               MC_WORLD_STORAGE_INVALID_ARGUMENT);
+    VERIFY(mc_world_store_source_release(&foreign, &source->source) == MC_WORLD_SOURCE_OK &&
+           foreign == NULL);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     VERIFY(argc == 3 && (strcmp(argv[2], "indexed") == 0 || strcmp(argv[2], "linear") == 0 ||
                          strcmp(argv[2], "indexed-bulk") == 0));
@@ -451,8 +505,8 @@ int main(int argc, char **argv) {
     } while (true);
     VERIFY(si_observe(w, &view) == 0 &&
            (w->linear ? view.disabled && !view.indexed : view.indexed && !view.disabled) &&
-           si_queries(w) == 0 && si_reservation_fallback(w) == 0 && si_busy(w) == 0 &&
-           si_cycle(w) == 0 && si_partial(w) == 0 && si_observe(w, &view) == 0 &&
+           si_queries(w) == 0 && si_save_handles(w) == 0 && si_reservation_fallback(w) == 0 &&
+           si_busy(w) == 0 && si_cycle(w) == 0 && si_partial(w) == 0 && si_observe(w, &view) == 0 &&
            (w->linear ? view.disabled && !view.indexed : view.indexed && !view.disabled));
     mc_world_source_state source;
     VERIFY(mc_world_store_source_inspect(w->source.game.stores[0], &source) &&

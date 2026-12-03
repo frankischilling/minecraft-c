@@ -3878,8 +3878,8 @@
       "sha256": "fed826a2e36dc16e765335a682932deebbcab0ebc90b91fa017f9872c43841ad"
     },
     "src/world/storage/store.c": {
-      "bytes": 138000,
-      "sha256": "a9d04be45cdc29f972f4cc37bf39a0949d922e69f599b3a36b2a1ce8a3c16235"
+      "bytes": 138402,
+      "sha256": "0f0dc3de5cd8f7f5b217dc966f788f2d07faec91fe80e00c5d3eb03bda61502f"
     },
     "src/world/storage/store_source.inc": {
       "bytes": 38805,
@@ -6042,8 +6042,8 @@
       "sha256": "06c29a13c2d31b4ba0266ffb0463dae80ef5eeafc0adc39a8a2f6c7c6d191143"
     },
     "tests/world/storage/test_chunk_lookup.c": {
-      "bytes": 25620,
-      "sha256": "e5d289adadf6d7cfc86ea1b242d4af758f4674b8dd42255951b55fff30a01c5a"
+      "bytes": 28570,
+      "sha256": "272e1f57492f3f20a41dc689a6a2060d940aaaa71b58d9ec6e34b7f53d75ec85"
     },
     "cmake/client_mining.cmake": {
       "bytes": 8709,

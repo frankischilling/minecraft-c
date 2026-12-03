@@ -1054,8 +1054,8 @@
       "sha256": "e8b08430cf32377c555075a989e2a262837e2187e9125e597287600f2782c122"
     },
     "docs/world/saving.md": {
-      "bytes": 14481,
-      "sha256": "cd54507a873cab3e65b84940189d366d6e1896284ceeb9f247e738b7228ed378"
+      "bytes": 15637,
+      "sha256": "d9ec26bac97d4072ab05fdefd4c6782de3c19ace6f8c56f7c65de3417e9135a7"
     },
     "docs/world/scheduling.md": {
       "bytes": 16744,
@@ -5266,8 +5266,8 @@
       "sha256": "c893d4830456d23265164eeec268ab167fbb570120f485b0c981f3276a61c09a"
     },
     "src/world/storage/store.c": {
-      "bytes": 138000,
-      "sha256": "a9d04be45cdc29f972f4cc37bf39a0949d922e69f599b3a36b2a1ce8a3c16235"
+      "bytes": 138402,
+      "sha256": "0f0dc3de5cd8f7f5b217dc966f788f2d07faec91fe80e00c5d3eb03bda61502f"
     },
     "src/world/storage/store_source.inc": {
       "bytes": 38805,
@@ -6451,7 +6451,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938667,
-      "sha256": "84774c41927cff2a2888a2bdf8998298342e0c4533a89b294bdb65720734f77a"
+      "sha256": "c324e2ee5d3e8f9f965adf1e75d17f277dcde7cac8e5cc3a41a2b0796d218613"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6515,7 +6515,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1068928,
-      "sha256": "935e5c3bec6a4e7d00334581240aeffdcccb66090b744a57c2c091b6a31ad510"
+      "sha256": "3abd44a046386b85bbdc92292879bd9e6bb8d38fb7c5cfe3ba0b5ff5bd38dc97"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6647,7 +6647,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935492,
-      "sha256": "bb8493cc7459785438d73664e78643f1d6f54ec5a306a848ede640758510d40e"
+      "sha256": "011fb01bfac561f34e4ea6aaf780fe736f4f08d644c3a35953a474622c0b3334"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -15214,8 +15214,8 @@
       "sha256": "06c29a13c2d31b4ba0266ffb0463dae80ef5eeafc0adc39a8a2f6c7c6d191143"
     },
     "tests/world/storage/test_chunk_lookup.c": {
-      "bytes": 25620,
-      "sha256": "e5d289adadf6d7cfc86ea1b242d4af758f4674b8dd42255951b55fff30a01c5a"
+      "bytes": 28570,
+      "sha256": "272e1f57492f3f20a41dc689a6a2060d940aaaa71b58d9ec6e34b7f53d75ec85"
     },
     "cmake/client_mining.cmake": {
       "bytes": 8709,
