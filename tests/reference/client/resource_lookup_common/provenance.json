@@ -962,8 +962,8 @@
       "sha256": "6cae048547db34c4f5fafe079d4cd84a47dbad91a6f78a869dfc560207e0c073"
     },
     "docs/world/light-propagation.md": {
-      "bytes": 10316,
-      "sha256": "bd2f10e3189311ae6932d6f9c19551f80405d68d8d2a3f94845e670e4eec2916"
+      "bytes": 11224,
+      "sha256": "fdee8411953afc95cc7f4f9935c8879610752ce352585b48b79e61eb45faaa50"
     },
     "docs/world/lighting.md": {
       "bytes": 3141,
@@ -6511,7 +6511,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1068776,
-      "sha256": "cf79216b3b34a3ece55b659e0f1b9af28bd248c204e0ac94f09b36eb36f0a1ea"
+      "sha256": "5b62fe72447f8f5518b694c254df95421f5f779d3307e8d2ecf21cc4cb2f263d"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -9498,8 +9498,8 @@
       "sha256": "b3442e77a1d20998349b0540217b31b2f6aa597c74fbed5c778937dcb3427fca"
     },
     "tests/world/test_propagation.c": {
-      "bytes": 26090,
-      "sha256": "337ad8ec98aed011e0c49d6ee49635d35d2bb1c9c66bc19aff513647f926a4dd"
+      "bytes": 29530,
+      "sha256": "6c79864ef3a3bc3195ebfe5912e33e629f3f9a50150c3ce142f6cdbb2898edf7"
     },
     "cmake/client_application_services.cmake": {
       "bytes": 174,

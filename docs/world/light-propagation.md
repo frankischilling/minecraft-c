@@ -179,3 +179,24 @@ native work exhaustion. The original propagation controls pass 1,479 checks per
 variant with identical Chunk snapshots; updated query controls pass 6,301 checks.
 These finite CPU results do not establish a gameplay FPS effect. The later
 render-stage partition lost native focus and contributes no timing attribution.
+
+## Repeatable startup-grid snapshots
+
+The optional startup-grid probe generates and drains 289 Chunks over
+authored resources. It binds 40 constructor clock inputs from a native
+seed-23 run before World creation. Both the committed constructor
+uniquifier and the clock sample are replayed. The probe checks that
+the entire sequence is consumed in order before reporting success.
+
+Two earlier runs of the same binary used the live clock. They produced
+different final Chunk snapshots and needed 801 and 802 drain calls.
+The fixed input sequence makes complete snapshots and drain counts
+repeatable for before-and-after comparisons.
+
+Build `mc_test_world_light_propagation` and run the driver against it.
+
+```sh
+python -B tests/world/check_propagation.py --startup-grid --executable PATH_TO_EXECUTABLE --output .local/startup-grid
+```
+
+Each run retains its full Chunk snapshots alongside the process receipt.

@@ -1,4 +1,5 @@
 #include "../../src/block/registry/registry_internal.h"
+#include "../../src/core/java/random_profile_internal.h"
 #include "../../src/world/runtime/runtime_internal.h"
 #include "mc/resources/files/files.h"
 #include "mc/world/runtime/entities.h"
@@ -10,6 +11,51 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* Constructor inputs from one native seed-23 startup-grid inspection.
+ * Replay the clock samples so wider terrain generation is repeatable. */
+static const mc_java_random_constructor_input startup_grid_clock[] = {
+    {UINT64_C(0x2fd89ddcd351e3dc), INT64_C(3775903372580200)},
+    {UINT64_C(0xd72bcc3aedda868c), INT64_C(3775903372628900)},
+    {UINT64_C(0x7e5bfab66f0d7cfc), INT64_C(3775903372642300)},
+    {UINT64_C(0xb750d96441b26a2c), INT64_C(3775903372642800)},
+    {UINT64_C(0x92cc8c52d6068d1c), INT64_C(3775903372704100)},
+    {UINT64_C(0x9c7c4f70379a70cc), INT64_C(3775903384925500)},
+    {UINT64_C(0x8f601f5669ff5c3c), INT64_C(3775903384926400)},
+    {UINT64_C(0x246b5c6d6717826c), INT64_C(3775903385244000)},
+    {UINT64_C(0xefe7cb557d37f25c), INT64_C(3775903456618000)},
+    {UINT64_C(0xa30967e7f757470c), INT64_C(3775903663606200)},
+    {UINT64_C(0x9066802dfa00177c), INT64_C(3775903667899700)},
+    {UINT64_C(0x46595d06636a26ac), INT64_C(3775903668747700)},
+    {UINT64_C(0x50a3a08171b9539c), INT64_C(3775903669095400)},
+    {UINT64_C(0x4a5b05d910ad494c), INT64_C(3775903669901400)},
+    {UINT64_C(0xb3a6b92737c8eebc), INT64_C(3775904180831300)},
+    {UINT64_C(0x775cd06685e496ec), INT64_C(3775904181675500)},
+    {UINT64_C(0xc715ed9a08f9f0dc), INT64_C(3775905331811400)},
+    {UINT64_C(0x07a8b96c9d84b78c), INT64_C(3775905706302400)},
+    {UINT64_C(0x8635d2e9bbcf21fc), INT64_C(3775906424118600)},
+    {UINT64_C(0xda1cdce139ad132c), INT64_C(3775906424905100)},
+    {UINT64_C(0xb296fd0e92450a1c), INT64_C(3775906597881500)},
+    {UINT64_C(0x632c9b15cc51d1cc), INT64_C(3775906729277800)},
+    {UINT64_C(0x290477600183f13c), INT64_C(3775906731661100)},
+    {UINT64_C(0x0f875a0b7215db6c), INT64_C(3775907814859800)},
+    {UINT64_C(0xf66df22b2001df5c), INT64_C(3775907815692700)},
+    {UINT64_C(0x22be89b46a54d80c), INT64_C(3775910611164500)},
+    {UINT64_C(0x95c68e8466949c7c), INT64_C(3775910616924200)},
+    {UINT64_C(0x3634d4ae62dd2fac), INT64_C(3775910618008700)},
+    {UINT64_C(0x310e218c0cf3b09c), INT64_C(3775910947252200)},
+    {UINT64_C(0xa57a77b259da0a4c), INT64_C(3775911461045400)},
+    {UINT64_C(0x19eba1d3062a63bc), INT64_C(3775913190223900)},
+    {UINT64_C(0x2b67b6b5c46d4fec), INT64_C(3775913230286100)},
+    {UINT64_C(0x5be407c77d79bddc), INT64_C(3775914913531800)},
+    {UINT64_C(0xd4d492583479a88c), INT64_C(3775915244238000)},
+    {UINT64_C(0x49e60339b02a86fc), INT64_C(3775915363198200)},
+    {UINT64_C(0x9381ccf3e41c7c2c), INT64_C(3775917375828300)},
+    {UINT64_C(0xdc9a36dc1ccf471c), INT64_C(3775917380077600)},
+    {UINT64_C(0xd46632e15957f2cc), INT64_C(3775917380091600)},
+    {UINT64_C(0xabd37a1b3c76463c), INT64_C(3775919630567300)},
+    {UINT64_C(0x8b89fe81c06cf46c), INT64_C(3775919640812900)},
+};
 
 static unsigned checks;
 #define CHECK(expression)                                                                          \
@@ -167,6 +213,7 @@ static mc_world_storage_status cell(void *owner, mc_world_runtime *world, int32_
 }
 
 int main(int argc, char **argv) {
+    const bool startup_grid = argc == 5;
     int result = 1;
     mc_resource_files *files = NULL;
     mc_materials *materials = NULL;
@@ -185,6 +232,11 @@ int main(int argc, char **argv) {
     CHECK(mc_resource_files_create(argv[1], &files) == MC_REGISTRY_OK);
     CHECK(mc_materials_create(&materials));
     CHECK(mc_java_random_profile_create(SIZE_MAX, &profile) == MC_JAVA_RANDOM_PROFILE_OK);
+    if (startup_grid)
+        CHECK(mc_java_random_profile_bind_constructor_inputs(profile, startup_grid_clock,
+                                                             sizeof(startup_grid_clock) /
+                                                                 sizeof(*startup_grid_clock)) ==
+              MC_JAVA_RANDOM_PROFILE_OK);
     const mc_registry_options options = {.side = MC_REGISTRY_CLIENT,
                                          .random_profile = profile,
                                          .materials = materials,
@@ -227,7 +279,7 @@ int main(int argc, char **argv) {
         CHECK(calls < 10000);
     }
     CHECK(snapshot(world, argv[3], "view-drained"));
-    if (argc == 5) {
+    if (startup_grid) {
         calls = 0;
         for (int32_t x = -128; x <= 128; x += 16)
             for (int32_t z = -128; z <= 128; z += 16) {
@@ -489,6 +541,11 @@ cleanup:
         mc_entity_classes_free(entities) != MC_ENTITY_OK)
         return 1;
     mc_materials_destroy(materials);
+    if (result == 0 && startup_grid &&
+        mc_java_random_profile_constructor_inputs_complete(profile) != MC_JAVA_RANDOM_PROFILE_OK) {
+        fputs("Startup-grid constructor clock inputs did not match the fixture.\n", stderr);
+        result = 1;
+    }
     mc_java_random_profile_free(profile);
     if (mc_resource_files_free(files) != MC_REGISTRY_OK)
         result = 1;

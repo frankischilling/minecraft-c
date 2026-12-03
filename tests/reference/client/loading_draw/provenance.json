@@ -5382,8 +5382,8 @@
       "sha256": "141f021819ab36a1c6339bce18ff2c4d6180cb328b6f29c9dcd3a7e938c84203"
     },
     "tests/world/test_propagation.c": {
-      "bytes": 26090,
-      "sha256": "337ad8ec98aed011e0c49d6ee49635d35d2bb1c9c66bc19aff513647f926a4dd"
+      "bytes": 29530,
+      "sha256": "6c79864ef3a3bc3195ebfe5912e33e629f3f9a50150c3ce142f6cdbb2898edf7"
     },
     "cmake/client_application_services.cmake": {
       "bytes": 174,
