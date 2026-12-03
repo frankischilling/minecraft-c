@@ -430,7 +430,7 @@ static mc_client_chunk_cache_occurrence *cell_at(mc_client_chunk_cache *c, int32
     return &c->occurrences[(size_t)row * (size_t)c->state.columns + (size_t)column];
 }
 
-static bool chunk_required(mc_client_chunk_cache_occurrence *cell, unsigned int pc,
+static bool chunk_required(const mc_client_chunk_cache_occurrence *cell, unsigned int pc,
                            cache_query_error *e) {
     return cell != NULL &&
            (cell->state != NULL || query_fail(e, MC_CLIENT_CHUNK_CACHE_SOURCE_NULL,
@@ -494,8 +494,14 @@ static void block_read_failure(cache_query_error *e, block_read read) {
 #else
 #define MC_CHUNK_CACHE_INLINE inline
 #endif
-static MC_CHUNK_CACHE_INLINE block_read block_data(mc_client_chunk_cache *c, int32_t x, int32_t z,
-                                                   const mc_chunk_data **out) {
+typedef struct block_location {
+    const mc_client_chunk_cache_occurrence *cell;
+    size_t index;
+} block_location;
+
+static MC_CHUNK_CACHE_INLINE block_read
+block_data(mc_client_chunk_cache *c, int32_t x, int32_t z, const mc_chunk_data **out,
+           const mc_client_chunk_cache_occurrence **occurrence) {
     *out = NULL;
     const int32_t row = chunk_coordinate(x) - c->state.a;
     const int32_t col = chunk_coordinate(z) - c->state.b;
@@ -513,17 +519,20 @@ static MC_CHUNK_CACHE_INLINE block_read block_data(mc_client_chunk_cache *c, int
     if (data == NULL || data->blocks == NULL)
         return BLOCK_READ_NULL_ARRAY;
     *out = data;
+    if (occurrence != NULL)
+        *occurrence = cell;
     return BLOCK_READ_ARRAY;
 }
 
-static inline block_read block_value(mc_client_chunk_cache *c, int32_t x, int32_t y, int32_t z,
-                                     int32_t *out) {
+static MC_CHUNK_CACHE_INLINE block_read block_value_at(mc_client_chunk_cache *c, int32_t x,
+                                                       int32_t y, int32_t z, int32_t *out,
+                                                       block_location *location) {
     if ((uint32_t)y >= MC_CHUNK_HEIGHT) {
         *out = 0;
         return BLOCK_READ_AIR;
     }
     const mc_chunk_data *data;
-    const block_read read = block_data(c, x, z, &data);
+    const block_read read = block_data(c, x, z, &data, location == NULL ? NULL : &location->cell);
     if (read != BLOCK_READ_ARRAY) {
         if (read == BLOCK_READ_AIR)
             *out = 0;
@@ -533,13 +542,21 @@ static inline block_read block_value(mc_client_chunk_cache *c, int32_t x, int32_
     if (index >= data->blocks_capacity)
         return BLOCK_READ_SHORT_ARRAY;
     *out = data->blocks[index];
+    if (location != NULL)
+        location->index = index;
     return BLOCK_READ_ARRAY;
 }
 
-static bool block_child(mc_client_chunk_cache *c, int32_t x, int32_t y, int32_t z, int32_t *out,
-                        const char *method, const char *descriptor, unsigned int pc,
-                        cache_query_error *e) {
-    const block_read read = block_value(c, x, y, z, out);
+static inline block_read block_value(mc_client_chunk_cache *c, int32_t x, int32_t y, int32_t z,
+                                     int32_t *out) {
+    return block_value_at(c, x, y, z, out, NULL);
+}
+
+static MC_CHUNK_CACHE_INLINE bool block_child(mc_client_chunk_cache *c, int32_t x, int32_t y,
+                                              int32_t z, int32_t *out, const char *method,
+                                              const char *descriptor, unsigned int pc,
+                                              cache_query_error *e, block_location *location) {
+    const block_read read = block_value_at(c, x, y, z, out, location);
     if (block_read_failed(read)) {
         block_read_failure(e, read);
         e->method = "a";
@@ -577,8 +594,6 @@ block_query(mc_client_chunk_cache *c, int32_t x, int32_t y, int32_t z, int32_t *
         e.bytecode = 100;
     return query_result(error, &e, failure_only);
 }
-
-#undef MC_CHUNK_CACHE_INLINE
 
 mc_client_chunk_cache_status mc_client_chunk_cache_block(mc_client_chunk_cache *c, int32_t x,
                                                          int32_t y, int32_t z, int32_t *out,
@@ -624,7 +639,7 @@ mc_client_chunk_cache_next_block_failure(mc_client_chunk_cache *c, int32_t *x, i
     const size_t stride = (size_t)MC_CHUNK_WIDTH * MC_CHUNK_HEIGHT;
     while (*x < end_x) {
         const mc_chunk_data *data;
-        const block_read read = block_data(c, *x, z, &data);
+        const block_read read = block_data(c, *x, z, &data, NULL);
         if (block_read_failed(read)) {
             block_read_failure(&e, read);
             break;
@@ -803,9 +818,10 @@ static bool light_value(mc_client_chunk_cache *c, int32_t x, int32_t y, int32_t 
         *out = 15;
         return true;
     }
+    block_location location = {0};
     if (neighbors) {
         int32_t block;
-        if (!block_child(c, x, y, z, &block, "a", "(IIIZ)I", 36, e))
+        if (!block_child(c, x, y, z, &block, "a", "(IIIZ)I", 36, e, &location))
             return false;
 
         const mc_registry_classes *ready = registry(c);
@@ -821,8 +837,11 @@ static bool light_value(mc_client_chunk_cache *c, int32_t x, int32_t y, int32_t 
                     break;
                 }
             }
-        } else if (!light_shapes_active_use(c, block, &sample, e, registry_error)) {
-            return false;
+        } else {
+            /* Registry active use can call back. Resolve the live cell after it returns. */
+            location.cell = NULL;
+            if (!light_shapes_active_use(c, block, &sample, e, registry_error))
+                return false;
         }
         if (sample) {
             const int32_t xyz[5][3] = {{x, mc_java_i32_add(y, 1), z},
@@ -858,23 +877,30 @@ static bool light_value(mc_client_chunk_cache *c, int32_t x, int32_t y, int32_t 
         *out = value < 0 ? 0 : value;
         return true;
     }
-    mc_client_chunk_cache_occurrence *cell = cell_at(c, x, z, 254, 257, e);
-    if (cell == NULL)
-        return false;
+    /* The ready Registry path preserves a successful Block read through the light lookup. */
+    const mc_client_chunk_cache_occurrence *cell = location.cell;
+    if (cell == NULL) {
+        cell = cell_at(c, x, z, 254, 257, e);
+        if (cell == NULL)
+            return false;
+    }
     /* Source loads ew.d.f as the last argument before invoking the previously
      * captured (possibly NULL) Chunk receiver. */
     if (c->state.d == NULL)
         return query_fail(e, MC_CLIENT_CHUNK_CACHE_SOURCE_NULL,
                           "actual ew light null World receiver", 271, false);
     const int32_t subtraction = c->state.d->fields.f;
-    if (!chunk_required(cell, 274, e))
-        return false;
-    if (cell->state->blank) {
-        *out = 0;
-        return true;
+    size_t index = location.index;
+    if (location.cell == NULL) {
+        if (!chunk_required(cell, 274, e))
+            return false;
+        if (cell->state->blank) {
+            *out = 0;
+            return true;
+        }
+        index = block_index(x, y, z);
     }
     int32_t sky, block;
-    const size_t index = block_index(x, y, z);
     e->bytecode = 274;
     if (!nibble(cell->object->f, index, &sky, 7, e))
         return false;
@@ -886,6 +912,8 @@ static bool light_value(mc_client_chunk_cache *c, int32_t x, int32_t y, int32_t 
     *out = sky > block ? sky : block;
     return true;
 }
+
+#undef MC_CHUNK_CACHE_INLINE
 
 mc_client_chunk_cache_status mc_client_chunk_cache_light(mc_client_chunk_cache *c, int32_t x,
                                                          int32_t y, int32_t z, bool neighbors,
@@ -991,7 +1019,7 @@ static mc_client_chunk_cache_status material_value(mc_client_chunk_cache *c, int
     if (!enter(c, out != NULL, &e))
         return query_result(error, &e, failure_only);
     int32_t id;
-    if (block_child(c, x, y, z, &id, "f", "(III)Lln;", 4, &e)) {
+    if (block_child(c, x, y, z, &id, "f", "(III)Lln;", 4, &e, NULL)) {
         if (id == 0) {
             (void)registry_result(
                 &e, mc_registry_material_get(registry(c), MC_MATERIAL_a, out, &registry_error), 14,
@@ -1041,7 +1069,7 @@ static mc_client_chunk_cache_status predicate(mc_client_chunk_cache *c, int32_t 
                                 0, &registry_error))
         return finish(c, &e, error, failure_only);
     int32_t id;
-    if (!block_child(c, x, y, z, &id, normal ? "h" : "g", "(III)Z", 7, &e))
+    if (!block_child(c, x, y, z, &id, normal ? "h" : "g", "(III)Z", 7, &e, NULL))
         return finish(c, &e, error, failure_only);
     const mc_block *block;
     if (array.identity != NULL && (uint32_t)id < array.length)

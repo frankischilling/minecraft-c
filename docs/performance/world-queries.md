@@ -197,6 +197,32 @@ holds. Its separate 84-sample Windows confirmation reduces median time per
 65,536 reads from 8.39885 to 0.74005 ms (91.19%). This is CPU API work, not an
 FPS measurement. Original geometry replays and loaded scenes cover the callers.
 
+### Reuse the Block location for brightness
+
+A successful Block read already identifies the leased Chunk and its local
+block index. The light query reuses that location when the ready Registry
+selects the same block. It looks up a fresh location after Registry active
+use and for each neighbor sample. The SkyLight and BlockLight array checks
+still happen in order, with the SkyLight side effect between them.
+
+Eight alternating Windows MSVC Release pairs pinned to logical CPU 4
+measured each getter over nine leased Chunks. Each process took seven samples
+of 65,536 calls per getter. Output bits, diagnostics, lighting side effects,
+World state, Random state and holds matched. The production build also passed
+950 ChunkCache reference rows and the lease controls.
+
+| Query | Median before / after (ns) | Median paired change | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Brightness | 69.03 / 63.94 | −10.2% | 7/8 |
+| Minimum brightness | 68.51 / 61.56 | −8.0% | 7/8 |
+| Opaque | 27.56 / 24.69 | −9.7% | 6/8 |
+| Normal cube | 30.84 / 28.37 | −8.0% | 6/8 |
+| Material | 21.25 / 20.44 | +2.0% | 4/8 |
+| Biome Manager | 9.92 / 10.38 | +4.0% | 3/8 |
+
+Three Windows standalone captures matched decoded framebuffer pixels and
+saved region headers, including the anaglyph case.
+
 ## Random Chunk reads
 
 ### Random block sample dispatch
