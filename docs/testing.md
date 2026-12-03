@@ -5779,6 +5779,25 @@ are not yet connected to the complete RenderGlobal Entity/TileEntity pass.
 Live traversal and renderer draws remain open
 dependencies; no complete World-frame or gameplay result is claimed.
 
+### Windows test build targets
+
+Each Windows job selects its CTest shard before building. CTest still
+groups dependent tests and fixture setup and cleanup tests on the same
+shard. CMake reads the generated test commands, including commands whose
+executables have yet to be linked. The planner follows executable arguments
+passed to test drivers as well as direct commands.
+
+Each shard builds its test targets, their dependencies and the other
+default build inputs. The planner distributes default executables that lack
+a test invocation across the shards. The union retains all default
+targets. The test step uses the saved selection from the build step. A
+planning failure selects the full default build for that job.
+
+A clean Windows MSVC Debug configuration listed 1,414 tests, including
+187 commands CTest omitted before their executables had been built. All
+842 default build inputs were covered. The Ninja command inventory listed
+742 executable links for a full build and 171 to 195 for each shard.
+
 ### Windows compiler cache
 
 The Windows job uses pinned sccache 0.19.0 with a local 512 MiB object cache
@@ -5788,10 +5807,9 @@ equivalent dash spelling, which the cache parser accepts as an option. An
 isolated native MSVC check preserves atomic and strict floating behavior and
 restores the identical object bytes on a cache hit.
 
-The job reports cache statistics, stops the cache server and saves successful
-compilation output before running the complete test suite. Test results are
-never reused. Hosted warm-cache speed remains unmeasured; the workflow retains
-all diagnostics, floating controls, tests and timeouts.
+The job reports cache statistics and stops the cache server after the test
+shard. Shard 1 saves the compiler cache after a successful build and cache
+shutdown.
 
 ## Vertex lighting and normal qualification
 

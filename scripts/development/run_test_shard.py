@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import subprocess
 
+from windows_shard_targets import windows_shard_targets
+
 
 def partition_tests(tests, shard_count, costs=None):
     names = [test["name"] for test in tests]
@@ -66,6 +68,9 @@ def main():
     parser.add_argument("--shard", type=int, required=True)
     parser.add_argument("--parallel", type=int, required=True)
     parser.add_argument("--costs", type=Path, help="JSON object of test names and positive integer costs")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--build-only", action="store_true", help="Build the selected Windows Ninja targets")
+    mode.add_argument("--use-selection", action="store_true", help="Run the tests selected by --build-only")
     args = parser.parse_args()
     if not 1 <= args.shard <= args.count:
         parser.error("--shard must be between 1 and --count")
@@ -74,19 +79,42 @@ def main():
     ctest = ["ctest", "--test-dir", str(build)]
     if args.config:
         ctest.extend(["-C", args.config])
-    inventory = subprocess.check_output(ctest + ["--show-only=json-v1"], encoding="utf-8")
-    tests = json.loads(inventory)["tests"]
-    costs = None
-    if args.costs is not None:
-        costs = json.loads(args.costs.read_text(encoding="utf-8"))
-        if not isinstance(costs, dict) or any(
-            type(cost) is not int or cost < 1 for cost in costs.values()
-        ):
-            parser.error("--costs must contain a JSON object of positive integer costs")
-    selected = partition_tests(tests, args.count, costs)[args.shard - 1]
     selection = build / f"test-shard-{args.shard}-of-{args.count}.txt"
-    selection.write_text("".join(name + "\n" for name in selected), encoding="utf-8")
-    print(f"Shard {args.shard}/{args.count}: {len(selected)} of {len(tests)} tests", flush=True)
+    if args.use_selection:
+        selected = selection.read_text(encoding="utf-8").splitlines()
+        print(f"Shard {args.shard}/{args.count}: running {len(selected)} selected tests", flush=True)
+    else:
+        inventory = subprocess.check_output(ctest + ["--show-only=json-v1"], encoding="utf-8")
+        tests = json.loads(inventory)["tests"]
+        costs = None
+        if args.costs is not None:
+            costs = json.loads(args.costs.read_text(encoding="utf-8"))
+            if not isinstance(costs, dict) or any(
+                type(cost) is not int or cost < 1 for cost in costs.values()
+            ):
+                parser.error("--costs must contain a JSON object of positive integer costs")
+        shards = partition_tests(tests, args.count, costs)
+        selected = shards[args.shard - 1]
+        selection.write_text("".join(name + "\n" for name in selected), encoding="utf-8")
+        print(f"Shard {args.shard}/{args.count}: {len(selected)} of {len(tests)} tests", flush=True)
+
+    if args.build_only:
+        command = ["cmake", "--build", str(build), "--parallel", str(args.parallel)]
+        if args.config:
+            command.extend(["--config", args.config])
+        try:
+            plans = windows_shard_targets(build, args.config, build / "shard-ctest-commands.txt", shards)
+            selected_targets = plans[args.shard - 1]
+            executable_count = sum(Path(target).suffix.lower() == ".exe" for target in selected_targets)
+            print(f"Building {len(selected_targets)} targets including {executable_count} executables", flush=True)
+            if selected_targets:
+                command.extend(["--target", *selected_targets])
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            detail = getattr(error, "stderr", None) or str(error)
+            print(f"Building default targets because the shard build plan is unavailable: {detail.strip()}",
+                  flush=True)
+        return subprocess.call(command)
+
     return subprocess.call(ctest + [
         "--tests-from-file", str(selection), "--parallel", str(args.parallel),
         "--no-tests=error", "--output-on-failure",

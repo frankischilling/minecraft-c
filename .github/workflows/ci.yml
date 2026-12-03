@@ -364,13 +364,14 @@ jobs:
             sccache --zero-stats
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          cmake --build build --config Debug --parallel 4
+          python -B scripts/development/run_test_shard.py --build-only `
+            --build build --config Debug --count $env:CTEST_SHARD_COUNT `
+            --shard ${{ matrix.shard }} --parallel 4 --costs scripts/development/ctest_shard_costs.json
       - name: Test
         id: test
         run: >-
           python -B scripts/development/run_test_shard.py
-          --build build --config Debug --count $env:CTEST_SHARD_COUNT --shard ${{ matrix.shard }} --parallel 4
-          --costs scripts/development/ctest_shard_costs.json
+          --use-selection --build build --config Debug --count $env:CTEST_SHARD_COUNT --shard ${{ matrix.shard }} --parallel 4
       - name: Report terrain test scopes and failures
         if: always()
         run: python -B scripts/development/report_terrain_tests.py --build build --retain-failures

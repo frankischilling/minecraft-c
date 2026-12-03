@@ -2,16 +2,16 @@
   "scope": "Current project publication input map; exact native, hosted and original qualification scopes are recorded separately. No current-source gameplay claim.",
   "source_files": {
     "tests/tools/development/test_run_test_shard.py": {
-      "bytes": 1791,
-      "sha256": "fba28ecbf88a50aa525f5671a61465b815f15f5412859c94fc930d6186015ad1"
+      "bytes": 4741,
+      "sha256": "9db0c1455a8aa570871f058edc053e1e2321d7e221dca8f1892f193750d28343"
     },
     "scripts/development/ctest_shard_costs.json": {
       "bytes": 3790,
       "sha256": "1b5a005815040568a6507040bf100dda03978cc0aca61ff15abc39b25b7e1f26"
     },
     "scripts/development/run_test_shard.py": {
-      "bytes": 3800,
-      "sha256": "55ec3b48f99ab2ba06dc08c55d737a8ddbe6cb67be0d1beb9fe1444f3b1caca6"
+      "bytes": 5406,
+      "sha256": "dbe20c704efc5ae53ecb881da5b2f395f7a5613cd97ec917fc398e91a94f5d6e"
     },
     ".clang-format": {
       "bytes": 374,
@@ -22,8 +22,8 @@
       "sha256": "68d7f9ee5349934b2ba924b57fee5e260de35ed28550897df73bc0048c6d6946"
     },
     ".github/workflows/ci.yml": {
-      "bytes": 20931,
-      "sha256": "ffad22ebdb16b2349b8d2539065344d57b35b097154270aa1ac62883ecf285f1"
+      "bytes": 21079,
+      "sha256": "f95a46e89098ea9588dcd3a70105c237084d512a97626c8ecff337a5bef2389f"
     },
     ".gitignore": {
       "bytes": 282,
@@ -846,8 +846,8 @@
       "sha256": "55b4f7ca9d5cd05630a6ff7065f151a334e3617c7bc421209c6e374b589f5542"
     },
     "docs/testing.md": {
-      "bytes": 706555,
-      "sha256": "096ffa13704966c789e001c8441363f3fe906bc004892b26df271c9e6ffd8ba5"
+      "bytes": 707433,
+      "sha256": "aab8bbe4b09b9187f2e0424f58a7876d95f5aca19b6eb7db4f05b8f3fcf60336"
     },
     "docs/wiki/Architecture.md": {
       "bytes": 39570,
