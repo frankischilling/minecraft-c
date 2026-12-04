@@ -81,8 +81,12 @@
       "sha256": "cde655cd3687cf8824f5b40ea966c6e19c791f4768102dafb133a79be732a9db"
     },
     "src/world/cache/acquire.c": {
-      "bytes": 19466,
-      "sha256": "63c366bbba04752846859dc87cec6e2db68d45c174ce3327a47b7675919f3fa5"
+      "bytes": 19794,
+      "sha256": "528d107a41690f7b6a46751f0385f546cb1dde047212787603fd7e3d7a360f99"
+    },
+    "src/core/java/int_set_internal.h": {
+      "bytes": 470,
+      "sha256": "c72b435224cbf43321def80220de4a813ca21c6bad5afeda6d985c0b8030883f"
     },
     "src/world/cache/key_internal.h": {
       "bytes": 356,

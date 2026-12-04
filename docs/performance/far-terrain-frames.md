@@ -521,3 +521,32 @@ from 52.74 to 51.33 ms and was lower in two pairs. Median FPS moved from
 48.70 to 47.33. Median generated Chunk counts were 49 and 43.5, and median
 host CPU use was 67.5% and 74.8%, respectively.
 [Paired results and replay checks](../../tests/benchmarks/recent_chunk_block_reads_windows.json)
+
+## Empty pending Chunk validation
+
+Two instrumented Far-view captures recorded 39,601,616 and 33,821,448
+acquisition validations. Every sampled pending set was empty. The
+acquisition path now checks the empty descriptor and its optional history
+directly. A nonempty set uses the full validator. The acquisition tests
+cover stale ordered history, missing key storage and overflowing capacity
+with both context validators, including preservation of the GET result on
+failure.
+
+On Windows MSVC Release, the isolated empty check moved from
+36.3 to 23.6 cycles per validation at the median. It was
+faster in eight of eight pairs, with a 35.6% paired median reduction
+against 1.5% for the same-binary control. In the one-key case, paired
+median cycles rose 2.9% for the candidate and 1.0% for the control.
+
+The 289-Chunk startup replay matched 3,395 checks, 801 light drains and
+four Chunk snapshots. Candidate cycles fell
+1.5% at the paired median. The same-binary control
+fell 4.2%.
+
+In four Far-view pairs, median FPS moved from 43.63 to
+45.10 and median frame-interval p99 from 59.17 to
+55.79 ms. Both improved in three pairs. The candidate
+generated more Chunks in all four pairs. Median p99 for the same-binary
+control was 57.85 ms. Host CPU use and generated work varied
+during the ten-second intervals.
+[Paired samples and replay checks](../../tests/benchmarks/empty_pending_chunk_validation_windows.json)

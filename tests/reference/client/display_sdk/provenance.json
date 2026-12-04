@@ -9875,7 +9875,7 @@
     },
     "tests/tools/world/test_world_query_controls.py": {
       "bytes": 76652,
-      "sha256": "5d7c7a4783044f8a697e72899437d9339283e1ebe23e8e4207ccb79871db9462"
+      "sha256": "4d7e78bda719b3d45d5e98b8d8e8d3ce59bc93aae67d34f23b254bbadc2aa3b5"
     },
     "tests/tools/world/world_query_inputs.py": {
       "bytes": 4725,
@@ -10055,7 +10055,7 @@
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "25fd3e1dd7e30eae3dff1815356cdf25de9fb88ea1e8c92474c19f5833966b68"
+      "sha256": "4c0f8e3cfbe71ed14283455f0983ae378a7218dc0629638db26be1cf7b931ebb"
     },
     "cmake/tests/damage_native_close.cmake": {
       "bytes": 2115,
@@ -10063,7 +10063,7 @@
     },
     "tests/tools/entity/test_damage_native_close.py": {
       "bytes": 17605,
-      "sha256": "4ddf0d9e202a1819f855efba564193935cacd339093a32e9c15fc335e36c020a"
+      "sha256": "0d3cc3d337684ca4f071112153b71edafd6775b6c1b35e38ac6acce25ed89697"
     },
     "tests/world/runtime/world_access/test_damage_close_execution.c": {
       "bytes": 30398,

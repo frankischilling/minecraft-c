@@ -3814,8 +3814,12 @@
       "sha256": "e28891267903f337a7ea1cbf3b14d7f42a1c3cb7a04f9693553fbff5ad131b43"
     },
     "src/core/java/int_set.c": {
-      "bytes": 13555,
-      "sha256": "df559aab790473335728a293a9a2650df960ea026aa746397ab7f23ed3433e10"
+      "bytes": 13403,
+      "sha256": "907ab6b222276f7155a23b7bc8b988163597c5eb43b3cd78801d8b515ddbc0fc"
+    },
+    "src/core/java/int_set_internal.h": {
+      "bytes": 470,
+      "sha256": "c72b435224cbf43321def80220de4a813ca21c6bad5afeda6d985c0b8030883f"
     },
     "src/core/java/integer_parse.c": {
       "bytes": 3904,
@@ -4546,8 +4550,8 @@
       "sha256": "90d7863fbad57f4d3a594be1bd288ac3743349fa1b0e40650a466efab33b0a16"
     },
     "src/world/cache/acquire.c": {
-      "bytes": 19466,
-      "sha256": "63c366bbba04752846859dc87cec6e2db68d45c174ce3327a47b7675919f3fa5"
+      "bytes": 19794,
+      "sha256": "528d107a41690f7b6a46751f0385f546cb1dde047212787603fd7e3d7a360f99"
     },
     "src/world/cache/cache.c": {
       "bytes": 9812,
@@ -6467,7 +6471,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938979,
-      "sha256": "9b2bd1f06c5e9749aee611adaab17896706f44ce0710a65860102770a854d823"
+      "sha256": "e85fc1b1971fa8f5e2b46a9baa73cbea7de41035b8dc2977f9aef82748b7cae7"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6530,8 +6534,8 @@
       "sha256": "98ee546c3177f76a9987ed6d990a4fbea8748ad0c9472863a54d442bca5685be"
     },
     "tests/reference/client/loading_draw/provenance.json": {
-      "bytes": 1069240,
-      "sha256": "0ee76a4d9b199cf794ae33609c288020a49560358c6ad7fe34a669520fdeaf65"
+      "bytes": 1069392,
+      "sha256": "33d422de4d0622b02ed75c56dac476b35a82157723271945b7166e43d69cd431"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6663,7 +6667,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935804,
-      "sha256": "6493419d9e309db2574a3a264be641aafeccbab78a04a8f70ebb3030922553cf"
+      "sha256": "51b3bc8b75dd571b4456442b8bab359ab98743aaee624a4bb4097c224be2e67d"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -8998,8 +9002,8 @@
       "sha256": "326fb97408d684d399de4b08fb111dcda5449821a7ef5950dbcf7f88ab016957"
     },
     "tests/world/cache/test_acquire.c": {
-      "bytes": 60109,
-      "sha256": "5ab2d19f9eb85d3f2498193a26cebde85cbe628af5e7f5d01d8464b1bd8e8777"
+      "bytes": 61607,
+      "sha256": "2616977d3fa947c701b41149305235f057f8a94809cbef435e4e70a44c1eee3c"
     },
     "tests/world/cache/test_lifecycle.c": {
       "bytes": 27951,
@@ -23411,11 +23415,11 @@
     },
     "tests/tools/world/test_world_query_controls.py": {
       "bytes": 76652,
-      "sha256": "5d7c7a4783044f8a697e72899437d9339283e1ebe23e8e4207ccb79871db9462"
+      "sha256": "4d7e78bda719b3d45d5e98b8d8e8d3ce59bc93aae67d34f23b254bbadc2aa3b5"
     },
     "tests/tools/world/world_query_controls_bundle.json": {
-      "bytes": 61484,
-      "sha256": "89871ac5465f7963ec563f6664a1187b6f7622928816d0208adb338825d2f913"
+      "bytes": 61636,
+      "sha256": "f6695a065dc36ddabbcc7d6850fdbe706e59e3256d26b8b6c0a996f89bd5d08c"
     },
     "tests/tools/world/world_query_controls_protocol.json": {
       "bytes": 33175,
@@ -23615,11 +23619,11 @@
     },
     "tests/tools/client/arrow_world_tick_cleanup_bundle.json": {
       "bytes": 9794,
-      "sha256": "46069ef6947eb5f538e27723c8ac923b47527c8b1b99391abe9f60787dd9f01c"
+      "sha256": "6c483fa6fbc1b2e94d8377e683b6dab6802dad5324a37fee61b5084f25dbdf3e"
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "25fd3e1dd7e30eae3dff1815356cdf25de9fb88ea1e8c92474c19f5833966b68"
+      "sha256": "4c0f8e3cfbe71ed14283455f0983ae378a7218dc0629638db26be1cf7b931ebb"
     },
     "docs/entity/arrow-flight.md": {
       "bytes": 12048,
@@ -23630,12 +23634,12 @@
       "sha256": "54d9f163904767d003b962ccfe478992a31d255983a802df10cd653b035aadc9"
     },
     "tests/tools/entity/damage_native_close_bundle.json": {
-      "bytes": 13161,
-      "sha256": "64c1f739791c60f8d38617f0e51ba4fd98641f16e3202f8003f4b959e343c145"
+      "bytes": 13313,
+      "sha256": "3c85e0cac6eb0cec4c1cbc5bea4aac2eefba4e10fd52defb9413a664d32a602e"
     },
     "tests/tools/entity/test_damage_native_close.py": {
       "bytes": 17605,
-      "sha256": "4ddf0d9e202a1819f855efba564193935cacd339093a32e9c15fc335e36c020a"
+      "sha256": "0d3cc3d337684ca4f071112153b71edafd6775b6c1b35e38ac6acce25ed89697"
     },
     "tests/world/runtime/world_access/test_damage_close_execution.c": {
       "bytes": 30398,

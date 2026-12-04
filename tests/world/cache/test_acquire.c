@@ -1,3 +1,4 @@
+#include "../../../src/world/cache/acquire_internal.h"
 #include "mc/world/cache/acquire.h"
 
 #include <limits.h>
@@ -811,6 +812,36 @@ static int test_limits_and_callback_failures(void) {
     return 0;
 }
 
+static int test_empty_pending_validation(void) {
+    CHECK(reset_fixture() == 0);
+    CHECK(mc_chunk_acquire_validate_without_cache(&f.context));
+    mc_java_int_set *history = NULL;
+    CHECK(mc_java_int_set_create(NULL, &history) == MC_JAVA_INT_SET_OK);
+    CHECK(mc_chunk_pending_init_ordered(&f.pending, f.keys, PENDING_CAPACITY, history));
+    CHECK(mc_chunk_acquire_validate(&f.context));
+    CHECK(mc_chunk_acquire_validate_without_cache(&f.context));
+    bool changed = false;
+    CHECK(mc_java_int_set_add(history, 12, &changed) == MC_JAVA_INT_SET_OK && changed);
+    const mc_chunk_pending invalid[] = {
+        f.pending,
+        {.capacity = PENDING_CAPACITY},
+        {.keys = f.keys, .capacity = SIZE_MAX},
+    };
+    mc_chunk_state *out = &f.chunks[14];
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i) {
+        f.pending = invalid[i];
+        memcpy(&saved, &f, sizeof(f));
+        CHECK(!mc_chunk_pending_validate(&f.pending));
+        CHECK(!mc_chunk_acquire_validate(&f.context));
+        CHECK(!mc_chunk_acquire_validate_without_cache(&f.context));
+        CHECK(mc_chunk_acquire_get(&f.context, 0, 0, &out) == MC_CHUNK_ACQUIRE_INVALID_ARGUMENT);
+        CHECK(memcmp(&saved, &f, sizeof(f)) == 0 && out == &f.chunks[14]);
+    }
+    CHECK(mc_java_int_set_size(history) == 1 && mc_java_int_set_contains(history, 12));
+    mc_java_int_set_free(history);
+    return 0;
+}
+
 static int test_invalid_resources(void) {
     CHECK(reset_fixture() == 0);
     mc_chunk_state *out = &f.chunks[14];
@@ -1312,10 +1343,10 @@ int main(void) {
         test_load_generate_and_activation() || test_live_population_gates() ||
         test_population_flags_virtuals_and_reentry() || test_recursive_outer_publication() ||
         test_limits_and_callback_failures() || test_invalid_resources() ||
-        test_large_neighborhood_validation() || test_reference_validation_and_bypasses() ||
-        test_reference_acquisition_routes() || test_reference_nested_population() ||
-        test_reference_replaced_outer() || test_reference_hook_failures() ||
-        test_reference_failure_releases())
+        test_empty_pending_validation() || test_large_neighborhood_validation() ||
+        test_reference_validation_and_bypasses() || test_reference_acquisition_routes() ||
+        test_reference_nested_population() || test_reference_replaced_outer() ||
+        test_reference_hook_failures() || test_reference_failure_releases())
         return 1;
     printf("chunk acquisition contracts: %u checks\n", checks);
     return 0;

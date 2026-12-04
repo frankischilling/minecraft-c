@@ -1,6 +1,7 @@
 #include "mc/core/java/int_set.h"
 
 #include "hash_table_internal.h"
+#include "int_set_internal.h"
 
 #include <limits.h>
 #include <stdlib.h>
@@ -23,14 +24,6 @@ _Static_assert(sizeof(mc_java_hash_node) == 48u && sizeof(int_set_node) == 56u,
 _Static_assert(sizeof(mc_java_hash_node) == 28u && sizeof(int_set_node) == 32u,
                "32-bit Integer set node budget");
 #endif
-
-struct mc_java_int_set {
-    mc_java_int_set_limits limits;
-    mc_java_int_set_allocator allocator;
-    mc_java_hash_node **buckets;
-    size_t size;
-    uint32_t capacity, threshold;
-};
 
 static void *int_set_default_allocate(void *context, size_t bytes) {
     (void)context;
@@ -166,7 +159,7 @@ mc_java_int_set_create_with_allocator(const mc_java_int_set_limits *requested,
 }
 
 size_t mc_java_int_set_size(const mc_java_int_set *set) {
-    return set == NULL ? 0 : set->size;
+    return mc_java_int_set_size_internal(set);
 }
 
 bool mc_java_int_set_contains(const mc_java_int_set *set, int32_t key) {

@@ -1,4 +1,5 @@
 #include "mc/world/cache/acquire.h"
+#include "../../core/java/int_set_internal.h"
 #include "acquire_internal.h"
 #include "key_internal.h"
 
@@ -181,12 +182,18 @@ static bool chunk_valid(const mc_chunk_state *chunk) {
     return chunk != NULL && (chunk->blank || chunk->data != NULL);
 }
 
+static inline bool acquisition_pending_valid(const mc_chunk_pending *pending) {
+    if (pending == NULL || pending->count != 0)
+        return mc_chunk_pending_validate(pending);
+    return pending_metadata_valid(pending) && mc_java_int_set_size_internal(pending->history) == 0;
+}
+
 static bool validate_context(const mc_chunk_acquire_context *context, bool inspect_cache) {
     if (context == NULL || context->cache == NULL ||
         context->cache->capacity > SIZE_MAX / sizeof(*context->cache->entries) ||
         context->cache->insertion_capacity > SIZE_MAX / sizeof(*context->cache->insertions) ||
         (inspect_cache && !mc_chunk_cache_validate(context->cache)) ||
-        !mc_chunk_pending_validate(context->pending) || !chunk_valid(context->fallback) ||
+        !acquisition_pending_valid(context->pending) || !chunk_valid(context->fallback) ||
         context->world_time == NULL || context->register_tile_entities == NULL ||
         context->register_entities == NULL ||
         (context->generate == NULL) != (context->populate == NULL)) {
