@@ -219,37 +219,39 @@ def decoded_png(raw: bytes) -> tuple[int, int, bytes]:
     encoded = decoder.decompress(compressed, expected + 1)
     need(len(encoded) == expected and decoder.eof and not decoder.unused_data and
          not decoder.unconsumed_tail, "complete bounded PNG deflate stream")
-    previous = bytearray(stride)
+    previous = bytes(stride)
     pixels = bytearray()
+    rgba = bytearray(b"\xff") * (width * 4) if channels == 3 else None
     for y in range(height):
         start = y * (stride + 1)
         method = encoded[start]
         need(method <= 4, "PNG scanline filter")
-        line = bytearray(encoded[start + 1:start + 1 + stride])
-        for x in range(stride):
-            left = line[x - channels] if x >= channels else 0
-            above = previous[x]
-            corner = previous[x - channels] if x >= channels else 0
-            if method == 1:
-                predict = left
-            elif method == 2:
-                predict = above
-            elif method == 3:
-                predict = (left + above) // 2
-            elif method == 4:
-                estimate = left + above - corner
-                distances = (abs(estimate - left), abs(estimate - above), abs(estimate - corner))
-                predict = left if distances[0] <= distances[1] and distances[0] <= distances[2] else (
-                    above if distances[1] <= distances[2] else corner)
-            else:
-                predict = 0
-            line[x] = (line[x] + predict) & 255
-        if channels == 4:
+        line = encoded[start + 1:start + 1 + stride]
+        if method != 0:
+            line = bytearray(line)
+            for x in range(stride):
+                left = line[x - channels] if x >= channels else 0
+                above = previous[x]
+                corner = previous[x - channels] if x >= channels else 0
+                if method == 1:
+                    predict = left
+                elif method == 2:
+                    predict = above
+                elif method == 3:
+                    predict = (left + above) // 2
+                else:
+                    estimate = left + above - corner
+                    distances = (abs(estimate - left), abs(estimate - above), abs(estimate - corner))
+                    predict = left if distances[0] <= distances[1] and distances[0] <= distances[2] else (
+                        above if distances[1] <= distances[2] else corner)
+                line[x] = (line[x] + predict) & 255
+        if rgba is None:
             pixels.extend(line)
         else:
-            for x in range(0, stride, 3):
-                pixels.extend(line[x:x + 3])
-                pixels.append(255)
+            rgba[0::4] = line[0::3]
+            rgba[1::4] = line[1::3]
+            rgba[2::4] = line[2::3]
+            pixels.extend(rgba)
         previous = line
     return width, height, bytes(pixels)
 

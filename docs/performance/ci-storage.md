@@ -202,3 +202,23 @@ Each case ran faster in all three pairs. The figures include Python checks,
 native process startup and fixture I/O on this machine. A separate replay
 matched the exit status and both output streams for all 275 Chunk probe
 requests, including the seven malformed input checks.
+
+## Screenshot pixel validation
+
+The client test decoder takes PNG filter-zero rows directly from the bounded
+deflate output. It also fills the three color channels of an opaque RGBA row
+with slice assignments when a capture is RGB. CRC, deflate and pixel checks
+still run. Mixed-row RGB and RGBA fixtures cover all five filters, including
+predictors that use a preceding unfiltered row.
+
+Alternating Windows runs used one Release client executable and the same
+authored fixtures. All 60 captures were RGBA with filter-zero rows. All
+paired captures produced identical decoded RGBA digests. Durations cover
+each complete test command.
+
+| Test | Pairs | Median before | Median after | Median paired reduction |
+| --- | ---: | ---: | ---: | ---: |
+| World inspection | 4 | 8.73 s | 5.59 s | 33.0% |
+| Client startup | 2 | 12.36 s | 6.57 s | 46.8% |
+
+[Paired test durations and pixel digests](../../tests/benchmarks/client_png_decode_windows.json)

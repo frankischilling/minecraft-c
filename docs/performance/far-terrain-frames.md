@@ -361,3 +361,20 @@ checks a negative flowing-water ID with the still-water slot absent.
 Matching flowing water completes normally. An Air scan reaches and
 reports the missing still-water field.
 [Phase timings and paired results](../../tests/benchmarks/chunk_generation_block_reads_x64.json)
+
+## Quiet lake writes
+
+Lake placement passes its existing mutation diagnostic to the in-place
+quiet Block setter. The setter handles each write's diagnostic reset and
+preserves partial writes on a reached failure. Spring placement still uses
+the notifying setter.
+
+Ten alternating pinned Windows MSVC Release pairs timed 16 accepted lake
+placements per run in the authored World query fixture, split between the
+client and dedicated World owners. The median paired thread-cycle reduction
+was 29.3%, with nine pairs faster. Median time per placement moved from
+0.891 to 0.654 ms. Both builds passed all 6,315 query checks and matched
+ordered Chunk plane digests, Random states, queued lighting, scheduled
+ticks, and saved Region bytes outside the timestamp sectors.
+
+[Paired timing and replay data](../../tests/benchmarks/quiet_lake_writes_windows.json)

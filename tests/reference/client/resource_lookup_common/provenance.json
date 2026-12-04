@@ -5006,8 +5006,8 @@
       "sha256": "5d16acaea544c98c0882d7c35e94e40fdb0828885744e4df48b375bfb04a5245"
     },
     "src/world/runtime/population/lake_spring.c": {
-      "bytes": 27509,
-      "sha256": "82da4a51c13cf49827ed8e3a1abf52d1881875f4ada1aa730f3e48cca51fcbe0"
+      "bytes": 27527,
+      "sha256": "56ead1d8f7430b0ce2af1838c93817fb87813d85a5740e9d873ecc1ee35aca04"
     },
     "src/world/runtime/population/ore_clay.c": {
       "bytes": 21856,
@@ -6531,7 +6531,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "78d1d5f6302e0eb4e9c64eb3d909d58202398a93c62f966df18d3ce0b8d0a3d8"
+      "sha256": "2d3a005534f1be89da6146e474ff587aba53050098f8f2e71e6dcbd4049f969e"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -8554,8 +8554,8 @@
       "sha256": "0485cbf0c3c0710c4285309555313cacf884fa94d9ed605063a5bd6c9572d671"
     },
     "tests/tools/client/test_startup.py": {
-      "bytes": 21486,
-      "sha256": "4683d8d61cea6434359e91f34713edf77ec982fe6ed4821b031152f6b3da146e"
+      "bytes": 21624,
+      "sha256": "3be9765884e125e9a17a431937e8be70ec095c8e9a8f4b460c008509e9f58509"
     },
     "tests/tools/client/test_stats_capture.py": {
       "bytes": 7784,
@@ -19382,8 +19382,8 @@
       "sha256": "6b0e2e1e00a51237e15ca3418791b3e0a591386bb109081dc58c51fd7d63a8ff"
     },
     "docs/performance/ci-storage.md": {
-      "bytes": 11530,
-      "sha256": "4335d6449e9f574288b9b5e1ed45bd86797ffe16650571e6e122330f737df5ac"
+      "bytes": 12475,
+      "sha256": "ca6271fa76dba66bc528dafc1ca7b7cdd74bbbdb1cf2af72914fa523a1eef5ab"
     },
     "cmake/client_torch_placement.cmake": {
       "bytes": 1864,

@@ -195,8 +195,8 @@ static bool write_block(feature_frame *frame, unsigned int pc, int32_t x, int32_
     const mc_world_storage_status status =
         notify ? mc_world_runtime_block_set(frame->world, x, y, z, id, &ignored,
                                             &frame->error.mutation)
-               : mc_world_runtime_block_set_quiet(frame->world, x, y, z, id, &ignored,
-                                                  &frame->error.mutation);
+               : mc_world_runtime_block_set_quiet_in_place(frame->world, x, y, z, id, &ignored,
+                                                           &frame->error.mutation);
     return status == MC_WORLD_STORAGE_OK || storage_fail(frame, &frame->error.mutation.cause);
 }
 

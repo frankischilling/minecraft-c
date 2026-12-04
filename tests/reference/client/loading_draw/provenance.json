@@ -3506,8 +3506,8 @@
       "sha256": "5d16acaea544c98c0882d7c35e94e40fdb0828885744e4df48b375bfb04a5245"
     },
     "src/world/runtime/population/lake_spring.c": {
-      "bytes": 27509,
-      "sha256": "82da4a51c13cf49827ed8e3a1abf52d1881875f4ada1aa730f3e48cca51fcbe0"
+      "bytes": 27527,
+      "sha256": "56ead1d8f7430b0ce2af1838c93817fb87813d85a5740e9d873ecc1ee35aca04"
     },
     "src/world/runtime/population/ore_clay.c": {
       "bytes": 21856,
