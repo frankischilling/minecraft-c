@@ -1266,8 +1266,8 @@
       "sha256": "fe044991d7731654c480fd0b827df59f236712a9be55a271bb1fe74f54512dac"
     },
     "src/client/display/source_vertex_cache.inc": {
-      "bytes": 19508,
-      "sha256": "5a0ff4b42e584d003347103284768b470345c29caad5f759a38aaa43751a2e5c"
+      "bytes": 20397,
+      "sha256": "bda01d6a0f40d57fc487b33a65519aea3d0e806da1d2648cc0bfae43153e194c"
     },
     "src/client/display/source_viewport.inc": {
       "bytes": 3343,
@@ -6042,8 +6042,8 @@
       "sha256": "619946b5733bc9ba5dc95f880e115a07e05d6592fc4840e1501fc1458bec5396"
     },
     "tests/client/display/test_source_lists.c": {
-      "bytes": 79582,
-      "sha256": "fc99584ace0e4b525a6f82749b0a42e7941c4b352f6f2145dde9e27dc948a14d"
+      "bytes": 80366,
+      "sha256": "7cf6cfdcf14c151b26055e1315ac0cb02ba4cebbbf489ca1193a94628dc3a64e"
     },
     "tests/client/render_engine/test_image_buffer.c": {
       "bytes": 17961,

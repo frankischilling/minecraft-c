@@ -763,6 +763,54 @@ readback tests. Coverage includes excluding the only tiny slot, replacing a
 tiny slot with a regular buffer, timestamp wrap, and retry after an injected
 driver error.
 
+#### Timestamp layout under eviction pressure
+
+Each group reads timestamps from a contiguous array. Its eviction tree stores
+slot indices and buffer tiers, which lets it compare candidates without
+reading their draw records. The oldest eligible tiny buffer still comes first,
+and the lowest slot still wins a tie.
+
+The fixed CPU workload makes 720,000 victim selections per profile. In the
+forced-rescan profiles it touches the selected victim after each query. An
+incoming slot is excluded on every third query. The touch control makes
+16,777,216 updates with no victim selection. Both builds matched the ordered
+victim digest, final timestamps and charges, and a linear scan of eligible
+slots before and after the timed work.
+
+| CPU workload | MSVC before (million cycles) | After | GCC before (ms) | After |
+| --- | ---: | ---: | ---: | ---: |
+| Dense, regular buffers | 106.97 | 94.08 | 36.15 | 31.80 |
+| Sparse, regular buffers | 116.46 | 120.28 | 46.11 | 41.53 |
+| Dense, mixed buffer sizes | 110.87 | 115.28 | 40.06 | 36.28 |
+| Sparse, mixed buffer sizes | 121.59 | 119.08 | 44.43 | 44.03 |
+| Touches without queries | 243.87 | 261.49 | 80.85 | 83.17 |
+| Dense, forced rescans | 531.22 | 314.37 | 169.91 | 96.87 |
+| Sparse, forced rescans | 473.46 | 347.79 | 147.50 | 93.51 |
+
+The table reports medians over ten MSVC Release and twelve WSL GCC 15.2
+Release pairs. Forced rescans were faster on both compilers. The touch-only
+control rose 7.2% on MSVC and 2.9% on GCC.
+
+Eight alternating RTX 3060 pairs drew each authored scene. Framebuffer
+hashes, coverage, section order, and submitted work matched. Each timed
+run rendered 32 frames through GPU completion after 12 warmup frames.
+
+| Terrain workload | Median frame before | After | Median run p95 before | After |
+| --- | ---: | ---: | ---: | ---: |
+| Warm textured | 4.88 ms | 4.56 ms | 7.69 ms | 7.01 ms |
+| Over the vertex cache budget | 176.54 ms | 171.74 ms | 216.81 ms | 241.37 ms |
+| Changing current color | 22.72 ms | 25.68 ms | 36.16 ms | 37.89 ms |
+
+The over-budget scene completed a median 86,144 and 84,208 evictions,
+respectively. Its median frame improved in five of eight pairs and p95
+improved in three. The warm scene improved in five pairs by either
+measure. The changing-color scene was slower in six pairs by median
+frame time. These results establish a lower CPU cost for repeated
+eviction scans. Frame times varied by workload.
+
+Run `mc_benchmark_terrain_frames 33 0 15 256 256 --textured` for the
+over-budget workload. [Per-pair results](../../tests/benchmarks/vertex_cache_age_layout.json)
+
 ### Rendering and context ownership
 
 Vertices contain section-local float XYZ, UV and ARGB. The upload converts color

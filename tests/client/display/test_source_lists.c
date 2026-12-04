@@ -928,7 +928,7 @@ static bool eviction_invalidation_control(void) {
     source_vertex_cache_invalidate(&display, keys[SOURCE_CACHE_WAYS - 1],
                                    first_hint + SOURCE_CACHE_WAYS - 1u);
     cache->bytes = SOURCE_CACHE_BYTES;
-    CHECK(last->data == NULL && last->last_used == 0 && last->bytes == large &&
+    CHECK(last->data == NULL && cache->ages[last - cache->slots] == 0 && last->bytes == large &&
           source_vertex_cache_oldest(cache, first) == last &&
           source_vertex_cache_slot(&display, extra, small, 0) == last &&
           source_vertex_cache_slot(&display, extra, tiny, 0) == last &&
@@ -1033,7 +1033,7 @@ static bool eviction_controls(void) {
     incoming = &cache->slots[64];
     source_vertex_cache_set_bytes(cache, kept, SOURCE_CACHE_BYTES - small - 3 * tiny);
     source_vertex_cache_set_bytes(cache, neighbor, small);
-    neighbor->last_used = 1;
+    source_vertex_cache_touch(cache, neighbor);
     source_vertex_cache_set_bytes(cache, incoming, tiny);
     incoming->layout_ready = true;
     incoming->vao = 9;
@@ -1041,7 +1041,6 @@ static bool eviction_controls(void) {
     source_vertex_cache_set_bytes(cache, tiny_victim, 2 * tiny);
     tiny_victim->vao = 11;
     tiny_victim->vbo = 12;
-    cache->sequence = neighbor->last_used;
     source_vertex_cache_touch(cache, incoming);
     source_vertex_cache_touch(cache, tiny_victim);
     CHECK(source_vertex_cache_oldest(cache, incoming) == tiny_victim);
@@ -1051,13 +1050,15 @@ static bool eviction_controls(void) {
                                       SOURCE_ATTRIBUTE_PROFILE_UNKNOWN, NULL, NULL, &vertex, NULL,
                                       &error));
     CHECK(cache->tiny_bytes == 3 * tiny && cache->bytes == SOURCE_CACHE_BYTES &&
-          tiny_victim->bytes == 2 * tiny && eviction_calls == 2 && draw.cache_slot_hint == 0);
+          tiny_victim->bytes == 2 * tiny && cache->ages[128] == 3 && eviction_calls == 2 &&
+          draw.cache_slot_hint == 0);
     CHECK(source_vertex_cache_upload(&display, incoming, &draw, small,
                                      SOURCE_ATTRIBUTE_PROFILE_UNKNOWN, NULL, NULL, &vertex, NULL,
                                      &error));
     CHECK(cache->tiny_bytes == 0 && cache->bytes == SOURCE_CACHE_BYTES && tiny_victim->bytes == 0 &&
-          eviction_calls == 4 && eviction_names[2] == 12 && eviction_names[3] == 11 &&
-          source_vertex_cache_oldest(cache, kept) == neighbor && draw.cache_slot_hint == 65);
+          cache->ages[128] == 0 && eviction_calls == 4 && eviction_names[2] == 12 &&
+          eviction_names[3] == 11 && source_vertex_cache_oldest(cache, kept) == neighbor &&
+          draw.cache_slot_hint == 65);
 
     memset(cache, 0, sizeof(*cache));
     for (size_t i = 0; i < SOURCE_CACHE_GROUP_SIZE; ++i)
@@ -1083,6 +1084,19 @@ static bool eviction_controls(void) {
           source_vertex_cache_oldest(cache, &cache->slots[1]) == &cache->slots[2]);
 
     memset(cache, 0, sizeof(*cache));
+    /* A group with every timestamp at UINT64_MAX still has a victim. */
+    for (size_t i = 0; i < SOURCE_CACHE_GROUP_SIZE; ++i) {
+        source_vertex_cache_set_bytes(cache, &cache->slots[i], small);
+        cache->sequence = UINT64_MAX - 1;
+        source_vertex_cache_touch(cache, &cache->slots[i]);
+    }
+    CHECK(source_vertex_cache_oldest(cache, NULL) == &cache->slots[0] &&
+          source_vertex_cache_oldest(cache, &cache->slots[0]) == &cache->slots[1]);
+    source_vertex_cache_touch(cache, &cache->slots[63]);
+    CHECK(source_vertex_cache_oldest(cache, NULL) == &cache->slots[63] &&
+          source_vertex_cache_oldest(cache, &cache->slots[63]) == &cache->slots[0]);
+
+    memset(cache, 0, sizeof(*cache));
     source_cached_vertices *older = &cache->slots[0], *newer = &cache->slots[1];
     source_vertex_cache_set_bytes(cache, older, small);
     source_vertex_cache_set_bytes(cache, newer, small);
@@ -1095,7 +1109,7 @@ static bool eviction_controls(void) {
     CHECK(cache->dirty_groups == 1 && source_vertex_cache_oldest(cache, NULL) == newer);
     cache->sequence = UINT64_MAX;
     source_vertex_cache_touch(cache, older);
-    CHECK(older->last_used == 0 && cache->dirty_groups == 1 &&
+    CHECK(cache->ages[0] == 0 && cache->dirty_groups == 1 &&
           source_vertex_cache_oldest(cache, NULL) == older);
     result = true;
 cleanup:

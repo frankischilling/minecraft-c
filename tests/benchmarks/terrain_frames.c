@@ -16,7 +16,7 @@
 #include <string.h>
 #include <windows.h>
 
-enum { side = 384, max_radius = 15, max_quads = 128, max_samples = 160 };
+enum { side = 384, max_radius = 15, max_quads = 256, max_samples = 160 };
 
 static mc_client_render_global *renderer;
 static mc_client_display *display;

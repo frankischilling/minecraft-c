@@ -346,8 +346,8 @@
       "sha256": "88cf0c24f07c5212dfada475c1647a070ae82953e83b324de188e6a2080fe7b7"
     },
     "docs/client/world-renderer.md": {
-      "bytes": 44045,
-      "sha256": "a7ab22307f9c7c398756abd5ad0b0dfc642494d1eaf7dba6180c62db1f9158e4"
+      "bytes": 46620,
+      "sha256": "ffe72442a44b0bb76eea2c9098dbf5fe19ce92024b9e538471194fca782af88a"
     },
     "docs/core/java-float-format.md": {
       "bytes": 4461,
@@ -2766,8 +2766,8 @@
       "sha256": "fe044991d7731654c480fd0b827df59f236712a9be55a271bb1fe74f54512dac"
     },
     "src/client/display/source_vertex_cache.inc": {
-      "bytes": 19508,
-      "sha256": "5a0ff4b42e584d003347103284768b470345c29caad5f759a38aaa43751a2e5c"
+      "bytes": 20397,
+      "sha256": "bda01d6a0f40d57fc487b33a65519aea3d0e806da1d2648cc0bfae43153e194c"
     },
     "src/client/display/source_viewport.inc": {
       "bytes": 3343,
@@ -6467,7 +6467,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938979,
-      "sha256": "c478c3b00a9b7bd731cf615e92303a36fba3cbcb5d3995de720adc0169d38eb4"
+      "sha256": "02939c07df0f841f89391689aac87b7c22d64fee676a0df499d6c905787dd188"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6531,7 +6531,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "469a72a97c0401dc50f1d299f483ebf4f118885704782e6afa8be1a0e7839b28"
+      "sha256": "d36407cb6539aef97cc8190f17666949649dd5fe35a88a425334b32356637e1c"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6663,7 +6663,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935804,
-      "sha256": "11c067c2f0f96f695aa96a8854fd9ff7fc0b52225c7d1b220510ae3d5b99bb8d"
+      "sha256": "0fe040c76d914aeebccd80d4e64cdbc5b3167a013fdcdeb52db4b069bc8faa8a"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -10274,8 +10274,8 @@
       "sha256": "619946b5733bc9ba5dc95f880e115a07e05d6592fc4840e1501fc1458bec5396"
     },
     "tests/client/display/test_source_lists.c": {
-      "bytes": 79582,
-      "sha256": "fc99584ace0e4b525a6f82749b0a42e7941c4b352f6f2145dde9e27dc948a14d"
+      "bytes": 80366,
+      "sha256": "7cf6cfdcf14c151b26055e1315ac0cb02ba4cebbbf489ca1193a94628dc3a64e"
     },
     "tests/client/render_engine/test_image_buffer.c": {
       "bytes": 17961,
