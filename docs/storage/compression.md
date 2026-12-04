@@ -97,3 +97,33 @@ with the same region cache. Median paired elapsed time fell 6.2% for the first
 512-Chunk write and 8.4% for the first rewrite. The second rewrite was 2.9%
 slower at the paired median, with six pairs faster and six slower. Region
 contents matched outside the wall-clock timestamp sectors.
+
+## Adler-32 checksums
+
+The pinned x86-64 zlib build uses SSE2 to update Adler-32 for spans of at
+least 64 bytes. It accumulates byte sums and weights in 2 KiB blocks.
+Short spans, noncanonical starting states, other targets, and offline
+sources that differ from the pin use the upstream implementation.
+
+Ten alternating Windows x64 Release pairs used the same input records
+and the same zlib archive apart from the checksum object. Decompression
+timed `uncompress` on prepared streams, and the encode measurement timed
+level-6 zlib compression. The table gives median paired time reductions.
+
+| Chunk records | Checksum only | Decode | Encode |
+| --- | ---: | ---: | ---: |
+| 423 from a settled Far-view save | 68.6% | 27.0% | 3.1% |
+| 256 client-generated | 68.5% | 22.6% | 12.4% |
+| 128 authored | 70.2% | 25.8% | 6.1% |
+
+Ten further pairs wrote 512 Chunks through the native save path and
+rewrote all of them twice. The paired median reductions were 4.6% for
+the initial write, 4.7% for the first rewrite, and 4.4% for the second
+rewrite. The corresponding workloads improved in seven, seven, and nine
+pairs. The region bytes matched outside the timestamp sectors.
+
+The scalar and SSE2 builds produced identical outputs on 5,127
+compressed streams. An independent decoder reproduced every input.
+Another 14,257 checksum controls compared the implementation with stock
+zlib, including unaligned spans, noncanonical seeds, and split updates.
+[Per-pair measurements](../../tests/benchmarks/zlib_adler_windows.json)

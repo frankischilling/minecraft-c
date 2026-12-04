@@ -13,8 +13,8 @@
       "sha256": "54d9f163904767d003b962ccfe478992a31d255983a802df10cd653b035aadc9"
     },
     "CMakeLists.txt": {
-      "bytes": 353414,
-      "sha256": "776e169221cb518d24e13eda36e9d91116f641152b49670fd0b640198fed32d0"
+      "bytes": 353453,
+      "sha256": "36984c8d524abe2533c935a7496de8fd42f6c4daae8c4fe89bebaccff322f23d"
     },
     "tests/entity/player/test_ally_alert_ownership.c": {
       "bytes": 11240,

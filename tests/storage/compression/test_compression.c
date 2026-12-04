@@ -535,11 +535,44 @@ static int test_native_match_prefix(void) {
     return 0;
 }
 
+static int test_zlib_checksum(void) {
+    static const size_t lengths[] = {63, 64, 65, 2047, 2048, 2049, 8193};
+    uint8_t bytes[8193 + 16];
+    for (unsigned int pattern = 0; pattern < 2; ++pattern) {
+        for (size_t i = 0; i < sizeof(bytes); ++i)
+            bytes[i] = pattern == 0 ? 255 : (uint8_t)(i * 113u + i / 7u);
+        for (size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); ++i) {
+            const uint8_t *input = bytes + i + 1;
+            const size_t length = lengths[i];
+            uint32_t s1 = 1, s2 = 0;
+            for (size_t j = 0; j < length; ++j) {
+                s1 = (s1 + input[j]) % 65521u;
+                s2 = (s2 + s1) % 65521u;
+            }
+            const uint8_t expected[] = {(uint8_t)(s2 >> 8), (uint8_t)s2, (uint8_t)(s1 >> 8),
+                                        (uint8_t)s1};
+            mc_compression_buffer stream = {0};
+            CHECK(mc_compression_encode(MC_COMPRESSION_ZLIB, input, length, NULL, &stream) ==
+                  MC_COMPRESSION_OK);
+            CHECK(stream.length >= sizeof(expected) &&
+                  memcmp(stream.data + stream.length - sizeof(expected), expected,
+                         sizeof(expected)) == 0);
+            CHECK(expect_decoded(MC_COMPRESSION_ZLIB, stream.data, stream.length, input, length,
+                                 stream.length, NULL) == 0);
+            stream.data[stream.length - 1] ^= 1u;
+            CHECK(expect_decode_failure(MC_COMPRESSION_ZLIB, stream.data, stream.length, NULL,
+                                        MC_COMPRESSION_INVALID_STREAM) == 0);
+            mc_compression_buffer_free(&stream);
+        }
+    }
+    return 0;
+}
+
 int main(void) {
     if (test_fixed_fixtures() || test_large_roundtrip_and_ownership() ||
         test_concatenation_and_trailing() || test_malformed_and_truncated() || test_byte_limits() ||
         test_allocation_limits() || test_invalid_arguments() || test_allocation_growth() ||
-        test_bounded_mutations() || test_native_match_prefix())
+        test_bounded_mutations() || test_native_match_prefix() || test_zlib_checksum())
         return 1;
     printf("Compression: %u checks passed\n", checks);
     return 0;

@@ -136,6 +136,7 @@ FetchContent_Declare(mc_zlib
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(mc_zlib)
 include(cmake/zlib_native_match.cmake)
+include(cmake/zlib_native_adler.cmake)
 target_link_libraries(zlibstatic PRIVATE mc_sanitizers)
 
 if(MC_BUILD_CLIENT)

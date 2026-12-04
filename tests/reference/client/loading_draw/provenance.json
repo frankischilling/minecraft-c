@@ -2,8 +2,8 @@
   "scope": "Current authored real-owner loading draw/update/yield/retirement controls; native results are recorded separately for their exact tested snapshots.",
   "native_sources": {
     "CMakeLists.txt": {
-      "bytes": 353414,
-      "sha256": "776e169221cb518d24e13eda36e9d91116f641152b49670fd0b640198fed32d0"
+      "bytes": 353453,
+      "sha256": "36984c8d524abe2533c935a7496de8fd42f6c4daae8c4fe89bebaccff322f23d"
     },
     "cmake/zlib_native_match.cmake": {
       "bytes": 4428,
@@ -4782,8 +4782,8 @@
       "sha256": "103689984a9b64e4049c594944360e4206c6c2598c6ea9e45a50b586dd4cccc2"
     },
     "tests/storage/compression/test_compression.c": {
-      "bytes": 27439,
-      "sha256": "fa1c6ead673f9b04d4a9a7b7e11a4ad3743ffb5762c904c0344591ce54adea3c"
+      "bytes": 29130,
+      "sha256": "5870f2f07c7b2fc0a4afa263d13a8b4e2b9260f749057ce69909a0d5aaf2af49"
     },
     "tests/storage/level/level_probe.c": {
       "bytes": 5259,
@@ -11939,7 +11939,7 @@
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "4cbb202cd54530b567359ca25fc1408ff24d13a7086b7535c437c60e14a89386"
+      "sha256": "75b82dced3b759122fa72b26c7f2c627e0b8ac94b0d923ed898f24eb1e23c457"
     },
     "cmake/tests/damage_native_close.cmake": {
       "bytes": 2115,
@@ -11947,7 +11947,7 @@
     },
     "tests/tools/entity/test_damage_native_close.py": {
       "bytes": 17605,
-      "sha256": "ad949051efab3d4ad56c915ce483f87aff8590bcc3978694b1edb9f6cb584bbc"
+      "sha256": "40e768890ff69e6e0c5fefc1030e31f59948f8b544f4ee30fd879f2bbef65c82"
     },
     "tests/world/runtime/world_access/test_damage_close_execution.c": {
       "bytes": 30398,
