@@ -36,4 +36,16 @@ bool mc_client_nw_vertex_uv_in_scene(mc_client_tessellator *o, double x, double 
                                      double u, double v,
                                      const mc_client_render_engine_classes *scene_classes,
                                      mc_client_graphics_error *e, bool *error_clear);
+
+/* After a successful check, append immediately with no intervening calls
+ * that can change the receiver or floating-point controls. The caller holds
+ * the scene lease and evaluates only the coordinates before appending. */
+typedef struct mc_client_nw_uv_vertex {
+    double x, y, z, u, v;
+} mc_client_nw_uv_vertex;
+
+bool mc_client_nw_quad_uv_can_append(const mc_client_tessellator *o,
+                                     const mc_client_render_engine_classes *scene_classes);
+void mc_client_nw_quad_uv_append(mc_client_tessellator *o, const mc_client_nw_uv_vertex vertices[4],
+                                 mc_client_graphics_error *e, bool *error_clear);
 #endif

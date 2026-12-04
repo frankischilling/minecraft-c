@@ -302,6 +302,29 @@ static bool vertex(mc_client_render_global_clouds_call *c, double x, double y, d
     return true;
 }
 
+static bool append_quad(mc_client_render_global_clouds_call *c,
+                        const mc_client_nw_uv_vertex vertices[4], unsigned int pc) {
+    mc_client_nw_quad_uv_append(c->nw, vertices, &c->failure.graphics, &c->graphics_error_clear);
+    c->state.vertices += 4;
+    c->state.source_pc = pc;
+    return true;
+}
+
+/* Stage all coordinates only once the quad is known to finish without a
+ * callback. The scalar branch evaluates each later argument after success. */
+#define CLOUD_POINT(x, y, z, u, v, pc)                                                             \
+    { (double)(x), (double)(y), (double)(z), (double)(u), (double)(v) }
+#define CLOUD_PC(x, y, z, u, v, pc) pc
+#define CLOUD_VERTEX(x, y, z, u, v, pc)                                                            \
+    vertex(c, (double)(x), (double)(y), (double)(z), (double)(u), (double)(v), (pc))
+#define CLOUD_QUAD(first, second, third, last)                                                     \
+    (mc_client_nw_quad_uv_can_append(c->nw, c->state.owner->classes)                               \
+         ? append_quad(c,                                                                          \
+                       (const mc_client_nw_uv_vertex[4]){CLOUD_POINT first, CLOUD_POINT second,    \
+                                                         CLOUD_POINT third, CLOUD_POINT last},     \
+                       CLOUD_PC last)                                                              \
+         : (CLOUD_VERTEX first && CLOUD_VERTEX second && CLOUD_VERTEX third && CLOUD_VERTEX last))
+
 static bool draw(mc_client_render_global_clouds_call *c, unsigned int pc) {
     if (!graphics(c, mc_client_nw_draw(c->nw, c->state.owner->display, graphics_error_for_call(c)),
                   pc))
@@ -367,11 +390,10 @@ static bool flat(mc_client_render_global_clouds_call *c) {
             const float u1 = at_fadd(at_fmul((float)(xx + 32), scale), c->state.offset_u);
             const float v0 = at_fadd(at_fmul((float)zz, scale), c->state.offset_v);
             const float v1 = at_fadd(at_fmul((float)(zz + 32), scale), c->state.offset_v);
-            if (!vertex(c, (double)xx, (double)c->state.height, (double)(zz + 32), u0, v1, 497) ||
-                !vertex(c, (double)(xx + 32), (double)c->state.height, (double)(zz + 32), u1, v1,
-                        539) ||
-                !vertex(c, (double)(xx + 32), (double)c->state.height, (double)zz, u1, v0, 581) ||
-                !vertex(c, (double)xx, (double)c->state.height, (double)zz, u0, v0, 623))
+            if (!CLOUD_QUAD((xx, c->state.height, zz + 32, u0, v1, 497),
+                            (xx + 32, c->state.height, zz + 32, u1, v1, 539),
+                            (xx + 32, c->state.height, zz, u1, v0, 581),
+                            (xx, c->state.height, zz, u0, v0, 623)))
                 return false;
             ++c->state.completed_cells;
         }
@@ -401,24 +423,24 @@ static bool fancy_cell(mc_client_render_global_clouds_call *c, int32_t cell_x, i
 #define SUB(a, b) at_fsub((a), (b))
 #define U(a) ADD(at_fmul((a), tex), ou)
 #define V(a) ADD(at_fmul((a), tex), ov)
-#define P(a, b, d, u, v, pc)                                                                       \
-    vertex(c, (double)(a), (double)(b), (double)(d), (double)(u), (double)(v), (pc))
     if (h > -5.0f) {
         if (!nw_color(c, at_fmul(rgb[0], 0.7f), at_fmul(rgb[1], 0.7f), at_fmul(rgb[2], 0.7f),
                       603) ||
             !normal(c, 0, -1, 0, 611) ||
-            !P(ADD(x, 0), ADD(h, 0), ADD(z, 8), U(ADD(tx, 0)), V(ADD(tz, 8)), 656) ||
-            !P(ADD(x, 8), ADD(h, 0), ADD(z, 8), U(ADD(tx, 8)), V(ADD(tz, 8)), 705) ||
-            !P(ADD(x, 8), ADD(h, 0), ADD(z, 0), U(ADD(tx, 8)), V(ADD(tz, 0)), 750) ||
-            !P(ADD(x, 0), ADD(h, 0), ADD(z, 0), U(ADD(tx, 0)), V(ADD(tz, 0)), 791))
+            !CLOUD_QUAD((ADD(x, 0), ADD(h, 0), ADD(z, 8), U(ADD(tx, 0)), V(ADD(tz, 8)), 656),
+                        (ADD(x, 8), ADD(h, 0), ADD(z, 8), U(ADD(tx, 8)), V(ADD(tz, 8)), 705),
+                        (ADD(x, 8), ADD(h, 0), ADD(z, 0), U(ADD(tx, 8)), V(ADD(tz, 0)), 750),
+                        (ADD(x, 0), ADD(h, 0), ADD(z, 0), U(ADD(tx, 0)), V(ADD(tz, 0)), 791)))
             return false;
     }
     if (h <= 5.0f) {
         if (!nw_color(c, rgb[0], rgb[1], rgb[2], 813) || !normal(c, 0, 1, 0, 820) ||
-            !P(ADD(x, 0), SUB(ADD(h, 4), epsilon), ADD(z, 8), U(ADD(tx, 0)), V(ADD(tz, 8)), 869) ||
-            !P(ADD(x, 8), SUB(ADD(h, 4), epsilon), ADD(z, 8), U(ADD(tx, 8)), V(ADD(tz, 8)), 922) ||
-            !P(ADD(x, 8), SUB(ADD(h, 4), epsilon), ADD(z, 0), U(ADD(tx, 8)), V(ADD(tz, 0)), 971) ||
-            !P(ADD(x, 0), SUB(ADD(h, 4), epsilon), ADD(z, 0), U(ADD(tx, 0)), V(ADD(tz, 0)), 1016))
+            !CLOUD_QUAD(
+                (ADD(x, 0), SUB(ADD(h, 4), epsilon), ADD(z, 8), U(ADD(tx, 0)), V(ADD(tz, 8)), 869),
+                (ADD(x, 8), SUB(ADD(h, 4), epsilon), ADD(z, 8), U(ADD(tx, 8)), V(ADD(tz, 8)), 922),
+                (ADD(x, 8), SUB(ADD(h, 4), epsilon), ADD(z, 0), U(ADD(tx, 8)), V(ADD(tz, 0)), 971),
+                (ADD(x, 0), SUB(ADD(h, 4), epsilon), ADD(z, 0), U(ADD(tx, 0)), V(ADD(tz, 0)),
+                 1016)))
             return false;
     }
     if (!nw_color(c, at_fmul(rgb[0], 0.9f), at_fmul(rgb[1], 0.9f), at_fmul(rgb[2], 0.9f), 1037))
@@ -428,14 +450,14 @@ static bool fancy_cell(mc_client_render_global_clouds_call *c, int32_t cell_x, i
             return false;
         for (int32_t slice = 0; slice < 8; ++slice) {
             const float n = (float)slice;
-            if (!P(ADD(ADD(x, n), 0), ADD(h, 0), ADD(z, 8), U(ADD(ADD(tx, n), 0.5f)), V(ADD(tz, 8)),
-                   1115) ||
-                !P(ADD(ADD(x, n), 0), ADD(h, 4), ADD(z, 8), U(ADD(ADD(tx, n), 0.5f)), V(ADD(tz, 8)),
-                   1170) ||
-                !P(ADD(ADD(x, n), 0), ADD(h, 4), ADD(z, 0), U(ADD(ADD(tx, n), 0.5f)), V(ADD(tz, 0)),
-                   1221) ||
-                !P(ADD(ADD(x, n), 0), ADD(h, 0), ADD(z, 0), U(ADD(ADD(tx, n), 0.5f)), V(ADD(tz, 0)),
-                   1271))
+            if (!CLOUD_QUAD((ADD(ADD(x, n), 0), ADD(h, 0), ADD(z, 8), U(ADD(ADD(tx, n), 0.5f)),
+                             V(ADD(tz, 8)), 1115),
+                            (ADD(ADD(x, n), 0), ADD(h, 4), ADD(z, 8), U(ADD(ADD(tx, n), 0.5f)),
+                             V(ADD(tz, 8)), 1170),
+                            (ADD(ADD(x, n), 0), ADD(h, 4), ADD(z, 0), U(ADD(ADD(tx, n), 0.5f)),
+                             V(ADD(tz, 0)), 1221),
+                            (ADD(ADD(x, n), 0), ADD(h, 0), ADD(z, 0), U(ADD(ADD(tx, n), 0.5f)),
+                             V(ADD(tz, 0)), 1271)))
                 return false;
         }
     }
@@ -444,14 +466,14 @@ static bool fancy_cell(mc_client_render_global_clouds_call *c, int32_t cell_x, i
             return false;
         for (int32_t slice = 0; slice < 8; ++slice) {
             const float n = (float)slice;
-            if (!P(SUB(ADD(ADD(x, n), 1), epsilon), ADD(h, 0), ADD(z, 8), U(ADD(ADD(tx, n), 0.5f)),
-                   V(ADD(tz, 8)), 1357) ||
-                !P(SUB(ADD(ADD(x, n), 1), epsilon), ADD(h, 4), ADD(z, 8), U(ADD(ADD(tx, n), 0.5f)),
-                   V(ADD(tz, 8)), 1415) ||
-                !P(SUB(ADD(ADD(x, n), 1), epsilon), ADD(h, 4), ADD(z, 0), U(ADD(ADD(tx, n), 0.5f)),
-                   V(ADD(tz, 0)), 1469) ||
-                !P(SUB(ADD(ADD(x, n), 1), epsilon), ADD(h, 0), ADD(z, 0), U(ADD(ADD(tx, n), 0.5f)),
-                   V(ADD(tz, 0)), 1522))
+            if (!CLOUD_QUAD((SUB(ADD(ADD(x, n), 1), epsilon), ADD(h, 0), ADD(z, 8),
+                             U(ADD(ADD(tx, n), 0.5f)), V(ADD(tz, 8)), 1357),
+                            (SUB(ADD(ADD(x, n), 1), epsilon), ADD(h, 4), ADD(z, 8),
+                             U(ADD(ADD(tx, n), 0.5f)), V(ADD(tz, 8)), 1415),
+                            (SUB(ADD(ADD(x, n), 1), epsilon), ADD(h, 4), ADD(z, 0),
+                             U(ADD(ADD(tx, n), 0.5f)), V(ADD(tz, 0)), 1469),
+                            (SUB(ADD(ADD(x, n), 1), epsilon), ADD(h, 0), ADD(z, 0),
+                             U(ADD(ADD(tx, n), 0.5f)), V(ADD(tz, 0)), 1522)))
                 return false;
         }
     }
@@ -462,14 +484,14 @@ static bool fancy_cell(mc_client_render_global_clouds_call *c, int32_t cell_x, i
             return false;
         for (int32_t slice = 0; slice < 8; ++slice) {
             const float n = (float)slice;
-            if (!P(ADD(x, 0), ADD(h, 4), ADD(ADD(z, n), 0), U(ADD(tx, 0)), V(ADD(ADD(tz, n), 0.5f)),
-                   1624) ||
-                !P(ADD(x, 8), ADD(h, 4), ADD(ADD(z, n), 0), U(ADD(tx, 8)), V(ADD(ADD(tz, n), 0.5f)),
-                   1679) ||
-                !P(ADD(x, 8), ADD(h, 0), ADD(ADD(z, n), 0), U(ADD(tx, 8)), V(ADD(ADD(tz, n), 0.5f)),
-                   1733) ||
-                !P(ADD(x, 0), ADD(h, 0), ADD(ADD(z, n), 0), U(ADD(tx, 0)), V(ADD(ADD(tz, n), 0.5f)),
-                   1783))
+            if (!CLOUD_QUAD((ADD(x, 0), ADD(h, 4), ADD(ADD(z, n), 0), U(ADD(tx, 0)),
+                             V(ADD(ADD(tz, n), 0.5f)), 1624),
+                            (ADD(x, 8), ADD(h, 4), ADD(ADD(z, n), 0), U(ADD(tx, 8)),
+                             V(ADD(ADD(tz, n), 0.5f)), 1679),
+                            (ADD(x, 8), ADD(h, 0), ADD(ADD(z, n), 0), U(ADD(tx, 8)),
+                             V(ADD(ADD(tz, n), 0.5f)), 1733),
+                            (ADD(x, 0), ADD(h, 0), ADD(ADD(z, n), 0), U(ADD(tx, 0)),
+                             V(ADD(ADD(tz, n), 0.5f)), 1783)))
                 return false;
         }
     }
@@ -478,18 +500,17 @@ static bool fancy_cell(mc_client_render_global_clouds_call *c, int32_t cell_x, i
             return false;
         for (int32_t slice = 0; slice < 8; ++slice) {
             const float n = (float)slice;
-            if (!P(ADD(x, 0), ADD(h, 4), SUB(ADD(ADD(z, n), 1), epsilon), U(ADD(tx, 0)),
-                   V(ADD(ADD(tz, n), 0.5f)), 1866) ||
-                !P(ADD(x, 8), ADD(h, 4), SUB(ADD(ADD(z, n), 1), epsilon), U(ADD(tx, 8)),
-                   V(ADD(ADD(tz, n), 0.5f)), 1924) ||
-                !P(ADD(x, 8), ADD(h, 0), SUB(ADD(ADD(z, n), 1), epsilon), U(ADD(tx, 8)),
-                   V(ADD(ADD(tz, n), 0.5f)), 1981) ||
-                !P(ADD(x, 0), ADD(h, 0), SUB(ADD(ADD(z, n), 1), epsilon), U(ADD(tx, 0)),
-                   V(ADD(ADD(tz, n), 0.5f)), 2034))
+            if (!CLOUD_QUAD((ADD(x, 0), ADD(h, 4), SUB(ADD(ADD(z, n), 1), epsilon), U(ADD(tx, 0)),
+                             V(ADD(ADD(tz, n), 0.5f)), 1866),
+                            (ADD(x, 8), ADD(h, 4), SUB(ADD(ADD(z, n), 1), epsilon), U(ADD(tx, 8)),
+                             V(ADD(ADD(tz, n), 0.5f)), 1924),
+                            (ADD(x, 8), ADD(h, 0), SUB(ADD(ADD(z, n), 1), epsilon), U(ADD(tx, 8)),
+                             V(ADD(ADD(tz, n), 0.5f)), 1981),
+                            (ADD(x, 0), ADD(h, 0), SUB(ADD(ADD(z, n), 1), epsilon), U(ADD(tx, 0)),
+                             V(ADD(ADD(tz, n), 0.5f)), 2034)))
                 return false;
         }
     }
-#undef P
 #undef V
 #undef U
 #undef SUB
@@ -499,6 +520,11 @@ static bool fancy_cell(mc_client_render_global_clouds_call *c, int32_t cell_x, i
     ++c->state.completed_cells;
     return true;
 }
+
+#undef CLOUD_QUAD
+#undef CLOUD_VERTEX
+#undef CLOUD_PC
+#undef CLOUD_POINT
 
 static bool fancy(mc_client_render_global_clouds_call *c) {
     const unsigned int ypc[3] = {13, 23, 33}, xpc[3] = {62, 72, 82}, zpc[3] = {115, 125, 135};

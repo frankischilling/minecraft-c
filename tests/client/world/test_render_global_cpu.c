@@ -285,6 +285,160 @@ static int scene_colors(mc_client_tessellator *nw, mc_client_render_engine_class
     return 0;
 }
 
+static int scene_quads(mc_client_tessellator *nw, mc_client_render_engine_classes *other) {
+    const mc_client_nw_uv_vertex vertices[4] = {
+        {1.5, -2.0, .1, .0, -0.0},
+        {4.0, 0.0, .5, .7, 0.0},
+        {2.0, 1.5, .3, .7, 0.9},
+        {-1., -1.0, .5, .0, 0.9},
+    };
+    mc_client_render_engine_classes *classes = nw->classes;
+    const mc_client_nw_fields initial = nw->fields;
+    const int32_t initial_pc = nw->last_store_pc;
+    mc_client_direct_byte_buffer *bytes = (mc_client_direct_byte_buffer *)(void *)initial.d;
+    mc_client_direct_int_buffer *ints = (mc_client_direct_int_buffer *)(void *)initial.e;
+    mc_client_direct_float_buffer *floats = (mc_client_direct_float_buffer *)(void *)initial.f;
+    const mc_client_direct_byte_buffer initial_bytes = *bytes;
+    const mc_client_direct_int_buffer initial_ints = *ints;
+    const mc_client_direct_float_buffer initial_floats = *floats;
+    int32_t *const canonical = (int32_t *)(void *)initial.g;
+    const size_t extent = (size_t)initial.B * sizeof(*canonical);
+    void *expected_words = malloc(extent), *expected_upload = malloc(extent);
+    CHECK(expected_words != NULL && expected_upload != NULL);
+    const size_t holds = atomic_load(&classes->holds);
+    const unsigned int saved_controls = _mm_getcsr();
+
+    enum {
+        NORMAL,
+        WRAP,
+        BELOW_FLUSH,
+        AUTO_FLUSH,
+        WRONG_SCENE,
+        NONDEFAULT_FP,
+        UNALIGNED,
+        FOREIGN_ARRAY,
+        CASES
+    };
+
+    for (unsigned int sample = 0; sample < CASES; ++sample) {
+        mc_client_nw_fields expected_fields;
+        mc_client_direct_byte_buffer expected_bytes;
+        mc_client_direct_int_buffer expected_ints;
+        mc_client_direct_float_buffer expected_floats;
+        mc_client_graphics_error expected_error;
+        int32_t expected_pc = 0;
+        unsigned int expected_controls = 0;
+        size_t expected_count = 0;
+        bool expected_clear = false;
+        int32_t expected_foreign[12];
+        for (unsigned int pass = 0; pass < 2; ++pass) {
+            nw->fields = initial;
+            nw->fields.r = 7;
+            nw->last_store_pc = initial_pc;
+            *bytes = initial_bytes;
+            *ints = initial_ints;
+            *floats = initial_floats;
+            int32_t foreign[12];
+            memset(foreign, 0xe1, sizeof(foreign));
+            memset(canonical, 0x7f, extent);
+            memset(bytes->data, 0x2e, extent);
+            const mc_client_render_engine_classes *scene_classes =
+                sample == WRONG_SCENE ? other : classes;
+            if (sample == WRAP) {
+                nw->fields.p = INT32_MAX - 3;
+                nw->fields.h = INT32_MAX - 2;
+                nw->fields.l = false;
+                nw->fields.n = false;
+            } else if (sample == BELOW_FLUSH || sample == AUTO_FLUSH) {
+                nw->fields.p = 4;
+                nw->fields.h = 6;
+                nw->fields.o = nw->fields.B - (sample == BELOW_FLUSH ? 88 : 80);
+            } else if (sample == UNALIGNED) {
+                nw->fields.p = 3;
+                nw->fields.h = 3;
+                nw->fields.o = 24;
+            } else if (sample == FOREIGN_ARRAY) {
+                nw->fields.g = foreign;
+                nw->fields.B = 12;
+                nw->fields.p = 3;
+                nw->fields.o = 8;
+            }
+            const unsigned int fp_controls = sample == NONDEFAULT_FP ? 0x3f80u : 0x1f80u;
+            _mm_setcsr(fp_controls);
+            mc_client_graphics_error error;
+            bool clear = sample == WRAP;
+            memset(&error, clear ? 0 : 0xa5, sizeof(error));
+            size_t count = 0;
+            if (pass == 1 && mc_client_nw_quad_uv_can_append(nw, scene_classes)) {
+                CHECK(sample <= BELOW_FLUSH);
+                mc_client_nw_quad_uv_append(nw, vertices, &error, &clear);
+                count = 4;
+            } else {
+                CHECK(pass == 0 || sample > BELOW_FLUSH);
+                for (; count < 4; ++count) {
+                    const mc_client_nw_uv_vertex *v = &vertices[count];
+                    if (!mc_client_nw_vertex_uv_in_scene(nw, v->x, v->y, v->z, v->u, v->v,
+                                                         scene_classes, &error, &clear))
+                        break;
+                }
+            }
+            const unsigned int control = _mm_getcsr();
+            _mm_setcsr(saved_controls);
+            CHECK(!nw->active && classes->active_source_calls == 0 &&
+                  atomic_load(&classes->holds) == holds && classes->scene_lease_count == 1 &&
+                  classes->bound_display == NULL);
+            if (pass == 0) {
+                expected_fields = nw->fields;
+                expected_bytes = *bytes;
+                expected_ints = *ints;
+                expected_floats = *floats;
+                expected_error = error;
+                expected_pc = nw->last_store_pc;
+                expected_controls = control;
+                expected_count = count;
+                expected_clear = clear;
+                memcpy(expected_words, canonical, extent);
+                memcpy(expected_upload, bytes->data, extent);
+                memcpy(expected_foreign, foreign, sizeof(foreign));
+            } else {
+                /* The foreign backing can live at a different address per call. */
+                if (sample == FOREIGN_ARRAY)
+                    expected_fields.g = foreign;
+                CHECK(count == expected_count && clear == expected_clear &&
+                      control == expected_controls && nw->last_store_pc == expected_pc &&
+                      memcmp(&nw->fields, &expected_fields, sizeof(expected_fields)) == 0 &&
+                      memcmp(bytes, &expected_bytes, sizeof(expected_bytes)) == 0 &&
+                      memcmp(ints, &expected_ints, sizeof(expected_ints)) == 0 &&
+                      memcmp(floats, &expected_floats, sizeof(expected_floats)) == 0 &&
+                      same_graphics_error(&error, &expected_error) &&
+                      memcmp(canonical, expected_words, extent) == 0 &&
+                      memcmp(bytes->data, expected_upload, extent) == 0 &&
+                      memcmp(foreign, expected_foreign, sizeof(foreign)) == 0);
+            }
+        }
+        if (sample == AUTO_FLUSH)
+            CHECK(expected_count == 3 && expected_pc == 19 &&
+                  expected_error.status == MC_CLIENT_GRAPHICS_INVALID_ARGUMENT &&
+                  expected_error.site.pc == 171 && expected_error.parent.pc == 13 &&
+                  !expected_fields.w && expected_fields.h == 12 &&
+                  expected_fields.o == initial.B - 32);
+        if (sample == WRAP)
+            CHECK(expected_count == 4 && expected_clear && expected_fields.p == INT32_MIN &&
+                  expected_fields.h == INT32_MIN + 3 && expected_fields.o == 48);
+        if (sample == BELOW_FLUSH)
+            CHECK(expected_count == 4 && expected_clear && expected_pc == 415 &&
+                  expected_fields.w && expected_fields.o == initial.B - 40);
+    }
+    nw->fields = initial;
+    nw->last_store_pc = initial_pc;
+    *bytes = initial_bytes;
+    *ints = initial_ints;
+    *floats = initial_floats;
+    free(expected_words);
+    free(expected_upload);
+    return 0;
+}
+
 static int scene_vertices(void) {
     /* A cold scene owns the real counted class occurrence without constructing
      * a World or invoking any scene rendering body. */
@@ -304,6 +458,7 @@ static int scene_vertices(void) {
           mc_client_nw_normal(nw, 1, 0, 0, &error) &&
           mc_client_nw_translation(nw, .25, -.5, 1, &error));
     CHECK(scene_colors(nw, other) == 0);
+    CHECK(scene_quads(nw, other) == 0);
     const mc_client_nw_fields initial = nw->fields;
     const int32_t initial_pc = nw->last_store_pc;
     mc_client_direct_byte_buffer *bytes = (mc_client_direct_byte_buffer *)(void *)initial.d;

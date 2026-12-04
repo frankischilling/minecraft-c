@@ -1025,3 +1025,31 @@ coordinate profiles, and exercise a loaded no-hit frame. The World-frame
 and first-person hand tests also pass under Linux Clang sanitizers.
 
 [Windows measurements and build hashes](../../tests/benchmarks/client_frame_storage_windows.json)
+
+## Cloud quad vertex writes
+
+Cloud faces can append all four vertices with one tessellator
+admission. The guard checks the current scene lease, strict
+floating-point controls, quad alignment and room for the six stored
+records below the automatic draw threshold. The existing scalar path
+handles other receivers, partial writes and automatic draws. The
+bounded path uses the same vertex conversions and duplicate writes,
+including the untouched padding. Flat and fancy clouds keep their
+existing draw boundaries.
+
+Six alternating Windows Release groups measured 786,432 quads per
+sample. The paired median used 64.4% fewer thread cycles in the
+fixed no-draw write workload. Same-binary repeats went from
+218.0 to 209.0 cycles per quad at the median. Every
+process produced the same 8 MiB backing-store fingerprint and
+expected final counters, including signed wrap. The short trials found reductions of
+41.7% when sharing admission and 52.1% when also sharing
+the write bounds check.
+
+The CPU controls compare exact backing bytes, uploads, diagnostics,
+counter wrap and the threshold that reaches an automatic draw. Five
+focused tests passed in Windows Release and under WSL Clang
+sanitizers. The cloud control compared 72 states and 72 final
+batches and drew the authored offscreen scene.
+
+[Windows measurements and build hashes](../../tests/benchmarks/cloud_quad_windows.json)

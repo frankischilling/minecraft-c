@@ -1150,8 +1150,8 @@
       "sha256": "cc9cb6065749299dceb2cf03db2ac355958a8c83d43a9e8d0aa3f31c541f1109"
     },
     "src/client/render_engine/nw_internal.h": {
-      "bytes": 1923,
-      "sha256": "3bf813273d8ac296c25ee79ae3ab19d9c374677c0e21fbf4a336b3549765c30e"
+      "bytes": 2587,
+      "sha256": "13348ebb76a4b112bcdd28c3d17f27defcec67240ef8e5d6eeb3ec97d337c07e"
     },
     "src/client/render_engine/owner.c": {
       "bytes": 29233,
@@ -1942,8 +1942,8 @@
       "sha256": "f4b67831e815cb81db37210673b61bd07f69fbe876c6baecba3caf7c7a6da6d5"
     },
     "tests/client/world/test_render_global_cpu.c": {
-      "bytes": 28758,
-      "sha256": "01b0640eeb04213667a29b89ef8300cfaef2cc4f75e43a3335a4f03000453f39"
+      "bytes": 36054,
+      "sha256": "c4ca2766bc6bd53b21da48d83e0439023cd4aa0959bad648bfb6be896e73e379"
     },
     "tests/client/world/test_render_global_device.c": {
       "bytes": 23372,
@@ -4622,8 +4622,8 @@
       "sha256": "5cdc7648cb7398c7af658eeb7ce4c5ac4aaf01b12b274b1799e504cde1063597"
     },
     "src/client/world/render_global_clouds.c": {
-      "bytes": 34983,
-      "sha256": "413925a5a45f23827c8d22dcd854e023e2fff72e56c91dc2b89018d1de3888db"
+      "bytes": 36697,
+      "sha256": "85454ec032da910a89b5d2b6289003fc3fdcda6cdf4566370bf08b2609f0d94d"
     },
     "src/client/world/render_global_clouds_internal.h": {
       "bytes": 197,

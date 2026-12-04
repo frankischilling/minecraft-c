@@ -21,16 +21,24 @@ static bool draw(mc_client_tessellator *, mc_client_display *, mc_client_graphic
 #define MC_NW_INLINE inline
 #endif
 
+static MC_NW_INLINE bool published_receiver(const mc_client_tessellator *o) {
+    return o != NULL && o->classes != NULL && o->classes->nw.published == o &&
+           o->classes->nw.phase == MC_CLIENT_RENDER_ENGINE_READY;
+}
+
+static MC_NW_INLINE bool idle_receiver(const mc_client_tessellator *o) {
+    return !o->active && o->classes->active_source_calls == 0 &&
+           !o->classes->resource_retirement_started;
+}
+
 static MC_NW_INLINE bool admit_initialized(mc_client_tessellator *o, mc_client_graphics_error *e) {
-    if (o == NULL || o->classes == NULL || o->classes->nw.published != o ||
-        o->classes->nw.phase != MC_CLIENT_RENDER_ENGINE_READY) {
+    if (!published_receiver(o)) {
         mc_client_graphics_fail(
             e, o == NULL ? MC_CLIENT_GRAPHICS_NULL_REFERENCE : MC_CLIENT_GRAPHICS_INVALID_PHASE,
             "native actual nw receiver", (mc_client_graphics_site){0}, true);
         return false;
     }
-    if (o->active || o->classes->active_source_calls != 0 ||
-        o->classes->resource_retirement_started) {
+    if (!idle_receiver(o)) {
         mc_client_graphics_fail(e, MC_CLIENT_GRAPHICS_BUSY,
                                 "native nw source operation active/retiring",
                                 (mc_client_graphics_site){0}, true);
@@ -488,15 +496,8 @@ static bool write_vertex_checked(mc_client_tessellator *o, double x, double y, d
            store(o, mc_java_i32_add(f->o, 2), added_narrowed_bits(z, f->u), 396, e);
 }
 
-static bool write_vertex(mc_client_tessellator *o, double x, double y, double z,
-                         mc_client_graphics_error *e) {
-    const mc_client_nw_fields *f = &o->fields;
-    /* The checked path preserves partial writes at the first failing access. */
-    if (f->g == NULL || f->o < 0 || f->B < 7 || f->o > f->B - 7 ||
-        (_mm_getcsr() & 0xffc0u) != 0x1f80u)
-        return write_vertex_checked(o, x, y, z, e);
-
-    int32_t *const words = (int32_t *)(void *)f->g + f->o;
+static MC_NW_INLINE void write_vertex_words(int32_t *words, const mc_client_nw_fields *f, double x,
+                                            double y, double z) {
     if (f->m) {
         const __m128 coordinates = _mm_cvtpd_ps(_mm_set_pd(f->j, f->i));
         const uint64_t bits = (uint64_t)_mm_cvtsi128_si64(_mm_castps_si128(coordinates));
@@ -509,6 +510,17 @@ static bool write_vertex(mc_client_tessellator *o, double x, double y, double z,
     words[0] = added_narrowed_bits(x, f->s);
     words[1] = added_narrowed_bits(y, f->t);
     words[2] = added_narrowed_bits(z, f->u);
+}
+
+static bool write_vertex(mc_client_tessellator *o, double x, double y, double z,
+                         mc_client_graphics_error *e) {
+    const mc_client_nw_fields *f = &o->fields;
+    /* The checked path preserves partial writes at the first failing access. */
+    if (f->g == NULL || f->o < 0 || f->B < 7 || f->o > f->B - 7 ||
+        (_mm_getcsr() & 0xffc0u) != 0x1f80u)
+        return write_vertex_checked(o, x, y, z, e);
+
+    write_vertex_words((int32_t *)(void *)f->g + f->o, f, x, y, z);
     return true;
 }
 
@@ -617,12 +629,14 @@ bool mc_client_nw_vertex_uv(mc_client_tessellator *o, double x, double y, double
     return leave(o, vertex_uv(o, x, y, z, u, v, e), e);
 }
 
-static bool scene_vertex_can_borrow(const mc_client_tessellator *o,
-                                    const mc_client_render_engine_classes *scene_classes) {
+static MC_NW_INLINE bool
+scene_buffer_can_borrow(const mc_client_tessellator *o,
+                        const mc_client_render_engine_classes *scene_classes,
+                        uint32_t appended_words) {
     const mc_client_nw_fields *f = &o->fields;
-    /* The raw buffer was allocated last. A quad can add up to 24 words, so
-     * this cursor cannot reach the automatic draw threshold of B - 32. */
-    if (f->B != MC_NW_BUFFER_WORDS || (uint32_t)f->o >= MC_NW_BUFFER_WORDS - 56u ||
+    /* The raw buffer was allocated last. Stay below the automatic draw
+     * threshold of B - 32 through the end of the write. */
+    if (f->B != MC_NW_BUFFER_WORDS || (uint32_t)f->o >= MC_NW_BUFFER_WORDS - 32u - appended_words ||
         o->arena.head == NULL || f->g != (const int32_t *)(const void *)(o->arena.head + 1))
         return false;
     return scene_can_borrow(o, scene_classes);
@@ -634,7 +648,8 @@ bool mc_client_nw_vertex_uv_in_scene(mc_client_tessellator *o, double x, double 
                                      mc_client_graphics_error *e, bool *error_clear) {
     if (!admit_scene(o, e, error_clear))
         return false;
-    const bool borrow = scene_vertex_can_borrow(o, scene_classes);
+    /* One vertex may also duplicate two earlier records. */
+    const bool borrow = scene_buffer_can_borrow(o, scene_classes, 24u);
     if (!borrow && !retain_call(o, e))
         return false;
     activate(o);
@@ -645,6 +660,49 @@ bool mc_client_nw_vertex_uv_in_scene(mc_client_tessellator *o, double x, double 
     if (error_clear != NULL)
         *error_clear = ok;
     return ok;
+}
+
+bool mc_client_nw_quad_uv_can_append(const mc_client_tessellator *o,
+                                     const mc_client_render_engine_classes *scene_classes) {
+    if ((_mm_getcsr() & 0xffc0u) != 0x1f80u || !published_receiver(o) || !idle_receiver(o))
+        return false;
+    const mc_client_nw_fields *f = &o->fields;
+    /* Four source vertices can store six records. No individual write
+     * can flush once the entire quad fits below the draw threshold. */
+    return f->w && f->r == 7 && o->classes->nw.b && f->p % 4 == 0 &&
+           scene_buffer_can_borrow(o, scene_classes, 48u);
+}
+
+void mc_client_nw_quad_uv_append(mc_client_tessellator *o, const mc_client_nw_uv_vertex vertices[4],
+                                 mc_client_graphics_error *e, bool *error_clear) {
+    if (error_clear == NULL || !*error_clear)
+        memset(e, 0, sizeof(*e));
+    activate(o);
+    mc_client_nw_fields *f = &o->fields;
+    int32_t *const start = (int32_t *)(void *)f->g + f->o;
+    int32_t *words = start;
+    f->m = true;
+    for (size_t i = 0; i < 3; ++i) {
+        const mc_client_nw_uv_vertex *v = &vertices[i];
+        f->i = v->u;
+        f->j = v->v;
+        write_vertex_words(words, f, v->x, v->y, v->z);
+        words += 8;
+    }
+    /* Duplicate the first and third vertices before writing the fourth. */
+    copy_vertex_words(words, start, f);
+    copy_vertex_words(words + 8, start + 16, f);
+    const mc_client_nw_uv_vertex *last = &vertices[3];
+    f->i = last->u;
+    f->j = last->v;
+    write_vertex_words(words + 16, f, last->x, last->y, last->z);
+    f->o += 48;
+    f->p = offset_counter(f->p, 4);
+    f->h = offset_counter(f->h, 6);
+    o->last_store_pc = 415;
+    deactivate(o);
+    if (error_clear != NULL)
+        *error_clear = true;
 }
 
 static bool device(mc_client_graphics_error *e, int32_t pc) {
