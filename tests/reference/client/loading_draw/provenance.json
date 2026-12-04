@@ -7242,24 +7242,24 @@
       "sha256": "1ef4050e259a99b79a18c8a6b16359d15338346631ce0456ee3db9621b35c6f9"
     },
     "src/client/world/entity_renderer/first_person_hand.c": {
-      "bytes": 15927,
-      "sha256": "dc8aa119904e2a3128113ff2c3fcb90e73322d7171062ae03db34760e8d59d70"
+      "bytes": 16642,
+      "sha256": "11c4b683cafd2e7732b67eebca7970bb31a8d7838634784a7945f57af102b16b"
     },
     "src/client/world/entity_renderer/first_person_hand_internal.h": {
       "bytes": 670,
       "sha256": "eb5ab3b1cbb831ae07689979ece538dc612584bd154da4f1ab9de2488d755dd9"
     },
     "src/client/world/entity_renderer/held_item_draw.c": {
-      "bytes": 36864,
-      "sha256": "f37b41bd6ab1d8fa87cfc0a831f330cdcc3469476c12cdfe6cd82c38de1f736c"
+      "bytes": 37993,
+      "sha256": "bf20116497dc9bbbc523cf68334c042a07be5c1bf0ec70575e645b2e548c5c2b"
     },
     "src/client/world/entity_renderer/held_item_draw_internal.h": {
-      "bytes": 1412,
-      "sha256": "61117a0f8024f40b6505f7cb8d5a2a4b93fbc85abeaad443b8c884f09792977c"
+      "bytes": 2001,
+      "sha256": "20bbe5ac87db5f53a6686daf5eab8f72850da5b5548320106862ad97679b3e4a"
     },
     "tests/client/world/test_first_person_hand.c": {
-      "bytes": 37782,
-      "sha256": "6832d000ce8575918efa0245e8ac18591aa1b8d768eb048438d41633c28456ba"
+      "bytes": 42720,
+      "sha256": "08a2282faa139707c25f9a716da6916093516a9632cbc1254dd6d9bae77df15d"
     },
     "cmake/client_gui_ingame_draw.cmake": {
       "bytes": 1477,

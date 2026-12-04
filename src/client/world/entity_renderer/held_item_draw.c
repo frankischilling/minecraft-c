@@ -663,6 +663,7 @@ static bool overlays(mc_client_held_item_draw_call *c) {
 
 static mc_client_held_item_draw_status begin(mc_client_held_item *owner, mc_math_classes *math,
                                              float partial, bool overlay, bool entered,
+                                             bool report_success,
                                              mc_client_held_item_draw_call **out,
                                              mc_client_held_item_draw_error *error) {
     if (owner == NULL || owner->source == NULL || out == NULL || *out != NULL)
@@ -675,7 +676,8 @@ static mc_client_held_item_draw_status begin(mc_client_held_item *owner, mc_math
     if (c == NULL)
         return admission(error, MC_CLIENT_HELD_ITEM_DRAW_ALLOCATION,
                          "held draw retained native call");
-    admission(&c->failure, MC_CLIENT_HELD_ITEM_DRAW_OK, NULL);
+    /* calloc supplied the empty diagnostic apart from these source sentinels. */
+    c->failure.site.pc = c->failure.child.pc = -1;
     c->state.owner = owner;
     c->state.partial = partial;
     c->state.overlays = overlay;
@@ -697,7 +699,7 @@ static mc_client_held_item_draw_status begin(mc_client_held_item *owner, mc_math
     (void)(overlay ? overlays(c) : hand(c));
     c->state.active = false;
     owner->active = entered;
-    if (error != NULL)
+    if (error != NULL && (report_success || c->failure.status != MC_CLIENT_HELD_ITEM_DRAW_OK))
         *error = c->failure;
     return c->failure.status;
 }
@@ -706,14 +708,20 @@ mc_client_held_item_draw_status
 mc_client_held_item_draw_begin(mc_client_held_item *owner, mc_math_classes *math, float partial,
                                bool overlay, mc_client_held_item_draw_call **out,
                                mc_client_held_item_draw_error *error) {
-    return begin(owner, math, partial, overlay, false, out, error);
+    return begin(owner, math, partial, overlay, false, true, out, error);
+}
+
+mc_client_held_item_draw_status entity_renderer_held_draw_begin_reporting_failure(
+    mc_client_held_item *owner, mc_math_classes *math, float partial, bool overlay,
+    mc_client_held_item_draw_call **out, mc_client_held_item_draw_error *error) {
+    return begin(owner, math, partial, overlay, false, false, out, error);
 }
 
 mc_client_held_item_draw_status
 entity_renderer_held_draw_entered(mc_client_held_item *owner, mc_math_classes *math, float partial,
                                   bool overlay, mc_client_held_item_draw_call **out,
                                   mc_client_held_item_draw_error *error) {
-    return begin(owner, math, partial, overlay, true, out, error);
+    return begin(owner, math, partial, overlay, true, true, out, error);
 }
 
 bool mc_client_held_item_draw_inspect(const mc_client_held_item_draw_call *c,
@@ -740,14 +748,14 @@ static mc_client_held_item_draw_status cleanup_failed(mc_client_held_item_draw_c
     return MC_CLIENT_HELD_ITEM_DRAW_BUSY;
 }
 
-mc_client_held_item_draw_status
-mc_client_held_item_draw_retire(mc_client_held_item_draw_call **slot,
-                                mc_client_held_item_draw_error *error) {
+static mc_client_held_item_draw_status retire(mc_client_held_item_draw_call **slot,
+                                              mc_client_held_item_draw_error *error,
+                                              bool report_success) {
     if (slot == NULL)
         return admission(error, MC_CLIENT_HELD_ITEM_DRAW_ARGUMENT, "held draw retirement slot");
     mc_client_held_item_draw_call *c = *slot;
     if (c == NULL)
-        return admission(error, MC_CLIENT_HELD_ITEM_DRAW_OK, NULL);
+        return admission(report_success ? error : NULL, MC_CLIENT_HELD_ITEM_DRAW_OK, NULL);
     mc_client_held_item *owner = c->state.owner;
     if (c->state.active || (!c->entered && owner->active))
         return admission(error, MC_CLIENT_HELD_ITEM_DRAW_BUSY, "held draw active retirement");
@@ -816,5 +824,17 @@ mc_client_held_item_draw_retire(mc_client_held_item_draw_call **slot,
     free(c->item_geometry);
     free(c);
     *slot = NULL;
-    return admission(error, MC_CLIENT_HELD_ITEM_DRAW_OK, NULL);
+    return admission(report_success ? error : NULL, MC_CLIENT_HELD_ITEM_DRAW_OK, NULL);
+}
+
+mc_client_held_item_draw_status
+mc_client_held_item_draw_retire(mc_client_held_item_draw_call **slot,
+                                mc_client_held_item_draw_error *error) {
+    return retire(slot, error, true);
+}
+
+mc_client_held_item_draw_status
+entity_renderer_held_draw_retire_reporting_failure(mc_client_held_item_draw_call **slot,
+                                                   mc_client_held_item_draw_error *error) {
+    return retire(slot, error, false);
 }

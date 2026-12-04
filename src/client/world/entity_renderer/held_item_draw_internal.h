@@ -19,4 +19,13 @@ mc_client_held_item_draw_status entity_renderer_held_draw_entered(mc_client_held
                                                                   bool overlays,
                                                                   mc_client_held_item_draw_call **,
                                                                   mc_client_held_item_draw_error *);
+
+/* Ordinary RA lifecycle with diagnostic output only on failure. Retain the
+ * complete detailed output for other callers through the public entries. */
+mc_client_held_item_draw_status entity_renderer_held_draw_begin_reporting_failure(
+    mc_client_held_item *, mc_math_classes *, float partial, bool overlays,
+    mc_client_held_item_draw_call **, mc_client_held_item_draw_error *);
+mc_client_held_item_draw_status
+entity_renderer_held_draw_retire_reporting_failure(mc_client_held_item_draw_call **,
+                                                   mc_client_held_item_draw_error *);
 #endif

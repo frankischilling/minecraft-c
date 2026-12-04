@@ -385,6 +385,7 @@ static int hand_full_profiles(fixture *runtime, client_application *app, hand_wo
             CHECK(mc_entity_vector_pool_reset(runtime->services.entities, NULL) == MC_ENTITY_OK);
             mc_client_held_item_draw_call *call = NULL;
             mc_client_held_item_draw_error error;
+            memset(&error, 0xa5, sizeof(error));
             const mc_client_held_item_draw_status status = mc_client_held_item_draw_begin(
                 px->pending_ra, math, partials[p], overlays != 0, &call, &error);
             if (status != MC_CLIENT_HELD_ITEM_DRAW_OK)
@@ -393,6 +394,12 @@ static int hand_full_profiles(fixture *runtime, client_application *app, hand_wo
             mc_client_held_item_draw_state state;
             CHECK(status == MC_CLIENT_HELD_ITEM_DRAW_OK &&
                   mc_client_held_item_draw_inspect(call, &state) && state.returned);
+            CHECK(error.status == MC_CLIENT_HELD_ITEM_DRAW_OK && error.operation == NULL &&
+                  error.site.pc == -1 && error.child.pc == -1 && !error.native_policy &&
+                  state.failure != NULL && error.owner.status == state.failure->owner.status &&
+                  error.display.status == state.failure->display.status &&
+                  error.texture == state.failure->texture && error.model == state.failure->model &&
+                  error.item_geometry == state.failure->item_geometry);
             CHECK(hand_pending_guards(px->pending_ra, math) == 0);
             CHECK(overlays
                       ? state.alpha_restored && !state.burning && !state.suffocating && !state.water
@@ -424,7 +431,12 @@ static int hand_full_profiles(fixture *runtime, client_application *app, hand_wo
                    fog.rescale_normal_enabled ? 1u : 0u, fog.lighting_enabled ? 1u : 0u,
                    fog.lights[0] ? 1u : 0u, fog.lights[1] ? 1u : 0u, fog.color_material ? 1u : 0u,
                    nw.fields.e->position);
-            CHECK(mc_client_held_item_draw_retire(&call, &error) == MC_CLIENT_HELD_ITEM_DRAW_OK);
+            memset(&error, 0xa5, sizeof(error));
+            CHECK(mc_client_held_item_draw_retire(&call, &error) == MC_CLIENT_HELD_ITEM_DRAW_OK &&
+                  call == NULL && error.status == MC_CLIENT_HELD_ITEM_DRAW_OK &&
+                  error.operation == NULL && error.site.pc == -1 && error.child.pc == -1 &&
+                  !error.native_policy && error.texture == NULL && error.model == NULL &&
+                  error.item_geometry == NULL);
         }
     return 0;
 }
@@ -528,6 +540,59 @@ static int hand_real_children(client_application *app, mc_entity *player, mc_mat
     return 0;
 }
 
+static int hand_child_failure_retry(client_application *app, hand_world *world,
+                                    mc_math_classes *math) {
+    mc_client_source_px *px = app->t;
+    mc_client_held_item *owner = px->pending_ra;
+    mc_client_first_person_hand_call *parent = NULL;
+    mc_client_first_person_hand_error error;
+    mc_client_first_person_hand_state state;
+    CHECK(hand_prepare(app, world->player, 3, 0, 0) == 0);
+    px->active = true;
+    const mc_client_first_person_hand_status status =
+        entity_renderer_first_person_hand_entered(px, math, .375f, 0, &parent, &error);
+    px->active = false;
+    CHECK(status == MC_CLIENT_FIRST_PERSON_HAND_CHILD_FAILED && parent != NULL &&
+          mc_client_first_person_hand_inspect(parent, &state) && !state.returned &&
+          state.source_pc == 100 && state.held_item != NULL && !state.held_item->returned);
+    const mc_client_held_item_draw_error *published = error.held_item;
+    CHECK(published != NULL && published->site.pc == 1275 && published->texture != NULL &&
+          published->texture->status == MC_CLIENT_LOOKUP_BUSY && owner->draw_call != NULL);
+    mc_client_first_person_hand_call *retained = parent;
+    mc_client_held_item_draw_call *child = owner->draw_call;
+    int32_t mode;
+    size_t depth, projection_depth;
+    float projection[16], reached[16], retired[16];
+    CHECK(mc_client_display_camera_stack_inspect(app->display, &mode, &depth, &projection_depth) &&
+          depth == 3 && projection_depth == 1);
+    CHECK(mc_client_display_camera_matrices_inspect(app->display, projection, reached));
+    owner->active = true;
+    const mc_client_first_person_hand_status refused =
+        mc_client_first_person_hand_retire(&parent, &error);
+    owner->active = false;
+    CHECK(refused == MC_CLIENT_FIRST_PERSON_HAND_BUSY && parent == retained &&
+          owner->draw_call == child && mc_client_texture_lookup_pending(app->render_engine));
+    CHECK(mc_client_first_person_hand_inspect(parent, &state) && state.retiring &&
+          state.failure->held_item == published && published->site.pc == 1275 &&
+          published->texture->status == MC_CLIENT_LOOKUP_BUSY);
+    CHECK(mc_client_first_person_hand_retire(&parent, &error) == MC_CLIENT_FIRST_PERSON_HAND_OK &&
+          parent == NULL && owner->draw_call == NULL &&
+          mc_client_texture_lookup_pending(app->render_engine));
+    CHECK(mc_client_display_camera_matrices_inspect(app->display, projection, retired) &&
+          memcmp(reached, retired, sizeof(reached)) == 0);
+    CHECK(mc_client_display_source_pop(app->display, NULL));
+    CHECK(mc_client_display_source_pop(app->display, NULL));
+    return 0;
+}
+
+static bool hand_error_poisoned(const mc_client_held_item_draw_error *error) {
+    const unsigned char *bytes = (const unsigned char *)error;
+    for (size_t i = 0; i < sizeof(*error); ++i)
+        if (bytes[i] != 0xa5)
+            return false;
+    return true;
+}
+
 static int hand_failure_controls(client_application *app, hand_world *world,
                                  mc_math_classes *math) {
     mc_client_held_item *owner = app->t->pending_ra;
@@ -559,11 +624,12 @@ static int hand_failure_controls(client_application *app, hand_world *world,
           memcmp(reached, retired, sizeof(reached)) == 0);
     CHECK(mc_client_display_camera_stack_inspect(app->display, &mode, &depth, &projection_depth) &&
           depth == 2);
+    CHECK(mc_client_display_source_pop(app->display, NULL)); /* Next fixture's preparation. */
+    CHECK(hand_child_failure_retry(app, world, math) == 0);
     CHECK(mc_client_render_engine_retire_lookup(app->render_engine, lookup) ==
               MC_CLIENT_LOOKUP_OK &&
           !mc_client_texture_lookup_pending(app->render_engine));
     free(lookup);
-    CHECK(mc_client_display_source_pop(app->display, NULL)); /* Next fixture's preparation. */
     puts("HAND_CONTROL foreign_lookup_preserved");
 
     CHECK(mc_entity_set_position(world->player, 8.5, 64.5, 8.5) == MC_ENTITY_OK);
@@ -594,6 +660,20 @@ static int hand_failure_controls(client_application *app, hand_world *world,
     }
     world->player->base.bv = 0;
     *block = 0;
+    CHECK(mc_client_display_source_alpha_test(app->display, true, NULL));
+    memset(&error, 0xa5, sizeof(error));
+    CHECK(entity_renderer_held_draw_begin_reporting_failure(
+              owner, math, .375f, true, &call, &error) == MC_CLIENT_HELD_ITEM_DRAW_OK &&
+          call != NULL && hand_error_poisoned(&error));
+    CHECK(mc_client_held_item_draw_inspect(call, &state) && state.returned && state.alpha_restored);
+    CHECK(entity_renderer_held_draw_retire_reporting_failure(&call, &error) ==
+              MC_CLIENT_HELD_ITEM_DRAW_OK &&
+          call == NULL && hand_error_poisoned(&error));
+    CHECK(entity_renderer_held_draw_begin_reporting_failure(
+              NULL, math, .375f, true, &call, &error) == MC_CLIENT_HELD_ITEM_DRAW_ARGUMENT &&
+          call == NULL && error.status == MC_CLIENT_HELD_ITEM_DRAW_ARGUMENT &&
+          error.site.pc == -1 && error.child.pc == -1 && error.native_policy &&
+          error.operation != NULL && error.texture == NULL && error.item_geometry == NULL);
     puts("HAND_CONTROL overlay_dependencies_preserve_alpha");
     return 0;
 }

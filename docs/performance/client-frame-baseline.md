@@ -1053,3 +1053,30 @@ sanitizers. The cloud control compared 72 states and 72 final
 batches and drew the authored offscreen scene.
 
 [Windows measurements and build hashes](../../tests/benchmarks/cloud_quad_windows.json)
+
+## First-person hand diagnostic writes
+
+The retained hand call reserves 554,608 bytes in the Windows x64 build.
+Its camera and held-item diagnostic outputs occupy 552,544 bytes.
+The parent initializes its 2,064-byte working prefix and leaves each
+output for the reached child to write. The shared held-item lifecycle
+keeps detailed success output for public callers. The hand parent asks
+for failure diagnostics, and refreshes a cleanup record if an earlier
+failure still exposes it.
+
+In six alternating Windows Release groups, initializing only the
+prefix reduced cycles by 66.8% for admission and retirement with a
+missing Display. Deferring those records and skipping unused cleanup
+output used 98.7% fewer cycles in the rebuilt path at the paired
+median. This fixed test ends before drawing.
+
+The authored offscreen comparison times complete hand passes and
+retirement. The paired median used 20.5% fewer cycles for the
+full arm and dry overlay path and 60.8% fewer for the dry
+overlay with the GUI hidden. The runner verifies all 64 outer matrix
+profiles, four detailed held-item cases and the selected arm geometry.
+The focused Windows and WSL sanitizer tests also cover public success
+diagnostics, private failure-only outputs, and a retained child failure
+through refused cleanup and retry.
+
+[Windows measurements and build hashes](../../tests/benchmarks/first_person_diagnostics_windows.json)
