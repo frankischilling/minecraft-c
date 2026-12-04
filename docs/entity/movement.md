@@ -62,9 +62,10 @@ actual typed watcher Map/Byte, signed flag shifts and sneak bit. Missing records
 and unsupported native typed projections fail at reached operations. These
 native controls do not establish general Java Object or wrong-cast equivalence.
 
-Fall-state preserves accumulation and callback/reset order. The current base
-float callback returns for a null passenger; an unowned nonnull passenger stops
-explicitly at its missing recursive virtual. Item damage sets attacked,
+Fall-state preserves accumulation and resets distance after the landing
+callback returns. A mount forwards the fall to its held passenger before
+applying its own damage and landing sound. Invalid passenger links report
+a relationship failure. Item damage sets attacked,
 subtracts health with Java wrapping and sets dead when reached. Falling's base
 damage sets attacked without Item health changes. Item's fire override bypasses
 the base immunity test; Falling inherits it. These effects do not remove World

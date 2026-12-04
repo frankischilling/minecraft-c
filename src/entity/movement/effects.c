@@ -41,6 +41,7 @@
 #include <limits.h>
 #include <math.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 
 #if !defined(_M_X64) && !defined(_M_AMD64) && !defined(__x86_64__)
@@ -422,16 +423,6 @@ static bool statistic_dispatch(mc_entity *entity, mc_entity_effect_error *error,
     return false;
 }
 
-static bool base_fall(mc_entity *entity, mc_entity_effect_error *error) {
-    if (entity->base.aG != NULL) {
-        fail(error, MC_ENTITY_STATE_ERROR, MC_ENTITY_EFFECT_CAUSE_UNSUPPORTED_RELATIONSHIP,
-             "Entity fall unsupported nonnull passenger recursive virtual", 12);
-        error->fall_callback_bytecode = 12;
-        return false;
-    }
-    return true; /* Genuine inherited b(F)/a(F) return15. */
-}
-
 static bool damage(mc_entity *, mc_registry_classes *, mc_math_classes *, mc_entity *, int32_t,
                    bool *, mc_entity_effect_error *);
 
@@ -556,34 +547,45 @@ static bool landing(mc_entity *entity, mc_registry_classes *classes,
     return okay;
 }
 
-static bool fall(mc_entity *entity, mc_registry_classes *classes, mc_math_classes *math,
-                 float distance, mc_entity_effect_error *error) {
-    const bool player = mc_entity_is_kind(entity, MC_ENTITY_CLASS_KIND_LOCAL_PLAYER);
-    const bool mob = mc_entity_has_mob(entity);
-    if (!player && !mob)
-        return base_fall(entity, error);
-    if (mob && mc_entity_is_kind(entity, MC_ENTITY_CLASS_KIND_CHICKEN))
-        return true; /* Actual WW.b(float) literal return0. */
-    error->source_class = player ? "gs" : "ls";
-    if (player) {
+typedef enum fall_body { FALL_BASE, FALL_LIVING, FALL_PLAYER, FALL_CHICKEN } fall_body;
+
+static fall_body fall_body_for(const mc_entity *entity) {
+    if (mc_entity_is_kind(entity, MC_ENTITY_CLASS_KIND_LOCAL_PLAYER))
+        return FALL_PLAYER;
+    if (!mc_entity_has_mob(entity))
+        return FALL_BASE;
+    return mc_entity_is_kind(entity, MC_ENTITY_CLASS_KIND_CHICKEN) ? FALL_CHICKEN : FALL_LIVING;
+}
+
+static bool fall_before_passenger(mc_entity *entity, mc_registry_classes *classes, float distance,
+                                  fall_body body, mc_entity_effect_error *error) {
+    if (body == FALL_BASE || body == FALL_CHICKEN)
+        return true;
+    error->source_class = body == FALL_PLAYER ? "gs" : "ls";
+    if (body == FALL_PLAYER) {
         error->player_bytecode = 2;
         if (!fp(error, "Player fall-distance comparison", 2))
             return false;
-    }
-    if (player && distance >= 2.0f) {
-        if (!statistic_get(entity, classes, 8, 7, error))
-            return false;
-        const double widened = _mm_cvtsd_f64(_mm_cvtss_sd(_mm_setzero_pd(), _mm_set_ss(distance)));
-        const double scaled = _mm_cvtsd_f64(_mm_mul_sd(_mm_set_sd(widened), _mm_set_sd(100.0)));
-        if (!statistic_dispatch(entity, error, mc_java_i32_narrow(round_double(scaled)), 20))
-            return false;
-    }
-    /* gs invokespecial25 -> ls invokespecial2 -> actual sn passenger virtual. */
-    if (player)
+        if (distance >= 2.0f) {
+            if (!statistic_get(entity, classes, 8, 7, error))
+                return false;
+            const double widened =
+                _mm_cvtsd_f64(_mm_cvtss_sd(_mm_setzero_pd(), _mm_set_ss(distance)));
+            const double scaled = _mm_cvtsd_f64(_mm_mul_sd(_mm_set_sd(widened), _mm_set_sd(100.0)));
+            if (!statistic_dispatch(entity, error, mc_java_i32_narrow(round_double(scaled)), 20))
+                return false;
+        }
         error->player_bytecode = 25;
+    }
     error->living_bytecode = 2;
-    if (!base_fall(entity, error))
-        return false;
+    return true;
+}
+
+static bool fall_after_passenger(mc_entity *entity, mc_registry_classes *classes,
+                                 mc_math_classes *math, float distance, fall_body body,
+                                 mc_entity_effect_error *error) {
+    if (body == FALL_BASE || body == FALL_CHICKEN)
+        return true;
     if (!fp(error, "Living fall-distance arithmetic", 5))
         return false;
     error->living_bytecode = 10;
@@ -600,6 +602,109 @@ static bool fall(mc_entity *entity, mc_registry_classes *classes, mc_math_classe
     }
     error->living_bytecode = 108;
     return true;
+}
+
+typedef struct fall_passenger_call {
+    struct fall_passenger_call *previous;
+    mc_entity *entity;
+    fall_body body;
+    mc_entity_effect_error error;
+} fall_passenger_call;
+
+static bool fall_passenger_cycle(const fall_passenger_call *call, const mc_entity *root,
+                                 const mc_entity *passenger) {
+    for (; call != NULL; call = call->previous)
+        if (call->entity == passenger)
+            return true;
+    return root == passenger;
+}
+
+static bool fall_with_passengers(mc_entity *root, mc_registry_classes *classes,
+                                 mc_math_classes *math, float distance, fall_body root_body,
+                                 mc_entity_effect_error *error) {
+    fall_passenger_call *entered = NULL;
+    mc_entity *mount = root;
+    bool returned = true;
+    /* Enter adjacent passengers in order, then complete their fall bodies in
+     * reverse order. A native hold keeps each receiver live through callbacks. */
+    while (mount->base.aG != NULL) {
+        mc_entity *passenger = mount->base.aG;
+        if (passenger != mount->passenger_hold || passenger->classes != root->classes ||
+            fall_passenger_cycle(entered, root, passenger)) {
+            fail(error, MC_ENTITY_STATE_ERROR, MC_ENTITY_EFFECT_CAUSE_UNSUPPORTED_RELATIONSHIP,
+                 "Entity fall unowned, foreign or cyclic passenger", 12);
+            returned = false;
+            break;
+        }
+        fall_passenger_call *call = malloc(sizeof(*call));
+        if (call == NULL) {
+            fail(error, MC_ENTITY_ALLOCATION_FAILED, MC_ENTITY_EFFECT_CAUSE_OWNER,
+                 "Entity fall passenger call", 12);
+            returned = false;
+            break;
+        }
+        mc_entity_effect_error_init(&call->error);
+        if (!enter(passenger, &call->error)) {
+            *error = call->error;
+            free(call);
+            returned = false;
+            break;
+        }
+        call->entity = passenger;
+        call->body = fall_body_for(passenger);
+        call->previous = entered;
+        entered = call;
+        if (!fall_before_passenger(passenger, classes, distance, call->body, &call->error)) {
+            *error = call->error;
+            returned = false;
+            break;
+        }
+        if (call->body == FALL_CHICKEN)
+            break;
+        mount = passenger;
+    }
+    mc_entity_living_damage_state passenger_damage = {0};
+    mc_mob_death_state passenger_death = {0};
+    while (entered != NULL) {
+        fall_passenger_call *call = entered;
+        entered = call->previous;
+        if (returned && !fall_after_passenger(call->entity, classes, math, distance, call->body,
+                                              &call->error)) {
+            *error = call->error;
+            returned = false;
+        }
+        if (returned && call->error.living_damage.entered) {
+            passenger_damage = call->error.living_damage;
+            passenger_death = call->error.death;
+        }
+        mc_entity_release(call->entity);
+        free(call);
+    }
+    if (!returned) {
+        error->fall_callback_bytecode = 12;
+        return false;
+    }
+    if (!fall_after_passenger(root, classes, math, distance, root_body, error))
+        return false;
+    /* The mount's own damage wins when reached. Otherwise report the last
+     * passenger damage, including when the mount has no damage body. */
+    if (!error->living_damage.entered && passenger_damage.entered) {
+        error->living_damage = passenger_damage;
+        error->death = passenger_death;
+    }
+    return true;
+}
+
+static bool fall(mc_entity *entity, mc_registry_classes *classes, mc_math_classes *math,
+                 float distance, mc_entity_effect_error *error) {
+    const fall_body body = fall_body_for(entity);
+    if (body == FALL_CHICKEN)
+        return true;
+    if (!fall_before_passenger(entity, classes, distance, body, error))
+        return false;
+    if (entity->base.aG != NULL)
+        return fall_with_passengers(entity, classes, math, distance, body, error);
+    return fall_after_passenger(entity, classes, math, distance, body, error);
 }
 
 mc_entity_status mc_entity_effect_fall_with_math(mc_entity *entity, mc_registry_classes *classes,

@@ -264,10 +264,10 @@ mc_entity_status mc_entity_effect_contact_portal(mc_entity *entity, mc_entity_ef
  * source unread. LocalPlayer reads the actual Class identity only when reached.
  *
  * World/FP admission is delayed until a reached operation requires it. Wet's
- * actual bx=true branch needs no World or floating arithmetic. The current
- * fall callback returns for NULL passenger; a reached nonnull passenger stops
- * explicitly at its missing recursive virtual12 without dereferencing an
- * unowned relationship. LocalPlayer sneaking is actual input.e && !Player.u;
+ * actual bx=true branch needs no World or floating arithmetic. A fall forwards
+ * its distance to the held passenger before applying the current Entity's
+ * damage. An unowned, foreign or cyclic relationship fails at the reached
+ * passenger call. LocalPlayer sneaking is actual input.e && !Player.u;
  * walks is inherited true, and portal dispatch stores Player.z/A. Item/Falling
  * retain their actual literal false/empty overrides.
  * Mobs use the actual Byte0 sneaking flag and inherited SN push/walking leaves;

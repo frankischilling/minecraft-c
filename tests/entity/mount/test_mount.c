@@ -162,6 +162,33 @@ static bool jockey_tick(random_fixture *f, mc_entity *rider, mc_entity *spider) 
           rider->base.y == (spider->base.y + ((double)spider->base.height * .75 - .5)) +
                                (double)rider->base.offset &&
           float_bits(rider->mob->living.K) == 0);
+    /* Land the already mounted pair on a real collidable block. Both ticks
+     * must finish, including the fall callback before passenger positioning. */
+    bool stone_placed;
+    CHECK(mc_world_runtime_block_set_quiet(f->world, 0, 63, 0, 1, &stone_placed, NULL) ==
+              MC_WORLD_STORAGE_OK &&
+          stone_placed && mc_entity_set_position(spider, .5, 64.125, .5) == MC_ENTITY_OK);
+    spider->base.velocity_x = 0;
+    spider->base.velocity_y = -.25;
+    spider->base.velocity_z = 0;
+    spider->base.bk = 1.25f;
+    spider->base.aX = false;
+    const mc_world_storage_status landed =
+        mc_world_runtime_tick_entities(f->world, &context, NULL, e);
+    if (landed != MC_WORLD_STORAGE_OK && e->child == MC_WORLD_ENTITY_TICK_CHILD_MOB) {
+        const mc_mob_tick_error *mob = &e->child_error.mob;
+        if (mob->child == MC_MOB_TICK_CHILD_ACTION &&
+            mob->detail.action.child_kind == MC_PLAYER_ACTION_CHILD_TRAVEL) {
+            const mc_player_travel_error *travel = &mob->detail.action.travel;
+            fprintf(stderr,
+                    "Mounted landing refused at action PC%u, travel PC%u, movement PC%u, %s\n",
+                    mob->site.pc, travel->living_bytecode, travel->movement.bytecode,
+                    travel->movement.effect.operation ? travel->movement.effect.operation : "-");
+        }
+    }
+    CHECK(landed == MC_WORLD_STORAGE_OK && spider->base.aX && spider->base.bk == 0.0f &&
+          spider->base.bt == spider_before + 3 && rider->base.bt == before + 3 &&
+          spider->base.aG == rider && rider->base.aH == spider);
     /* Direct LS riding with dead mount returns SN's short arm, then executes
      * the LS J/K tail without invoking an active Mob tick. */
     spider->base.be = true;
@@ -180,6 +207,64 @@ static bool jockey_tick(random_fixture *f, mc_entity *rider, mc_entity *spider) 
     return true;
 }
 
+static bool passenger_fall_controls(random_fixture *f, mc_entity *spider, mc_entity *rider,
+                                    mc_entity *upper) {
+    CHECK(mc_entity_mount(upper, rider, NULL, 0, NULL) == MC_ENTITY_OK);
+    const int32_t spider_health = spider->mob->living.Y;
+    const int32_t rider_health = rider->mob->living.Y;
+    const int32_t upper_health = upper->mob->living.Y;
+    const size_t spider_holds = spider->holds, rider_holds = rider->holds,
+                 upper_holds = upper->holds;
+    mc_entity_effect_error error;
+    upper->holds = SIZE_MAX;
+    const mc_entity_status refused =
+        mc_entity_effect_fall_with_math(spider, f->registry, f->math, 4.0f, &error);
+    upper->holds = upper_holds;
+    CHECK(refused == MC_ENTITY_LIMIT && error.fall_callback_bytecode == 12 &&
+          spider->mob->living.Y == spider_health && rider->mob->living.Y == rider_health &&
+          upper->mob->living.Y == upper_health && spider->holds == spider_holds &&
+          rider->holds == rider_holds && upper->holds == upper_holds);
+
+    CHECK(mc_entity_effect_fall_with_math(spider, f->registry, f->math, 4.0f, &error) ==
+              MC_ENTITY_OK &&
+          spider->mob->living.Y == spider_health - 1 && rider->mob->living.Y == rider_health - 1 &&
+          upper->mob->living.Y == upper_health - 1 && spider->holds == spider_holds &&
+          rider->holds == rider_holds && upper->holds == upper_holds && spider->base.aG == rider &&
+          rider->base.aG == upper);
+
+    CHECK(mc_entity_mount(spider, upper, NULL, 0, NULL) == MC_ENTITY_OK);
+    const mc_entity_status cycle =
+        mc_entity_effect_fall_with_math(spider, f->registry, f->math, 4.0f, &error);
+    CHECK(mc_entity_mount(spider, NULL, NULL, 0, NULL) == MC_ENTITY_OK);
+    CHECK(cycle == MC_ENTITY_STATE_ERROR && error.fall_callback_bytecode == 12 &&
+          error.cause == MC_ENTITY_EFFECT_CAUSE_UNSUPPORTED_RELATIONSHIP &&
+          spider->mob->living.Y == spider_health - 1 && rider->mob->living.Y == rider_health - 1 &&
+          upper->mob->living.Y == upper_health - 1 && spider->holds == spider_holds &&
+          rider->holds == rider_holds && upper->holds == upper_holds);
+    CHECK(mc_entity_mount(upper, NULL, NULL, 0, NULL) == MC_ENTITY_OK);
+    return true;
+}
+
+static bool passenger_fall_receipt(random_fixture *f) {
+    mc_entity *base = NULL, *passenger = NULL;
+    CHECK(mc_falling_entity_allocate(f->entities, &base, NULL) == MC_ENTITY_OK &&
+          mc_falling_entity_construct(base, f->world, .5, 64., .5, 12, NULL) == MC_ENTITY_OK &&
+          mount_actor(f, MC_ENTITY_CLASS_KIND_SKELETON, &passenger) &&
+          mc_entity_mount(passenger, base, NULL, 0, NULL) == MC_ENTITY_OK);
+    const int32_t health = passenger->mob->living.Y;
+    mc_entity_effect_error error;
+    const mc_entity_status status =
+        mc_entity_effect_fall_with_math(base, f->registry, f->math, 4.0f, &error);
+    const int32_t after = passenger->mob->living.Y;
+    const mc_entity_status unmounted = mc_entity_mount(passenger, NULL, NULL, 0, NULL);
+    mc_entity_release(passenger);
+    mc_entity_release(base);
+    CHECK(status == MC_ENTITY_OK && unmounted == MC_ENTITY_OK && after == health - 1);
+    CHECK(error.living_damage.entered && error.living_damage.health_stored &&
+          error.living_damage.health_before == health && error.living_damage.health_after == after);
+    return true;
+}
+
 int main(int argc, char **argv) {
     if (argc != 3)
         return 2;
@@ -190,7 +275,8 @@ int main(int argc, char **argv) {
         !mount_actor(f, MC_ENTITY_CLASS_KIND_SKELETON, &other) ||
         !mount_actor(f, MC_ENTITY_CLASS_KIND_SPIDER, &spider) ||
         !mount_actor(f, MC_ENTITY_CLASS_KIND_SPIDER, &second) ||
-        !mount_controls(f, rider, other, spider, second) || !jockey_tick(f, rider, spider)) {
+        !mount_controls(f, rider, other, spider, second) || !jockey_tick(f, rider, spider) ||
+        !passenger_fall_controls(f, spider, rider, other) || !passenger_fall_receipt(f)) {
         fputs("Entity mount failure: actual graph retained; no cleanup credit\n", stderr);
         return 1;
     }

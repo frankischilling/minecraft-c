@@ -3114,8 +3114,8 @@
       "sha256": "30e61a74b1002cb508665cde8be18118764912ba08c40e4eb06a773e5956c1d9"
     },
     "include/mc/entity/movement/effects.h": {
-      "bytes": 18236,
-      "sha256": "ca68c18f84e08cba277bc7fb4d1d79709b490df81e592447480010a1d6d5c59e"
+      "bytes": 18231,
+      "sha256": "de1ef5355da279fdd39f4c2e43a7cbe1bf4a8e93c83f565cbeda82df5b1bc5da"
     },
     "include/mc/entity/movement/environment.h": {
       "bytes": 5402,
@@ -6270,8 +6270,8 @@
       "sha256": "4a2f7ac9940b4b4d80ebfc2c3e65b1e2571b773d171dfbab292b1bb9927cab5f"
     },
     "tests/entity/mount/test_mount.c": {
-      "bytes": 11639,
-      "sha256": "47526b04bbdec71147492020c9913efbcd9ed8338c3682bbe1be1b566cdea8b8"
+      "bytes": 16709,
+      "sha256": "f5b6d85af142f7ddfb8e64c05eb9971284f3181fee91fe8d622fa22416d62884"
     },
     "tests/entity/player/test_drop.c": {
       "bytes": 21715,
@@ -8114,8 +8114,8 @@
       "sha256": "ae15e8fb904b7fde7d0b92a22beea685aaf1a6ba0ac106c30a54c8c02662f2a2"
     },
     "src/entity/movement/effects.c": {
-      "bytes": 91296,
-      "sha256": "d24ed3223002be592ee03c8c2510c119a6caf0c4762786eb8d4edf02aec94d36"
+      "bytes": 95424,
+      "sha256": "1783f4ca21e7c4951c376eb394e846f13acbab730a5a990a2316c030f4d062c3"
     },
     "src/entity/player/damage.c": {
       "bytes": 4943,
@@ -10039,7 +10039,7 @@
     },
     "tests/tools/world/test_arrow_natural_flight.py": {
       "bytes": 16754,
-      "sha256": "b542be8dfcef1ee172d47d191546eb343ace22a4a06ebb67399cc065fe4e7886"
+      "sha256": "d7c34cdcffef4432d280110394af036ada6c39bc0811fdc0303197a3ade55a55"
     },
     "tests/world/runtime/test_arrow_natural_flight.c": {
       "bytes": 19352,
@@ -10055,7 +10055,7 @@
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "4b7c4c9630ee7c523be57994c8d7e4657c550dc2a815e8a32908873546901745"
+      "sha256": "4cbb202cd54530b567359ca25fc1408ff24d13a7086b7535c437c60e14a89386"
     },
     "cmake/tests/damage_native_close.cmake": {
       "bytes": 2115,
