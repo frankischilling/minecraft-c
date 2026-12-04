@@ -5066,8 +5066,8 @@
       "sha256": "7acbed08fd03b743137b01e4ad36ba1e8c2f212c0e66632382bdf1061e7c07a1"
     },
     "src/world/runtime/registry.c": {
-      "bytes": 19814,
-      "sha256": "098eecbb6170b58ce0b8311de18d84a9e13a7cecb37185ef184cae0ecf4da911"
+      "bytes": 20173,
+      "sha256": "162410b957a54690c319d29f2bca8e896500e706cc5f9d52f606e6990ae11619"
     },
     "src/world/runtime/runtime.c": {
       "bytes": 81031,
@@ -6471,7 +6471,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938979,
-      "sha256": "580695e3bec9432c9a319ec19e817947d54d8945fb343a88ca6ab9b71950f993"
+      "sha256": "6b43d97313055086c3322eda5375305cc064887059d80c3c618552b740198ad0"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6535,7 +6535,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069392,
-      "sha256": "bd42348132587c4bf77e3f6ef08fc32f97359568032433c17433ac4ce756d3c8"
+      "sha256": "c7309e40da0435036c35a37fc41e40b30fd73398a363fcfac3d0028dd310b4c2"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6667,7 +6667,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935804,
-      "sha256": "709296dcba1b4e661fe3c182ca7ce98080929c618fd8e03aa49626f7a84ef218"
+      "sha256": "3168c55cc51383e0a49e02ab9fc3fef8c85249c8acfe9105c8f7745c7d8712ea"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -9334,8 +9334,8 @@
       "sha256": "35af6587602a520ee621c43c4eb35a63c2ff836fe61143ab7718f97bd4fd55be"
     },
     "tests/world/runtime/test_queries.c": {
-      "bytes": 109490,
-      "sha256": "0ff490e5356a0034dc18b4f9ee0c93e8e3fac0c3d9431de470caeb156234f3c0"
+      "bytes": 111468,
+      "sha256": "a0f8d6d271b1339dd0c2e58c3d556feee1fa65cc4d49e6d5eac54a8e7e8da13b"
     },
     "tests/world/runtime/test_runtime.c": {
       "bytes": 41670,
@@ -23415,11 +23415,11 @@
     },
     "tests/tools/world/test_world_query_controls.py": {
       "bytes": 76652,
-      "sha256": "c6f7912a552ce59681df6a323a33da590dea788c810708be84983d4a7ba509ea"
+      "sha256": "c09f588c2bff9bd3840c34907999d293f4dfa168982de9bcf7498124e33e0782"
     },
     "tests/tools/world/world_query_controls_bundle.json": {
       "bytes": 61636,
-      "sha256": "2935b7863724912f5120338816053e28beb4b454672bff65d791eea819445a6e"
+      "sha256": "4b2b5d7427020cc557dc4145c11065d20b346d14a9e39d917c4ff715c1d9a639"
     },
     "tests/tools/world/world_query_controls_protocol.json": {
       "bytes": 33175,
@@ -23619,11 +23619,11 @@
     },
     "tests/tools/client/arrow_world_tick_cleanup_bundle.json": {
       "bytes": 9794,
-      "sha256": "6b3a31cd301d8fb108325826831e1b1494f9250d3b869088787531daf993b18b"
+      "sha256": "ce004c0dae1fc7fb58122d1ba554dec395674b05efb581db74bf2067d6da78a0"
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "a04e78693ef042abe45ce6741cd74ee3287b4711b9a4a1373d194c47b3ee0402"
+      "sha256": "6f4b6a6d38bb42092fdb58472399bac5c4248c160cd5099c61b63f7fdf4f1545"
     },
     "docs/entity/arrow-flight.md": {
       "bytes": 12048,

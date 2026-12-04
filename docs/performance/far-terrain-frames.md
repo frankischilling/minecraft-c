@@ -669,3 +669,44 @@ The p99 of frames that ran a World tick fell from 14.09 to 11.64 ms.
 The p99 of frames without a World tick rose from 5.45 to 6.03 ms.
 This single pair leaves the overall frame-rate effect unresolved.
 [Frame and scheduler measurements](../../tests/benchmarks/random_sample_batches_windows.json)
+
+## World material lookups
+
+The material query still reads the Block through the current Chunk provider
+before selecting a Registry. A nonzero ID can use the ready Registry's
+current Block table directly. Cold or unavailable tables follow the existing
+class-use and element lookup path. Air still queries its Material directly.
+The ordinary call builds the default diagnostic at return and keeps the
+complete error for reached failures.
+
+The World query controls replace the Block table and check the returned
+Material. They also cover a missing table, a null Block and a Block with a
+null Material. Successful lookups clear the World diagnostic while
+preserving the Registry owner's previously recorded error.
+
+Six Windows Release pairs started with 289 saved resident Chunks and
+repeated 1,024 coordinates over 262,144 material calls per sample. The
+driver checked the selected Material identities and verified stable Chunk
+ownership and Random state. All six pairs in each workload used fewer
+cycles with the rebuilt code.
+
+| Fixed case | Median cycles per call before / after | Paired median reduction | Same-binary control reduction |
+| --- | --- | --- | --- |
+| Air | 447.4 / 383.5 | 16.5% | -1.8% |
+| Stone | 556.8 / 419.5 | 25.2% | -1.3% |
+| Mixed Blocks | 535.1 / 432.4 | 18.2% | -0.7% |
+
+A separate point-Biome trial removed an unused local diagnostic reset.
+Its median paired cycles rose by
+1.0%.
+That result was within the observed same-binary variation, and the trial
+was dropped.
+
+The linked Far-view pair held the same 784 resident Chunks without
+loading or generating more. It advanced 200 and
+200 World ticks. FPS moved from 240.77 to 193.63,
+frame p99 from 10.52 to 11.89 ms, and tick-bearing
+p99 from 12.79 to 14.50 ms. Host CPU use was
+57.3% and 74.3%. WSL tests ran during the comparison. The overall frame-rate effect
+remains unresolved.
+[Material lookup and frame measurements](../../tests/benchmarks/world_material_lookup_windows.json)

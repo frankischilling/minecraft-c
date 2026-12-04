@@ -131,6 +131,8 @@ static mc_world_storage_status material_get(mc_world_runtime *runtime, int32_t x
         error->cause = query->query_error->nearby.query.cause;
     }
     if (status != MC_WORLD_STORAGE_OK) {
+        if (query == NULL)
+            error->registry = material_empty_error().registry;
         error->status = status;
         error->operation = error->cause.operation;
         return status;
@@ -138,48 +140,54 @@ static mc_world_storage_status material_get(mc_world_runtime *runtime, int32_t x
     mc_registry_classes *registry = query == NULL || query->source_acquisition != NULL
                                         ? mc_world_runtime_registry(runtime)
                                         : query->code_classes->registry;
-    mc_registry_error cause = {.status = MC_REGISTRY_UNIMPLEMENTED_DEPENDENCY,
-                               .message = "World material registry binding",
-                               .initializer_pc = -1,
-                               .block_id = -1,
-                               .constructor_pc = -1,
-                               .active_initializer_pc = -1,
-                               .item_argument = -1};
+    mc_registry_error cause;
     mc_material *material = NULL;
-    mc_registry_status registry_status = cause.status;
+    mc_registry_status registry_status;
     error->bytecode = id == 0 ? 14u : 18u;
-    if (registry != NULL) {
-        if (id == 0) {
-            registry_status = mc_registry_material_get(registry, MC_MATERIAL_a, &material, &cause);
+    if (registry == NULL) {
+        cause = material_empty_error().registry;
+        cause.status = MC_REGISTRY_UNIMPLEMENTED_DEPENDENCY;
+        cause.message = "World material registry binding";
+        registry_status = cause.status;
+    } else if (id == 0) {
+        registry_status = mc_registry_material_get(registry, MC_MATERIAL_a, &material, &cause);
+    } else {
+        const mc_block *block = NULL;
+        /* Use the current ready array only after the Block query returns.
+         * Acquisition and initialization may replace the selected bindings. */
+        if (mc_registry_block_m_read_ready(registry, id, &block)) {
+            cause = material_empty_error().registry;
+            registry_status = MC_REGISTRY_OK;
         } else {
-            const mc_block *block = NULL;
             mc_registry_block_m_view array;
             registry_status = mc_registry_block_m_get(registry, &array, &cause);
             if (registry_status == MC_REGISTRY_OK) {
                 error->bytecode = 23;
                 registry_status = mc_registry_block_m_at(&array, id, &block, &cause);
             }
-            if (registry_status == MC_REGISTRY_OK) {
-                error->bytecode = 24;
-                const mc_block_fields *fields = mc_block_fields_get(block);
-                if (fields == NULL) {
-                    registry_status = MC_REGISTRY_NULL_REFERENCE;
-                    cause.status = registry_status;
-                    cause.message = "World material Block receiver";
-                } else {
-                    material = fields->bA;
-                }
+        }
+        if (registry_status == MC_REGISTRY_OK) {
+            error->bytecode = 24;
+            const mc_block_fields *fields = mc_block_fields_get(block);
+            if (fields == NULL) {
+                registry_status = MC_REGISTRY_NULL_REFERENCE;
+                cause.status = registry_status;
+                cause.message = "World material Block receiver";
+            } else {
+                material = fields->bA;
             }
         }
     }
     status = mc_world_runtime_registry_result(runtime, registry_status, &cause,
-                                              "World material registry", &error->cause);
-    error->status = status;
-    error->operation = error->cause.operation;
-    error->registry = cause;
+                                              "World material registry", NULL);
     if (status == MC_WORLD_STORAGE_OK) {
         *out = material;
         *error = material_empty_error();
+    } else {
+        error->cause = runtime->last_error;
+        error->status = status;
+        error->operation = error->cause.operation;
+        error->registry = cause;
     }
     return status;
 }
@@ -188,8 +196,9 @@ mc_world_storage_status mc_world_runtime_material_get_detailed(mc_world_runtime 
                                                                int32_t y, int32_t z,
                                                                mc_material **out,
                                                                mc_world_material_error *error) {
-    mc_world_material_error frame = material_empty_error();
+    mc_world_material_error frame;
     if (runtime == NULL || out == NULL) {
+        frame = material_empty_error();
         frame.status = MC_WORLD_STORAGE_INVALID_ARGUMENT;
         frame.operation = "World material arguments";
         frame.cause = (mc_world_storage_error){frame.status, frame.operation, 0};
@@ -197,10 +206,13 @@ mc_world_storage_status mc_world_runtime_material_get_detailed(mc_world_runtime 
             *error = frame;
         return frame.status;
     }
-    mc_world_storage_status status = mc_world_runtime_call_enter(runtime, &frame.cause);
+    mc_world_storage_error admission;
+    mc_world_storage_status status = mc_world_runtime_call_enter(runtime, &admission);
     if (status != MC_WORLD_STORAGE_OK) {
+        frame = material_empty_error();
+        frame.cause = admission;
         frame.status = status;
-        frame.operation = frame.cause.operation;
+        frame.operation = admission.operation;
     } else {
         status = material_get(runtime, x, y, z, out, &frame, NULL);
         mc_world_runtime_call_leave(runtime);

@@ -1226,6 +1226,38 @@ static bool detailed_material_contracts(fixture *f, size_t side) {
           legacy_error.status == MC_WORLD_STORAGE_OK && legacy_error.operation == NULL &&
           query_registry_fresh(mc_world_runtime_last_registry_error(ready), MC_REGISTRY_OK) &&
           mc_chunk_pending_contains(f->providers[side].pending, mc_chunk_cache_key(0, 0)));
+
+    /* The ready fast path must still use live m and publish canonical World
+     * diagnostics. Start with a real array failure to seed both owners. */
+    material = sentinel;
+    registry->blocks.m = NULL;
+    const mc_world_storage_status array_status =
+        mc_world_runtime_material_get_detailed(ready, 8, 64, 8, &material, &error);
+    registry->blocks.m = saved_array;
+    CHECK(array_status == MC_WORLD_STORAGE_UNSUPPORTED_STATE && material == sentinel &&
+          error.status == array_status && error.bytecode == 23 &&
+          query_registry_fresh(&error.registry, MC_REGISTRY_NULL_REFERENCE) &&
+          same_registry(&error.registry, mc_world_runtime_last_registry_error(ready)));
+    const mc_registry_error class_prior = registry->last_error;
+
+    mc_block *replacement[MC_REGISTRY_BLOCK_SLOTS];
+    memcpy(replacement, saved_array, sizeof(replacement));
+    replacement[1] = saved_array[3];
+    CHECK(replacement[1] != NULL && replacement[1]->fields.bA != NULL &&
+          replacement[1]->fields.bA != sentinel);
+    registry->blocks.m = replacement;
+    memset(&error, 0xa5, sizeof(error));
+    const mc_world_storage_status replaced_status =
+        mc_world_runtime_material_get_detailed(ready, 8, 64, 8, &material, &error);
+    registry->blocks.m = saved_array;
+    CHECK(replaced_status == MC_WORLD_STORAGE_OK && material == replacement[1]->fields.bA &&
+          error.status == MC_WORLD_STORAGE_OK && error.operation == NULL && error.bytecode == 0 &&
+          error.cause.status == MC_WORLD_STORAGE_OK && error.cause.operation == NULL &&
+          error.cause.system_error == 0 && query_registry_fresh(&error.registry, MC_REGISTRY_OK) &&
+          ready->last_error.status == MC_WORLD_STORAGE_OK && ready->last_error.operation == NULL &&
+          ready->last_error.system_error == 0 &&
+          query_registry_fresh(mc_world_runtime_last_registry_error(ready), MC_REGISTRY_OK) &&
+          same_registry(&class_prior, &registry->last_error));
     ok = true;
 cleanup:
     return ok;

@@ -367,8 +367,8 @@
       "sha256": "72cd515c4007b9251e6b3cd6daebdb9d8b936f139f2ae45ccbda26e8ef4750ad"
     },
     "src/world/runtime/registry.c": {
-      "bytes": 19814,
-      "sha256": "098eecbb6170b58ce0b8311de18d84a9e13a7cecb37185ef184cae0ecf4da911"
+      "bytes": 20173,
+      "sha256": "162410b957a54690c319d29f2bca8e896500e706cc5f9d52f606e6990ae11619"
     },
     "src/world/runtime/registry_execution_internal.h": {
       "bytes": 5939,
