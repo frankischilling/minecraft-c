@@ -51,10 +51,36 @@ typedef struct mc_terrain_base_cursor {
 } mc_terrain_base_cursor;
 
 void mc_terrain_overworld_base_cursor_init(mc_terrain_base_cursor *cursor, const double *density);
-/* Passive get, false after all32768 stores; failure preserves out. Nonnull
- * valid cursor/output and disjoint storage are private caller preconditions. */
-bool mc_terrain_overworld_base_cursor_get(const mc_terrain_base_cursor *cursor,
-                                          mc_terrain_base_voxel *out);
-void mc_terrain_overworld_base_cursor_advance(mc_terrain_base_cursor *cursor);
+/* The current row is exhausted and its final value has advanced. */
+void mc_terrain_overworld_base_cursor_next_row(mc_terrain_base_cursor *cursor);
+
+/* Passive get, false after all stores. Failure preserves out. */
+static inline bool mc_terrain_overworld_base_cursor_get(const mc_terrain_base_cursor *cursor,
+                                                        mc_terrain_base_voxel *out) {
+    if (cursor->done) {
+        return false;
+    }
+    size_t x = cursor->coarse_x * 4 + cursor->sub_x;
+    size_t y = cursor->coarse_y * 8 + cursor->sub_y;
+    size_t z = cursor->coarse_z * 4 + cursor->sub_z;
+    *out = (mc_terrain_base_voxel){
+        .index = (x << 11) | (z << 7) | y,
+        .temperature_index = x * 16 + z,
+        .y = (int32_t)y,
+        .density = cursor->value,
+    };
+    return true;
+}
+
+static inline void mc_terrain_overworld_base_cursor_advance(mc_terrain_base_cursor *cursor) {
+    if (cursor->done) {
+        return;
+    }
+    cursor->value = cursor->value + cursor->step;
+    if (++cursor->sub_z < 4) {
+        return;
+    }
+    mc_terrain_overworld_base_cursor_next_row(cursor);
+}
 
 #endif

@@ -1,5 +1,7 @@
 #include "surface_internal.h"
 
+#include "../../core/java/random_internal.h"
+
 enum surface_block {
     SURFACE_AIR = 0,
     SURFACE_STONE = 1,
@@ -108,7 +110,7 @@ static void surface_apply(const mc_terrain_overworld_surface_workspace *fields,
             for (int32_t y = 127; y >= 0; --y) {
                 size_t index = column * 128u + (size_t)y;
                 int32_t bedrock = 0;
-                (void)mc_java_random_next_bounded(random, 5, &bedrock);
+                (void)mc_java_random_next_bounded_inline(random, 5, &bedrock);
                 if (y <= bedrock) {
                     blocks[index] = SURFACE_BEDROCK;
                     continue;
@@ -146,7 +148,7 @@ static void surface_apply(const mc_terrain_overworld_surface_workspace *fields,
                     --remaining;
                     blocks[index] = filler;
                     if (remaining == 0 && filler == SURFACE_SAND) {
-                        (void)mc_java_random_next_bounded(random, 4, &remaining);
+                        (void)mc_java_random_next_bounded_inline(random, 4, &remaining);
                         filler = SURFACE_SANDSTONE;
                     }
                 }

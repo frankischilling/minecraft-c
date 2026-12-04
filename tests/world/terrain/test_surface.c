@@ -198,7 +198,7 @@ static int test_minimum_spans_and_wrapped_origins(void) {
  * block arrangements are separate from the original-only fixtures above.
  * Fixed Random continuations come from java.util.Random-only observations. */
 static int test_bedrock_and_nonstone_draws(void) {
-    static const uint8_t values[] = {0, 49, 128, 255};
+    static const uint8_t values[] = {0, 49, 128, 255, 0};
     for (size_t value = 0; value < sizeof(values) / sizeof(values[0]); ++value) {
         prepare();
         fields(1, 4, 0);
@@ -207,8 +207,19 @@ static int test_bedrock_and_nonstone_draws(void) {
         memcpy(expected_blocks, storage.blocks, sizeof(expected_blocks));
         mc_java_random random;
         mc_java_random expected;
-        mc_java_random_seed(&random, 0);
-        mc_java_random_seed(&expected, 0);
+        const bool rejects = value == sizeof(values) / sizeof(values[0]) - 1;
+        mc_java_random_seed(&random, rejects ? INT64_C(84366765094414) : 0);
+        if (rejects) {
+            /* The first bound-5 candidate follows six LCG steps from doubles.
+             * Its 31 bits are all ones and must force another draw. */
+            mc_java_random probe = random;
+            for (size_t i = 0; i < 3; ++i)
+                (void)mc_java_random_next_double(&probe);
+            CHECK(((uint32_t)mc_java_random_next_i32(&probe) >> 1) == INT32_MAX);
+            random.next_next_gaussian = 0.625;
+            random.have_next_next_gaussian = true;
+        }
+        expected = random;
         /* Independent schedule contract: three column doubles, then a bound-5
          * draw at every descending Y, including high air/nonstone positions. */
         for (size_t z = 0; z < 16; ++z) {
@@ -227,7 +238,8 @@ static int test_bedrock_and_nonstone_draws(void) {
         CHECK(mc_terrain_overworld_surface_apply(&work, storage.materials, 259, &random,
                                                  storage.blocks, sizeof(storage.blocks)));
         CHECK(mc_test_java_random_equal(&random, &expected));
-        CHECK(check_continuation(random, controlled_air_after[0]) == 0);
+        if (!rejects)
+            CHECK(check_continuation(random, controlled_air_after[0]) == 0);
         for (size_t i = 0; i < sizeof(storage.blocks); ++i)
             CHECK(storage.blocks[i] == expected_blocks[i]);
         CHECK(memcmp(storage.fields, saved_storage.fields, sizeof(storage.fields)) == 0);

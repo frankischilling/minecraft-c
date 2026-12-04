@@ -273,31 +273,7 @@ void mc_terrain_overworld_base_cursor_init(mc_terrain_base_cursor *cursor, const
     terrain_base_cursor_cell(cursor);
 }
 
-bool mc_terrain_overworld_base_cursor_get(const mc_terrain_base_cursor *cursor,
-                                          mc_terrain_base_voxel *out) {
-    if (cursor->done) {
-        return false;
-    }
-    size_t x = cursor->coarse_x * 4 + cursor->sub_x;
-    size_t y = cursor->coarse_y * 8 + cursor->sub_y;
-    size_t z = cursor->coarse_z * 4 + cursor->sub_z;
-    *out = (mc_terrain_base_voxel){
-        .index = (x << 11) | (z << 7) | y,
-        .temperature_index = x * 16 + z,
-        .y = (int32_t)y,
-        .density = cursor->value,
-    };
-    return true;
-}
-
-void mc_terrain_overworld_base_cursor_advance(mc_terrain_base_cursor *cursor) {
-    if (cursor->done) {
-        return;
-    }
-    cursor->value = cursor->value + cursor->step;
-    if (++cursor->sub_z < 4) {
-        return;
-    }
+void mc_terrain_overworld_base_cursor_next_row(mc_terrain_base_cursor *cursor) {
     cursor->sub_z = 0;
     cursor->edge0 = cursor->edge0 + cursor->edge_step0;
     cursor->edge1 = cursor->edge1 + cursor->edge_step1;

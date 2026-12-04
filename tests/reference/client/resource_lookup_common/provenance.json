@@ -4806,8 +4806,8 @@
       "sha256": "b6114c44a694512213a104e11f1ae3761c89e51f499294d9a2fbd8c7c0f9eba8"
     },
     "src/world/runtime/generation/surface.c": {
-      "bytes": 10400,
-      "sha256": "c00f26db68ef9f5786e57d3088b326337668c8f577a1521fba113e43dca610c6"
+      "bytes": 10462,
+      "sha256": "f558a8888abcf2fad6641973d45134f1910c0547046f344c6fd0e73c5e30971e"
     },
     "src/world/runtime/height.c": {
       "bytes": 5484,
@@ -5298,20 +5298,20 @@
       "sha256": "0fd85ee4e65c82bc896aef4cb0e5601444d269ae4cb47cb324de83ddc278ed53"
     },
     "src/world/terrain/surface.c": {
-      "bytes": 8858,
-      "sha256": "286ac6f73d7f14acae043b1ba20970567024ad2af7302c3f9fb15418d88809a8"
+      "bytes": 8918,
+      "sha256": "77b2393b198758c4a312782a65868f414ec03eee7812d77443aaea9618209e82"
     },
     "src/world/terrain/surface_internal.h": {
       "bytes": 1036,
       "sha256": "8f3f461971e54470e6e18efe13629499da8081134006478353746851ec9246b2"
     },
     "src/world/terrain/terrain.c": {
-      "bytes": 15807,
-      "sha256": "c9986e2bb236979d9d64b16b1abed608224669dcabc16bba16a3b0d1620f34dc"
+      "bytes": 15090,
+      "sha256": "8af70dc4aa81d711f8c33846d8aad609316ff950a29d75d8a70fa9b78d629f50"
     },
     "src/world/terrain/terrain_internal.h": {
-      "bytes": 3038,
-      "sha256": "cfba5106d1c47842195ae53bc53b04a67fb24bfe58e0ba45972547aa3d4efd44"
+      "bytes": 3764,
+      "sha256": "ebc561f3bbfd01c103cd630238a965a669791adb36dcde5649c69bf1977a2ee4"
     },
     "tests/block/material/material_probe.c": {
       "bytes": 2213,
@@ -6531,7 +6531,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "35aa3bfaf67f11a29b9e200b001ef89f82e9af62e83a1a968e585579d6e31b5c"
+      "sha256": "62f6e1c2d38a171ca4d66b76888ff9cbf4d6510cc9bef5eb3ce32f4b76f4c487"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -9506,8 +9506,8 @@
       "sha256": "afffc8e75a81b6825574e1ab4c72f75eea100a73dddd6ef624a213b36f20f6e5"
     },
     "tests/world/terrain/test_surface.c": {
-      "bytes": 23508,
-      "sha256": "98a292435aa1d99631be1dce578b9fcff2ca8499039ace4aceb4f17e01a969fc"
+      "bytes": 24143,
+      "sha256": "f2b943dfcea465fd4e586f7ce31b6a75b9e7ffd16ea95c130966d6516f676df2"
     },
     "tests/world/terrain/test_terrain.c": {
       "bytes": 303658,

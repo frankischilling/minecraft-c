@@ -243,3 +243,35 @@ save time across the five events. World metadata took 3.6–4.2 ms per save.
 
 The [compression comparison](../storage/compression.md#hash-chain-filtering-and-sliding)
 uses Chunk records from that run and also verifies the full save output.
+
+## Surface draws and base terrain cursor
+
+The surface passes use the shared inline Random helper for their fixed
+bounds. They still consume every draw and retry. The base terrain cursor
+handles the current-row position and interpolation inline. Row transitions
+continue after the current Block store, including on the native provider
+path where lookups can fail.
+
+Eight alternating Windows Release rounds used the Core i9-10900F and
+strict floating point. Each round compared the two changes separately
+and together. Output hashing and retirement ran outside the timed generation
+spans. The figures are median paired reductions in thread cycles.
+
+| Fixed workload | Surface draws | Base cursor | Both |
+| --- | ---: | ---: | ---: |
+| 500 numerical Chunk generations | 8.0% | 7.3% | 14.1% |
+| 289 native ChunkProvider generations | 3.2% | 2.5% | 4.2% |
+
+Another eight rounds put the combined reduction at 12.0% for numerical
+generation and 6.7% for the native provider. The additional trial that
+discarded the unused surface draw result at higher Y reached 11.9% and
+6.6%, respectively. The noise-only control shifted by 2.0% in the first
+cohort.
+
+The numerical and native runs matched Chunk arrays, density, and the state
+of both Random owners. The linked production build reproduced both receipts.
+A surface regression forces a rejected
+bound-five draw at the start of the scan. Another 768 cases matched base
+Block output and final MXCSR flags across signed zero, subnormal, infinite
+and NaN inputs.
+[Per-pair results](../../tests/benchmarks/terrain_inner_loops_windows.json)

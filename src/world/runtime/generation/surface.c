@@ -1,5 +1,6 @@
 #include "generation_internal.h"
 
+#include "../../../core/java/random_internal.h"
 #include "../../terrain/surface_internal.h"
 
 static bool reference_failure(mc_chunk_provider *provider, mc_world_generation_error *error,
@@ -89,7 +90,7 @@ bool mc_world_generation_surface(mc_chunk_provider *provider, int32_t x, int32_t
             for (int32_t y = 127; y >= 0; --y) {
                 const size_t index = column * 128u + (size_t)y;
                 int32_t bedrock = 0;
-                (void)mc_java_random_next_bounded(random, 5, &bedrock); /*328*/
+                (void)mc_java_random_next_bounded_inline(random, 5, &bedrock); /*328*/
                 int32_t id;
                 if (y <= bedrock) {
                     if (!mc_world_generation_block(provider, MC_WORLD_GENERATION_BEDROCK, 338, 341,
@@ -164,7 +165,7 @@ bool mc_world_generation_surface(mc_chunk_provider *provider, int32_t x, int32_t
                                                        &error->surface_bytecode, &id, error))
                             return false;
                         if (filler == id) {
-                            (void)mc_java_random_next_bounded(random, 4, &remaining); /*572*/
+                            (void)mc_java_random_next_bounded_inline(random, 4, &remaining); /*572*/
                             if (!mc_world_generation_block(provider, MC_WORLD_GENERATION_SANDSTONE,
                                                            577, 580, &error->surface_bytecode, &id,
                                                            error))
