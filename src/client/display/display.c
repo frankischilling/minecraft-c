@@ -62,6 +62,13 @@ typedef struct display_occlusion_capability {
 } display_occlusion_capability;
 
 typedef struct source_vertex_cache source_vertex_cache;
+typedef GLboolean(GLAPIENTRY *source_is_enabled_fn)(GLenum);
+
+typedef enum source_debug_output {
+    SOURCE_DEBUG_ABSENT,
+    SOURCE_DEBUG_SWITCH,
+    SOURCE_DEBUG_LEGACY
+} source_debug_output;
 
 struct mc_client_display {
     SDL_Window *window;
@@ -97,6 +104,13 @@ struct mc_client_display {
     uint64_t native_context_generation;
     display_occlusion_capability occlusion;
     mc_client_display_active_query *active_query;
+    mc_client_gl native_gl;
+    uint64_t native_gl_generation;
+    source_debug_output debug_output;
+    source_is_enabled_fn native_is_enabled;
+    /* Upper sky alone gets an optional packed copy of its compiled tail. */
+    const mc_client_source_command *upper_sky_commands;
+    mc_client_source_draw_command upper_sky_tail;
 };
 
 /* The real source SDK is process-wide and admits one window. Diagnostic
@@ -233,7 +247,11 @@ static bool load_gl(mc_client_display *display, mc_client_display_error *error) 
     MC_CLIENT_GL_FUNCTIONS(MC_CLIENT_GL_LOAD)
 #undef MC_CLIENT_GL_LOAD
     display->functions_ready = true;
-    return gl_check(display, "load OpenGL functions", error);
+    if (!gl_check(display, "load OpenGL functions", error))
+        return false;
+    display->native_gl = display->gl;
+    display->native_gl_generation = display->native_context_generation;
+    return true;
 }
 
 static bool shader(mc_client_display *display, GLenum kind, const char *source, GLuint *out,
@@ -457,6 +475,17 @@ static bool native_create_context(mc_client_display *display, mc_client_display_
     if (!load_gl(display, error) || !context_check(display, error) ||
         !renderer_create(display, error))
         return false;
+    if (display->info.gl_major > 4 ||
+        (display->info.gl_major == 4 && display->info.gl_minor >= 3) ||
+        SDL_GL_ExtensionSupported("GL_KHR_debug")) {
+        display->debug_output = SOURCE_DEBUG_SWITCH;
+        display->native_is_enabled = (source_is_enabled_fn)SDL_GL_GetProcAddress("glIsEnabled");
+    } else if (SDL_GL_ExtensionSupported("GL_ARB_debug_output") ||
+               SDL_GL_ExtensionSupported("GL_AMD_debug_output")) {
+        display->debug_output = SOURCE_DEBUG_LEGACY;
+    } else {
+        display->debug_output = SOURCE_DEBUG_ABSENT;
+    }
     display->info.swap_interval_zero = SDL_GL_SetSwapInterval(0);
     return true;
 }

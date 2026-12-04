@@ -1244,6 +1244,110 @@ cleanup:
     return result;
 }
 
+static bool upper_sky_batch_controls(mc_client_display *display,
+                                     mc_client_display_context_lease *lease,
+                                     mc_client_display_error *error) {
+    enum { quads = 3, vertices = 6, stride = 32 };
+
+    mc_client_display_list_range *range = NULL;
+    mc_client_capture ordinary = {0}, grouped = {0};
+    mc_client_source_list_state compiled;
+    uint8_t bytes[quads][vertices * stride] = {{0}};
+    const mc_client_gl native = display->gl;
+    const bool eligible = source_native_dispatch(display) && source_native_debug_quiet(display);
+    bool result = false;
+    int32_t id;
+    const float quad[vertices][3] = {{4, 6, 0}, {18, 6, 0},  {18, 22, 0},
+                                     {4, 6, 0}, {18, 22, 0}, {4, 22, 0}};
+    for (size_t q = 0; q < quads; ++q)
+        for (size_t i = 0; i < vertices; ++i) {
+            float position[3] = {quad[i][0] + (float)q * 19.0f, quad[i][1] + (float)q * 4.0f,
+                                 quad[i][2]};
+            memcpy(bytes[q] + i * stride, position, sizeof(position));
+        }
+
+    CHECK(mc_client_display_source_lighting_enable(display, false, error));
+    CHECK(mc_client_display_source_color(display, 1.0f, 0.0f, 0.0f, 1.0f, error));
+    CHECK(mc_client_display_source_array(display, MC_CLIENT_SOURCE_COLOR_ARRAY, false, error));
+    CHECK(mc_client_display_lists_generate(display, 1, 8, &range, &id, error));
+    CHECK(mc_client_display_lists_begin(display, id, error));
+    for (size_t q = 0; q < quads; ++q) {
+        CHECK(mc_client_display_source_pointer(lease, MC_CLIENT_SOURCE_VERTEX_ARRAY, bytes[q], 0,
+                                               error));
+        CHECK(mc_client_display_source_batch(lease, bytes[q], bytes[q], sizeof(bytes[q]), vertices,
+                                             GL_TRIANGLES, error));
+    }
+    CHECK(mc_client_display_lists_end(display, error));
+    const size_t charged = display->source.command_bytes;
+    CHECK(mc_client_display_loading_clear_color_depth(display, error));
+    CHECK(mc_client_display_list_call(display, id, error));
+    CHECK(mc_client_display_capture_rgba(display, &ordinary, error) && color_pixels(&ordinary, 0));
+    CHECK(mc_client_display_loading_clear_color_depth(display, error));
+    CHECK(mc_client_display_list_call_upper_sky(display, id, error));
+    CHECK(mc_client_display_capture_rgba(display, &grouped, error) &&
+          ordinary.width == grouped.width && ordinary.height == grouped.height &&
+          ordinary.stride == grouped.stride &&
+          memcmp(ordinary.pixels, grouped.pixels, grouped.stride * (size_t)grouped.height) == 0);
+    CHECK(mc_client_display_list_inspect(display, id, &compiled) && compiled.commands == quads &&
+          compiled.draws == quads && compiled.vertices == quads * vertices &&
+          display->source.command_bytes == charged);
+    if (eligible) {
+        const mc_client_source_draw_command *tail = &display->upper_sky_tail;
+        CHECK(tail->count == (quads - 1) * vertices &&
+              tail->size == sizeof(bytes) - sizeof(bytes[0]) &&
+              memcmp(tail->bytes, (const uint8_t *)&bytes + sizeof(bytes[0]), tail->size) == 0 &&
+              tail->cache_slot_hint != 0);
+        const source_cached_vertices *group =
+            source_vertex_cache_resident(display->source_cache, tail->bytes, tail->cache_slot_hint);
+        CHECK(group != NULL && group->bytes == (size_t)tail->count * SOURCE_CACHE_VERTEX_BYTES);
+        GLint buffer = 0;
+        native.GetIntegerv(GL_ARRAY_BUFFER_BINDING, &buffer);
+        CHECK((GLuint)buffer == group->vbo);
+        if (display->debug_output == SOURCE_DEBUG_SWITCH) {
+            native.Enable(GL_DEBUG_OUTPUT);
+            const bool drawn = mc_client_display_list_call_upper_sky(display, id, error);
+            native.GetIntegerv(GL_ARRAY_BUFFER_BINDING, &buffer);
+            native.Disable(GL_DEBUG_OUTPUT);
+            CHECK(drawn && (GLuint)buffer != group->vbo);
+        }
+    }
+
+    native.Enable((GLenum)UINT32_MAX);
+    CHECK(!mc_client_display_list_call_upper_sky(display, id, error) &&
+          error->gl_error == GL_INVALID_ENUM);
+    replay_native = native;
+    replay_display = display;
+    memset(replay_calls, 0, sizeof(replay_calls));
+    replay_change_unit = true;
+    replay_reentered = false;
+    display->gl.DrawArrays = replay_draw;
+    const bool reentered_return = mc_client_display_list_call_upper_sky(display, id, error);
+    display->gl = native;
+    native.ActiveTexture(GL_TEXTURE0);
+    replay_change_unit = false;
+    CHECK(!reentered_return && replay_reentered && replay_calls[REPLAY_DRAW] == 1 &&
+          error->status == MC_CLIENT_DISPLAY_UNSUPPORTED_GL);
+    CHECK(mc_client_display_lists_begin(display, id, error));
+    for (size_t q = 0; q < 2; ++q) {
+        CHECK(mc_client_display_source_pointer(lease, MC_CLIENT_SOURCE_VERTEX_ARRAY, bytes[q], 0,
+                                               error));
+        CHECK(mc_client_display_source_batch(lease, bytes[q], bytes[q], sizeof(bytes[q]), vertices,
+                                             GL_TRIANGLES, error));
+    }
+    CHECK(mc_client_display_lists_end(display, error) && display->upper_sky_tail.bytes == NULL);
+    CHECK(mc_client_display_list_call_upper_sky(display, id, error) &&
+          (!eligible || display->upper_sky_tail.count == vertices));
+    result = true;
+cleanup:
+    display->gl = native;
+    replay_change_unit = false;
+    mc_client_capture_free(&ordinary);
+    mc_client_capture_free(&grouped);
+    if (!mc_client_display_lists_retire(&range, error) || display->upper_sky_tail.bytes != NULL)
+        result = false;
+    return result;
+}
+
 int main(int argc, char **argv) {
     if (!texture_lookup_controls())
         return 1;
@@ -1283,6 +1387,13 @@ int main(int argc, char **argv) {
     CHECK(mc_client_display_loading_projection(display, 64, 64, &stage, &error));
     CHECK(mc_client_display_source_texture_enable(display, false, &error));
     CHECK(mc_client_display_context_acquire(display, &lease, &error));
+    display->gl.GetError = native_get_error;
+    CHECK(mc_client_display_source_array(display, MC_CLIENT_SOURCE_VERTEX_ARRAY, true, &error));
+    CHECK(mc_client_display_source_array(display, MC_CLIENT_SOURCE_COLOR_ARRAY, false, &error));
+    CHECK(mc_client_display_source_array(display, MC_CLIENT_SOURCE_UV_ARRAY, false, &error));
+    CHECK(mc_client_display_source_array(display, MC_CLIENT_SOURCE_NORMAL_ARRAY, false, &error));
+    CHECK(upper_sky_batch_controls(display, lease, &error));
+    display->gl.GetError = observe_error;
     CHECK(triangle_arrays(display, lease, bytes, &error));
     CHECK(mc_client_display_lists_generate(display, 1, 8, &range, &id, &error));
     triangle(bytes, 0);

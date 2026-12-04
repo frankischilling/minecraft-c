@@ -1134,3 +1134,38 @@ diagnostics, private failure-only outputs, and a retained child failure
 through refused cleanup and retry.
 
 [Windows measurements and build hashes](../../tests/benchmarks/first_person_diagnostics_windows.json)
+
+## Upper-sky draw submission
+
+The upper sky keeps 169 recorded draw commands. The live Display submits the
+first normally, then packs the remaining independent triangles in source order
+when lighting and texturing are off and the native state permits it. The packed
+tail uses 32,256 bytes per live upper-sky list and follows that list's lifetime.
+This reduces upper-sky native draws from 169 to 2 and total native draws from
+505 to 338 per frame in the authored settled Far scene.
+
+Six alternating Windows Release pairs each submitted 256 authored upper-sky
+lists per sample. The paired median used 97.9% fewer render-thread cycles at a
+fixed color and 92.6% fewer with changing colors. All six pairs improved in
+both workloads. GPU completion ran outside the timed region.
+
+One live Far process alternated ordinary and batched replay in groups of four
+eight-frame blocks. After excluding the first two frames of each block and
+frames that ran a World tick, the median upper-sky call went from 0.160 to
+0.017 ms. The batched call was faster in all 85 groups. Median host-frame
+time for those frames went from 3.017 to 2.862 ms, with 52 of 85 groups faster.
+The elapsed times include CPU work inside OpenGL driver calls.
+
+The two uninstrumented 854×480 Far pairs ran in opposite orders on an RTX 3060.
+Each process warmed up for 65 seconds and held the same 784 Chunks through 200
+World ticks and 5,776,000 Random Block samples. FPS went from 339.87 to 277.36
+in the first pair and from 246.99 to 277.25 in the second. Frame p99 went from
+7.83 to 10.18 ms and from 10.65 to 9.98 ms, respectively. Host CPU load changed
+from 34.7% to 55.6% and from 66.7% to 52.5%. Those pairs leave the size of any
+end-to-end FPS change unresolved.
+
+The authored list fixture compares framebuffer bytes and checks native debug
+fallback, reentry, sticky errors, list replacement and retirement. A separate
+whole-sky device test using authored textures matched 48 recorded post-call
+states. Six focused tests passed in Windows Release and under WSL Clang
+sanitizers. [Windows measurements and build hashes](../../tests/benchmarks/upper_sky_submission_windows.json)

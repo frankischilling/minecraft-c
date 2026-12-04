@@ -479,7 +479,8 @@ static bool body(mc_client_render_global_sky_call *c) {
         !color(c, rgb[0], rgb[1], rgb[2], 1, 162))
         return false;
     c->state.top_list = c->owner->fields.z;
-    if (!gl(c, mc_client_display_list_call(d, c->state.top_list, &c->failure.display), 169))
+    if (!gl(c, mc_client_display_list_call_upper_sky(d, c->state.top_list, &c->failure.display),
+            169))
         return false;
     c->state.top_called = true;
     if (!gl(c, mc_client_display_source_fog_enable(d, false, &c->failure.display), 175) ||

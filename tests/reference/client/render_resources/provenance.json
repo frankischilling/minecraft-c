@@ -654,8 +654,8 @@
       "sha256": "cbfd4c5bf8a45fbd3152f3bac9bf9688cf61950800579345bc993365da5d1cbd"
     },
     "src/client/display/display.c": {
-      "bytes": 66895,
-      "sha256": "f195647eb8e0647c56ffa418bd51f19c7aa0e8a16a11bdb854f0591e6ab076a8"
+      "bytes": 68136,
+      "sha256": "478fb2bcd24f541c4abb5d6bdd6a72ce3012ca72ffd7de8b4a168851d3d8953d"
     },
     "src/client/display/display.h": {
       "bytes": 14865,
@@ -762,12 +762,12 @@
       "sha256": "a10f8d6cc0f9c2369958f58bdaa2109fc747845c35789398f8915651c08a777a"
     },
     "src/client/display/source_surface.h": {
-      "bytes": 10792,
-      "sha256": "7b02fadfaf8310e34b2649de9dc5a7c9b79b2773185f035ff5681d9077a8e5e1"
+      "bytes": 11085,
+      "sha256": "1bfbd54ffee77a414868268c4d70330ea4f19c160b5c7f3a6ce79e5d004cef45"
     },
     "src/client/display/source_surface.inc": {
-      "bytes": 71158,
-      "sha256": "fe044991d7731654c480fd0b827df59f236712a9be55a271bb1fe74f54512dac"
+      "bytes": 76286,
+      "sha256": "b9d76ae6c141a1f0fc3771bee894280db7f260b3879abf4a631a692f970c8258"
     },
     "src/client/display/source_vertex_cache.inc": {
       "bytes": 20397,
@@ -2578,8 +2578,8 @@
       "sha256": "69d76d736a61b230563bc49763252114699cc20fe2f89e7835cc1656d11c69b4"
     },
     "tests/client/display/test_source_lists.c": {
-      "bytes": 80366,
-      "sha256": "7cf6cfdcf14c151b26055e1315ac0cb02ba4cebbbf489ca1193a94628dc3a64e"
+      "bytes": 86573,
+      "sha256": "6c622447c0bbe5688a13550b65c4397f8965a8165200fa0617befe92658da726"
     },
     "tests/client/render_engine/test_image_buffer.c": {
       "bytes": 17961,
@@ -3466,8 +3466,8 @@
       "sha256": "39dc178ff0f4fb971327d3fdf031e5aa44d9f2e340047e92eb47a6bb50cd8ee5"
     },
     "src/client/world/render_global_sky_draw.c": {
-      "bytes": 30194,
-      "sha256": "b08f400b048df5022c0f93ec3e1822343ef4d754a5cd4575c82dadd0518f4c64"
+      "bytes": 30216,
+      "sha256": "7c9444eba98d83732fb2294f07baaadb7d87f58e0314fa3427a3f6c3b13081b5"
     },
     "src/client/world/render_global_sky_internal.h": {
       "bytes": 808,

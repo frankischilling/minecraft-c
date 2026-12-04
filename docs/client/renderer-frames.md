@@ -182,6 +182,15 @@ writes and the source texture/alpha/blend/fog states follow the original order.
 The initial Nether flag returns before any GL, Math or Tessellator operation.
 [World sky leaves](../world/sky.md) provide the real scalar/array children.
 
+The live upper-sky call at 169 submits its first draw through the ordinary list
+path. For an unlit, untextured list of independent vertex-only triangles, the
+Display can submit the remaining vertices together in their recorded order.
+The list retains the original commands for inspection and fallback. Native GL
+hooks, enabled debug output and Display reentry keep the ordinary replay path.
+Replacing or retiring the list releases the packed vertices and their cached
+conversion. [Far-view measurements](../performance/client-frame-baseline.md#upper-sky-draw-submission)
+record the draw count and frame timings.
+
 The source SR wrapper owns the actual W result and live b/c/d camera origin.
 Box tests subtract that origin before calling DR. N culling rereads its live
 ChunkRenderer array, honors real DK empty-pass flags and the `(index+j)&15`

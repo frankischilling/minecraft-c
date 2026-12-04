@@ -112,6 +112,10 @@ bool mc_client_display_list_pending_batch(mc_client_display *, int32_t, size_t d
                                           mc_client_source_batch_view *);
 /* Singular glCallList has its own reached current-attribute frontier. */
 bool mc_client_display_list_call(mc_client_display *, int32_t id, mc_client_display_error *);
+/* Upper-sky replay may batch its native vertex-only triangle tail. The
+ * recorded commands and ordinary singular list call remain available. */
+bool mc_client_display_list_call_upper_sky(mc_client_display *, int32_t id,
+                                           mc_client_display_error *);
 bool mc_client_display_lists_call(mc_client_display *, const int32_t *ids, size_t count,
                                   mc_client_display_error *);
 bool mc_client_display_lists_retire(mc_client_display_list_range **, mc_client_display_error *);

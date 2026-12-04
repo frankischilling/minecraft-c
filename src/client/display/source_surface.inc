@@ -966,8 +966,20 @@ bool mc_client_display_pending_list_identity(mc_client_display *display, int32_t
     return true;
 }
 
+static void source_retire_upper_sky_tail(mc_client_display *display) {
+    mc_client_source_draw_command *tail = &display->upper_sky_tail;
+    if (tail->bytes != NULL) {
+        source_vertex_cache_invalidate(display, tail->bytes, tail->cache_slot_hint);
+        free((void *)tail->bytes);
+    }
+    display->upper_sky_commands = NULL;
+    *tail = (mc_client_source_draw_command){0};
+}
+
 static void source_free_commands(mc_client_display_list_range *range,
                                  mc_client_source_command *command) {
+    if (command != NULL && command == range->display->upper_sky_commands)
+        source_retire_upper_sky_tail(range->display);
     while (command != NULL) {
         mc_client_source_command *next = command->next;
         if (command->kind == SOURCE_COMMAND_DRAW)
@@ -1271,8 +1283,71 @@ bool mc_client_display_source_load_identity(mc_client_display *display,
     return source_leave(display, true, error);
 }
 
+static bool source_native_dispatch(const mc_client_display *display) {
+    if (display->native_gl_generation == 0 ||
+        display->native_gl_generation != display->native_context_generation)
+        return false;
+#define MC_SOURCE_NATIVE_GL(type, field, name)                                                     \
+    if (display->gl.field != display->native_gl.field)                                             \
+        return false;
+    MC_CLIENT_GL_FUNCTIONS(MC_SOURCE_NATIVE_GL)
+#undef MC_SOURCE_NATIVE_GL
+    return true;
+}
+
+static bool source_native_debug_quiet(const mc_client_display *display) {
+    return display->debug_output == SOURCE_DEBUG_ABSENT ||
+           (display->debug_output == SOURCE_DEBUG_SWITCH && display->native_is_enabled != NULL &&
+            display->native_is_enabled(GL_DEBUG_OUTPUT) == GL_FALSE);
+}
+
+static mc_client_source_draw_command *source_upper_sky_tail(mc_client_display *display,
+                                                            const mc_client_source_command *first) {
+    if (display->upper_sky_commands == first)
+        return display->upper_sky_tail.bytes != NULL ? &display->upper_sky_tail : NULL;
+
+    source_retire_upper_sky_tail(display);
+    display->upper_sky_commands = first;
+    if (first == NULL || first->next == NULL)
+        return NULL;
+
+    const unsigned vertex = 1u << MC_CLIENT_SOURCE_VERTEX_ARRAY;
+
+    enum { vertex_limit = 1024, source_stride = 32 };
+
+    int32_t vertices = 0;
+    for (const mc_client_source_command *command = first; command != NULL;
+         command = command->next) {
+        if (command->kind != SOURCE_COMMAND_DRAW)
+            return NULL;
+        const mc_client_source_draw_command *draw = &command->value.draw;
+        if (draw->mode != GL_TRIANGLES || draw->arrays != vertex || draw->count <= 0 ||
+            draw->count % 3 != 0 || draw->count > vertex_limit - vertices ||
+            (size_t)draw->count > draw->size / source_stride)
+            return NULL;
+        vertices += draw->count;
+    }
+    vertices -= first->value.draw.count;
+    const size_t length = (size_t)vertices * source_stride;
+    uint8_t *packed = malloc(length);
+    if (packed == NULL)
+        return NULL;
+
+    uint8_t *next = packed;
+    for (const mc_client_source_command *command = first->next; command != NULL;
+         command = command->next) {
+        const size_t size = (size_t)command->value.draw.count * source_stride;
+        memcpy(next, command->value.draw.bytes, size);
+        next += size;
+    }
+    display->upper_sky_tail = (mc_client_source_draw_command){
+        .bytes = packed, .size = length, .count = vertices, .mode = GL_TRIANGLES, .arrays = vertex};
+    return &display->upper_sky_tail;
+}
+
 static bool source_lists_execute(mc_client_display *display, const int32_t *ids, size_t count,
-                                 const char *operation, mc_client_display_error *error) {
+                                 const char *operation, bool upper_sky,
+                                 mc_client_display_error *error) {
     /* Native state is known only during this closed command replay. */
     source_replay_state replay = {0};
     display->source.native_current_reentered = false;
@@ -1296,8 +1371,34 @@ static bool source_lists_execute(mc_client_display *display, const int32_t *ids,
                       "undefined/deleted/unregistered name path", 0);
             break;
         }
-        for (mc_client_source_command *command = list->first; command != NULL && ok;
-             command = command->next) {
+        mc_client_source_command *command = list->first;
+        if (upper_sky && !display->source.texture_enabled && !display->source.lighting_enabled &&
+            source_native_dispatch(display)) {
+            mc_client_source_draw_command *tail = source_upper_sky_tail(display, command);
+            if (tail != NULL) {
+                /* Keep the first draw's native setup and errors at their original frontier. */
+                if (!source_execute_batch(display, &command->value.draw, &replay, error))
+                    return false;
+                command = command->next;
+                if (!display->source.native_current_reentered &&
+                    display->source.attribute_staging.flags == 0 &&
+                    source_native_debug_quiet(display)) {
+                    mc_client_display_error detail;
+                    if (source_execute_batch(display, tail, &replay, &detail))
+                        return true;
+                    if (detail.status != MC_CLIENT_DISPLAY_ALLOCATION_FAILED) {
+                        if (error != NULL)
+                            *error = detail;
+                        return false;
+                    }
+                    /* Conversion scratch refusal precedes drawing the tail. */
+                    source_retire_upper_sky_tail(display);
+                    display->upper_sky_commands = list->first;
+                    replay = (source_replay_state){0};
+                }
+            }
+        }
+        for (; command != NULL && ok; command = command->next) {
             if (command->kind == SOURCE_COMMAND_COLOR) {
                 ok = source_material_profile_admit(display, false, "source list color", error);
                 if (ok)
@@ -1334,8 +1435,8 @@ done:
     return ok;
 }
 
-bool mc_client_display_list_call(mc_client_display *display, int32_t id,
-                                 mc_client_display_error *error) {
+static bool source_list_call(mc_client_display *display, int32_t id, bool upper_sky,
+                             mc_client_display_error *error) {
     if (!source_enter(display, "source glCallList", error))
         return false;
     /* Compiled calls remain explicitly unsupported; no singular/plural
@@ -1345,8 +1446,18 @@ bool mc_client_display_list_call(mc_client_display *display, int32_t id,
             return source_leave(display, false, error);
         source_material_current(&display->source);
     }
-    const bool ok = source_lists_execute(display, &id, 1, "source glCallList", error);
+    const bool ok = source_lists_execute(display, &id, 1, "source glCallList", upper_sky, error);
     return source_leave(display, ok, error);
+}
+
+bool mc_client_display_list_call(mc_client_display *display, int32_t id,
+                                 mc_client_display_error *error) {
+    return source_list_call(display, id, false, error);
+}
+
+bool mc_client_display_list_call_upper_sky(mc_client_display *display, int32_t id,
+                                           mc_client_display_error *error) {
+    return source_list_call(display, id, true, error);
 }
 
 bool mc_client_display_lists_call(mc_client_display *display, const int32_t *ids, size_t count,
@@ -1356,7 +1467,7 @@ bool mc_client_display_lists_call(mc_client_display *display, const int32_t *ids
                     "null input span", 0);
     if (!source_enter(display, "source glCallLists", error))
         return false;
-    const bool ok = source_lists_execute(display, ids, count, "source glCallLists", error);
+    const bool ok = source_lists_execute(display, ids, count, "source glCallLists", false, error);
     return source_leave(display, ok, error);
 }
 
