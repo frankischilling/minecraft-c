@@ -114,3 +114,35 @@ The codec performs no filesystem operations. [Compression](compression.md),
 [GAME saving](../world/saving.md) define the separate container, ownership and
 write paths and their finite verification scopes. Complete World compatibility,
 recovery and gameplay restart remain acceptance work.
+
+## Small allocation blocks
+
+The NBT arena packs small objects into zero-initialized blocks no larger
+than 2 KiB. Larger arrays keep their own allocation. Each request still
+pays the existing logical charge, and actual native bytes stay within
+that accumulated charge. Parsed objects keep their addresses until the
+document is released. Partially read arrays still expose zero bytes
+beyond the bytes returned by the input.
+
+Eight alternating Windows Release pairs parsed and released 423 saved
+Chunk records and 24 authored records with many small tags. The memory
+port exercises the streaming parser without an inflater. The zlib port
+uses the native inflater and streaming parser. The table gives median
+paired reductions in client-thread cycles.
+
+| Corpus | Contiguous input | Memory port | Zlib port |
+| --- | ---: | ---: | ---: |
+| Saved Chunks | 15.3% | 18.8% | 4.1% |
+| Authored many-tag records | 78.8% | 67.2% | 41.7% |
+
+Twelve pairs also loaded 511 saved Chunks through the native World and
+ChunkProvider. The paired median thread-cycle reduction was 2.8%, and
+all twelve pairs used fewer cycles. Saved files and loaded Block
+fingerprints matched. Elapsed time improved in seven pairs, while the
+median per-run time rose from 326.07 to 345.70 ms.
+
+The parse comparisons matched serialized trees and streaming read
+counts. Failure controls matched across 8,192 allocation limits for each
+input mode, as well as truncated-stream cases covering the published
+tags, arrays and read positions.
+[Per-pair measurements](../../tests/benchmarks/nbt_arena_windows.json)

@@ -16,17 +16,27 @@
 
 _Static_assert(CHAR_BIT == 8, "NBT requires eight-bit bytes");
 
-/* A union header keeps arena payloads aligned for tags, pointer arrays and
- * decoded units. Old buffers remain owned after growth and replacement. */
+/* Blocks keep arena payloads aligned for tags, pointer arrays and decoded
+ * units. Old buffers remain owned after growth and replacement. */
 typedef union nbt_allocation nbt_allocation;
 
 union nbt_allocation {
     struct {
         nbt_allocation *next;
+        size_t committed; /* Sum of native bytes, tracked in the first block. */
+        size_t capacity;
+        size_t used;
     } link;
 
-    mc_nbt_tag alignment;
+    uint64_t alignment;
 };
+
+_Static_assert(_Alignof(nbt_allocation) == _Alignof(mc_nbt_tag),
+               "allocate NBT payloads at the existing tag alignment");
+_Static_assert(sizeof(nbt_allocation) < sizeof(mc_nbt_tag),
+               "block header fits the existing per-request charge");
+
+enum { NBT_BLOCK_BYTES = 2048, NBT_POOLED_BYTES = 512 };
 
 typedef struct nbt_arena {
     nbt_allocation *allocations;
@@ -149,27 +159,62 @@ static void *nbt_arena_allocate(nbt_arena *arena, size_t count, size_t size,
         *status = MC_NBT_LIMIT;
         return NULL;
     }
-    size_t bytes = count * size;
-    if (bytes > SIZE_MAX - sizeof(nbt_allocation)) {
+    const size_t bytes = count * size;
+    /* Preserve the established budget, including the old per-request header. */
+    const size_t header_charge = sizeof(mc_nbt_tag);
+    const size_t available = arena->limit - arena->bytes;
+    if (available < header_charge || bytes > available - header_charge) {
         *status = MC_NBT_LIMIT;
         return NULL;
     }
-    size_t total = sizeof(nbt_allocation) + bytes;
-    if (total > arena->limit - arena->bytes) {
-        *status = MC_NBT_LIMIT;
-        return NULL;
+    const size_t charged = arena->bytes + header_charge + bytes;
+    const size_t physical_bytes = bytes == 0 ? 1 : bytes;
+    const bool pooled = physical_bytes <= NBT_POOLED_BYTES;
+    nbt_allocation *first = arena->allocations;
+    if (pooled && first != NULL && first->link.used < first->link.capacity) {
+        const size_t alignment = _Alignof(nbt_allocation);
+        const size_t offset = (first->link.used + alignment - 1) & ~(alignment - 1);
+        if (offset <= first->link.capacity && physical_bytes <= first->link.capacity - offset) {
+            first->link.used = offset + physical_bytes;
+            arena->bytes = charged;
+            return (uint8_t *)(first + 1) + offset;
+        }
     }
-    nbt_allocation *allocation = malloc(total);
+
+    const size_t committed = first == NULL ? arena->bytes : first->link.committed;
+    const size_t minimum = sizeof(nbt_allocation) + physical_bytes;
+    size_t request = minimum;
+    if (pooled) {
+        /* Earlier packed payloads can fund slack in a new block. Native
+         * storage never exceeds the logical budget charged through this call. */
+        request = charged - committed;
+        if (request > NBT_BLOCK_BYTES)
+            request = NBT_BLOCK_BYTES;
+    }
+    /* Fresh bytes must be zero even when a callback fills only a prefix. */
+    nbt_allocation *allocation = calloc(1, request);
+    if (allocation == NULL && request != minimum) {
+        request = minimum;
+        allocation = calloc(1, request);
+    }
     if (allocation == NULL) {
         *status = MC_NBT_ALLOCATION_FAILED;
         return NULL;
     }
-    allocation->link.next = arena->allocations;
-    arena->allocations = allocation;
-    arena->bytes += total;
-    void *payload = allocation + 1;
-    memset(payload, 0, bytes);
-    return payload;
+    allocation->link.committed = committed + request;
+    allocation->link.capacity = request - sizeof(*allocation);
+    allocation->link.used = physical_bytes;
+    if (pooled || first == NULL) {
+        allocation->link.next = first;
+        arena->allocations = allocation;
+    } else {
+        /* Keep the active small block available across a dedicated array. */
+        allocation->link.next = first->link.next;
+        first->link.next = allocation;
+        first->link.committed = allocation->link.committed;
+    }
+    arena->bytes = charged;
+    return allocation + 1;
 }
 
 mc_nbt_status mc_nbt_document_retain(mc_nbt_document *document) {

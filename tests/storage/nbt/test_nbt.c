@@ -3,6 +3,7 @@
 #include "mc/storage/nbt/array.h"
 
 #include <limits.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -975,6 +976,56 @@ static int test_shared_array_document_budget(void) {
     return 0;
 }
 
+static int test_mixed_array_sizes(void) {
+    enum { count = 24, small_size = 7, large_size = 2049 };
+
+    uint8_t small[count][small_size], large[large_size];
+    uint16_t names[count];
+    mc_nbt_tag tags[count] = {0};
+    const mc_nbt_tag *items[count];
+    for (size_t i = 0; i < sizeof(large); ++i)
+        large[i] = (uint8_t)(101u * i);
+    for (size_t i = 0; i < count; ++i) {
+        const bool dedicated = i % 8u == 3;
+        memset(small[i], (int)i, sizeof(small[i]));
+        names[i] = (uint16_t)('a' + i);
+        tags[i].type = MC_NBT_BYTE_ARRAY;
+        tags[i].name = (mc_nbt_string){&names[i], 1};
+        tags[i].value.byte_array.data = dedicated ? large : small[i];
+        tags[i].value.byte_array.length = dedicated ? sizeof(large) : sizeof(small[i]);
+        items[i] = &tags[i];
+    }
+    const mc_nbt_tag input = {.type = MC_NBT_COMPOUND,
+                              .value.compound = {.items = items, .length = count}};
+    uint8_t wire[3 * large_size + count * (small_size + 8) + 4];
+    size_t written;
+    CHECK(mc_nbt_write(&input, NULL, wire, sizeof(wire), &written, NULL) == MC_NBT_OK);
+    mc_nbt_document *document = NULL;
+    CHECK(mc_nbt_read_compound(wire, written, NULL, &document, NULL, NULL) == MC_NBT_OK);
+    const mc_nbt_tag *root = mc_nbt_document_root(document);
+    CHECK(root->value.compound.length == count);
+    for (size_t i = 0; i < count; ++i) {
+        const mc_nbt_tag *actual = root->value.compound.items[i];
+        CHECK(actual->type == MC_NBT_BYTE_ARRAY && actual->name.length == 1 &&
+              actual->name.units[0] == names[i] &&
+              actual->value.byte_array.length == tags[i].value.byte_array.length &&
+              memcmp(actual->value.byte_array.data, tags[i].value.byte_array.data,
+                     tags[i].value.byte_array.length) == 0);
+    }
+    mc_nbt_byte_array *early = NULL, *late = NULL;
+    CHECK(mc_nbt_document_byte_array(document, root->value.compound.items[3], &early) ==
+              MC_NBT_OK &&
+          mc_nbt_document_byte_array(document, root->value.compound.items[count - 1], &late) ==
+              MC_NBT_OK);
+    mc_nbt_document_free(document);
+    mc_nbt_byte_array_data(early)[0] = 255;
+    CHECK(mc_nbt_byte_array_data(early)[large_size - 1] == large[large_size - 1] &&
+          memcmp(mc_nbt_byte_array_data(late), small[count - 1], small_size) == 0);
+    mc_nbt_byte_array_release(early);
+    mc_nbt_byte_array_release(late);
+    return 0;
+}
+
 static int test_bounded_mutations(void) {
     static const char *const seeds[] = {
         "00",
@@ -1046,7 +1097,7 @@ int main(void) {
         test_root_modes_and_arguments() || test_malformed_and_truncated() || test_limits() ||
         test_depth() || test_writer_validation_and_capacity() || test_shared_array_construction() ||
         test_shared_document_arrays() || test_shared_array_document_budget() ||
-        test_bounded_mutations())
+        test_mixed_array_sizes() || test_bounded_mutations())
         return 1;
     printf("NBT: %u checks passed\n", checks);
     return 0;

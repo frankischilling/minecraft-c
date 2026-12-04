@@ -1710,8 +1710,8 @@
       "sha256": "f84b45f91fe249fecbfcf0b76961db25af2f635a82e13f02496789d1b2425a96"
     },
     "src/storage/nbt/nbt.c": {
-      "bytes": 45341,
-      "sha256": "e415065e121a5503074c1a0f06f17f681e5c86b1efa2926cb8e7d7e795cced7b"
+      "bytes": 47617,
+      "sha256": "3d69d38a21cc57af75e201399e614bb771f15d4c596e6858129225f373a60dbe"
     },
     "src/storage/nbt/stream_internal.h": {
       "bytes": 1461,

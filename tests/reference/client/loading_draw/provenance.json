@@ -2974,8 +2974,8 @@
       "sha256": "15395405778cc97237d080ffca69f8ffe73712f62fe6b402e9af43f90e8e9c5c"
     },
     "src/storage/nbt/nbt.c": {
-      "bytes": 45341,
-      "sha256": "e415065e121a5503074c1a0f06f17f681e5c86b1efa2926cb8e7d7e795cced7b"
+      "bytes": 47617,
+      "sha256": "3d69d38a21cc57af75e201399e614bb771f15d4c596e6858129225f373a60dbe"
     },
     "src/storage/nbt/overlay.c": {
       "bytes": 4834,
@@ -4798,8 +4798,8 @@
       "sha256": "577c1af42cd4643086e9e289ced6fd8a3618f14533845a0e79ba1caecb66a08c"
     },
     "tests/storage/nbt/test_nbt.c": {
-      "bytes": 50112,
-      "sha256": "6d1f65c3da0521f7fdc86b84474d44b6ebbf33bc05d5d37c009f776fac73fea1"
+      "bytes": 52621,
+      "sha256": "8cafbab631da2cc8a67d8e083c81a3c398d40a104ea1a9611d84a165c5a9b1fa"
     },
     "tests/storage/nbt/test_overlay.c": {
       "bytes": 24776,
