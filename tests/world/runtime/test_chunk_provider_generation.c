@@ -5,7 +5,7 @@
 #include "../../../src/core/java/random_profile_internal.h"
 #include "../../../src/world/biome/biome_internal.h"
 #include "../../../src/world/runtime/chunk_provider_internal.h"
-#include "../../../src/world/runtime/generation/generation_internal.h"
+#include "../../../src/world/runtime/generation/block_internal.h"
 #include "../../../src/world/runtime/runtime_internal.h"
 #include "../../../src/world/storage/files.h"
 #include "../../../src/world/storage/generated_internal.h"
@@ -879,6 +879,63 @@ cleanup:
     return ok;
 }
 
+static bool check_cave_water_fields(fixture *f) {
+    bool ok = false, world_held = false, leased = false, changed = false;
+    mc_chunk_provider *provider = f->providers[0];
+    mc_world_runtime *world = f->worlds[0];
+    mc_registry_classes *registry = f->registry[0];
+    mc_chunk_state *chunk = f->children[0].state;
+    mc_block *flowing = registry->blocks.named[MC_WORLD_GENERATION_FLOWING_WATER];
+    mc_block **still = &registry->blocks.named[MC_WORLD_GENERATION_STILL_WATER];
+    mc_block *saved_still = *still;
+    const int32_t saved_id = flowing == NULL ? 0 : flowing->fields.bn;
+    const mc_java_random saved_random = provider->generator.cave_random;
+    const mc_world_storage_error saved_error = world->last_error;
+    const mc_registry_error saved_registry = world->last_registry_error;
+    uint8_t saved_blocks[MC_CHUNK_BLOCKS];
+
+    CHECK(chunk != NULL && chunk->data->blocks != NULL && flowing != NULL && saved_still != NULL);
+    CHECK(mc_world_runtime_call_enter(world, NULL) == MC_WORLD_STORAGE_OK);
+    world_held = true;
+    CHECK(mc_world_store_lease_chunk(f->stores[0], chunk, NULL) == MC_WORLD_STORAGE_OK);
+    leased = true;
+    uint8_t *blocks = chunk->data->blocks;
+    memcpy(saved_blocks, blocks, sizeof(saved_blocks));
+    changed = true;
+
+    /* A signed byte matches flowing water before the still-water field is read. */
+    flowing->fields.bn = -2;
+    memset(blocks, 254, MC_CHUNK_BLOCKS);
+    mc_world_generation_error ready = {0}, fallback = {0}, missing = {0};
+    CHECK(mc_world_generation_caves(provider, chunk->x, chunk->z, blocks, &ready));
+    const mc_java_random ready_random = provider->generator.cave_random;
+    *still = NULL;
+    CHECK(mc_world_generation_caves(provider, chunk->x, chunk->z, blocks, &fallback));
+    CHECK(mc_test_java_random_equal(&ready_random, &provider->generator.cave_random));
+    for (size_t i = 0; i < MC_CHUNK_BLOCKS; ++i)
+        CHECK(blocks[i] == 254);
+
+    memset(blocks, 0, MC_CHUNK_BLOCKS);
+    CHECK(!mc_world_generation_caves(provider, chunk->x, chunk->z, blocks, &missing));
+    CHECK(missing.cave_path_bytecode == 829 &&
+          missing.registry.status == MC_REGISTRY_NULL_REFERENCE && zeros(blocks, MC_CHUNK_BLOCKS));
+    ok = true;
+cleanup:
+    if (changed) {
+        memcpy(chunk->data->blocks, saved_blocks, sizeof(saved_blocks));
+        flowing->fields.bn = saved_id;
+        *still = saved_still;
+    }
+    provider->generator.cave_random = saved_random;
+    world->last_error = saved_error;
+    world->last_registry_error = saved_registry;
+    if (leased)
+        (void)mc_world_store_release_chunk(f->stores[0], chunk, NULL);
+    if (world_held)
+        mc_world_runtime_call_leave(world);
+    return ok;
+}
+
 int main(int argc, char **argv) {
     int result = 1;
     fixture *f = NULL;
@@ -917,6 +974,7 @@ int main(int argc, char **argv) {
     CHECK(check_array_captures());
     CHECK(check_success(f, root));
     CHECK(check_live_stone_field(f));
+    CHECK(check_cave_water_fields(f));
     CHECK(check_limits(f, root));
     CHECK(check_wrapped_scheduler(f));
     CHECK(check_resource_failure(f));

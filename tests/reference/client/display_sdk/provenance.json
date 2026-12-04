@@ -9042,8 +9042,8 @@
       "sha256": "f9b0dadeeb5dddffc82730c07bacf794fc3c5baf02fead2113f4284c45da8939"
     },
     "src/world/runtime/generation/generation_internal.h": {
-      "bytes": 4806,
-      "sha256": "b6114c44a694512213a104e11f1ae3761c89e51f499294d9a2fbd8c7c0f9eba8"
+      "bytes": 4263,
+      "sha256": "3f5a63074ff2bc78a9800c26be59c4075d4d939699f5aba2ae14368f65b5fac6"
     },
     "src/world/runtime/loading/loading_internal.h": {
       "bytes": 1378,

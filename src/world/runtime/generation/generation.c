@@ -1,4 +1,4 @@
-#include "generation_internal.h"
+#include "block_internal.h"
 
 #include "../../../block/registry/registry_internal.h"
 #include "../../../block/registry/runtime_internal.h"
@@ -43,10 +43,10 @@ bool mc_world_generation_registry_fail(mc_chunk_provider *provider,
     return false;
 }
 
-bool mc_world_generation_block(mc_chunk_provider *provider, mc_world_generation_block_slot slot,
-                               unsigned int static_pc, unsigned int field_pc,
-                               unsigned int *inner_pc, int32_t *out,
-                               mc_world_generation_error *error) {
+bool mc_world_generation_block_slow(mc_chunk_provider *provider,
+                                    mc_world_generation_block_slot slot, unsigned int static_pc,
+                                    unsigned int field_pc, unsigned int *inner_pc, int32_t *out,
+                                    mc_world_generation_error *error) {
     *inner_pc = static_pc;
     mc_registry_classes *registry = mc_world_runtime_registry(provider->world);
     if (registry == NULL) {

@@ -1,4 +1,4 @@
-#include "generation_internal.h"
+#include "block_internal.h"
 
 #include "../../../core/java/random_internal.h"
 #include "../../terrain/surface_internal.h"

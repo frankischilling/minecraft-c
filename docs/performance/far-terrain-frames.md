@@ -297,3 +297,30 @@ Separate instrumented runs put the local heightmap and skylight pass at
 build. In those runs density sampling remained the largest phase at about
 247 ms, followed by caves at 132 ms.
 [Phase timings and per-pair results](../../tests/benchmarks/chunk_finishing_windows.json)
+
+
+## Ready Block reads during Chunk generation
+
+Base terrain, surface replacement and cave generation read ready Block
+slots inline. They still resolve the live slot on each read. The cave
+water scan can reuse the flowing- and still-water IDs for one ellipsoid
+when both fields are available in the ready Registry. The ordinary path
+retains the byte reread after flowing-water active use and the failure at
+the reached field.
+
+In an instrumented Windows baseline, 290 cave passes took 192 ms at the
+median. Path steps accounted for 72 ms and water checks for 65 ms. Those
+times include clock reads and cover the initial warmup Chunk.
+
+Eight matched pairs used the same 289 native ChunkProvider generations on
+a Core i9-10900F. Output hashing and retirement ran outside the timed
+spans. Windows Release thread cycles fell by 19.5% at the median paired
+reduction, with elapsed generation time moving from 629 to 496 ms at the
+median. WSL Clang Release thread time fell by 28.3%, from 599 to 429 ms.
+Every paired comparison favored the candidate on its primary measure.
+
+Block arrays, density and both Random states matched. The regression
+checks a negative flowing-water ID with the still-water slot absent.
+Matching flowing water completes normally. An Air scan reaches and
+reports the missing still-water field.
+[Phase timings and paired results](../../tests/benchmarks/chunk_generation_block_reads_x64.json)

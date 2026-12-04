@@ -66,13 +66,6 @@ typedef enum mc_world_generation_block_slot {
     MC_WORLD_GENERATION_ICE = 78,
 } mc_world_generation_block_slot;
 
-/* Actual ordinary Block active use, then the selected receiver's full bn.
- * Read the live slot at every invocation. Keep source getstatic and getfield
- * failure PCs distinct. Callers perform signed comparisons and byte stores. */
-bool mc_world_generation_block(mc_chunk_provider *provider, mc_world_generation_block_slot slot,
-                               unsigned int static_pc, unsigned int field_pc,
-                               unsigned int *inner_pc, int32_t *out,
-                               mc_world_generation_error *error);
 bool mc_world_generation_seed(mc_chunk_provider *provider, unsigned int pc, unsigned int *inner_pc,
                               int64_t *out, mc_world_generation_error *error);
 bool mc_world_generation_fail(mc_chunk_provider *provider, mc_world_generation_error *error,

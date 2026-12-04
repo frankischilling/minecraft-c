@@ -3294,20 +3294,20 @@
       "sha256": "c5f5fbb2219fe5f78b7e491645041bb5716f785c84ba548036d4092f9ac0883b"
     },
     "src/world/runtime/generation/caves.c": {
-      "bytes": 14999,
-      "sha256": "857d52914772aa2bcc44891a5ee84f00fdbad1aa6f7c1e42b7c29c0c8dbebe87"
+      "bytes": 15999,
+      "sha256": "57cd924d246dfef9523cb5a53c2f88800d4879bcb78cfd52ecf6fd1f19604b8f"
     },
     "src/world/runtime/generation/generation.c": {
-      "bytes": 19497,
-      "sha256": "3d0b6da8b831410e9559dcd5958cbbdb9bdb33a4059aba2514d3dbb6c20752e9"
+      "bytes": 19512,
+      "sha256": "7ded7519ebb023faf89a22bfd795ace3d1fdc9f9854e707157998604b7fa9ac4"
     },
     "src/world/runtime/generation/generation_internal.h": {
-      "bytes": 4806,
-      "sha256": "b6114c44a694512213a104e11f1ae3761c89e51f499294d9a2fbd8c7c0f9eba8"
+      "bytes": 4263,
+      "sha256": "3f5a63074ff2bc78a9800c26be59c4075d4d939699f5aba2ae14368f65b5fac6"
     },
     "src/world/runtime/generation/surface.c": {
-      "bytes": 10462,
-      "sha256": "f558a8888abcf2fad6641973d45134f1910c0547046f344c6fd0e73c5e30971e"
+      "bytes": 10457,
+      "sha256": "6db6a5e101030d0053bdf7069c88841fe8941bf4a01c1bf7c832a9ebea6bdf3f"
     },
     "src/world/runtime/height.c": {
       "bytes": 5484,
@@ -5150,8 +5150,8 @@
       "sha256": "055f566472d39cc14476cdce0705f76e9e726021203b0f6e48e957a976c8859a"
     },
     "tests/world/runtime/test_chunk_provider_generation.c": {
-      "bytes": 48095,
-      "sha256": "ea78d1a8d6b9b623672270efed83c3ac2d5220923c3ebbd8e187fb31be219959"
+      "bytes": 50837,
+      "sha256": "26c9a46a97c50bce39f90b78080312afe331c3b3857ea729cca378f9a47197bd"
     },
     "tests/world/runtime/test_entity_publication.c": {
       "bytes": 47086,

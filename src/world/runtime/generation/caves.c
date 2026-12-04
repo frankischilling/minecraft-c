@@ -1,4 +1,4 @@
-#include "generation_internal.h"
+#include "block_internal.h"
 
 #include "../../terrain/caves_internal.h"
 
@@ -18,48 +18,75 @@ static int64_t signed_bits(uint64_t bits) {
 }
 
 static int32_t byte_load(const uint8_t *blocks, int32_t index) {
-    return (int32_t)mc_java_i8_narrow((int64_t)blocks[(size_t)index]);
+    const int32_t value = blocks[index];
+    return value <= INT8_MAX ? value : value - 256;
 }
 
-static bool water_scan(mc_chunk_provider *provider, uint8_t *blocks,
+static bool water_at(mc_chunk_provider *provider, const uint8_t *blocks, int32_t index, bool *out,
+                     mc_world_generation_error *error) {
+    error->cave_path_bytecode = 812;
+    const int32_t block = byte_load(blocks, index);
+    int32_t id;
+    if (!mc_world_generation_block(provider, MC_WORLD_GENERATION_FLOWING_WATER, 813, 816,
+                                   &error->cave_path_bytecode, &id, error))
+        return false;
+    if (block == id) {
+        *out = true;
+        return true;
+    }
+
+    /* The still-water comparison rereads the byte after the first active use. */
+    error->cave_path_bytecode = 825;
+    const int32_t reloaded = byte_load(blocks, index);
+    if (!mc_world_generation_block(provider, MC_WORLD_GENERATION_STILL_WATER, 826, 829,
+                                   &error->cave_path_bytecode, &id, error))
+        return false;
+    *out = reloaded == id;
+    return true;
+}
+
+static bool water_scan(mc_chunk_provider *provider, const uint8_t *blocks,
                        const mc_terrain_cave_ellipsoid *ellipse, bool *out,
                        mc_world_generation_error *error) {
-    bool water = false;
-    for (int32_t x = ellipse->low_x; !water && x < ellipse->high_x; x = mc_java_i32_add(x, 1)) {
-        for (int32_t z = ellipse->low_z; !water && z < ellipse->high_z; z = mc_java_i32_add(z, 1)) {
-            for (int32_t y = mc_java_i32_add(ellipse->high_y, 1);
-                 !water && y >= mc_java_i32_sub(ellipse->low_y, 1); y = mc_java_i32_sub(y, 1)) {
-                /* Source computes index791 before checking Y793..803. */
-                const int32_t index = mc_java_i32_add(
-                    mc_java_i32_mul(mc_java_i32_add(mc_java_i32_mul(x, 16), z), 128), y);
-                if (y < 0 || y >= 128)
-                    continue;
-                error->cave_path_bytecode = 812;
-                int32_t block = byte_load(blocks, index);
-                int32_t id;
-                if (!mc_world_generation_block(provider, MC_WORLD_GENERATION_FLOWING_WATER, 813,
-                                               816, &error->cave_path_bytecode, &id, error))
+    const mc_registry_classes *registry = mc_world_generation_ready_registry(provider);
+    const mc_block *flowing =
+        registry == NULL ? NULL : registry->blocks.named[MC_WORLD_GENERATION_FLOWING_WATER];
+    const mc_block *still =
+        registry == NULL ? NULL : registry->blocks.named[MC_WORLD_GENERATION_STILL_WATER];
+    /* Capture both IDs only when neither field read can invoke an initializer
+     * or fail. Otherwise each reached byte and field is read in order. */
+    const bool use_ready = flowing != NULL && still != NULL;
+    const int32_t flowing_id = use_ready ? flowing->fields.bn : 0;
+    const int32_t still_id = use_ready ? still->fields.bn : 0;
+    const int32_t bottom = ellipse->low_y - 1;
+    const int32_t top = ellipse->high_y + 1;
+    /* Entered X/Z ranges stay in 0..15 and entered Y stays in 0..121. */
+    for (int32_t x = ellipse->low_x; x < ellipse->high_x; ++x) {
+        for (int32_t z = ellipse->low_z; z < ellipse->high_z; ++z) {
+            const int32_t column = (x * 16 + z) * 128;
+            const bool interior = x != ellipse->low_x && x != ellipse->high_x - 1 &&
+                                  z != ellipse->low_z && z != ellipse->high_z - 1;
+            for (int32_t y = top; y >= bottom; --y) {
+                const int32_t index = column + y;
+                bool water;
+                if (use_ready) {
+                    const int32_t block = byte_load(blocks, index);
+                    const bool is_flowing = block == flowing_id;
+                    error->cave_path_bytecode = is_flowing ? 816u : 829u;
+                    water = is_flowing || block == still_id;
+                } else if (!water_at(provider, blocks, index, &water, error)) {
                     return false;
-                if (block == id) {
-                    water = true;
-                } else {
-                    /* A distinct baload825 follows the first active use. */
-                    error->cave_path_bytecode = 825;
-                    block = byte_load(blocks, index);
-                    if (!mc_world_generation_block(provider, MC_WORLD_GENERATION_STILL_WATER, 826,
-                                                   829, &error->cave_path_bytecode, &id, error))
-                        return false;
-                    if (block == id)
-                        water = true;
                 }
-                if (y != mc_java_i32_sub(ellipse->low_y, 1) && x != ellipse->low_x &&
-                    x != mc_java_i32_sub(ellipse->high_x, 1) && z != ellipse->low_z &&
-                    z != mc_java_i32_sub(ellipse->high_z, 1))
+                if (water) {
+                    *out = true;
+                    return true;
+                }
+                if (interior && y != bottom)
                     y = ellipse->low_y;
             }
         }
     }
-    *out = water;
+    *out = false;
     return true;
 }
 
