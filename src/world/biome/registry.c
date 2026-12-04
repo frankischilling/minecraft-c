@@ -5,6 +5,7 @@
 
 #include <float.h>
 #include <limits.h>
+#include <string.h>
 
 #if !defined(_M_X64) && !defined(_M_AMD64) && !defined(__x86_64__)
 #error "Biome registry arithmetic requires the captured x86-64 profile"
@@ -335,8 +336,14 @@ mc_registry_status mc_registry_biome_lookup(mc_registry_classes *classes, double
     if (!strict_fp())
         return method_fail(classes, 4, MC_REGISTRY_UNIMPLEMENTED_DEPENDENCY,
                            "Biome strict floating-point environment");
+    /* Comparing the encodings leaves the original FP flags to the conversion below. */
+    uint64_t temperature_bits, rainfall_bits;
+    memcpy(&temperature_bits, &temperature, sizeof(temperature_bits));
+    memcpy(&rainfall_bits, &rainfall, sizeof(rainfall_bits));
+    const uint64_t one_bits = UINT64_C(0x3ff0000000000000);
+    /* An integer test keeps quiet NaNs on the original conversion path without raising invalid. */
     int32_t index;
-    if (temperature >= 0.0 && temperature <= 1.0 && rainfall >= 0.0 && rainfall <= 1.0) {
+    if (temperature_bits <= one_bits && rainfall_bits <= one_bits) {
         /* The two truncations and the index sum are representable in C for normalized climate. */
         const int32_t t = (int32_t)(temperature * 63.0);
         const int32_t r = (int32_t)(rainfall * 63.0);

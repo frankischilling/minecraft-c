@@ -3030,8 +3030,8 @@
       "sha256": "acc4277d9ee7aeeaa4f470ebcfc7dd2bd5c1d8c9a226881c29896ec7246f18e0"
     },
     "src/world/biome/registry.c": {
-      "bytes": 33899,
-      "sha256": "35687c99e1c3308b6b52b79ed00850ddd542cefd585a8417fde4613079c640a4"
+      "bytes": 34325,
+      "sha256": "cb08e816e449f808050b5adb146e450f6b909043047bd998cd18617449c7a8ab"
     },
     "src/world/biome/registry_internal.h": {
       "bytes": 2537,
@@ -4870,8 +4870,8 @@
       "sha256": "0c1cc9dacc87cc7e033f8c7dfab77a0e2a8f572b4e3e168faf8dc8e7e8901faf"
     },
     "tests/world/biome/test_registry.c": {
-      "bytes": 42336,
-      "sha256": "90df7150c4a3f8fe0d5b09bf96af6aebedae16714c53f944659707d680050406"
+      "bytes": 42756,
+      "sha256": "2818781bed0c1951372cb9e7cf26b61cd49a07b019ebbd341da9ed0a0bd1c8b6"
     },
     "tests/world/biome/test_sampling.c": {
       "bytes": 36429,

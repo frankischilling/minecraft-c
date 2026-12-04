@@ -354,7 +354,7 @@ static double double_bits(uint64_t bits) {
     return value;
 }
 
-static bool check_normalized_lookup(fixture *f, const mc_biome_registry_view *view) {
+static bool check_lookup_boundaries(fixture *f, const mc_biome_registry_view *view) {
     const mc_biome *sentinel = view->a;
     VERIFY(sentinel != NULL);
 
@@ -393,6 +393,15 @@ static bool check_normalized_lookup(fixture *f, const mc_biome_registry_view *vi
     VERIFY(status == MC_REGISTRY_UNIMPLEMENTED_DEPENDENCY && error.status == status &&
            error.constructor_pc == 4 && result == sentinel);
 
+    const double quiet_nan = double_bits(UINT64_C(0x7ff8000000000001));
+    _mm_setcsr(saved_csr & ~0x3fu);
+    const mc_registry_status nan_status =
+        mc_biome_registry_lookup(f->owner, quiet_nan, quiet_nan, &result, &error);
+    const unsigned int nan_csr = _mm_getcsr();
+    _mm_setcsr(saved_csr);
+    VERIFY(nan_status == MC_REGISTRY_OK && result == table[0] && (nan_csr & 0x1u) == 0);
+
+    result = sentinel;
     f->owner->biomes.x = NULL;
     const mc_registry_status null_table =
         mc_biome_registry_lookup(f->owner, mid, mid, &result, &error);
@@ -579,7 +588,7 @@ static bool test_success(mc_registry_side side, mc_materials *materials,
     for (size_t i = 0; i < COUNT(table_snapshot); ++i)
         table_snapshot[i] = view.x[i];
     CHECK(check_queries(f, &view));
-    CHECK(check_normalized_lookup(f, &view));
+    CHECK(check_lookup_boundaries(f, &view));
     for (char field = 'a'; field <= 'm'; ++field) {
         const mc_biome *value = NULL;
         CHECK(mc_biome_static_get(f->owner, field, &value, NULL) == MC_REGISTRY_OK);

@@ -890,8 +890,8 @@
       "sha256": "a1ebf0f0d5a1644ca39f28aba24d03a00fc18bdc45dc1c7fa9d871451726bc4b"
     },
     "docs/world/biome-registry.md": {
-      "bytes": 10780,
-      "sha256": "6076adde70ab7e487d77fdf9ac606444643c44d147434c38f5315275e8575047"
+      "bytes": 10856,
+      "sha256": "e542210c195e80b08d4b606fece72925ee160eef4ce0b94b35d7cbb561b2938b"
     },
     "docs/world/biome.md": {
       "bytes": 7582,
@@ -4530,8 +4530,8 @@
       "sha256": "acc4277d9ee7aeeaa4f470ebcfc7dd2bd5c1d8c9a226881c29896ec7246f18e0"
     },
     "src/world/biome/registry.c": {
-      "bytes": 33899,
-      "sha256": "35687c99e1c3308b6b52b79ed00850ddd542cefd585a8417fde4613079c640a4"
+      "bytes": 34325,
+      "sha256": "cb08e816e449f808050b5adb146e450f6b909043047bd998cd18617449c7a8ab"
     },
     "src/world/biome/registry_internal.h": {
       "bytes": 2537,
@@ -6535,7 +6535,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069392,
-      "sha256": "734eb70e237b16b0dd28d6c493c0b6e6352eb9366784944aaa08b6ea4c829c49"
+      "sha256": "ebc6e14073ffb7c94886f87d4de9f98727772793077686c28a633d2ddfca65a8"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -8982,8 +8982,8 @@
       "sha256": "0c1cc9dacc87cc7e033f8c7dfab77a0e2a8f572b4e3e168faf8dc8e7e8901faf"
     },
     "tests/world/biome/test_registry.c": {
-      "bytes": 42336,
-      "sha256": "90df7150c4a3f8fe0d5b09bf96af6aebedae16714c53f944659707d680050406"
+      "bytes": 42756,
+      "sha256": "2818781bed0c1951372cb9e7cf26b61cd49a07b019ebbd341da9ed0a0bd1c8b6"
     },
     "tests/world/biome/test_sampling.c": {
       "bytes": 36429,

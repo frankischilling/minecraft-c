@@ -669,28 +669,30 @@ frame p99 in two of the three qualified pairs.
 
 ### Warm Biome table lookups
 
-A ready Biome Registry can read its live table without repeating class
-admission. With temperature and rainfall in the unit interval, the two
-truncated products and their table index fit in C's integer ranges. Other
-inputs still use Java conversion and wrapping. The table and floating-point
-checks run for every lookup.
+A ready Biome Registry reads its live table without repeating class admission.
+For nonnegative binary64 encodings through 1.0, both truncated products and
+the index fit in C's integer ranges. Other doubles use Java conversion and
+wrapping. The encoding guard preserves the floating-point flags of quiet-NaN
+inputs. The table and floating-point checks run for every lookup.
 
-Eight Windows MSVC Release groups compared 867 chunk coordinates per pass on
+Six Windows MSVC Release groups compared 867 chunk coordinates per pass on
 one thread pinned to a logical CPU. Each group repeated the original binary as
 a control. The returned Biome, all three climate bit patterns, reference-array
 identity and suffix, and positive-zero climate suffixes matched in every run.
 
 | Workload | Median cycles per lookup, before / after | Median reduction within paired groups | Original repeat |
 | --- | ---: | ---: | ---: |
-| Direct table, one-element climate inputs | 50.07 / 23.25 | 52.2% | 0.4% |
-| Direct table, reused 256-element climate inputs | 51.60 / 26.52 | 48.5% | 5.5% |
-| Complete Chunk Manager sample, one-element arrays | 2,106 / 2,025 | 3.6% | 3.1% |
-| Complete Chunk Manager sample, reused 256-element arrays | 2,267 / 2,317 | −0.8% | 1.1% |
+| Direct table, one-element climate inputs | 38.51 / 17.24 | 55.8% | −5.0% |
+| Direct table, reused 256-element climate inputs | 38.42 / 16.43 | 57.7% | −2.5% |
+| Complete Chunk Manager sample, one-element arrays | 1,520 / 1,532 | 1.1% | −1.7% |
+| Complete Chunk Manager sample, reused 256-element arrays | 1,709 / 1,694 | −0.6% | −2.0% |
 
-The direct lookup used fewer cycles in all eight groups at both array sizes.
-The complete sampler moved within the spread of the repeat controls. Raw runs,
-binary hashes, and the separate class-admission and arithmetic trials are in
-the [Windows timing receipt](../../tests/benchmarks/biome_lookup_windows.json).
+The direct lookup used fewer cycles in all six groups at both array sizes. The
+complete sampler moved within repeat-run variation. The
+[Windows timing receipt](../../tests/benchmarks/biome_lookup_windows.json)
+includes the raw runs, binary hashes, and earlier arithmetic and class
+admission trials. A regression check confirms the prior range guard set the
+invalid-operation flag on quiet NaNs and the encoding guard preserves it.
 
 ### Cost within spawning
 
