@@ -92,6 +92,8 @@ struct mc_world_runtime {
     mc_world_runtime_classes *classes;
     /* Native source SaveHandler construction prefix and checked child ownership. */
     struct mc_world_runtime_source_construction *source_construction;
+    /* Cold GAME Chunk work, counted after admission and before reading/generating. */
+    uint64_t chunk_load_attempts, chunk_generation_attempts;
 };
 
 /* Bind installed options/live cells without acquiring or retiring their owners.
@@ -106,6 +108,10 @@ mc_world_storage_status mc_world_runtime_bind_contexts(mc_world_runtime *runtime
 
 mc_world_storage_status mc_world_runtime_game_free(mc_world_runtime *runtime,
                                                    mc_world_storage_error *error);
+
+/* One World-tick maintenance pass. The tick discards the provider result. */
+mc_chunk_lifecycle_status mc_world_runtime_maintain_tick(mc_world_runtime *,
+                                                         mc_world_runtime_lifecycle_error *);
 
 const mc_math_trig *mc_world_runtime_class_trig(const mc_world_runtime *runtime);
 struct mc_entity_classes *mc_world_runtime_entities(const mc_world_runtime *runtime);

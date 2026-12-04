@@ -17,7 +17,7 @@ TIMEOUT = 240
 LIMIT = 1024 ** 2
 MODES = ('source-failure', 'counter-retry')
 TARGET = 'mc_test_arrow_world_tick_cleanup'
-BUNDLE_SHA = '6c483fa6fbc1b2e94d8377e683b6dab6802dad5324a37fee61b5084f25dbdf3e'
+BUNDLE_SHA = '6b3a31cd301d8fb108325826831e1b1494f9250d3b869088787531daf993b18b'
 TABLES = ('application_owner', 'biped', 'render_resources', 'display_sdk',
           'loading_draw', 'resource_lookup_common')
 

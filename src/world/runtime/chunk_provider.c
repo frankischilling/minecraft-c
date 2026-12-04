@@ -325,6 +325,8 @@ bool mc_chunk_provider_owns_cache(const mc_chunk_provider *provider, const mc_wo
            provider->world == world && &provider->cache == cache;
 }
 
+/* The concrete maintenance call is inert apart from its result and diagnostic.
+ * Empty client maintenance relies on this when retaining an owned cache index. */
 mc_world_storage_status mc_chunk_provider_maintenance(mc_chunk_provider *provider, bool *out,
                                                       mc_world_storage_error *error) {
     if (provider == NULL || out == NULL)

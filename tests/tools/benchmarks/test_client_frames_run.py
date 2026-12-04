@@ -655,5 +655,74 @@ class GeneratedTerrainQualification(unittest.TestCase):
                 FRAMES.host_cpu_load(invalid)
 
 
+class SettledTerrainQualification(unittest.TestCase):
+    def checkpoints(self, first='-2147483648,0,65536', last='65536,-2147483648,0'):
+        stages = ('warmup-returned', 'timed-returned')
+        wire = '\n'.join(f'PERF_TERRAIN stage={stage} loads=347 generations=10 keys={keys}'
+                         for stage, keys in zip(stages, (first, last), strict=True))
+        cache = [dict(stage=stage, **{'map-count': '3', 'insertion-count': '3',
+                                     'misses': '23', 'rebuilds': str(19 + index)})
+                 for index, stage in enumerate(stages)]
+        return wire, cache
+
+    def test_same_keys_qualify_across_different_map_order_and_rebuilds(self):
+        wire, cache = self.checkpoints()
+        terrain = FRAMES.settled_terrain_work(wire, cache)
+        self.assertTrue(terrain['stable'])
+        self.assertEqual(terrain['resident_keys'], [-2147483648, 0, 65536])
+        self.assertEqual(terrain['timed_deltas'],
+                         {'map-count': 0, 'insertion-count': 0, 'misses': 0,
+                          'loads': 0, 'generations': 0})
+
+    def test_equal_cache_counts_cannot_hide_key_replacement_or_cold_work(self):
+        wire, cache = self.checkpoints(last='65537,-2147483648,0')
+        terrain = FRAMES.settled_terrain_work(wire, cache)
+        self.assertFalse(terrain['stable'])
+        self.assertFalse(terrain['cache_keys_unchanged'])
+        wire, cache = self.checkpoints()
+        for old, new in (('loads=347', 'loads=348'), ('generations=10', 'generations=11')):
+            with self.subTest(counter=old):
+                before, after = wire.splitlines()
+                terrain = FRAMES.settled_terrain_work(
+                    '\n'.join((before, after.replace(old, new))), cache)
+                self.assertTrue(terrain['cache_keys_unchanged'])
+                self.assertFalse(terrain['stable'])
+        for field in ('insertion-count', 'misses'):
+            changed = copy.deepcopy(cache)
+            changed[1][field] = str(int(changed[1][field]) + 1)
+            with self.subTest(counter=field):
+                self.assertFalse(FRAMES.settled_terrain_work(wire, changed)['stable'])
+
+    def test_missing_duplicate_or_malformed_evidence_is_rejected(self):
+        wire, cache = self.checkpoints()
+        before, after = wire.splitlines()
+        invalid = [before, wire + '\n' + after, wire.replace(' loads=347', ''),
+                   before + '\n' + after.replace('loads=347', 'loads=346'),
+                   wire.replace('generations=10', 'generations=-1'),
+                   wire.replace('65536,-2147483648,0', '65536,-2147483648,65536'),
+                   wire.replace('-2147483648,0', '-2147483649,0'),
+                   wire.replace('65536,-2147483648,0', '65536,0')]
+        for example in invalid:
+            with self.subTest(example=example), self.assertRaises(ValueError):
+                FRAMES.settled_terrain_work(example, cache)
+        with self.assertRaises(ValueError):
+            FRAMES.settled_terrain_work(wire, cache[:1])
+
+    def test_cohort_requires_settled_evidence_and_the_same_resident_set(self):
+        wire, cache = self.checkpoints()
+        observation = {'status': 'PASS', 'summary': FRAMES.summarize(work_receipt()),
+                       'save_before': {'world': 'same'}, 'assets_before': {'assets': 'same'},
+                       'expect_settled_terrain': True,
+                       'settled_terrain': FRAMES.settled_terrain_work(wire, cache)}
+        profiles = [{'driver_exit': 0, 'observation': copy.deepcopy(observation)} for _ in range(2)]
+        self.assertEqual(FRAMES.qualify_cohort(profiles)['status'], 'PASS')
+        different = copy.deepcopy(profiles)
+        wire, cache = self.checkpoints(first='-2147483648,1,65536', last='1,65536,-2147483648')
+        different[1]['observation']['settled_terrain'] = FRAMES.settled_terrain_work(wire, cache)
+        self.assertFalse(FRAMES.qualify_cohort(different)['authored_scene_and_camera_matched'])
+        del profiles[1]['observation']['settled_terrain']
+        self.assertFalse(FRAMES.qualify_cohort(profiles)['all_intervals_qualified'])
+
+
 if __name__ == '__main__':
     unittest.main()

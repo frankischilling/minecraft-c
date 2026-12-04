@@ -152,6 +152,7 @@ mc_world_storage_status mc_world_runtime_load_game(mc_world_runtime *world, int3
             *error = frame;
         return frame.status;
     }
+    ++world->chunk_load_attempts;
     mc_world_store *store = world->fields.w;
     mc_world_store_game_stage *stage = NULL;
     mc_world_store_game_stage_view view = {0};

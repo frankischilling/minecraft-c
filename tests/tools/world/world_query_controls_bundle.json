@@ -247,8 +247,8 @@
       "sha256": "802d97c9a859698efe6d08404edfb1d177d7854631dfd36410a4f42634e8ddc2"
     },
     "src/world/runtime/runtime.c": {
-      "bytes": 78775,
-      "sha256": "66b4b019dd9cb8b419013161e6835b6615e2657197f6a5b2b21c120ff567f7fa"
+      "bytes": 81031,
+      "sha256": "1291253f7c7f76d9b9f8e0e6b54795b554264b2331d6df54488488ff8db110d8"
     },
     "src/world/runtime/runtime_execution.c": {
       "bytes": 20205,
@@ -271,8 +271,8 @@
       "sha256": "b0a0cf48ee2f249c7ec3384cd9f5f03648611ba2fa7a9462480f03bf94e181f8"
     },
     "src/world/runtime/loading/loading.c": {
-      "bytes": 10960,
-      "sha256": "4161d869cdf7d59b51725f8602574187c3b7d6a4e9cbe0ee05ea4bfbb0735f21"
+      "bytes": 10994,
+      "sha256": "d50be1090e1e27684de9acf734aa8ec2aeffc267a0fb81c64e9f2cbd7a4e4a58"
     },
     "src/world/runtime/construction.c": {
       "bytes": 53522,
@@ -283,8 +283,8 @@
       "sha256": "5e1331ec50f8ef64ee09290c7b0c9d5ca65211b1ffa42957fed4625f5cacd05f"
     },
     "src/world/runtime/runtime_internal.h": {
-      "bytes": 6072,
-      "sha256": "20255320186c2fdfc2fdf3ca5d14c712b37966c5cc221db9e236ce9497aab12b"
+      "bytes": 6470,
+      "sha256": "255a06ef400c203510b7abd132d7d6f5c042807af75e7b167a93347511fc19a3"
     },
     "src/world/storage/source_chunk_loader.c": {
       "bytes": 36221,

@@ -1,5 +1,6 @@
 /* Genuine source World/Store ownership; no provider or validity flag is forged. */
 #include "../../../support/java_random.h"
+#include "mc/world/runtime/maintenance.h"
 #include "mc/world/runtime/propagation.h"
 #include "mc/world/runtime/queries.h"
 #include "mc/world/runtime/world_access.h"
@@ -568,11 +569,79 @@ static int oc_propagation_pair(mc_world_runtime *world, mc_chunk_state *expected
     return 0;
 }
 
+static mc_chunk_callback_result
+oc_maintenance_callback(void *owner, const mc_chunk_lifecycle_context *context, bool *result) {
+    (void)context;
+    unsigned int *calls = owner;
+    ++*calls;
+    *result = true;
+    return MC_CHUNK_CALLBACK_OK;
+}
+
+static int oc_idle_maintenance(mc_world_runtime *world) {
+    mc_chunk_provider_cache_observation before, after;
+    VERIFY(oc_observe(world, &before) == 0 && before.owned && before.map_count > 1 &&
+           world->lifecycle.pending->count == 0);
+    mc_world_runtime_lifecycle_error error;
+    const mc_world_storage_error original = world->last_error;
+    const mc_world_storage_error poison = {MC_WORLD_STORAGE_LIMIT, "before maintenance", 2};
+    for (unsigned int pass = 0; pass < 2; ++pass) {
+        world->last_error = poison;
+        const mc_chunk_lifecycle_status result =
+            pass == 0 ? mc_world_runtime_maintain_tick(world, &error)
+                      : mc_world_runtime_finish_maintenance(world, &error);
+        VERIFY(result == MC_CHUNK_LIFECYCLE_OK && error.status == MC_CHUNK_LIFECYCLE_OK &&
+               error.cause.status == MC_WORLD_STORAGE_OK &&
+               world->last_error.status == MC_WORLD_STORAGE_OK &&
+               world->last_error.operation == NULL && world->active_calls == 0 &&
+               world->local_leases == 0 && oc_observe(world, &after) == 0 &&
+               oc_same_observation(&before, &after));
+    }
+
+    /* A replacement callback still runs exactly one tick pass and the owned
+     * cache follows the ordinary scope completion path. */
+    unsigned int callbacks = 0;
+    mc_chunk_lifecycle_context *context = &world->lifecycle;
+    const mc_chunk_maintenance_callback callback = context->provider_maintenance;
+    void *const owner = context->provider;
+    context->provider_maintenance = oc_maintenance_callback;
+    context->provider = &callbacks;
+    const mc_chunk_lifecycle_status replaced = mc_world_runtime_maintain_tick(world, &error);
+    context->provider_maintenance = callback;
+    context->provider = owner;
+    VERIFY(replaced == MC_CHUNK_LIFECYCLE_OK && callbacks == 1 && oc_observe(world, &after) == 0 &&
+           after.owned && after.rebuilds == before.rebuilds + 1 &&
+           after.map_count == before.map_count);
+
+    /* A zero count with an invalid ordered history must fail before either
+     * native maintenance call, with the same diagnostic and scope cleanup. */
+    mc_java_int_set *bad = NULL;
+    bool changed = false;
+    VERIFY(mc_java_int_set_create(NULL, &bad) == MC_JAVA_INT_SET_OK &&
+           mc_java_int_set_add(bad, 12, &changed) == MC_JAVA_INT_SET_OK && changed);
+    mc_java_int_set *const history = context->pending->history;
+    context->pending->history = bad;
+    world->last_error = poison;
+    const mc_chunk_lifecycle_status malformed = mc_world_runtime_maintain_tick(world, &error);
+    context->pending->history = history;
+    mc_java_int_set_free(bad);
+    VERIFY(malformed == MC_CHUNK_LIFECYCLE_INVALID_ARGUMENT &&
+           error.status == MC_CHUNK_LIFECYCLE_INVALID_ARGUMENT &&
+           world->last_error.status == poison.status &&
+           world->last_error.operation == poison.operation && oc_observe(world, &before) == 0 &&
+           before.owned && before.rebuilds == after.rebuilds + 1 && world->active_calls == 0 &&
+           world->local_leases == 0);
+    world->last_error = original;
+    return 0;
+}
+
 static int oc_owned(source_save_fixture *s) {
     VERIFY(oc_index_build() == 0);
     mc_world_runtime *world = s->game.worlds[0];
     mc_chunk_provider_cache_observation initial, loaded, hit, after;
     mc_chunk_state *states[4] = {0}, *got = NULL;
+    const uint64_t initial_loads = world->chunk_load_attempts;
+    const uint64_t initial_generations = world->chunk_generation_attempts;
     VERIFY(oc_observe(world, &initial) == 0 && initial.owned && initial.index_capacity >= 16 &&
            initial.index_bytes > 0 && initial.rebuilds == 1 && oc_get(s, 0, &states[0]) == 0 &&
            oc_observe(world, &loaded) == 0 && loaded.owned && loaded.map_count == 1 &&
@@ -581,6 +650,8 @@ static int oc_owned(source_save_fixture *s) {
            loaded.mutation_depth == 0 && oc_get(s, 0, &got) == 0 && got == states[0] &&
            oc_observe(world, &hit) == 0 && hit.hits == loaded.hits + 1 &&
            hit.generic_gets == loaded.generic_gets && hit.rebuilds == loaded.rebuilds);
+    VERIFY(world->chunk_load_attempts == initial_loads + 1 &&
+           world->chunk_generation_attempts == initial_generations);
     mc_world_runtime_acquisition_error error;
     VERIFY(mc_chunk_cache_key(0, 0) == mc_chunk_cache_key(32768, 0) &&
            mc_world_runtime_get_detailed(world, 32768, 0, &got, &error) == MC_CHUNK_ACQUIRE_OK &&
@@ -590,6 +661,7 @@ static int oc_owned(source_save_fixture *s) {
            after.insertion_count == 3 && after.hits >= hit.hits + 1 && after.mutation_depth == 0);
     VERIFY(oc_diagnostics(s, states[0]) == 0 && oc_saved_light_hit(world, states[0]) == 0);
     VERIFY(oc_propagation_pair(world, states[0], true) == 0);
+    VERIFY(oc_idle_maintenance(world) == 0);
     VERIFY(oc_presence_contracts(world, states[0]) == 0 && oc_presence_foreign(s) == 0);
     mc_chunk_provider_fields raw = {0};
     VERIFY(mc_chunk_provider_bind_fields(world->fields.v, &raw, &s->error) == MC_WORLD_STORAGE_OK &&

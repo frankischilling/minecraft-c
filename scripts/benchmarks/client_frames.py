@@ -65,13 +65,11 @@ def main():
     parser.add_argument('--generate-terrain', action='store_true',
                         help='At Far distance, save only the central 17x17 Chunks and generate the surrounding terrain live')
     parser.add_argument('--expect-settled-terrain', action='store_true',
-                        help='Require net growth before sampling and equal timed cache counts')
+                        help='Require the same resident Chunks and no new load or generation attempts during sampling')
     parser.add_argument('--warmup-seconds', type=warmup_seconds, default=DEFAULT_WARMUP_SECONDS)
     parser.add_argument('--artifacts', type=Path, help='Parent directory for retained run evidence')
     parser.add_argument('--rounds', type=int, default=3)
     options = parser.parse_args()
-    if options.expect_settled_terrain and not options.generate_terrain:
-        parser.error('--expect-settled-terrain requires --generate-terrain')
     if options.generate_terrain and options.view_distance != 'far':
         parser.error('--generate-terrain requires --view-distance far')
     if os.name != 'nt':

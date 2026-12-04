@@ -1331,8 +1331,37 @@ typedef enum lifecycle_operation {
     LIFECYCLE_SAVE_WORLD,
     LIFECYCLE_SAVE_CLIENT,
     LIFECYCLE_MAINTAIN,
-    LIFECYCLE_FINISH_MAINTENANCE
+    LIFECYCLE_FINISH_MAINTENANCE,
+    LIFECYCLE_TICK_MAINTENANCE
 } lifecycle_operation;
+
+static bool finish_idle_client_maintenance(mc_world_runtime *runtime, mc_chunk_provider *owner,
+                                           lifecycle_operation operation) {
+    const mc_chunk_lifecycle_context *context = &runtime->lifecycle;
+    if ((operation != LIFECYCLE_FINISH_MAINTENANCE && operation != LIFECYCLE_TICK_MAINTENANCE) ||
+        owner == NULL || owner != runtime->fields.v ||
+        runtime->construction.mode != MC_WORLD_RUNTIME_GAME || runtime->classes == NULL ||
+        runtime->classes->side != MC_WORLD_INFO_CLIENT ||
+        context->policy != MC_CHUNK_ACQUIRE_BASE || context->pending == NULL ||
+        context->pending->count != 0 || context->loader != runtime ||
+        context->provider != runtime || context->loader_maintenance != loader_noop ||
+        context->provider_maintenance != provider_maintenance)
+        return false;
+    mc_chunk_provider_fields provider;
+    if (mc_chunk_provider_internal_fields(owner, &provider, NULL) != MC_WORLD_STORAGE_OK ||
+        provider.pending != context->pending || provider.store != runtime->fields.w ||
+        provider.store != runtime->options.store || !mc_chunk_provider_cache_current(owner) ||
+        !mc_chunk_lifecycle_validate(context) || context->pending->history == NULL ||
+        context->invalidate_tile_entities == NULL || context->defer_entities == NULL)
+        return false;
+    /* This empty native client pass invokes only the loader no-op and the
+     * concrete provider's false return. Neither can change the cache or call
+     * back into the World. Its result storage is local to maintenance. */
+    bool again;
+    (void)loader_noop(context->loader, context);
+    (void)provider_maintenance(context->provider, context, &again);
+    return true;
+}
 
 static mc_chunk_lifecycle_status lifecycle_attempt_progress(mc_world_runtime *runtime, bool force,
                                                             int32_t pass, bool *out,
@@ -1348,6 +1377,8 @@ static mc_chunk_lifecycle_status lifecycle_attempt_progress(mc_world_runtime *ru
         runtime->lifecycle_error = &frame;
         runtime->acquisition_error = NULL;
         mc_chunk_provider *scope_owner = context_cache_owner(runtime, runtime->lifecycle.cache);
+        if (finish_idle_client_maintenance(runtime, scope_owner, operation))
+            goto restore_scope;
         mc_chunk_provider_cache_mutation_begin(scope_owner);
         switch (operation) {
             case LIFECYCLE_SAVE_CHUNKS:
@@ -1360,6 +1391,7 @@ static mc_chunk_lifecycle_status lifecycle_attempt_progress(mc_world_runtime *ru
             case LIFECYCLE_SAVE_CLIENT:
                 frame.status = mc_world_lifecycle_save_client(&runtime->saving, pass, out);
                 break;
+            case LIFECYCLE_TICK_MAINTENANCE:
             case LIFECYCLE_MAINTAIN:
                 frame.status = mc_chunk_lifecycle_maintain(&runtime->lifecycle, out);
                 break;
@@ -1384,6 +1416,7 @@ static mc_chunk_lifecycle_status lifecycle_attempt_progress(mc_world_runtime *ru
                 break;
         }
         mc_chunk_provider_cache_mutation_end(scope_owner);
+    restore_scope:
         runtime->lifecycle_error = previous;
         runtime->acquisition_error = previous_acquisition;
         --runtime->active_calls;
@@ -1487,6 +1520,12 @@ mc_chunk_lifecycle_status
 mc_world_runtime_maintain_detailed(mc_world_runtime *runtime, bool *provider_result,
                                    mc_world_runtime_lifecycle_error *error) {
     return lifecycle_attempt(runtime, false, 0, provider_result, LIFECYCLE_MAINTAIN, error);
+}
+
+mc_chunk_lifecycle_status mc_world_runtime_maintain_tick(mc_world_runtime *runtime,
+                                                         mc_world_runtime_lifecycle_error *error) {
+    bool ignored;
+    return lifecycle_attempt(runtime, false, 0, &ignored, LIFECYCLE_TICK_MAINTENANCE, error);
 }
 
 mc_chunk_lifecycle_status mc_world_runtime_save_chunks(mc_world_runtime *runtime, bool force,

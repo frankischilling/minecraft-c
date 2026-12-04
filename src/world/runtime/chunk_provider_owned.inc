@@ -35,12 +35,26 @@ static size_t owned_cache_hash(int32_t key, size_t mask) {
     return mc_chunk_cache_hash_key(key) & mask;
 }
 
+static bool owned_cache_matches_storage(const mc_source_owned_cache *owner,
+                                        const mc_chunk_cache *cache) {
+    return owner != NULL && cache->entries == owner->entries &&
+           cache->insertions == owner->insertions && cache->capacity == owner->capacity &&
+           cache->insertion_capacity == owner->insertion_capacity;
+}
+
+bool mc_chunk_provider_cache_current(const mc_chunk_provider *provider) {
+    if (provider == NULL)
+        return false;
+    const mc_source_owned_cache *owner = provider->owned_cache;
+    const mc_chunk_cache *cache = &provider->cache;
+    return owned_cache_matches_storage(owner, cache) && owner->mutation_depth == 0 &&
+           cache->count == owner->count && cache->insertion_count == owner->insertion_count;
+}
+
 static bool owned_cache_rebuild(mc_chunk_provider *provider) {
     mc_source_owned_cache *owner = provider->owned_cache;
     mc_chunk_cache *cache = &provider->cache;
-    if (owner == NULL || cache->entries != owner->entries ||
-        cache->insertions != owner->insertions || cache->capacity != owner->capacity ||
-        cache->insertion_capacity != owner->insertion_capacity ||
+    if (!owned_cache_matches_storage(owner, cache) ||
         !mc_chunk_cache_build_index(cache, owned_cache_slots(owner), owner->slots_count))
         return false;
     owner->count = cache->count;

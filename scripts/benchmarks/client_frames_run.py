@@ -166,7 +166,10 @@ def qualify_cohort(profiles):
     """Require complete actual-work intervals and the same declared scene."""
     complete = bool(profiles) and all(
         p['driver_exit'] == 0 and p['observation']['status'] == 'PASS' and
-        p['observation']['summary'].get('comparison_qualified', False) for p in profiles)
+        p['observation']['summary'].get('comparison_qualified', False) and
+        (not p['observation'].get('expect_settled_terrain', False) or
+         (p['observation'].get('settled_terrain', {}).get('stable', False) and
+          p['observation']['settled_terrain'].get('resident_keys'))) for p in profiles)
     matched = False
     if complete:
         first = profiles[0]['observation']
@@ -177,6 +180,8 @@ def qualify_cohort(profiles):
             p['observation']['assets_before'] == first['assets_before'] and
             p['observation'].get('expect_settled_terrain', False) ==
             first.get('expect_settled_terrain', False) and
+            p['observation'].get('settled_terrain', {}).get('resident_keys') ==
+            first.get('settled_terrain', {}).get('resident_keys') and
             p['observation']['summary']['context'] == first['summary']['context'] and
             p['observation']['summary']['gpu'] == first['summary']['gpu'] and
             p['observation']['summary'].get('requested_warmup_seconds', DEFAULT_WARMUP_SECONDS) ==
@@ -382,6 +387,43 @@ def generated_chunk_counts(stdout, cache_receipts, *, expect_settled=False):
     return counts
 
 
+def settled_terrain_work(stdout, cache_receipts):
+    rows = [fields(line) for line in stdout.splitlines() if line.startswith('PERF_TERRAIN ')]
+    stages = ['warmup-returned', 'timed-returned']
+    if [row.get('stage') for row in rows] != stages:
+        raise ValueError('Missing settled-terrain checkpoints. Build a current frame observer.')
+    cache_fields = {'map-count', 'insertion-count', 'misses'}
+    caches = {row['stage']: row for row in cache_receipts}
+    snapshots = []
+    keys = []
+    for row in rows:
+        cache = caches.get(row['stage'], {})
+        if set(row) != {'stage', 'loads', 'generations', 'keys'} or not cache_fields <= set(cache):
+            raise ValueError('Incomplete settled-terrain checkpoint')
+        snapshot = {name: unsigned(cache[name], name)
+                    for name in ('map-count', 'insertion-count', 'misses')}
+        snapshot.update(loads=unsigned(row['loads'], 'Chunk load attempts'),
+                        generations=unsigned(row['generations'], 'Chunk generation attempts'))
+        keys_wire = row['keys'].split(',')
+        if len(keys_wire) != snapshot['map-count']:
+            raise ValueError('Settled-terrain key list does not match cache count')
+        resident = [int(key) for key in keys_wire]
+        if (not resident or len(set(resident)) != len(resident) or
+                any(not -(1 << 31) <= key < 1 << 31 or str(key) != wire
+                    for key, wire in zip(resident, keys_wire, strict=True))):
+            raise ValueError('Invalid settled-terrain Chunk keys')
+        snapshots.append(snapshot)
+        keys.append(sorted(resident))
+    before, after = snapshots
+    deltas = {name: after[name] - before[name] for name in before}
+    if any(deltas[name] < 0 for name in ('loads', 'generations', 'misses')):
+        raise ValueError('Settled-terrain work counter regressed')
+    same_keys = keys[0] == keys[1]
+    return {'stable': same_keys and not any(deltas.values()), 'resident_keys': keys[0],
+            'final_resident_keys': keys[1], 'cache_keys_unchanged': same_keys,
+            'timed_deltas': deltas}
+
+
 def host_cpu_load(stdout):
     rows = [fields(line) for line in stdout.splitlines() if line.startswith('PERF_HOST_LOAD ')]
     if not rows:
@@ -419,8 +461,6 @@ def main():
     p.add_argument('--expect-settled-terrain', action='store_true')
     p.add_argument('--warmup-seconds', type=warmup_seconds, default=DEFAULT_WARMUP_SECONDS)
     args = p.parse_args()
-    if args.expect_settled_terrain and not args.generate_terrain:
-        p.error('--expect-settled-terrain requires --generate-terrain')
     view_distance, chunk_radius = VIEW_DISTANCES[args.view_distance]
     if args.generate_terrain:
         if args.view_distance != 'far':
@@ -497,6 +537,9 @@ def main():
         report['save_before'] = world.snapshot(saves)
         environment = os.environ.copy()
         environment.pop('MC_BENCHMARK_GENERATE_TERRAIN', None)
+        environment.pop('MC_BENCHMARK_EXPECT_SETTLED_TERRAIN', None)
+        if args.expect_settled_terrain:
+            environment['MC_BENCHMARK_EXPECT_SETTLED_TERRAIN'] = '1'
         if args.generate_terrain:
             environment['MC_BENCHMARK_GENERATE_TERRAIN'] = '1'
         environment.update(APPDATA=str(home), LOCALAPPDATA=str(home), USERPROFILE=str(home),
@@ -528,6 +571,12 @@ def main():
                                       expected_warmup_seconds=args.warmup_seconds,
                                       include_frame_cadence=True)
         report['host_cpu_load'] = host_cpu_load(stdout)
+        if args.expect_settled_terrain:
+            terrain = settled_terrain_work(stdout, report['summary']['cache_receipts'])
+            report['settled_terrain'] = terrain
+            if not terrain['stable']:
+                raise ValueError('The timed terrain did not stay settled. Check the resident keys '
+                                 f'and work deltas in the run report: {terrain["timed_deltas"]}')
         if args.generate_terrain:
             counts = generated_chunk_counts(stdout, report['summary']['cache_receipts'],
                                             expect_settled=args.expect_settled_terrain)

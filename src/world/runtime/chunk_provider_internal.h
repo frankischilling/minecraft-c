@@ -170,6 +170,8 @@ mc_world_storage_status mc_chunk_provider_cache_eligible(const mc_chunk_provider
  * Depth-zero completion still fully validates and rebuilds the canonical index.
  * Raw export discards the owner permanently, including from inside a scope;
  * caller-mutable caches always remain generic. */
+/* The depth-zero owned index still describes the installed cache storage. */
+bool mc_chunk_provider_cache_current(const mc_chunk_provider *);
 void mc_chunk_provider_cache_export(mc_chunk_provider *);
 void mc_chunk_provider_cache_mutation_begin(mc_chunk_provider *);
 void mc_chunk_provider_cache_mutation_end(mc_chunk_provider *);

@@ -237,6 +237,19 @@ static int perf_cache_receipt(fixture *f, const char *stage) {
     return 0;
 }
 
+static int perf_terrain_receipt(const mc_world_runtime *world, const char *stage) {
+    CHECK(world != NULL);
+    const mc_chunk_cache *cache = world->lifecycle.cache;
+    CHECK(cache != NULL && cache->entries != NULL && cache->count > 0 &&
+          cache->count <= cache->capacity);
+    printf("PERF_TERRAIN stage=%s loads=%" PRIu64 " generations=%" PRIu64 " keys=", stage,
+           world->chunk_load_attempts, world->chunk_generation_attempts);
+    for (size_t i = 0; i < cache->count; ++i)
+        printf("%s%" PRId32, i == 0 ? "" : ",", cache->entries[i].key);
+    putchar('\n');
+    return 0;
+}
+
 static int perf_resume(fixture *f) {
     mc_client_source_da *recovered[4] = {0};
     size_t focus_pauses = 0, eligible;
@@ -386,6 +399,10 @@ static int perf_run(fixture *f, int warmup_seconds) {
         perf_frontier(&f->state, "warmup");
     CHECK(healthy && mc_client_menu_loop_inspect(f->loop, &f->state));
     CHECK(perf_cache_receipt(f, "warmup-returned") == 0);
+    const bool observe_terrain = SDL_getenv("MC_BENCHMARK_EXPECT_SETTLED_TERRAIN") != NULL;
+    const mc_world_runtime *const timed_world = f->app->active_world;
+    if (observe_terrain)
+        CHECK(perf_terrain_receipt(timed_world, "warmup-returned") == 0);
     CHECK(perf_read_camera(f, &pose));
     perf_pose(&pose, "timed-entry");
     const uint64_t ticks_before = f->state.world_tick_returns;
@@ -467,6 +484,10 @@ static int perf_run(fixture *f, int warmup_seconds) {
     capacity = count == PERF_ROWS && end - start < 10 * hz;
     CHECK(GetProcessTimes(GetCurrentProcess(), &pc1, &pe1, &pk1, &pu1));
     CHECK(perf_cache_receipt(f, "timed-returned") == 0);
+    if (observe_terrain) {
+        CHECK(f->app->active_world == timed_world);
+        CHECK(perf_terrain_receipt(timed_world, "timed-returned") == 0);
+    }
     perf_camera final_pose;
     CHECK(perf_read_camera(f, &final_pose));
     perf_pose(&final_pose, "timed-returned");

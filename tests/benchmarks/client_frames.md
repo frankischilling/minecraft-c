@@ -33,7 +33,7 @@ The optional Windows frame observer runs a fresh client in the saved sky-view
 scene: seed 123, Tiny distance, 854x480 and Rotation 180,-30. Natural simulation,
 sound work, loading, lighting, rendering, swaps, pacing and autosaves remain
 enabled. It warms up for two seconds, then observes at least ten seconds of
-ordinary frames. It requires imported resources and an idle, focused desktop.
+ordinary frames. Use authored assets or imported resources with an idle, focused desktop.
 
 Build and run from an existing Release Ninja/MSVC SDK configuration:
 
@@ -62,12 +62,24 @@ the starting save, assets, timed-entry pose, GL version/profile, swap setting,
 window size, Tiny/performance mode and GPU strings. Natural work totals can
 differ between processes. No FPS threshold determines success.
 
-Use `--view-distance far --generate-terrain --warmup-seconds 90
---expect-settled-terrain` to measure after the generated terrain has settled.
-That mode requires net growth in the count of generated Chunks outside the
-authored save before measurement and equal counts at the two timed checkpoints.
-The checkpoints measure cache occupancy. The usual `--generate-terrain` mode
-still requires net growth during measurement.
+Use a current observer with `--expect-settled-terrain` to compare a settled
+saved or generated scene. At timed entry and return it records the resident
+Chunk keys, map and insertion counts, cache misses, attempted loads and
+attempted generation. A run qualifies when these stay unchanged. Compared
+runs must also have the same resident keys. The receipts are outside the
+timed frames. Ordinary World ticks, lighting, rendering and autosaves
+continue throughout.
+
+For a Far view loaded from the authored save, run:
+
+```powershell
+python -B scripts/benchmarks/client_frames.py --executable current=PATH --authored-assets --view-distance far --warmup-seconds 65 --expect-settled-terrain --artifacts far-settled --rounds 3
+```
+
+Add `--generate-terrain` and allow a longer warmup to measure after the
+surrounding terrain generates. That mode also requires growth outside the
+authored save before entering the settled interval. A generating run without
+`--expect-settled-terrain` requires growth during measurement.
 
 When a native frame fails during setup, warmup or measurement, the observer
 prints the retained failure before cleanup. For a render update, it reports

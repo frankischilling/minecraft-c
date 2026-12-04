@@ -288,6 +288,7 @@ mc_world_storage_status mc_chunk_provider_generate_game(mc_chunk_provider *provi
         frame.operation = frame.cause.operation;
         goto result;
     }
+    ++world->chunk_generation_attempts;
     mc_world_chunk *chunk = NULL;
     mc_chunk_state *state = NULL;
     mc_world_store *store = NULL;

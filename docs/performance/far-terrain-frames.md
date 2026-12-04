@@ -589,3 +589,35 @@ and p99 from 45.17 to 45.84 ms. The repeat
 same-binary control measured 50.60 FPS and
 47.26 ms p99. Host CPU load and generated Chunk counts varied.
 [Verified frame, startup and drain results](../../tests/benchmarks/verified_chunk_frame_links_windows.json)
+
+## Settled Far-view frames and idle maintenance
+
+The settled benchmark now requires the same resident Chunk keys at both
+endpoints, unchanged map and insertion counts, and zero new cache misses,
+loader attempts or generation attempts. Paired profiles must also have
+the same resident keys. A two-second warmup on the fully saved fixture
+failed qualification when 177 Chunks loaded during sampling. After 65
+seconds, both saved runs qualified with the same 784 Chunks. The
+generating fixture qualified with those keys after a 90-second warmup.
+
+The two settled saved runs used the same build and measured 340.05 and
+261.89 FPS. Frame p99 was 8.45 and 10.70 ms, with host CPU use at 30.9%
+and 47.4%. The residency check establishes zero cold terrain work during
+sampling. Frame rates still vary with other work and host load.
+
+Empty maintenance during a client World tick can retain the owned Chunk
+index after the full initial validation and both native calls. The
+shortcut also applies to client world preparation with its local result.
+Pending unloads and other configurations still use the full pass.
+
+On Windows Release, the 289-Chunk fixed replay used 44.2% fewer
+thread cycles at the paired median, with six of six pairs faster. The
+same-binary control varied by 0.6%. The baseline rebuilt the index after
+all 14,000 calls per process. The candidate performed zero rebuilds and preserved the resident Chunk
+identities. In one linked Far-view pair, both runs had the same 784
+resident Chunks. Across 200 and 201 World ticks respectively, index
+rebuilds fell from 205 to 5.
+FPS moved from 274.98 to 257.61 and p99 from 10.41 to 11.80 ms, with host
+CPU use at 41.7% and 60.2%. This single pair establishes the change in
+index rebuilds. An overall FPS effect remains unverified.
+[Benchmarks and linked binary receipts](../../tests/benchmarks/settled_frame_maintenance_windows.json)

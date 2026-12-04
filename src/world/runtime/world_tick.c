@@ -1212,9 +1212,7 @@ static bool scheduler(mc_world_tick_call *c) {
         provider.pending != w->lifecycle.pending || provider.store != w->options.store)
         return fail(c, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World tick actual provider binding",
                     true);
-    bool provider_result;
-    if (mc_world_runtime_maintain_detailed(w, &provider_result, &c->lifecycle) !=
-        MC_CHUNK_LIFECYCLE_OK) {
+    if (mc_world_runtime_maintain_tick(w, &c->lifecycle) != MC_CHUNK_LIFECYCLE_OK) {
         c->error.lifecycle = &c->lifecycle;
         c->error.native_policy = true;
         return cause(c, c->lifecycle.cause);
