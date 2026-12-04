@@ -1,0 +1,680 @@
+{
+  "schema": 1,
+  "compiler": "MSVC 19.51.36231",
+  "profile": "Windows x64 Release, pinned logical CPU 2 (affinity mask 4), normal priority",
+  "comparison": "Same frozen SDK libraries; only RenderGlobal access implementation differs. Changed-light pairs share one compiled workload object. Component includes the actual access implementation in its caller TU.",
+  "source_scope": "Frozen SDK closure from the real generated-Far gradient cohort, before later Bow/timer fixture work. This is a CPU callback/lighting comparison, not a whole-client baseline-commit comparison.",
+  "workload_invariants": {
+    "callback": {
+      "calls_per_process": 1000000,
+      "sections": 5408,
+      "already_dirty": true,
+      "call_frame_bytes": 15872,
+      "render_error_bytes": 15200,
+      "allocations_and_native_byte_limits_preserved": true,
+      "refusal_controls_after_timing": true
+    },
+    "changed-light": {
+      "samples_per_process": 7,
+      "cells_and_callbacks_per_sample": 1536,
+      "owned_gets_per_sample": 43465,
+      "chunks": 9,
+      "bounds": [
+        15,
+        16,
+        0,
+        16,
+        111,
+        7
+      ],
+      "callback_order_hash": "ff79ed401420ea83",
+      "before_chunk_planes_hash": "fcc45b030fe6983b",
+      "after_chunk_planes_hash": "7190a3529c46963b",
+      "remaining_light_work": false,
+      "same_random_profile_holds_cache": true
+    }
+  },
+  "boundaries": "Cycles/elapsed bracket the callback loop or one public changed-light drain. Setup, input setters, hashing, output and failure controls are outside timing. Whole-process CPU includes these untimed operations.",
+  "pairs": [
+    {
+      "cohort": "busy",
+      "round": 0,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3634972126,
+          "median_elapsed_ns": 1665157700,
+          "host_cpu_busy_percent": 91.71296296296296,
+          "process_cpu_seconds": 1.390625
+        },
+        "trial": {
+          "median_cycles": 2373693764,
+          "median_elapsed_ns": 1060908900,
+          "host_cpu_busy_percent": 92.0,
+          "process_cpu_seconds": 0.8125
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 23389138,
+          "median_elapsed_ns": 8831300,
+          "host_cpu_busy_percent": 90.5,
+          "process_cpu_seconds": 0.140625
+        },
+        "trial": {
+          "median_cycles": 23403730,
+          "median_elapsed_ns": 11875800,
+          "host_cpu_busy_percent": 97.72727272727273,
+          "process_cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "cohort": "busy",
+      "round": 1,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3537523111,
+          "median_elapsed_ns": 1418178600,
+          "host_cpu_busy_percent": 89.56521739130436,
+          "process_cpu_seconds": 1.28125
+        },
+        "trial": {
+          "median_cycles": 2311366336,
+          "median_elapsed_ns": 948125400,
+          "host_cpu_busy_percent": 89.59677419354838,
+          "process_cpu_seconds": 0.875
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 24430677,
+          "median_elapsed_ns": 9149600,
+          "host_cpu_busy_percent": 92.0,
+          "process_cpu_seconds": 0.125
+        },
+        "trial": {
+          "median_cycles": 22057409,
+          "median_elapsed_ns": 8134800,
+          "host_cpu_busy_percent": 85.0,
+          "process_cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "cohort": "busy",
+      "round": 2,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3583563392,
+          "median_elapsed_ns": 1456557000,
+          "host_cpu_busy_percent": 89.8421052631579,
+          "process_cpu_seconds": 1.34375
+        },
+        "trial": {
+          "median_cycles": 2317101531,
+          "median_elapsed_ns": 911141800,
+          "host_cpu_busy_percent": 89.5,
+          "process_cpu_seconds": 0.859375
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 24664622,
+          "median_elapsed_ns": 9497800,
+          "host_cpu_busy_percent": 88.5,
+          "process_cpu_seconds": 0.125
+        },
+        "trial": {
+          "median_cycles": 21460138,
+          "median_elapsed_ns": 8500000,
+          "host_cpu_busy_percent": 87.22222222222223,
+          "process_cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "cohort": "busy",
+      "round": 3,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3581716858,
+          "median_elapsed_ns": 1445973200,
+          "host_cpu_busy_percent": 88.98936170212765,
+          "process_cpu_seconds": 1.296875
+        },
+        "trial": {
+          "median_cycles": 2329170622,
+          "median_elapsed_ns": 946710200,
+          "host_cpu_busy_percent": 90.48387096774194,
+          "process_cpu_seconds": 0.890625
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 27525377,
+          "median_elapsed_ns": 10264400,
+          "host_cpu_busy_percent": 89.0,
+          "process_cpu_seconds": 0.15625
+        },
+        "trial": {
+          "median_cycles": 25140453,
+          "median_elapsed_ns": 9687200,
+          "host_cpu_busy_percent": 87.95811518324608,
+          "process_cpu_seconds": 0.140625
+        }
+      }
+    },
+    {
+      "cohort": "busy",
+      "round": 4,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3605083397,
+          "median_elapsed_ns": 1403434300,
+          "host_cpu_busy_percent": 86.26373626373626,
+          "process_cpu_seconds": 1.390625
+        },
+        "trial": {
+          "median_cycles": 2353731612,
+          "median_elapsed_ns": 948031800,
+          "host_cpu_busy_percent": 89.35483870967742,
+          "process_cpu_seconds": 0.90625
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 27041832,
+          "median_elapsed_ns": 9883100,
+          "host_cpu_busy_percent": 82.5,
+          "process_cpu_seconds": 0.140625
+        },
+        "trial": {
+          "median_cycles": 24216113,
+          "median_elapsed_ns": 9644400,
+          "host_cpu_busy_percent": 90.5,
+          "process_cpu_seconds": 0.140625
+        }
+      }
+    },
+    {
+      "cohort": "busy",
+      "round": 5,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3827969019,
+          "median_elapsed_ns": 2181270400,
+          "host_cpu_busy_percent": 95.56737588652481,
+          "process_cpu_seconds": 1.453125
+        },
+        "trial": {
+          "median_cycles": 2306886226,
+          "median_elapsed_ns": 904418300,
+          "host_cpu_busy_percent": 86.52542372881355,
+          "process_cpu_seconds": 0.875
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 25577663,
+          "median_elapsed_ns": 9244700,
+          "host_cpu_busy_percent": 80.55555555555556,
+          "process_cpu_seconds": 0.140625
+        },
+        "trial": {
+          "median_cycles": 22754202,
+          "median_elapsed_ns": 9019000,
+          "host_cpu_busy_percent": 86.66666666666667,
+          "process_cpu_seconds": 0.140625
+        }
+      }
+    },
+    {
+      "cohort": "busy",
+      "round": 6,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3481493310,
+          "median_elapsed_ns": 1329903500,
+          "host_cpu_busy_percent": 84.24418604651163,
+          "process_cpu_seconds": 1.265625
+        },
+        "trial": {
+          "median_cycles": 2266684710,
+          "median_elapsed_ns": 888889500,
+          "host_cpu_busy_percent": 85.9322033898305,
+          "process_cpu_seconds": 0.828125
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 23009276,
+          "median_elapsed_ns": 8493900,
+          "host_cpu_busy_percent": 82.22222222222221,
+          "process_cpu_seconds": 0.125
+        },
+        "trial": {
+          "median_cycles": 22184586,
+          "median_elapsed_ns": 8293100,
+          "host_cpu_busy_percent": 91.41414141414141,
+          "process_cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "cohort": "busy",
+      "round": 7,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3475127801,
+          "median_elapsed_ns": 1381500300,
+          "host_cpu_busy_percent": 85.6111111111111,
+          "process_cpu_seconds": 1.25
+        },
+        "trial": {
+          "median_cycles": 2295478990,
+          "median_elapsed_ns": 971964000,
+          "host_cpu_busy_percent": 86.82539682539682,
+          "process_cpu_seconds": 0.8125
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 25960944,
+          "median_elapsed_ns": 9514400,
+          "host_cpu_busy_percent": 78.88888888888889,
+          "process_cpu_seconds": 0.140625
+        },
+        "trial": {
+          "median_cycles": 20362987,
+          "median_elapsed_ns": 8256200,
+          "host_cpu_busy_percent": 85.79881656804733,
+          "process_cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "cohort": "native-quiet",
+      "round": 0,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3256426454,
+          "median_elapsed_ns": 1236628000,
+          "host_cpu_busy_percent": 76.11111111111111,
+          "process_cpu_seconds": 1.1875
+        },
+        "trial": {
+          "median_cycles": 2045976145,
+          "median_elapsed_ns": 800485400,
+          "host_cpu_busy_percent": 75.94339622641509,
+          "process_cpu_seconds": 0.71875
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 17766340,
+          "median_elapsed_ns": 6399800,
+          "host_cpu_busy_percent": 73.125,
+          "process_cpu_seconds": 0.125
+        },
+        "trial": {
+          "median_cycles": 21394251,
+          "median_elapsed_ns": 7717900,
+          "host_cpu_busy_percent": 73.75,
+          "process_cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "cohort": "native-quiet",
+      "round": 1,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3196010176,
+          "median_elapsed_ns": 1199396200,
+          "host_cpu_busy_percent": 77.88461538461539,
+          "process_cpu_seconds": 1.140625
+        },
+        "trial": {
+          "median_cycles": 2035510880,
+          "median_elapsed_ns": 773984500,
+          "host_cpu_busy_percent": 78.00995024875623,
+          "process_cpu_seconds": 0.765625
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 27101831,
+          "median_elapsed_ns": 9686100,
+          "host_cpu_busy_percent": 80.0,
+          "process_cpu_seconds": 0.125
+        },
+        "trial": {
+          "median_cycles": 24582515,
+          "median_elapsed_ns": 9421300,
+          "host_cpu_busy_percent": 84.44444444444444,
+          "process_cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "cohort": "native-quiet",
+      "round": 2,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3364163509,
+          "median_elapsed_ns": 1551847800,
+          "host_cpu_busy_percent": 80.35,
+          "process_cpu_seconds": 1.25
+        },
+        "trial": {
+          "median_cycles": 2079355774,
+          "median_elapsed_ns": 765714200,
+          "host_cpu_busy_percent": 70.7,
+          "process_cpu_seconds": 0.78125
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 18705052,
+          "median_elapsed_ns": 6873300,
+          "host_cpu_busy_percent": 77.5,
+          "process_cpu_seconds": 0.09375
+        },
+        "trial": {
+          "median_cycles": 25292481,
+          "median_elapsed_ns": 9210900,
+          "host_cpu_busy_percent": 79.0,
+          "process_cpu_seconds": 0.125
+        }
+      }
+    },
+    {
+      "cohort": "native-quiet",
+      "round": 3,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3226239629,
+          "median_elapsed_ns": 1220879800,
+          "host_cpu_busy_percent": 72.9113924050633,
+          "process_cpu_seconds": 1.171875
+        },
+        "trial": {
+          "median_cycles": 2105164477,
+          "median_elapsed_ns": 771466400,
+          "host_cpu_busy_percent": 73.13725490196079,
+          "process_cpu_seconds": 0.765625
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 24307835,
+          "median_elapsed_ns": 8663200,
+          "host_cpu_busy_percent": 70.0,
+          "process_cpu_seconds": 0.125
+        },
+        "trial": {
+          "median_cycles": 18441996,
+          "median_elapsed_ns": 8387200,
+          "host_cpu_busy_percent": 75.625,
+          "process_cpu_seconds": 0.109375
+        }
+      }
+    },
+    {
+      "cohort": "native-quiet",
+      "round": 4,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3426451578,
+          "median_elapsed_ns": 1459488500,
+          "host_cpu_busy_percent": 79.41489361702128,
+          "process_cpu_seconds": 1.234375
+        },
+        "trial": {
+          "median_cycles": 2111355636,
+          "median_elapsed_ns": 834352200,
+          "host_cpu_busy_percent": 76.72727272727273,
+          "process_cpu_seconds": 0.8125
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 20945347,
+          "median_elapsed_ns": 7913100,
+          "host_cpu_busy_percent": 70.625,
+          "process_cpu_seconds": 0.125
+        },
+        "trial": {
+          "median_cycles": 19850784,
+          "median_elapsed_ns": 7985300,
+          "host_cpu_busy_percent": 68.125,
+          "process_cpu_seconds": 0.109375
+        }
+      }
+    },
+    {
+      "cohort": "native-quiet",
+      "round": 5,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3386418675,
+          "median_elapsed_ns": 1258924000,
+          "host_cpu_busy_percent": 72.2560975609756,
+          "process_cpu_seconds": 1.234375
+        },
+        "trial": {
+          "median_cycles": 2154806005,
+          "median_elapsed_ns": 868221400,
+          "host_cpu_busy_percent": 81.51785714285714,
+          "process_cpu_seconds": 0.8125
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 20008531,
+          "median_elapsed_ns": 7262000,
+          "host_cpu_busy_percent": 68.57142857142857,
+          "process_cpu_seconds": 0.109375
+        },
+        "trial": {
+          "median_cycles": 20024016,
+          "median_elapsed_ns": 7501000,
+          "host_cpu_busy_percent": 69.6774193548387,
+          "process_cpu_seconds": 0.109375
+        }
+      }
+    },
+    {
+      "cohort": "native-quiet",
+      "round": 6,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3237851472,
+          "median_elapsed_ns": 1219114700,
+          "host_cpu_busy_percent": 75.9493670886076,
+          "process_cpu_seconds": 1.1875
+        },
+        "trial": {
+          "median_cycles": 2034672997,
+          "median_elapsed_ns": 747781100,
+          "host_cpu_busy_percent": 73.16326530612245,
+          "process_cpu_seconds": 0.75
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 25586051,
+          "median_elapsed_ns": 9336600,
+          "host_cpu_busy_percent": 78.33333333333333,
+          "process_cpu_seconds": 0.140625
+        },
+        "trial": {
+          "median_cycles": 20082780,
+          "median_elapsed_ns": 7154300,
+          "host_cpu_busy_percent": 67.14285714285715,
+          "process_cpu_seconds": 0.109375
+        }
+      }
+    },
+    {
+      "cohort": "native-quiet",
+      "round": 7,
+      "callback": {
+        "baseline": {
+          "median_cycles": 3181821207,
+          "median_elapsed_ns": 1173961400,
+          "host_cpu_busy_percent": 70.97402597402598,
+          "process_cpu_seconds": 1.1875
+        },
+        "trial": {
+          "median_cycles": 2105643695,
+          "median_elapsed_ns": 784542600,
+          "host_cpu_busy_percent": 71.56862745098039,
+          "process_cpu_seconds": 0.78125
+        }
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 25075026,
+          "median_elapsed_ns": 9338900,
+          "host_cpu_busy_percent": 76.66666666666666,
+          "process_cpu_seconds": 0.140625
+        },
+        "trial": {
+          "median_cycles": 24774043,
+          "median_elapsed_ns": 9052500,
+          "host_cpu_busy_percent": 65.0,
+          "process_cpu_seconds": 0.125
+        }
+      }
+    }
+  ],
+  "summary": {
+    "busy": {
+      "callback": {
+        "baseline": {
+          "median_cycles": 3582640125.0,
+          "median_elapsed_ns": 1432075900.0
+        },
+        "trial": {
+          "median_cycles": 2314233933.5,
+          "median_elapsed_ns": 947371000.0
+        },
+        "pairs_with_lower_trial_cycles": 8,
+        "pairs_with_lower_trial_elapsed": 8
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 25121142.5,
+          "median_elapsed_ns": 9371250.0
+        },
+        "trial": {
+          "median_cycles": 22469394.0,
+          "median_elapsed_ns": 8759500.0
+        },
+        "pairs_with_lower_trial_cycles": 7,
+        "pairs_with_lower_trial_elapsed": 7
+      }
+    },
+    "native-quiet": {
+      "callback": {
+        "baseline": {
+          "median_cycles": 3247138963.0,
+          "median_elapsed_ns": 1228753900.0
+        },
+        "trial": {
+          "median_cycles": 2092260125.5,
+          "median_elapsed_ns": 779263550.0
+        },
+        "pairs_with_lower_trial_cycles": 8,
+        "pairs_with_lower_trial_elapsed": 8
+      },
+      "changed-light": {
+        "baseline": {
+          "median_cycles": 22626591.0,
+          "median_elapsed_ns": 8288150.0
+        },
+        "trial": {
+          "median_cycles": 20738515.5,
+          "median_elapsed_ns": 8186250.0
+        },
+        "pairs_with_lower_trial_cycles": 5,
+        "pairs_with_lower_trial_elapsed": 4
+      }
+    }
+  },
+  "source_sha256": {
+    "busy": {
+      "source\\src\\client\\world\\render_global_access.c": "a5c1c041d65b705dfedc1b7858badbfcb1a39c1a458df8063cfe8718a0594a0f",
+      "source\\src\\client\\world\\render_global_access_trial.c": "ec1e9310d0a22c1e3f405632d5117ac4f1664bec560bb00f5a4ffbdb2e9dcbf4",
+      "callback-baseline.c": "08cae2a631158f6d5470a16b65f9e7786333369ba7bf0e82a7299163ced587b4",
+      "callback-trial.c": "4711aa0829a3901a292e285f5445e333c8130f5cca1be1ddc2d225fa2732f5cb",
+      "changed-light.c": "d6c5ab260a365b0724693bf4b36c9e88ce30f1821e6d047d7240eacd092e82de"
+    },
+    "native-quiet": {
+      "source\\src\\client\\world\\render_global_access.c": "a5c1c041d65b705dfedc1b7858badbfcb1a39c1a458df8063cfe8718a0594a0f",
+      "source\\src\\client\\world\\render_global_access_trial.c": "ec1e9310d0a22c1e3f405632d5117ac4f1664bec560bb00f5a4ffbdb2e9dcbf4",
+      "callback-baseline.c": "08cae2a631158f6d5470a16b65f9e7786333369ba7bf0e82a7299163ced587b4",
+      "callback-trial.c": "4711aa0829a3901a292e285f5445e333c8130f5cca1be1ddc2d225fa2732f5cb",
+      "changed-light.c": "d6c5ab260a365b0724693bf4b36c9e88ce30f1821e6d047d7240eacd092e82de"
+    }
+  },
+  "executable_sha256": {
+    "busy": {
+      "baseline/callback.exe": "80ec578e846441063c3ba3cf6d4e39d5cedf3b9052388ae51c4511cd2dfcddd7",
+      "baseline/changed-light.exe": "18ad7b5320f5a554ade08960cd81fd3c7caca2abed47ad5df8c6adc68b52f9f5",
+      "trial/callback.exe": "2b4f15c2f1cc261b1c56c614b75589a4897902b2db79af0fe8731f64e4f3b799",
+      "trial/changed-light.exe": "08851d2ce46a2e8c2f4723f97707ba51ea121ef01d67c70c8c3ef054bb37b480"
+    },
+    "native-quiet": {
+      "baseline/callback.exe": "80ec578e846441063c3ba3cf6d4e39d5cedf3b9052388ae51c4511cd2dfcddd7",
+      "baseline/changed-light.exe": "18ad7b5320f5a554ade08960cd81fd3c7caca2abed47ad5df8c6adc68b52f9f5",
+      "trial/callback.exe": "2b4f15c2f1cc261b1c56c614b75589a4897902b2db79af0fe8731f64e4f3b799",
+      "trial/changed-light.exe": "08851d2ce46a2e8c2f4723f97707ba51ea121ef01d67c70c8c3ef054bb37b480"
+    }
+  },
+  "exact_compile_flags_with_path_placeholders": [
+    "/nologo",
+    "-I<SOURCE>/src",
+    "-I<SOURCE>/src/platform/time",
+    "-I<SOURCE>/src/client/runtime",
+    "-I<SOURCE>/src/client",
+    "-I<SOURCE>/include",
+    "-I<SOURCE>/src/client/render_engine",
+    "-I<BUILD>/_deps/mc_freetype-build/include",
+    "-I<BUILD>/_deps/mc_freetype-src/include",
+    "-I<SOURCE>/src/client/display",
+    "-I<BUILD>/_deps/mc_sdl3-build/include-revision",
+    "-I<BUILD>/_deps/mc_sdl3-src/include",
+    "-I<SOURCE>/src/client/startup",
+    "-I<SOURCE>/src/client/gui",
+    "-I<SOURCE>/src/core/java",
+    "-I<SOURCE>/src/client/resources",
+    "-I<SOURCE>/src/client/world",
+    "/DWIN32",
+    "/D_WINDOWS",
+    "/O2",
+    "/Ob2",
+    "/DNDEBUG",
+    "-std:c17",
+    "-MD",
+    "-experimental:c11atomics",
+    "/W4",
+    "/WX",
+    "/fp:strict",
+    "/showIncludes",
+    "/Fo<OUTPUT>",
+    "/Fd<OUTPUT>",
+    "/FS",
+    "-c"
+  ],
+  "reproduction": "Build mc_benchmark_light_callbacks and run python -B tests/tools/world/benchmark_light_callbacks.py EXECUTABLE ARTIFACTS. Alternate process order for comparisons and keep every result.",
+  "publication_bindings": {
+    "src/client/world/render_global_access.c": "803dc6609b70b326346cc84cf4d11f84c99e80c3df76f2d6b9498ace1d0395fc",
+    "tests/client/world/test_render_global_access.c": "69de71f063ab94661f37a0dd500e07325c03a37e52c431b7286a3020464a4b8b",
+    "tests/client/world/test_mark_callbacks.h": "b80a4d160a4e22fee748a23987f66d70f3e091b26d3525d926ed00bfbe33771e",
+    "tests/benchmarks/light_callbacks.c": "8a6da7fdbe3ef4edf51bff3d3694bb5a0a1cb7b8df6969a1d6c50b1f3c1699cb"
+  },
+  "publication_delta": "The published access code computes the suffix from the end of the error member. Compared with the timed trial, all 41 MSVC code sections (21,427 bytes) and their relocation counts match. The benchmark uses the project fixture include path.",
+  "portable_controls": "407 existing+new actual RenderGlobal interface ownership checks passed on both CPU variants, including typed canonical unreached children, budgets, receipt refusal, cell/range failures, captured exception and retirement lifetime."
+}

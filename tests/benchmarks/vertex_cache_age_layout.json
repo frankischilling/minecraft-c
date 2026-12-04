@@ -1,0 +1,4474 @@
+{
+  "baseline_commit": "43464a6daadefaddc0a4de31c139561fa290e626",
+  "variants": {
+    "base": "timestamps in draw records and pointer eviction tree",
+    "packed": "contiguous timestamps and 16-bit eviction tree nodes"
+  },
+  "measured_vertex_cache_source_sha256": {
+    "base": "5a0ff4b42e584d003347103284768b470345c29caad5f759a38aaa43751a2e5c",
+    "packed": "73d0704ee99af7040d027dcb836a675d1003e3f76fb5a7748f59bcc053f759df"
+  },
+  "formatted_vertex_cache_source_sha256": "bda01d6a0f40d57fc487b33a65519aea3d0e806da1d2648cc0bfae43153e194c",
+  "fixed_cpu": {
+    "method": "Populate selected production cache slots with deterministic sizes and ages. Each iteration updates five slots, excludes the first slot from every third victim choice, and hashes the selected slot. Mixed cases also toggle a size tier once every 37 iterations. Forced rescans touch the selected victim. The touch-only control skips victim queries. A linear oracle checks choices before and after the timed loops. All variants matched counts, ordered victim choices, final ages, and buffer charges.",
+    "workload_sha256": {
+      "base": "0ea512f291226579cafd0570bc058adc6ae46e9348c1ca02f9557c9995534d06",
+      "packed": "71de12b74472ed3de94c88a64244a76b17097018104121350a90b52a362c70a1"
+    },
+    "windows_msvc": {
+      "records": [
+        {
+          "base": {
+            "dense": 94282332,
+            "dense-wall-ns": 37329600,
+            "sparse": 110200279,
+            "sparse-wall-ns": 41491900,
+            "dense-mixed": 108148846,
+            "dense-mixed-wall-ns": 39673700,
+            "sparse-mixed": 117619878,
+            "sparse-mixed-wall-ns": 49025300,
+            "touch-only": 246013719,
+            "touch-only-wall-ns": 107064401,
+            "dense-victim": 566687991,
+            "dense-victim-wall-ns": 389557700,
+            "sparse-victim": 522806030,
+            "sparse-victim-wall-ns": 437738399
+          },
+          "packed": {
+            "dense": 95287520,
+            "dense-wall-ns": 42748701,
+            "sparse": 125911639,
+            "sparse-wall-ns": 54284900,
+            "dense-mixed": 106348932,
+            "dense-mixed-wall-ns": 44683800,
+            "sparse-mixed": 117630371,
+            "sparse-mixed-wall-ns": 48202900,
+            "touch-only": 262449957,
+            "touch-only-wall-ns": 102096000,
+            "dense-victim": 311558066,
+            "dense-victim-wall-ns": 132878300,
+            "sparse-victim": 353937017,
+            "sparse-victim-wall-ns": 161255399
+          }
+        },
+        {
+          "base": {
+            "dense": 98938787,
+            "dense-wall-ns": 35617400,
+            "sparse": 109929702,
+            "sparse-wall-ns": 47545099,
+            "dense-mixed": 98516046,
+            "dense-mixed-wall-ns": 42368300,
+            "sparse-mixed": 126454178,
+            "sparse-mixed-wall-ns": 45427301,
+            "touch-only": 231476248,
+            "touch-only-wall-ns": 91497600,
+            "dense-victim": 543963902,
+            "dense-victim-wall-ns": 249137400,
+            "sparse-victim": 484865367,
+            "sparse-victim-wall-ns": 233072500
+          },
+          "packed": {
+            "dense": 103743390,
+            "dense-wall-ns": 38929699,
+            "sparse": 123711629,
+            "sparse-wall-ns": 51467000,
+            "dense-mixed": 117076741,
+            "dense-mixed-wall-ns": 59099000,
+            "sparse-mixed": 121865903,
+            "sparse-mixed-wall-ns": 54347501,
+            "touch-only": 262116192,
+            "touch-only-wall-ns": 101909900,
+            "dense-victim": 326908458,
+            "dense-victim-wall-ns": 124426700,
+            "sparse-victim": 345153573,
+            "sparse-victim-wall-ns": 138575101
+          }
+        },
+        {
+          "base": {
+            "dense": 113585505,
+            "dense-wall-ns": 51168800,
+            "sparse": 118452675,
+            "sparse-wall-ns": 49354100,
+            "dense-mixed": 109307831,
+            "dense-mixed-wall-ns": 43147800,
+            "sparse-mixed": 120140461,
+            "sparse-mixed-wall-ns": 54931500,
+            "touch-only": 244318325,
+            "touch-only-wall-ns": 90909299,
+            "dense-victim": 551983220,
+            "dense-victim-wall-ns": 256067100,
+            "sparse-victim": 482114371,
+            "sparse-victim-wall-ns": 201475500
+          },
+          "packed": {
+            "dense": 85056410,
+            "dense-wall-ns": 30773600,
+            "sparse": 118719122,
+            "sparse-wall-ns": 45307900,
+            "dense-mixed": 117624095,
+            "dense-mixed-wall-ns": 49012100,
+            "sparse-mixed": 129476274,
+            "sparse-mixed-wall-ns": 49179200,
+            "touch-only": 265119454,
+            "touch-only-wall-ns": 114226400,
+            "dense-victim": 354685484,
+            "dense-victim-wall-ns": 155501800,
+            "sparse-victim": 363722820,
+            "sparse-victim-wall-ns": 159863599
+          }
+        },
+        {
+          "base": {
+            "dense": 100710430,
+            "dense-wall-ns": 37329301,
+            "sparse": 126798407,
+            "sparse-wall-ns": 53422600,
+            "dense-mixed": 130217982,
+            "dense-mixed-wall-ns": 69945500,
+            "sparse-mixed": 130162116,
+            "sparse-mixed-wall-ns": 56345700,
+            "touch-only": 282978165,
+            "touch-only-wall-ns": 146857200,
+            "dense-victim": 562363433,
+            "dense-victim-wall-ns": 249488800,
+            "sparse-victim": 512201869,
+            "sparse-victim-wall-ns": 254859801
+          },
+          "packed": {
+            "dense": 99116637,
+            "dense-wall-ns": 39284499,
+            "sparse": 121831328,
+            "sparse-wall-ns": 50572600,
+            "dense-mixed": 115232211,
+            "dense-mixed-wall-ns": 46587200,
+            "sparse-mixed": 124134684,
+            "sparse-mixed-wall-ns": 48406799,
+            "touch-only": 254924039,
+            "touch-only-wall-ns": 101386300,
+            "dense-victim": 329799888,
+            "dense-victim-wall-ns": 127757400,
+            "sparse-victim": 359135989,
+            "sparse-victim-wall-ns": 151989301
+          }
+        },
+        {
+          "base": {
+            "dense": 108117941,
+            "dense-wall-ns": 39199300,
+            "sparse": 120971767,
+            "sparse-wall-ns": 47841500,
+            "dense-mixed": 121095446,
+            "dense-mixed-wall-ns": 48273200,
+            "sparse-mixed": 121898702,
+            "sparse-mixed-wall-ns": 50135001,
+            "touch-only": 245230747,
+            "touch-only-wall-ns": 92008400,
+            "dense-victim": 560055788,
+            "dense-victim-wall-ns": 254229800,
+            "sparse-victim": 511758972,
+            "sparse-victim-wall-ns": 293326200
+          },
+          "packed": {
+            "dense": 89805968,
+            "dense-wall-ns": 40427800,
+            "sparse": 122611286,
+            "sparse-wall-ns": 53396099,
+            "dense-mixed": 121487596,
+            "dense-mixed-wall-ns": 48669901,
+            "sparse-mixed": 117101138,
+            "sparse-mixed-wall-ns": 51733100,
+            "touch-only": 274244884,
+            "touch-only-wall-ns": 120076400,
+            "dense-victim": 323035740,
+            "dense-victim-wall-ns": 155764000,
+            "sparse-victim": 357877215,
+            "sparse-victim-wall-ns": 178786500
+          }
+        },
+        {
+          "base": {
+            "dense": 123254133,
+            "dense-wall-ns": 58802700,
+            "sparse": 138284893,
+            "sparse-wall-ns": 88134800,
+            "dense-mixed": 124406479,
+            "dense-mixed-wall-ns": 53667900,
+            "sparse-mixed": 135695091,
+            "sparse-mixed-wall-ns": 63989599,
+            "touch-only": 264922227,
+            "touch-only-wall-ns": 113955100,
+            "dense-victim": 560039546,
+            "dense-victim-wall-ns": 254487500,
+            "sparse-victim": 497636916,
+            "sparse-victim-wall-ns": 236670600
+          },
+          "packed": {
+            "dense": 108174737,
+            "dense-wall-ns": 42511100,
+            "sparse": 123391467,
+            "sparse-wall-ns": 55390600,
+            "dense-mixed": 118954145,
+            "dense-mixed-wall-ns": 46000400,
+            "sparse-mixed": 110653543,
+            "sparse-mixed-wall-ns": 40448501,
+            "touch-only": 267154550,
+            "touch-only-wall-ns": 115111600,
+            "dense-victim": 309179209,
+            "dense-victim-wall-ns": 120824400,
+            "sparse-victim": 369937409,
+            "sparse-victim-wall-ns": 201517099
+          }
+        },
+        {
+          "base": {
+            "dense": 106688682,
+            "dense-wall-ns": 41620200,
+            "sparse": 113876948,
+            "sparse-wall-ns": 43903900,
+            "dense-mixed": 112431990,
+            "dense-mixed-wall-ns": 45961500,
+            "sparse-mixed": 128235577,
+            "sparse-mixed-wall-ns": 67453100,
+            "touch-only": 243424783,
+            "touch-only-wall-ns": 114683001,
+            "dense-victim": 536149576,
+            "dense-victim-wall-ns": 230976901,
+            "sparse-victim": 493244247,
+            "sparse-victim-wall-ns": 219884800
+          },
+          "packed": {
+            "dense": 99383503,
+            "dense-wall-ns": 41886200,
+            "sparse": 129669640,
+            "sparse-wall-ns": 62630699,
+            "dense-mixed": 125599576,
+            "dense-mixed-wall-ns": 53841801,
+            "sparse-mixed": 125176010,
+            "sparse-mixed-wall-ns": 57193500,
+            "touch-only": 287265460,
+            "touch-only-wall-ns": 132959199,
+            "dense-victim": 320204808,
+            "dense-victim-wall-ns": 123352500,
+            "sparse-victim": 367660656,
+            "sparse-victim-wall-ns": 175788900
+          }
+        },
+        {
+          "base": {
+            "dense": 93112131,
+            "dense-wall-ns": 33837700,
+            "sparse": 114427466,
+            "sparse-wall-ns": 42668300,
+            "dense-mixed": 91252337,
+            "dense-mixed-wall-ns": 33567700,
+            "sparse-mixed": 121288876,
+            "sparse-mixed-wall-ns": 43604700,
+            "touch-only": 209920992,
+            "touch-only-wall-ns": 80294999,
+            "dense-victim": 470819480,
+            "dense-victim-wall-ns": 173473601,
+            "sparse-victim": 449553675,
+            "sparse-victim-wall-ns": 163099800
+          },
+          "packed": {
+            "dense": 96610017,
+            "dense-wall-ns": 36786499,
+            "sparse": 103510696,
+            "sparse-wall-ns": 38632000,
+            "dense-mixed": 114522964,
+            "dense-mixed-wall-ns": 41735500,
+            "sparse-mixed": 115432109,
+            "sparse-mixed-wall-ns": 45465600,
+            "touch-only": 237663647,
+            "touch-only-wall-ns": 86827500,
+            "dense-victim": 319554038,
+            "dense-victim-wall-ns": 119753199,
+            "sparse-victim": 334930817,
+            "sparse-victim-wall-ns": 137126200
+          }
+        },
+        {
+          "base": {
+            "dense": 104181208,
+            "dense-wall-ns": 37588299,
+            "sparse": 111714384,
+            "sparse-wall-ns": 41971799,
+            "dense-mixed": 101748649,
+            "dense-mixed-wall-ns": 37118900,
+            "sparse-mixed": 111862078,
+            "sparse-mixed-wall-ns": 40633900,
+            "touch-only": 230144330,
+            "touch-only-wall-ns": 89854700,
+            "dense-victim": 512101762,
+            "dense-victim-wall-ns": 193747299,
+            "sparse-victim": 448605883,
+            "sparse-victim-wall-ns": 168813599
+          },
+          "packed": {
+            "dense": 94173310,
+            "dense-wall-ns": 34048000,
+            "sparse": 114987786,
+            "sparse-wall-ns": 42355301,
+            "dense-mixed": 111768287,
+            "dense-mixed-wall-ns": 42302200,
+            "sparse-mixed": 107521037,
+            "sparse-mixed-wall-ns": 39793101,
+            "touch-only": 230994280,
+            "touch-only-wall-ns": 86968400,
+            "dense-victim": 265093933,
+            "dense-victim-wall-ns": 96193800,
+            "sparse-victim": 322849464,
+            "sparse-victim-wall-ns": 129265700
+          }
+        },
+        {
+          "base": {
+            "dense": 107249030,
+            "dense-wall-ns": 38647299,
+            "sparse": 109717838,
+            "sparse-wall-ns": 40284600,
+            "dense-mixed": 113712396,
+            "dense-mixed-wall-ns": 41697099,
+            "sparse-mixed": 118977679,
+            "sparse-mixed-wall-ns": 44456600,
+            "touch-only": 262070537,
+            "touch-only-wall-ns": 95632699,
+            "dense-victim": 506856265,
+            "dense-victim-wall-ns": 199646199,
+            "sparse-victim": 434016684,
+            "sparse-victim-wall-ns": 158572199
+          },
+          "packed": {
+            "dense": 92059914,
+            "dense-wall-ns": 36119900,
+            "sparse": 122175697,
+            "sparse-wall-ns": 43942700,
+            "dense-mixed": 84643918,
+            "dense-mixed-wall-ns": 30828099,
+            "sparse-mixed": 98622231,
+            "sparse-mixed-wall-ns": 35311001,
+            "touch-only": 216810802,
+            "touch-only-wall-ns": 78333600,
+            "dense-victim": 289388847,
+            "dense-victim-wall-ns": 105644099,
+            "sparse-victim": 330341937,
+            "sparse-victim-wall-ns": 121592299
+          }
+        },
+        {
+          "base": {
+            "dense": 82614061,
+            "dense-wall-ns": 29657701,
+            "sparse": 114632490,
+            "sparse-wall-ns": 43663900,
+            "dense-mixed": 103753103,
+            "dense-mixed-wall-ns": 39806199,
+            "sparse-mixed": 116828013,
+            "sparse-mixed-wall-ns": 45721100,
+            "touch-only": 217019394,
+            "touch-only-wall-ns": 80172801,
+            "dense-victim": 496878513,
+            "dense-victim-wall-ns": 186063601,
+            "sparse-victim": 464800782,
+            "sparse-victim-wall-ns": 260680800
+          },
+          "packed": {
+            "dense": 78778309,
+            "dense-wall-ns": 31457900,
+            "sparse": 113558159,
+            "sparse-wall-ns": 50554300,
+            "dense-mixed": 103315516,
+            "dense-mixed-wall-ns": 46441999,
+            "sparse-mixed": 124767338,
+            "sparse-mixed-wall-ns": 56284700,
+            "touch-only": 257857881,
+            "touch-only-wall-ns": 103589800,
+            "dense-victim": 293435232,
+            "dense-victim-wall-ns": 116293899,
+            "sparse-victim": 309180842,
+            "sparse-victim-wall-ns": 117300000
+          }
+        },
+        {
+          "base": {
+            "dense": 109986279,
+            "dense-wall-ns": 58603199,
+            "sparse": 118285053,
+            "sparse-wall-ns": 68681500,
+            "dense-mixed": 107835072,
+            "dense-mixed-wall-ns": 44185099,
+            "sparse-mixed": 122103782,
+            "sparse-mixed-wall-ns": 46770699,
+            "touch-only": 229829600,
+            "touch-only-wall-ns": 101536601,
+            "dense-victim": 526283587,
+            "dense-victim-wall-ns": 225500401,
+            "sparse-victim": 455771674,
+            "sparse-victim-wall-ns": 177447900
+          },
+          "packed": {
+            "dense": 93978922,
+            "dense-wall-ns": 34056400,
+            "sparse": 116870775,
+            "sparse-wall-ns": 47630900,
+            "dense-mixed": 115321726,
+            "dense-mixed-wall-ns": 48659600,
+            "sparse-mixed": 121053740,
+            "sparse-mixed-wall-ns": 68609901,
+            "touch-only": 273544355,
+            "touch-only-wall-ns": 103429700,
+            "dense-victim": 305635008,
+            "dense-victim-wall-ns": 121414300,
+            "sparse-victim": 337709748,
+            "sparse-victim-wall-ns": 134052800
+          }
+        }
+      ],
+      "warmup_rounds": 2,
+      "proof": {
+        "dense": [
+          720000,
+          "3280553ab3b335de"
+        ],
+        "sparse": [
+          720000,
+          "ad3d679a75bbe4c3"
+        ],
+        "dense-mixed": [
+          720000,
+          "eb30f48e7a4cac49"
+        ],
+        "sparse-mixed": [
+          720000,
+          "b7b288123e7f313e"
+        ],
+        "touch-only": [
+          16777216,
+          "c3b4fc194ebc7cc8"
+        ],
+        "dense-victim": [
+          720000,
+          "b687cc30006c3e28"
+        ],
+        "sparse-victim": [
+          720000,
+          "6b9ae79934092116"
+        ]
+      },
+      "median": {
+        "base": {
+          "dense": 106968856.0,
+          "dense-wall-ns": 38923299.5,
+          "sparse": 116458771.5,
+          "sparse-wall-ns": 45872700.0,
+          "dense-mixed": 110869910.5,
+          "dense-mixed-wall-ns": 43666449.5,
+          "sparse-mixed": 121593789.0,
+          "sparse-mixed-wall-ns": 48452850.0,
+          "touch-only": 243871554.0,
+          "touch-only-wall-ns": 93820549.5,
+          "dense-victim": 531216581.5,
+          "dense-victim-wall-ns": 228238651.0,
+          "sparse-victim": 473457576.5,
+          "sparse-victim-wall-ns": 210680150.0
+        },
+        "packed": {
+          "dense": 94076116.0,
+          "dense-wall-ns": 36453199.5,
+          "sparse": 120275225.0,
+          "sparse-wall-ns": 49092600.0,
+          "dense-mixed": 115276968.5,
+          "dense-mixed-wall-ns": 46514599.5,
+          "sparse-mixed": 119077439.0,
+          "sparse-mixed-wall-ns": 48792999.5,
+          "touch-only": 261488667.5,
+          "touch-only-wall-ns": 103509750.0,
+          "dense-victim": 314366623.5,
+          "dense-victim-wall-ns": 121119350.0,
+          "sparse-victim": 347793481.5,
+          "sparse-victim-wall-ns": 144557750.5
+        }
+      },
+      "executable_sha256": {
+        "base": "185cd1b8cd5fc7b128c52d7c88a68458372ce17e7fb322de475ce7bd01c56c32",
+        "packed": "b99492926159e4d0ee343687c6ca89fde72bdaf381c5f87a111d226ca7ee1e23"
+      },
+      "compiler": "MSVC 19.51.36231 x64 Release",
+      "timer": "QueryThreadCycleTime",
+      "affinity_logical_cpu": 0
+    },
+    "wsl_gcc": {
+      "source_sha256": {
+        "base": "5a0ff4b42e584d003347103284768b470345c29caad5f759a38aaa43751a2e5c",
+        "packed": "73d0704ee99af7040d027dcb836a675d1003e3f76fb5a7748f59bcc053f759df"
+      },
+      "flag_list": [
+        "-std=c17",
+        "-O3",
+        "-DNDEBUG",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Wconversion",
+        "-Wshadow",
+        "-Werror",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-Wl,--gc-sections",
+        "-lm",
+        "-Wno-error=maybe-uninitialized"
+      ],
+      "compiler": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "cpu": 0,
+      "warmup_pairs": 3,
+      "summary": {
+        "dense": {
+          "base": 36146800.0,
+          "packed": 31797700.0
+        },
+        "sparse": {
+          "base": 46113100.0,
+          "packed": 41530250.0
+        },
+        "dense-mixed": {
+          "base": 40060650.0,
+          "packed": 36282200.0
+        },
+        "sparse-mixed": {
+          "base": 44429150.0,
+          "packed": 44028250.0
+        },
+        "touch-only": {
+          "base": 80850850.0,
+          "packed": 83174850.0
+        },
+        "dense-victim": {
+          "base": 169910550.0,
+          "packed": 96866750.0
+        },
+        "sparse-victim": {
+          "base": 147504400.0,
+          "packed": 93513450.0
+        }
+      },
+      "records": [
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 38961900,
+              "wall_ns": 38966400,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 45062000,
+              "wall_ns": 45659500,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 42329400,
+              "wall_ns": 43711200,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 45702500,
+              "wall_ns": 45721400,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 90319400,
+              "wall_ns": 93125600,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 182953700,
+              "wall_ns": 185892300,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 151755600,
+              "wall_ns": 159155299,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 47068100,
+              "wall_ns": 47072200,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 60353500,
+              "wall_ns": 60386600,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 50058600,
+              "wall_ns": 50064100,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 60124000,
+              "wall_ns": 60128500,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 131444000,
+              "wall_ns": 131446899,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 107504600,
+              "wall_ns": 107509400,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 96868300,
+              "wall_ns": 96872500,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 37850600,
+              "wall_ns": 38140600,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 47563800,
+              "wall_ns": 49382600,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 44401200,
+              "wall_ns": 44421200,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 52091300,
+              "wall_ns": 52690900,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 95254700,
+              "wall_ns": 95822300,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 184468000,
+              "wall_ns": 195062100,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 165833400,
+              "wall_ns": 176560600,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 36002000,
+              "wall_ns": 36016400,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 46172900,
+              "wall_ns": 46786000,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 43340700,
+              "wall_ns": 45678300,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 56019700,
+              "wall_ns": 56025000,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 93501700,
+              "wall_ns": 93807299,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 97379400,
+              "wall_ns": 97382800,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 118705600,
+              "wall_ns": 121255700,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 36437100,
+              "wall_ns": 38553600,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 46654400,
+              "wall_ns": 49560100,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 46723100,
+              "wall_ns": 46727100,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 45119900,
+              "wall_ns": 45126000,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 87529500,
+              "wall_ns": 87532600,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 173832000,
+              "wall_ns": 173836200,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 146097500,
+              "wall_ns": 146101300,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 30287800,
+              "wall_ns": 32724900,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 44422600,
+              "wall_ns": 47395299,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 39380900,
+              "wall_ns": 41443900,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 43002800,
+              "wall_ns": 44128800,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 78290700,
+              "wall_ns": 78872100,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 92220100,
+              "wall_ns": 92792800,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 84997100,
+              "wall_ns": 85058500,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 38571000,
+              "wall_ns": 39117700,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 46515500,
+              "wall_ns": 47949400,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 41197100,
+              "wall_ns": 43428600,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 44346700,
+              "wall_ns": 44931600,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 81916500,
+              "wall_ns": 91690500,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 169712200,
+              "wall_ns": 170810800,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 147958700,
+              "wall_ns": 149217399,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 31196900,
+              "wall_ns": 31210700,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 43777200,
+              "wall_ns": 43779600,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 35146500,
+              "wall_ns": 35684800,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 44482300,
+              "wall_ns": 45596000,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 88442800,
+              "wall_ns": 89026400,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 97211200,
+              "wall_ns": 97213800,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 92599600,
+              "wall_ns": 92603500,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 32120300,
+              "wall_ns": 32123500,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 43037200,
+              "wall_ns": 43040000,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 38924200,
+              "wall_ns": 38927500,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 43852800,
+              "wall_ns": 43856799,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 85921200,
+              "wall_ns": 85923800,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 170383600,
+              "wall_ns": 170424300,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 140512700,
+              "wall_ns": 140552900,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 30592200,
+              "wall_ns": 30594700,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 40867700,
+              "wall_ns": 40870500,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 36687800,
+              "wall_ns": 36691400,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 41806100,
+              "wall_ns": 41809900,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 82823800,
+              "wall_ns": 82827600,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 91247500,
+              "wall_ns": 91260400,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 91240400,
+              "wall_ns": 91243300,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 31896500,
+              "wall_ns": 31898900,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 45710700,
+              "wall_ns": 45714500,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 33635700,
+              "wall_ns": 33639300,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 43546100,
+              "wall_ns": 43549399,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 78180000,
+              "wall_ns": 78196000,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 168395900,
+              "wall_ns": 168399600,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 139789300,
+              "wall_ns": 139933400,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 30528000,
+              "wall_ns": 30680100,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 41270900,
+              "wall_ns": 41273800,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 31454000,
+              "wall_ns": 31456800,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 42986900,
+              "wall_ns": 42992500,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 83525900,
+              "wall_ns": 83529600,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 94208300,
+              "wall_ns": 94211600,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 87142000,
+              "wall_ns": 87146300,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 32888900,
+              "wall_ns": 32891600,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 42527200,
+              "wall_ns": 42568000,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 41955300,
+              "wall_ns": 41959100,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 41456900,
+              "wall_ns": 41459901,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 80496000,
+              "wall_ns": 80498400,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 171397800,
+              "wall_ns": 171459501,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 144984000,
+              "wall_ns": 145002601,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 30405600,
+              "wall_ns": 30408800,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 39062500,
+              "wall_ns": 39065801,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 33899200,
+              "wall_ns": 34005000,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 38275900,
+              "wall_ns": 38278600,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 78926200,
+              "wall_ns": 78929201,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 98265000,
+              "wall_ns": 98369000,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 97561700,
+              "wall_ns": 97564601,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 35494900,
+              "wall_ns": 35498501,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 48580700,
+              "wall_ns": 48583800,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 46700800,
+              "wall_ns": 46704200,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 59341400,
+              "wall_ns": 59344201,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 94887000,
+              "wall_ns": 94901700,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 188048000,
+              "wall_ns": 188062702,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 146752000,
+              "wall_ns": 146766600,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 33491800,
+              "wall_ns": 33495000,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 42759100,
+              "wall_ns": 42761601,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 37017500,
+              "wall_ns": 37022500,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 49068200,
+              "wall_ns": 49071200,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 96903100,
+              "wall_ns": 96906401,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 121201000,
+              "wall_ns": 121315801,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 112570200,
+              "wall_ns": 112575900,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 33830900,
+              "wall_ns": 33833301,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 46592500,
+              "wall_ns": 46596500,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 41599100,
+              "wall_ns": 41602200,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 43868200,
+              "wall_ns": 43873000,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 80404400,
+              "wall_ns": 80407801,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 172525600,
+              "wall_ns": 172529701,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 147321400,
+              "wall_ns": 147324501,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 28767800,
+              "wall_ns": 28771400,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 40481000,
+              "wall_ns": 40485600,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 35507800,
+              "wall_ns": 35511600,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 39687400,
+              "wall_ns": 39691301,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 86775300,
+              "wall_ns": 86832600,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 97020400,
+              "wall_ns": 97022901,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 87457500,
+              "wall_ns": 87460100,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 46205300,
+              "wall_ns": 46210500,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 47303500,
+              "wall_ns": 47307601,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 43303600,
+              "wall_ns": 43308600,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 44910500,
+              "wall_ns": 44914000,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 79300000,
+              "wall_ns": 79302901,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 169515400,
+              "wall_ns": 169519001,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 140224600,
+              "wall_ns": 140227901,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 34473600,
+              "wall_ns": 34476400,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 41789600,
+              "wall_ns": 41792500,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 36723400,
+              "wall_ns": 36726201,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 41401000,
+              "wall_ns": 41403600,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 80379300,
+              "wall_ns": 80384000,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 96713100,
+              "wall_ns": 99271201,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 91581800,
+              "wall_ns": 91584901,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 36737200,
+              "wall_ns": 36740201,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 44689100,
+              "wall_ns": 44692300,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 30207700,
+              "wall_ns": 30210800,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 44511600,
+              "wall_ns": 44634200,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 80420800,
+              "wall_ns": 80432301,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 164870400,
+              "wall_ns": 164874901,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 147687400,
+              "wall_ns": 147703602,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 33848500,
+              "wall_ns": 33851600,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 39603600,
+              "wall_ns": 39606900,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 36736500,
+              "wall_ns": 36739600,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 44066500,
+              "wall_ns": 44078701,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 80168100,
+              "wall_ns": 80170800,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 92953700,
+              "wall_ns": 92956901,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 86751300,
+              "wall_ns": 86756000,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 38167000,
+              "wall_ns": 38169900,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 47200000,
+              "wall_ns": 47203201,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 38876100,
+              "wall_ns": 38921901,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 49475800,
+              "wall_ns": 49479501,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 89386400,
+              "wall_ns": 89396902,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 169928200,
+              "wall_ns": 169933303,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 158058700,
+              "wall_ns": 158062003,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 28727200,
+              "wall_ns": 28729801,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 45167200,
+              "wall_ns": 45170601,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 32775600,
+              "wall_ns": 32779000,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 43990000,
+              "wall_ns": 43998801,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 80343700,
+              "wall_ns": 80348002,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 97722900,
+              "wall_ns": 97726902,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 97560600,
+              "wall_ns": 97563401,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 39024100,
+              "wall_ns": 39026801,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 52080500,
+              "wall_ns": 52085001,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 42490100,
+              "wall_ns": 42494200,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 46800300,
+              "wall_ns": 46804501,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 88065900,
+              "wall_ns": 88069302,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 184440000,
+              "wall_ns": 184460103,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 152572100,
+              "wall_ns": 152575202,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 39313300,
+              "wall_ns": 40933401,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 43061400,
+              "wall_ns": 43078001,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 41724300,
+              "wall_ns": 42088700,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 65746500,
+              "wall_ns": 68833902,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 122736300,
+              "wall_ns": 124341202,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 100374100,
+              "wall_ns": 100381502,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 102754600,
+              "wall_ns": 102758502,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 35556400,
+              "wall_ns": 35558700,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 41950000,
+              "wall_ns": 41953301,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 38828700,
+              "wall_ns": 38831601,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 41789200,
+              "wall_ns": 41791601,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 81205700,
+              "wall_ns": 82072601,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 168059000,
+              "wall_ns": 168083904,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 151879400,
+              "wall_ns": 153520502,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 32398500,
+              "wall_ns": 32401001,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 40152600,
+              "wall_ns": 40155401,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 35876600,
+              "wall_ns": 35879800,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 47814000,
+              "wall_ns": 47834501,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 81077400,
+              "wall_ns": 81080502,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 94874100,
+              "wall_ns": 94877202,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 95442000,
+              "wall_ns": 95446002,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        },
+        {
+          "base": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 36835300,
+              "wall_ns": 39725001,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 41745200,
+              "wall_ns": 44076800,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 34273900,
+              "wall_ns": 37778701,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 45267500,
+              "wall_ns": 45271501,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 75922700,
+              "wall_ns": 76067402,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 169892900,
+              "wall_ns": 169896403,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 156277400,
+              "wall_ns": 156294803,
+              "digest": "6b9ae79934092116"
+            }
+          },
+          "packed": {
+            "dense": {
+              "count": 720000,
+              "thread_ns": 32520500,
+              "wall_ns": 32969300,
+              "digest": "3280553ab3b335de"
+            },
+            "sparse": {
+              "count": 720000,
+              "thread_ns": 48262300,
+              "wall_ns": 49740401,
+              "digest": "ad3d679a75bbe4c3"
+            },
+            "dense-mixed": {
+              "count": 720000,
+              "thread_ns": 40407800,
+              "wall_ns": 40427901,
+              "digest": "eb30f48e7a4cac49"
+            },
+            "sparse-mixed": {
+              "count": 720000,
+              "thread_ns": 48617700,
+              "wall_ns": 49073001,
+              "digest": "b7b288123e7f313e"
+            },
+            "touch-only": {
+              "count": 16777216,
+              "thread_ns": 84501600,
+              "wall_ns": 86014702,
+              "digest": "c3b4fc194ebc7cc8"
+            },
+            "dense-victim": {
+              "count": 720000,
+              "thread_ns": 96220400,
+              "wall_ns": 100484502,
+              "digest": "b687cc30006c3e28"
+            },
+            "sparse-victim": {
+              "count": 720000,
+              "thread_ns": 94427300,
+              "wall_ns": 100521102,
+              "digest": "6b9ae79934092116"
+            }
+          }
+        }
+      ],
+      "matches": true,
+      "timer": "CLOCK_THREAD_CPUTIME_ID"
+    }
+  },
+  "rtx_3060": {
+    "warm-textured": {
+      "records": [
+        {
+          "base": {
+            "p50_ms": 4.7128,
+            "p95_ms": 7.8406,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              3.2774,
+              3.8354,
+              6.0878,
+              5.6338,
+              6.6354,
+              5.5183,
+              4.1345,
+              5.0541,
+              4.2066,
+              3.3832,
+              4.4964,
+              7.3323,
+              5.9386,
+              4.8686,
+              4.1657,
+              4.3593,
+              5.3414,
+              3.8159,
+              4.3497,
+              7.8406,
+              17.9023,
+              6.0826,
+              4.557,
+              3.7283,
+              5.8788,
+              5.8149,
+              3.6562,
+              7.1347,
+              4.1077,
+              3.6034,
+              5.0323,
+              4.0858
+            ]
+          },
+          "packed": {
+            "p50_ms": 5.231450000000001,
+            "p95_ms": 8.2712,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              3.6436,
+              6.0507,
+              4.5778,
+              4.2421,
+              7.0809,
+              7.361,
+              7.7752,
+              4.7371,
+              8.1101,
+              5.536,
+              8.289,
+              4.6876,
+              6.9103,
+              5.0784,
+              4.3386,
+              8.2712,
+              4.709,
+              5.0022,
+              6.1624,
+              3.9182,
+              5.3995,
+              5.3845,
+              4.1893,
+              6.2104,
+              4.3209,
+              3.491,
+              6.7601,
+              5.0323,
+              5.7897,
+              6.2915,
+              3.7334,
+              4.7718
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 4.4331499999999995,
+            "p95_ms": 7.1531,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              4.6633,
+              4.3167,
+              3.3333,
+              3.3005,
+              5.693,
+              4.4062,
+              3.957,
+              7.1531,
+              3.8234,
+              3.5386,
+              6.3848,
+              6.2601,
+              8.7077,
+              4.4195,
+              3.6963,
+              5.7996,
+              4.2894,
+              3.7999,
+              4.8815,
+              5.5847,
+              3.7631,
+              4.4077,
+              4.429,
+              3.5519,
+              5.0556,
+              3.9431,
+              4.4373,
+              6.9111,
+              5.4831,
+              6.56,
+              6.9514,
+              6.1774
+            ]
+          },
+          "base": {
+            "p50_ms": 4.25955,
+            "p95_ms": 6.8471,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              5.8641,
+              7.2553,
+              4.2465,
+              4.2726,
+              6.1529,
+              3.8285,
+              4.0847,
+              4.2354,
+              3.8107,
+              3.4246,
+              4.9232,
+              4.3982,
+              3.4914,
+              6.8471,
+              6.651,
+              6.3681,
+              4.8226,
+              3.5797,
+              3.3673,
+              5.6975,
+              4.1692,
+              3.8539,
+              5.7958,
+              4.0981,
+              3.4955,
+              5.1293,
+              3.9864,
+              3.6284,
+              4.3194,
+              4.8165,
+              4.3412,
+              3.8234
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 5.6022,
+            "p95_ms": 7.7695,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              4.028,
+              5.3256,
+              9.5181,
+              7.7695,
+              4.9483,
+              5.3843,
+              4.3184,
+              4.0775,
+              5.4904,
+              4.3404,
+              3.6472,
+              5.714,
+              6.7667,
+              4.1297,
+              7.0864,
+              6.314,
+              7.5655,
+              5.8516,
+              7.28,
+              6.2396,
+              6.4696,
+              7.5458,
+              7.6325,
+              6.4581,
+              6.6611,
+              5.2045,
+              3.6048,
+              6.4557,
+              5.1452,
+              3.599,
+              5.4048,
+              3.8828
+            ]
+          },
+          "packed": {
+            "p50_ms": 5.7783999999999995,
+            "p95_ms": 9.1384,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              6.268,
+              4.4073,
+              5.7846,
+              3.5144,
+              4.2048,
+              7.2367,
+              4.6301,
+              6.7412,
+              7.2533,
+              8.6937,
+              9.7699,
+              9.1384,
+              8.1006,
+              7.2598,
+              6.9333,
+              4.8584,
+              4.1368,
+              5.1783,
+              7.3334,
+              6.8675,
+              6.362,
+              4.847,
+              5.7722,
+              4.6922,
+              5.7287,
+              4.8846,
+              4.7731,
+              6.0765,
+              5.9714,
+              4.452,
+              5.5991,
+              3.7281
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 4.5187,
+            "p95_ms": 6.686,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              4.8841,
+              3.6956,
+              3.1462,
+              4.669,
+              4.4589,
+              6.686,
+              5.6307,
+              3.8613,
+              3.7847,
+              5.5384,
+              4.0974,
+              3.9881,
+              5.2714,
+              4.0338,
+              3.5337,
+              4.7354,
+              4.5785,
+              3.9064,
+              3.9183,
+              4.5806,
+              4.0461,
+              4.2352,
+              6.1628,
+              4.6647,
+              7.8233,
+              6.6677,
+              5.2159,
+              5.041,
+              3.9107,
+              4.2169,
+              5.7626,
+              3.7133
+            ]
+          },
+          "base": {
+            "p50_ms": 4.7377,
+            "p95_ms": 9.3483,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              3.1343,
+              3.9051,
+              5.2553,
+              3.4411,
+              3.076,
+              4.5957,
+              4.4948,
+              3.9166,
+              5.0411,
+              7.5192,
+              7.4892,
+              5.9118,
+              4.3232,
+              6.5899,
+              4.0694,
+              3.5527,
+              5.9265,
+              4.2117,
+              4.0275,
+              4.8797,
+              3.8556,
+              4.1858,
+              8.062,
+              5.2802,
+              7.1862,
+              5.0925,
+              4.5073,
+              9.3483,
+              10.1232,
+              7.5866,
+              7.1566,
+              3.9892
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 4.30765,
+            "p95_ms": 5.9755,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              5.974,
+              5.1351,
+              5.4737,
+              3.5181,
+              3.8687,
+              5.4216,
+              4.45,
+              3.5884,
+              4.3748,
+              4.3294,
+              3.5885,
+              3.1697,
+              5.9248,
+              4.2656,
+              3.3781,
+              5.9755,
+              5.2423,
+              3.7478,
+              4.6656,
+              4.1246,
+              3.5224,
+              6.3842,
+              4.8335,
+              4.1,
+              5.1358,
+              4.2859,
+              3.8937,
+              4.119,
+              5.7248,
+              3.7894,
+              3.426,
+              5.6119
+            ]
+          },
+          "packed": {
+            "p50_ms": 4.179,
+            "p95_ms": 5.4615,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              5.4615,
+              3.9979,
+              3.1508,
+              4.6945,
+              4.2631,
+              4.4582,
+              4.9453,
+              4.1284,
+              4.0596,
+              4.2921,
+              4.8585,
+              3.7886,
+              3.5828,
+              5.0856,
+              3.9838,
+              3.5807,
+              4.568,
+              4.334,
+              3.6222,
+              3.35,
+              4.8256,
+              4.2296,
+              3.8503,
+              5.4321,
+              4.4039,
+              3.7426,
+              3.8382,
+              4.8547,
+              4.0109,
+              3.3922,
+              5.7914,
+              4.0361
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 4.35255,
+            "p95_ms": 6.9093,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              4.0874,
+              6.9093,
+              6.0708,
+              5.794,
+              3.9856,
+              3.9003,
+              6.4869,
+              4.2623,
+              3.6294,
+              4.2296,
+              4.0545,
+              6.2845,
+              6.8822,
+              4.4654,
+              4.6257,
+              4.1798,
+              3.851,
+              4.1947,
+              4.4428,
+              3.658,
+              3.3633,
+              4.601,
+              4.5238,
+              3.9301,
+              4.0387,
+              5.6874,
+              3.5736,
+              3.6368,
+              6.7736,
+              6.7293,
+              7.364,
+              6.5883
+            ]
+          },
+          "base": {
+            "p50_ms": 4.6729,
+            "p95_ms": 7.3186,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              3.808,
+              4.2392,
+              4.5707,
+              3.8095,
+              4.0237,
+              5.5767,
+              6.693,
+              7.2443,
+              5.6031,
+              3.9873,
+              4.8244,
+              3.795,
+              3.7024,
+              4.0766,
+              4.5411,
+              3.8312,
+              4.7751,
+              5.003,
+              4.0593,
+              3.7754,
+              6.5829,
+              4.4225,
+              5.2649,
+              7.3186,
+              6.1112,
+              6.1783,
+              4.3363,
+              4.0297,
+              7.7961,
+              6.0375,
+              7.1356,
+              7.0293
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 5.507149999999999,
+            "p95_ms": 7.739,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              2.9437,
+              4.8712,
+              4.1961,
+              3.218,
+              3.3885,
+              4.3735,
+              4.2873,
+              4.5498,
+              5.2908,
+              4.3385,
+              5.6061,
+              6.895,
+              5.8168,
+              6.7075,
+              6.0285,
+              8.166,
+              7.4354,
+              7.739,
+              6.2192,
+              7.2787,
+              6.2625,
+              7.5429,
+              7.3246,
+              6.7326,
+              3.9433,
+              3.853,
+              4.4747,
+              6.4025,
+              6.5779,
+              5.4082,
+              4.1292,
+              3.9853
+            ]
+          },
+          "packed": {
+            "p50_ms": 6.28475,
+            "p95_ms": 23.8054,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              3.4931,
+              4.6194,
+              11.1479,
+              12.3992,
+              8.818,
+              4.2698,
+              9.4157,
+              8.8833,
+              23.8054,
+              5.3989,
+              7.4405,
+              4.903,
+              10.6821,
+              4.3176,
+              6.8151,
+              4.9297,
+              6.1796,
+              5.3806,
+              4.117,
+              10.5387,
+              4.5417,
+              9.8036,
+              7.919,
+              5.257,
+              4.1312,
+              6.0038,
+              5.9326,
+              6.0547,
+              6.3899,
+              7.4643,
+              10.0301,
+              158.8334
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 4.83935,
+            "p95_ms": 7.3248,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              3.0469,
+              4.8489,
+              3.8222,
+              3.1729,
+              3.8565,
+              4.8298,
+              4.149,
+              3.3782,
+              6.0283,
+              6.524,
+              6.8124,
+              6.2818,
+              6.0989,
+              7.8869,
+              6.3822,
+              6.6897,
+              4.4808,
+              5.6698,
+              4.6123,
+              3.6776,
+              4.7786,
+              5.075,
+              7.1757,
+              7.3248,
+              4.3841,
+              5.479,
+              4.2781,
+              4.2953,
+              5.2006,
+              4.3643,
+              4.3933,
+              7.1281
+            ]
+          },
+          "base": {
+            "p50_ms": 4.6821,
+            "p95_ms": 7.6453,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              7.629,
+              5.3867,
+              5.5879,
+              4.3348,
+              3.7574,
+              4.6886,
+              4.6201,
+              4.1884,
+              3.7399,
+              4.7075,
+              4.3463,
+              7.7448,
+              6.8283,
+              4.5049,
+              5.968,
+              4.6742,
+              7.6453,
+              6.8783,
+              6.8581,
+              5.1775,
+              3.6251,
+              5.191,
+              4.6756,
+              3.6113,
+              3.546,
+              4.8401,
+              4.2283,
+              4.3528,
+              6.4196,
+              4.2703,
+              4.2581,
+              6.2864
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 6.0252,
+            "p95_ms": 10.1078,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              3.3365,
+              5.0189,
+              3.7437,
+              3.1782,
+              3.3154,
+              4.1703,
+              4.263,
+              3.9739,
+              4.4617,
+              4.2947,
+              5.0581,
+              7.4054,
+              6.3483,
+              6.9621,
+              6.1356,
+              8.1036,
+              4.5993,
+              3.5949,
+              6.4844,
+              7.1228,
+              7.3196,
+              6.9632,
+              6.8276,
+              5.9148,
+              5.6697,
+              22.4987,
+              9.4812,
+              10.1078,
+              9.6811,
+              9.4721,
+              5.9118,
+              8.4522
+            ]
+          },
+          "packed": {
+            "p50_ms": 4.37655,
+            "p95_ms": 6.8755,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              4.4163,
+              3.9744,
+              3.6832,
+              4.9224,
+              3.8675,
+              3.5374,
+              4.6977,
+              4.3034,
+              3.6746,
+              3.6766,
+              5.3037,
+              4.7208,
+              4.2534,
+              5.1697,
+              3.6114,
+              5.5687,
+              4.6431,
+              4.1079,
+              3.3362,
+              4.7705,
+              3.9079,
+              4.4022,
+              5.6166,
+              4.3432,
+              4.8797,
+              6.8755,
+              6.0913,
+              4.3509,
+              4.84,
+              3.7729,
+              3.7,
+              7.5369
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 4.591950000000001,
+            "p95_ms": 7.1094,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              3.6767,
+              3.6577,
+              3.1198,
+              3.9488,
+              4.9971,
+              6.2928,
+              6.8321,
+              6.0551,
+              6.6461,
+              5.9959,
+              6.9819,
+              6.2823,
+              7.1094,
+              6.2074,
+              3.9306,
+              4.7916,
+              4.2336,
+              3.7096,
+              5.2948,
+              3.8034,
+              3.4758,
+              4.4798,
+              7.4912,
+              3.6422,
+              4.7041,
+              4.0077,
+              3.5888,
+              4.1246,
+              5.8834,
+              3.7994,
+              3.8866,
+              7.0372
+            ]
+          },
+          "base": {
+            "p50_ms": 5.01785,
+            "p95_ms": 6.9885,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              3.8349,
+              4.1463,
+              3.5339,
+              2.9073,
+              4.8909,
+              5.0159,
+              6.6085,
+              6.9624,
+              6.0191,
+              6.9709,
+              6.0903,
+              6.9885,
+              6.0506,
+              6.9915,
+              6.3023,
+              5.6381,
+              5.0198,
+              3.9425,
+              3.9548,
+              4.6997,
+              3.9695,
+              3.6328,
+              6.3937,
+              4.9027,
+              3.7425,
+              5.5047,
+              4.1613,
+              3.9169,
+              5.1094,
+              5.0824,
+              4.1547,
+              5.1171
+            ]
+          }
+        }
+      ],
+      "warmup_rounds": 2,
+      "proof": [
+        "DEVICE NVIDIA Corporation | NVIDIA GeForce RTX 3060/PCIe/SSE2 | 3.3.0 NVIDIA 581.42",
+        "PROOF 8712 2178 9563491595670064255 9563491595670064255 78336 78336 8303290697100876157 15841310121613235848"
+      ],
+      "median": {
+        "base": {
+          "p50_ms": 4.877775,
+          "p95_ms": 7.69215,
+          "evictions": 0.0,
+          "warm_evictions": 0.0
+        },
+        "packed": {
+          "p50_ms": 4.555325,
+          "p95_ms": 7.0093499999999995,
+          "evictions": 0.0,
+          "warm_evictions": 0.0
+        }
+      },
+      "args": [
+        "33",
+        "0",
+        "15",
+        "128",
+        "2",
+        "--textured"
+      ]
+    },
+    "over-budget": {
+      "records": [
+        {
+          "base": {
+            "p50_ms": 243.2335,
+            "p95_ms": 442.9087,
+            "evictions": 93280,
+            "warm_evictions": 33175,
+            "frame_ms": [
+              140.7327,
+              131.6536,
+              143.4164,
+              442.9087,
+              244.5719,
+              175.0113,
+              223.1432,
+              185.044,
+              194.0597,
+              215.0608,
+              234.2042,
+              484.0524,
+              406.6196,
+              241.8951,
+              196.8724,
+              249.2034,
+              203.2424,
+              199.1066,
+              228.2516,
+              262.7442,
+              224.767,
+              264.0151,
+              247.7734,
+              351.1487,
+              270.0001,
+              280.1066,
+              259.7504,
+              308.8561,
+              248.4288,
+              235.7052,
+              294.895,
+              286.4781
+            ]
+          },
+          "packed": {
+            "p50_ms": 168.86360000000002,
+            "p95_ms": 244.1401,
+            "evictions": 89440,
+            "warm_evictions": 31822,
+            "frame_ms": [
+              244.1401,
+              227.9828,
+              272.3562,
+              203.4896,
+              192.265,
+              167.7767,
+              171.0942,
+              164.5708,
+              179.7949,
+              195.3668,
+              179.7792,
+              156.7333,
+              151.2534,
+              167.8955,
+              170.2056,
+              182.9339,
+              182.8932,
+              167.4148,
+              168.2653,
+              169.4619,
+              156.7709,
+              160.2465,
+              173.6668,
+              162.3382,
+              198.5741,
+              157.9795,
+              149.9893,
+              166.7774,
+              200.2161,
+              163.3645,
+              149.3155,
+              153.7194
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 174.7991,
+            "p95_ms": 229.4432,
+            "evictions": 83744,
+            "warm_evictions": 29836,
+            "frame_ms": [
+              172.0901,
+              144.7453,
+              177.1451,
+              172.4531,
+              162.4498,
+              155.8936,
+              150.2933,
+              153.6826,
+              183.813,
+              163.8408,
+              220.825,
+              201.452,
+              201.9075,
+              164.8203,
+              169.5618,
+              164.5509,
+              171.6047,
+              178.287,
+              151.5264,
+              161.5114,
+              165.3899,
+              165.4699,
+              221.5134,
+              184.3351,
+              229.4432,
+              421.038,
+              220.1434,
+              207.9248,
+              188.5945,
+              183.9956,
+              218.4754,
+              193.5354
+            ]
+          },
+          "base": {
+            "p50_ms": 171.6587,
+            "p95_ms": 228.3852,
+            "evictions": 86976,
+            "warm_evictions": 30944,
+            "frame_ms": [
+              160.5411,
+              145.8257,
+              157.8069,
+              174.5826,
+              550.8672,
+              228.3852,
+              170.3852,
+              183.2523,
+              169.2552,
+              173.9808,
+              183.866,
+              175.2581,
+              159.3574,
+              154.6997,
+              181.6258,
+              188.9552,
+              170.217,
+              166.9861,
+              159.9434,
+              189.684,
+              180.8208,
+              197.4686,
+              149.0814,
+              174.0993,
+              165.4801,
+              172.9322,
+              168.6813,
+              169.6477,
+              190.1917,
+              165.6862,
+              162.9479,
+              180.0767
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 172.53955000000002,
+            "p95_ms": 211.6184,
+            "evictions": 90016,
+            "warm_evictions": 32025,
+            "frame_ms": [
+              174.6039,
+              181.7097,
+              188.2343,
+              172.5192,
+              146.7274,
+              172.5599,
+              171.0634,
+              187.1426,
+              175.8675,
+              191.3101,
+              182.1366,
+              168.0603,
+              169.5267,
+              165.2951,
+              230.7461,
+              166.6256,
+              169.7639,
+              211.6184,
+              185.1933,
+              184.3096,
+              184.274,
+              155.2594,
+              159.8411,
+              183.7608,
+              156.5406,
+              163.1402,
+              181.7857,
+              147.4119,
+              153.7084,
+              170.3701,
+              158.2466,
+              180.353
+            ]
+          },
+          "packed": {
+            "p50_ms": 168.6942,
+            "p95_ms": 218.534,
+            "evictions": 83520,
+            "warm_evictions": 29718,
+            "frame_ms": [
+              170.826,
+              191.749,
+              198.4322,
+              182.9023,
+              218.534,
+              223.2084,
+              186.4583,
+              181.0493,
+              195.8592,
+              190.6686,
+              157.0042,
+              149.4278,
+              167.3025,
+              169.5891,
+              169.7364,
+              148.5966,
+              155.4385,
+              150.0315,
+              161.9731,
+              152.7135,
+              174.4321,
+              167.7993,
+              157.8887,
+              171.6005,
+              163.5645,
+              142.0174,
+              181.0792,
+              151.5252,
+              147.5625,
+              169.9031,
+              142.485,
+              147.4904
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 153.2195,
+            "p95_ms": 186.2079,
+            "evictions": 89184,
+            "warm_evictions": 31761,
+            "frame_ms": [
+              145.9629,
+              140.2257,
+              153.3034,
+              170.8415,
+              161.4227,
+              155.8222,
+              146.3261,
+              143.0119,
+              140.9874,
+              156.1984,
+              159.3882,
+              186.2079,
+              146.6295,
+              159.8491,
+              141.1026,
+              146.1051,
+              149.1443,
+              154.0036,
+              160.5319,
+              146.5831,
+              148.5847,
+              167.4109,
+              199.8846,
+              169.523,
+              165.9631,
+              153.1356,
+              151.8493,
+              150.5862,
+              164.2979,
+              148.1604,
+              151.7701,
+              155.9541
+            ]
+          },
+          "base": {
+            "p50_ms": 162.4923,
+            "p95_ms": 199.8062,
+            "evictions": 86208,
+            "warm_evictions": 30700,
+            "frame_ms": [
+              161.9622,
+              182.3808,
+              184.5838,
+              175.484,
+              177.1603,
+              154.8517,
+              136.9237,
+              155.7597,
+              160.274,
+              181.0895,
+              162.7009,
+              149.5964,
+              164.1634,
+              174.8822,
+              195.331,
+              163.71,
+              187.9855,
+              203.0854,
+              143.1782,
+              147.4915,
+              162.2837,
+              138.5171,
+              146.4291,
+              137.0904,
+              151.808,
+              144.934,
+              164.2268,
+              148.2584,
+              167.9555,
+              149.5119,
+              173.9626,
+              199.8062
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 148.34535,
+            "p95_ms": 183.8318,
+            "evictions": 79168,
+            "warm_evictions": 28211,
+            "frame_ms": [
+              147.9259,
+              165.3134,
+              194.2321,
+              171.4313,
+              154.4281,
+              158.4703,
+              183.8318,
+              145.1229,
+              142.7876,
+              141.9605,
+              138.9397,
+              150.1706,
+              143.1555,
+              148.7648,
+              143.0244,
+              144.0653,
+              158.1815,
+              151.4778,
+              135.9408,
+              147.3293,
+              151.5071,
+              136.178,
+              153.9872,
+              163.7435,
+              181.5103,
+              150.3456,
+              144.0971,
+              135.422,
+              140.9266,
+              142.5831,
+              146.2749,
+              152.1829
+            ]
+          },
+          "packed": {
+            "p50_ms": 235.41674999999998,
+            "p95_ms": 321.9863,
+            "evictions": 90240,
+            "warm_evictions": 32060,
+            "frame_ms": [
+              257.3963,
+              291.556,
+              212.6295,
+              210.1743,
+              321.9863,
+              219.6874,
+              240.1058,
+              250.6863,
+              234.177,
+              209.4829,
+              204.0618,
+              198.0154,
+              231.1536,
+              218.9079,
+              231.4357,
+              242.6325,
+              259.6944,
+              244.2251,
+              239.6528,
+              303.7642,
+              351.1859,
+              242.9663,
+              281.9134,
+              236.6565,
+              282.177,
+              213.9907,
+              231.3091,
+              197.812,
+              179.8194,
+              173.0716,
+              216.8565,
+              255.2623
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 224.9964,
+            "p95_ms": 262.4251,
+            "evictions": 89312,
+            "warm_evictions": 31734,
+            "frame_ms": [
+              214.597,
+              217.5607,
+              221.7722,
+              217.1193,
+              247.5066,
+              196.99,
+              218.2808,
+              243.0393,
+              237.1047,
+              208.3443,
+              201.901,
+              216.3694,
+              211.4243,
+              232.8641,
+              292.3324,
+              262.4251,
+              241.9755,
+              241.1124,
+              237.3156,
+              211.4061,
+              202.7641,
+              258.7197,
+              235.0262,
+              186.23,
+              210.3459,
+              243.869,
+              229.4873,
+              231.0556,
+              204.6339,
+              250.4047,
+              228.2206,
+              195.5693
+            ]
+          },
+          "base": {
+            "p50_ms": 212.04345,
+            "p95_ms": 377.9397,
+            "evictions": 86080,
+            "warm_evictions": 30680,
+            "frame_ms": [
+              211.9153,
+              206.9284,
+              211.8779,
+              222.1498,
+              206.9409,
+              206.165,
+              201.4191,
+              197.1718,
+              212.3298,
+              194.9378,
+              225.8114,
+              163.19,
+              164.0839,
+              193.6545,
+              625.4819,
+              219.9068,
+              190.4563,
+              273.2692,
+              241.7085,
+              201.1927,
+              231.034,
+              237.0678,
+              174.1194,
+              218.8678,
+              212.1716,
+              264.0107,
+              250.7169,
+              208.5584,
+              201.9057,
+              237.8288,
+              222.7485,
+              377.9397
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 236.94485,
+            "p95_ms": 390.0529,
+            "evictions": 95360,
+            "warm_evictions": 33891,
+            "frame_ms": [
+              210.4277,
+              218.1125,
+              222.7545,
+              181.1695,
+              197.958,
+              182.4064,
+              236.6189,
+              539.7703,
+              390.0529,
+              243.4888,
+              277.5218,
+              203.4832,
+              213.8264,
+              178.5674,
+              203.5128,
+              235.5223,
+              239.8427,
+              232.4075,
+              294.6693,
+              263.7452,
+              237.2708,
+              388.6375,
+              327.7522,
+              267.4446,
+              283.1616,
+              224.3861,
+              234.7241,
+              258.5093,
+              304.8863,
+              254.7185,
+              291.4769,
+              234.328
+            ]
+          },
+          "packed": {
+            "p50_ms": 190.37079999999997,
+            "p95_ms": 265.8787,
+            "evictions": 77056,
+            "warm_evictions": 27470,
+            "frame_ms": [
+              200.1114,
+              195.3308,
+              186.9131,
+              204.898,
+              203.4205,
+              218.7385,
+              221.4708,
+              224.4798,
+              212.1636,
+              197.5561,
+              265.8787,
+              182.0505,
+              179.6448,
+              207.533,
+              164.4548,
+              173.9402,
+              195.9841,
+              245.9042,
+              314.6872,
+              168.1684,
+              156.6437,
+              170.5168,
+              174.9185,
+              197.9451,
+              172.2178,
+              177.7742,
+              181.3715,
+              179.2607,
+              173.9181,
+              186.0782,
+              174.419,
+              193.8285
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 174.77795,
+            "p95_ms": 222.3734,
+            "evictions": 84896,
+            "warm_evictions": 30203,
+            "frame_ms": [
+              173.6994,
+              216.7991,
+              158.6844,
+              167.7298,
+              155.5872,
+              163.7942,
+              168.3382,
+              155.0406,
+              157.975,
+              207.9151,
+              171.8188,
+              162.8027,
+              153.2,
+              188.5303,
+              214.0908,
+              197.1767,
+              161.9236,
+              201.4965,
+              190.6508,
+              165.7563,
+              172.9265,
+              172.1968,
+              178.2867,
+              199.7915,
+              212.9024,
+              213.6735,
+              256.8004,
+              175.2501,
+              222.3734,
+              178.0046,
+              180.4319,
+              174.3058
+            ]
+          },
+          "base": {
+            "p50_ms": 171.9144,
+            "p95_ms": 216.3589,
+            "evictions": 93056,
+            "warm_evictions": 33127,
+            "frame_ms": [
+              153.5261,
+              180.873,
+              193.141,
+              193.8579,
+              211.9562,
+              164.1812,
+              191.6369,
+              190.2248,
+              155.4236,
+              165.064,
+              183.6448,
+              151.2914,
+              192.1673,
+              149.9646,
+              162.0426,
+              158.9545,
+              171.1484,
+              163.8828,
+              177.0658,
+              169.0713,
+              172.6804,
+              169.0681,
+              164.4998,
+              159.3168,
+              169.2786,
+              178.0291,
+              202.5201,
+              216.3589,
+              202.1801,
+              168.5848,
+              256.4272,
+              198.5049
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 180.5308,
+            "p95_ms": 217.2562,
+            "evictions": 85920,
+            "warm_evictions": 30611,
+            "frame_ms": [
+              146.7042,
+              179.8686,
+              274.506,
+              186.8802,
+              199.2755,
+              150.0937,
+              167.8312,
+              205.406,
+              190.1647,
+              172.9377,
+              182.394,
+              166.1448,
+              181.193,
+              190.4129,
+              160.3816,
+              185.3193,
+              175.4183,
+              217.2562,
+              206.1477,
+              197.2752,
+              158.8128,
+              170.7508,
+              177.2298,
+              154.6323,
+              193.0471,
+              164.2063,
+              146.9014,
+              190.8118,
+              156.5709,
+              156.2373,
+              201.2764,
+              195.4535
+            ]
+          },
+          "packed": {
+            "p50_ms": 159.29485,
+            "p95_ms": 224.2726,
+            "evictions": 70720,
+            "warm_evictions": 25218,
+            "frame_ms": [
+              183.1014,
+              147.0008,
+              150.9767,
+              158.9151,
+              199.0666,
+              256.6509,
+              194.6816,
+              174.5332,
+              150.7655,
+              156.747,
+              164.3077,
+              172.2123,
+              157.0974,
+              161.9525,
+              149.0906,
+              159.0179,
+              216.4678,
+              188.9283,
+              147.7657,
+              224.2726,
+              154.6408,
+              149.7982,
+              163.1277,
+              157.6746,
+              151.2294,
+              159.5718,
+              148.0868,
+              150.0438,
+              164.7049,
+              171.8823,
+              150.9325,
+              180.8058
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 164.7881,
+            "p95_ms": 258.4767,
+            "evictions": 74656,
+            "warm_evictions": 26631,
+            "frame_ms": [
+              158.3116,
+              166.7141,
+              171.4317,
+              169.9366,
+              167.3554,
+              152.7324,
+              149.3336,
+              182.466,
+              269.38,
+              258.4767,
+              236.9769,
+              203.2071,
+              201.4193,
+              204.725,
+              164.6492,
+              148.9522,
+              149.7146,
+              174.6312,
+              147.1404,
+              153.4792,
+              158.4691,
+              159.3453,
+              172.5025,
+              159.8785,
+              162.7292,
+              186.6562,
+              171.0261,
+              156.5378,
+              153.2878,
+              158.7012,
+              164.927,
+              137.5032
+            ]
+          },
+          "base": {
+            "p50_ms": 190.4474,
+            "p95_ms": 242.9614,
+            "evictions": 83328,
+            "warm_evictions": 29639,
+            "frame_ms": [
+              187.5998,
+              152.9053,
+              184.0089,
+              515.8356,
+              208.0069,
+              194.4367,
+              158.3282,
+              147.7259,
+              160.8719,
+              158.3313,
+              177.0317,
+              179.3351,
+              213.6123,
+              203.8215,
+              169.5436,
+              153.7225,
+              166.2368,
+              182.4283,
+              202.6061,
+              193.802,
+              230.6887,
+              193.974,
+              193.295,
+              226.956,
+              215.5618,
+              203.1337,
+              202.3678,
+              162.0231,
+              166.5339,
+              229.2821,
+              242.9614,
+              179.3018
+            ]
+          }
+        }
+      ],
+      "warmup_rounds": 2,
+      "proof": [
+        "DEVICE NVIDIA Corporation | NVIDIA GeForce RTX 3060/PCIe/SSE2 | 3.3.0 NVIDIA 581.42",
+        "PROOF 8712 2178 2469466668522379011 2469466668522379011 92160 92160 8303290697100876157 15841310121613235848"
+      ],
+      "median": {
+        "base": {
+          "p50_ms": 176.535175,
+          "p95_ms": 216.80755,
+          "evictions": 86144.0,
+          "warm_evictions": 30690.0
+        },
+        "packed": {
+          "p50_ms": 171.736075,
+          "p95_ms": 241.37465,
+          "evictions": 84208.0,
+          "warm_evictions": 29960.5
+        }
+      },
+      "args": [
+        "33",
+        "0",
+        "15",
+        "256",
+        "256",
+        "--textured"
+      ]
+    },
+    "changing-color": {
+      "records": [
+        {
+          "base": {
+            "p50_ms": 18.9804,
+            "p95_ms": 30.7058,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              19.0977,
+              16.7595,
+              16.9959,
+              24.4791,
+              22.0685,
+              19.4327,
+              19.5628,
+              19.512,
+              18.941,
+              21.4483,
+              18.4418,
+              33.5463,
+              17.6901,
+              19.0785,
+              20.0213,
+              19.4727,
+              30.7058,
+              18.3204,
+              22.7253,
+              18.709,
+              19.0198,
+              18.2542,
+              18.5133,
+              16.5174,
+              16.8896,
+              19.3034,
+              16.5994,
+              17.4896,
+              17.356,
+              20.8005,
+              18.6656,
+              17.4967
+            ]
+          },
+          "packed": {
+            "p50_ms": 21.30875,
+            "p95_ms": 47.1847,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              17.7519,
+              18.7431,
+              21.3583,
+              17.6164,
+              17.5216,
+              16.8832,
+              28.3169,
+              21.2592,
+              17.6957,
+              19.2447,
+              19.9334,
+              19.6837,
+              27.248,
+              26.7735,
+              24.4886,
+              24.017,
+              22.2949,
+              18.4318,
+              24.4581,
+              17.9773,
+              22.115,
+              16.0657,
+              18.7912,
+              23.2572,
+              20.1257,
+              25.7812,
+              24.9245,
+              19.7324,
+              47.1847,
+              23.2249,
+              24.6689,
+              58.6439
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 23.22825,
+            "p95_ms": 42.0557,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              20.8934,
+              20.9478,
+              19.4045,
+              25.5301,
+              20.9873,
+              19.9297,
+              21.3574,
+              47.2437,
+              21.3656,
+              22.9902,
+              23.1694,
+              29.1846,
+              27.1825,
+              23.2871,
+              18.7655,
+              22.1767,
+              20.8373,
+              23.3963,
+              33.6184,
+              36.0424,
+              30.6019,
+              20.1249,
+              42.0557,
+              25.3538,
+              30.931,
+              39.6066,
+              27.0884,
+              34.2297,
+              23.8774,
+              19.8617,
+              22.1641,
+              19.294
+            ]
+          },
+          "base": {
+            "p50_ms": 28.322200000000002,
+            "p95_ms": 45.7282,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              38.9869,
+              45.7282,
+              37.7354,
+              34.3831,
+              31.8575,
+              28.9783,
+              27.9676,
+              19.1992,
+              36.4364,
+              29.5804,
+              22.694,
+              27.6054,
+              24.982,
+              29.5113,
+              25.4015,
+              29.0964,
+              28.6768,
+              33.0297,
+              27.6558,
+              24.9486,
+              26.7866,
+              20.1298,
+              18.9432,
+              19.3924,
+              22.1113,
+              17.9189,
+              19.1602,
+              38.9409,
+              44.0671,
+              55.2166,
+              20.9568,
+              37.005
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 22.763599999999997,
+            "p95_ms": 46.2721,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              23.146,
+              20.2563,
+              21.1397,
+              19.9192,
+              19.6364,
+              32.0722,
+              25.4842,
+              22.7155,
+              19.1722,
+              27.8722,
+              26.2311,
+              25.7593,
+              33.6931,
+              28.0829,
+              35.7838,
+              36.0899,
+              69.8416,
+              46.2721,
+              36.571,
+              17.6308,
+              21.6267,
+              19.1454,
+              33.6217,
+              18.4979,
+              21.0536,
+              20.8573,
+              19.8285,
+              20.3252,
+              23.9762,
+              22.8117,
+              19.4381,
+              17.673
+            ]
+          },
+          "packed": {
+            "p50_ms": 22.869,
+            "p95_ms": 32.86,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              21.2903,
+              20.4826,
+              17.4066,
+              21.6763,
+              18.5428,
+              21.1531,
+              21.928,
+              43.1761,
+              24.5732,
+              23.1428,
+              23.3542,
+              32.86,
+              25.4658,
+              18.3391,
+              23.5055,
+              17.8498,
+              22.5952,
+              23.3483,
+              26.8678,
+              23.4262,
+              27.933,
+              21.3182,
+              22.5776,
+              23.281,
+              26.3812,
+              20.9811,
+              29.0658,
+              26.3196,
+              30.5545,
+              18.392,
+              22.5843,
+              19.2377
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 27.1463,
+            "p95_ms": 38.7361,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              27.7205,
+              37.1141,
+              19.9512,
+              34.6985,
+              38.7361,
+              41.2206,
+              25.4107,
+              23.0889,
+              25.2553,
+              24.0725,
+              31.7514,
+              37.7092,
+              21.0612,
+              23.8572,
+              18.6356,
+              21.8737,
+              25.2812,
+              24.4201,
+              25.9253,
+              24.1105,
+              30.6736,
+              34.2617,
+              25.3877,
+              28.7925,
+              26.5721,
+              24.3623,
+              36.6551,
+              29.916,
+              35.2455,
+              29.1489,
+              37.5833,
+              30.0777
+            ]
+          },
+          "base": {
+            "p50_ms": 23.350749999999998,
+            "p95_ms": 42.3018,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              28.3522,
+              31.0632,
+              19.5872,
+              24.735,
+              20.1216,
+              22.1816,
+              17.7966,
+              22.6108,
+              19.2002,
+              20.1278,
+              20.1793,
+              19.1781,
+              22.4714,
+              18.2754,
+              24.827,
+              25.853,
+              42.4434,
+              19.8577,
+              22.964,
+              29.5791,
+              21.8794,
+              28.407,
+              28.3328,
+              38.2459,
+              27.7038,
+              27.0415,
+              31.2903,
+              23.7375,
+              22.886,
+              23.9716,
+              42.3018,
+              21.9513
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 21.27345,
+            "p95_ms": 33.9417,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              20.1942,
+              24.3808,
+              22.6433,
+              23.8178,
+              33.9417,
+              19.5353,
+              18.9751,
+              23.1246,
+              18.9346,
+              19.7206,
+              20.6609,
+              20.1116,
+              21.312,
+              20.1703,
+              20.1157,
+              21.6228,
+              19.3359,
+              20.9779,
+              17.3112,
+              20.33,
+              20.3905,
+              18.1571,
+              38.337,
+              22.3864,
+              21.2349,
+              24.353,
+              28.1779,
+              21.8349,
+              24.2,
+              21.7691,
+              28.2841,
+              26.0608
+            ]
+          },
+          "packed": {
+            "p50_ms": 25.58605,
+            "p95_ms": 37.0448,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              22.828,
+              21.7805,
+              33.9477,
+              37.0448,
+              26.0024,
+              19.6691,
+              22.844,
+              29.4226,
+              22.593,
+              36.6577,
+              28.2841,
+              23.3453,
+              29.6644,
+              33.1175,
+              28.8258,
+              27.5935,
+              30.0597,
+              25.9958,
+              19.4869,
+              33.6299,
+              20.5968,
+              35.3449,
+              45.7176,
+              19.8582,
+              24.203,
+              25.1763,
+              20.1025,
+              32.0343,
+              23.7112,
+              21.4483,
+              21.0132,
+              18.5746
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 27.7407,
+            "p95_ms": 46.2343,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              46.2343,
+              26.9479,
+              21.5414,
+              32.1094,
+              23.8269,
+              31.1918,
+              31.1092,
+              27.8697,
+              28.0059,
+              18.5314,
+              31.3181,
+              20.7164,
+              30.3133,
+              25.7903,
+              25.1388,
+              19.486,
+              43.0853,
+              58.2854,
+              27.6117,
+              26.6245,
+              22.144,
+              35.8746,
+              32.9783,
+              24.5724,
+              32.3752,
+              25.83,
+              45.2896,
+              40.462,
+              32.3177,
+              23.7825,
+              25.317,
+              18.8989
+            ]
+          },
+          "base": {
+            "p50_ms": 25.7528,
+            "p95_ms": 43.1373,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              38.8167,
+              22.5103,
+              43.1373,
+              29.2328,
+              23.198,
+              20.9284,
+              20.7363,
+              19.158,
+              16.9666,
+              21.6931,
+              16.9018,
+              16.374,
+              20.0129,
+              21.6253,
+              22.6722,
+              22.0436,
+              24.9935,
+              31.2137,
+              36.4781,
+              20.7205,
+              37.6704,
+              36.5444,
+              27.9206,
+              30.0276,
+              27.4709,
+              26.4702,
+              43.4759,
+              31.2276,
+              32.2542,
+              25.0354,
+              26.9378,
+              38.6021
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 25.96235,
+            "p95_ms": 36.7988,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              36.2663,
+              31.5716,
+              24.7538,
+              20.7168,
+              27.985,
+              25.0795,
+              32.0369,
+              33.747,
+              34.0871,
+              34.3238,
+              33.7386,
+              21.6366,
+              23.4348,
+              34.0342,
+              25.4824,
+              33.77,
+              38.0112,
+              29.6279,
+              27.4526,
+              36.7988,
+              23.4774,
+              26.4423,
+              33.0906,
+              18.4556,
+              23.556,
+              23.6303,
+              24.1708,
+              20.7529,
+              22.2653,
+              19.9049,
+              16.32,
+              22.3779
+            ]
+          },
+          "packed": {
+            "p50_ms": 25.780549999999998,
+            "p95_ms": 45.2167,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              25.7451,
+              52.2531,
+              37.0177,
+              27.0161,
+              40.0394,
+              27.5918,
+              26.7512,
+              28.8088,
+              27.6282,
+              22.1055,
+              22.7229,
+              22.7356,
+              23.0789,
+              20.5748,
+              20.7813,
+              20.1353,
+              24.3286,
+              22.3691,
+              20.9514,
+              23.6021,
+              20.9828,
+              28.541,
+              45.2167,
+              27.9288,
+              25.6895,
+              39.614,
+              36.966,
+              35.6439,
+              27.2492,
+              19.6847,
+              25.816,
+              19.7097
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 26.01325,
+            "p95_ms": 41.4719,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              38.9786,
+              30.8677,
+              33.0676,
+              29.8998,
+              40.1708,
+              24.7932,
+              34.8381,
+              24.7132,
+              25.5409,
+              28.8312,
+              26.1151,
+              23.7719,
+              21.4945,
+              22.6302,
+              20.769,
+              22.5118,
+              21.5486,
+              25.2699,
+              26.0747,
+              35.8578,
+              23.2191,
+              21.3932,
+              18.4619,
+              25.9518,
+              28.9255,
+              29.7085,
+              41.4719,
+              24.6793,
+              23.4347,
+              26.8108,
+              55.3592,
+              29.0635
+            ]
+          },
+          "base": {
+            "p50_ms": 19.68605,
+            "p95_ms": 29.7536,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              17.988,
+              20.4358,
+              21.2409,
+              22.9524,
+              18.6829,
+              19.2599,
+              18.1319,
+              17.1466,
+              18.5233,
+              26.5078,
+              23.5645,
+              19.7921,
+              19.58,
+              30.8294,
+              18.4693,
+              21.3471,
+              19.5595,
+              18.0195,
+              20.379,
+              19.9601,
+              21.1887,
+              22.7074,
+              25.6272,
+              29.7536,
+              18.7934,
+              19.116,
+              18.3546,
+              18.2231,
+              21.7187,
+              27.7164,
+              18.0,
+              19.2222
+            ]
+          }
+        },
+        {
+          "base": {
+            "p50_ms": 18.563000000000002,
+            "p95_ms": 25.621,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              18.7816,
+              19.0103,
+              17.1568,
+              16.6986,
+              17.729,
+              20.4336,
+              18.115,
+              16.7272,
+              18.4629,
+              18.5271,
+              18.5989,
+              16.1158,
+              16.5519,
+              20.0792,
+              19.1028,
+              21.8455,
+              19.4808,
+              19.981,
+              18.0684,
+              17.5874,
+              19.58,
+              25.621,
+              19.7913,
+              17.9656,
+              17.6769,
+              18.8992,
+              22.0168,
+              26.6351,
+              16.6212,
+              16.8872,
+              20.8029,
+              15.4043
+            ]
+          },
+          "packed": {
+            "p50_ms": 18.9942,
+            "p95_ms": 30.6585,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              18.3656,
+              17.3683,
+              26.7502,
+              26.4407,
+              40.23,
+              17.9341,
+              20.1445,
+              18.8557,
+              19.3259,
+              16.566,
+              18.1852,
+              18.3831,
+              22.2388,
+              17.5932,
+              22.5335,
+              17.8531,
+              18.6235,
+              17.2381,
+              20.9739,
+              16.0743,
+              20.0536,
+              19.1929,
+              16.1274,
+              21.114,
+              20.4812,
+              23.3616,
+              30.6585,
+              19.1327,
+              17.9537,
+              17.9401,
+              20.5901,
+              17.2624
+            ]
+          }
+        },
+        {
+          "packed": {
+            "p50_ms": 21.1359,
+            "p95_ms": 30.5355,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              23.871,
+              19.6926,
+              22.6827,
+              22.5375,
+              21.8461,
+              22.5977,
+              21.4408,
+              24.8521,
+              18.558,
+              18.4911,
+              20.1404,
+              18.8724,
+              21.3263,
+              18.4848,
+              21.5178,
+              30.5355,
+              20.2052,
+              18.0033,
+              22.1619,
+              20.9455,
+              37.9632,
+              21.9586,
+              25.7577,
+              22.4773,
+              18.4475,
+              20.0236,
+              17.0331,
+              17.4983,
+              17.6702,
+              20.6149,
+              29.7227,
+              16.9388
+            ]
+          },
+          "base": {
+            "p50_ms": 22.66905,
+            "p95_ms": 35.5205,
+            "evictions": 0,
+            "warm_evictions": 0,
+            "frame_ms": [
+              21.7707,
+              23.4176,
+              19.4733,
+              24.1005,
+              23.4992,
+              21.4314,
+              22.2288,
+              19.3245,
+              23.4896,
+              22.6767,
+              21.8584,
+              17.6454,
+              26.5336,
+              28.227,
+              21.1377,
+              20.4062,
+              22.1354,
+              32.1495,
+              19.3667,
+              20.6528,
+              26.0971,
+              24.6836,
+              23.304,
+              28.4857,
+              24.5822,
+              35.5205,
+              19.8462,
+              37.3239,
+              22.2074,
+              21.6667,
+              31.3082,
+              22.6614
+            ]
+          }
+        }
+      ],
+      "warmup_rounds": 2,
+      "proof": [
+        "DEVICE NVIDIA Corporation | NVIDIA GeForce RTX 3060/PCIe/SSE2 | 3.3.0 NVIDIA 581.42",
+        "PROOF 8712 2178 3437965561529709477 2164267064518108197 92160 92160 8303290697100876157 15841310121613235848"
+      ],
+      "median": {
+        "base": {
+          "p50_ms": 22.716324999999998,
+          "p95_ms": 36.15965,
+          "evictions": 0.0,
+          "warm_evictions": 0.0
+        },
+        "packed": {
+          "p50_ms": 25.6833,
+          "p95_ms": 37.89045,
+          "evictions": 0.0,
+          "warm_evictions": 0.0
+        }
+      },
+      "args": [
+        "33",
+        "2",
+        "10",
+        "128",
+        "64",
+        "--textured"
+      ]
+    },
+    "executable_sha256": {
+      "base": "dfc1857ecb3d4786a8bf9944c23a35bd88937c00f51401dd26f2e99aaed1336f",
+      "packed": "f5b0a3071f57208488c466e6aa258d7ffa9a705353a9a6dfa36c49c78941e91c"
+    },
+    "method": "Each process warms up for 12 frames and samples 32 through glFinish. p95 is the nearest-rank sample at index 30 after sorting. The native build counts completed budget evictions. They can vary across processes."
+  }
+}

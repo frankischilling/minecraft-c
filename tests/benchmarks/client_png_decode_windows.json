@@ -1,0 +1,350 @@
+{
+  "baseline_commit": "65d4a8b36c7cae86c5d39fc676b7c66cccd23b12",
+  "host": "Windows x64, MSVC Release executable, Python test runners",
+  "scope": "Durations are for full native test commands using authored resources. Each recorded RGBA SHA-256 matched its paired capture.",
+  "same_native_binary_sha256": "4f453f5fbb38d574e77b3b0d1199191a8b2e84ddf0be46b6e4dad2dd39cfe184",
+  "cohorts": {
+    "world": {
+      "pairs": [
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "elapsed_ms": {
+            "baseline": 8839.4431,
+            "candidate": 5457.9234
+          },
+          "decoded": {
+            "first": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "a239d1e364b279fd937953634fa9c0644c900a4e40d27ba74e0ad852bf84dc33"
+              }
+            },
+            "repeat": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "a239d1e364b279fd937953634fa9c0644c900a4e40d27ba74e0ad852bf84dc33"
+              }
+            },
+            "anaglyph": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "5e569c8466fc8c823fea188254ab9be09f27ca3faa9eadb044a85fe9d20a9be7"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "elapsed_ms": {
+            "candidate": 5527.8243,
+            "baseline": 8937.8574
+          },
+          "decoded": {
+            "first": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "a239d1e364b279fd937953634fa9c0644c900a4e40d27ba74e0ad852bf84dc33"
+              }
+            },
+            "repeat": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "a239d1e364b279fd937953634fa9c0644c900a4e40d27ba74e0ad852bf84dc33"
+              }
+            },
+            "anaglyph": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "5e569c8466fc8c823fea188254ab9be09f27ca3faa9eadb044a85fe9d20a9be7"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "elapsed_ms": {
+            "baseline": 7494.9293,
+            "candidate": 5656.3279
+          },
+          "decoded": {
+            "first": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "a239d1e364b279fd937953634fa9c0644c900a4e40d27ba74e0ad852bf84dc33"
+              }
+            },
+            "repeat": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "a239d1e364b279fd937953634fa9c0644c900a4e40d27ba74e0ad852bf84dc33"
+              }
+            },
+            "anaglyph": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "5e569c8466fc8c823fea188254ab9be09f27ca3faa9eadb044a85fe9d20a9be7"
+              }
+            }
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "elapsed_ms": {
+            "candidate": 6222.8422,
+            "baseline": 8630.1217
+          },
+          "decoded": {
+            "first": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "a239d1e364b279fd937953634fa9c0644c900a4e40d27ba74e0ad852bf84dc33"
+              }
+            },
+            "repeat": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "a239d1e364b279fd937953634fa9c0644c900a4e40d27ba74e0ad852bf84dc33"
+              }
+            },
+            "anaglyph": {
+              "width": 854,
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "5e569c8466fc8c823fea188254ab9be09f27ca3faa9eadb044a85fe9d20a9be7"
+              }
+            }
+          }
+        }
+      ],
+      "baseline_median_ms": 8734.7824,
+      "candidate_median_ms": 5592.0761,
+      "median_paired_reduction_percent": 33.02330690091998,
+      "native_capture_color_counts": {
+        "RGBA": 24
+      },
+      "native_capture_scanline_filter_counts": {
+        "0": 11520
+      }
+    },
+    "startup": {
+      "pairs": [
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "elapsed_ms": {
+            "baseline": 12621.9563,
+            "candidate": 6707.6652
+          },
+          "decoded": {
+            "absent-options": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "369f977051a15d36cbfa1ef77f2a2928372eadfe591036b1c5c764b1683671e0"
+              },
+              "width": 854
+            },
+            "anaglyph-on": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "2e1f1436c1dbaaf0505500c9388a51c939eab13bea6000fa1b16903a47d62ea2"
+              },
+              "width": 854
+            },
+            "auto-over-one": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "369f977051a15d36cbfa1ef77f2a2928372eadfe591036b1c5c764b1683671e0"
+              },
+              "width": 854
+            },
+            "bad-line-later-one": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "aebb8e0c233b3c220c258d162fe412af86511c898d602f3ac8fafbf9ec9cbd75"
+              },
+              "width": 854
+            },
+            "explicit-one": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "aebb8e0c233b3c220c258d162fe412af86511c898d602f3ac8fafbf9ec9cbd75"
+              },
+              "width": 854
+            },
+            "loaded-one": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "aebb8e0c233b3c220c258d162fe412af86511c898d602f3ac8fafbf9ec9cbd75"
+              },
+              "width": 854
+            },
+            "loaded-two": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "369f977051a15d36cbfa1ef77f2a2928372eadfe591036b1c5c764b1683671e0"
+              },
+              "width": 854
+            },
+            "negative-over-two": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "aebb8e0c233b3c220c258d162fe412af86511c898d602f3ac8fafbf9ec9cbd75"
+              },
+              "width": 854
+            },
+            "options-directory": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "369f977051a15d36cbfa1ef77f2a2928372eadfe591036b1c5c764b1683671e0"
+              },
+              "width": 854
+            }
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "elapsed_ms": {
+            "candidate": 6436.9904,
+            "baseline": 12104.3246
+          },
+          "decoded": {
+            "absent-options": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "369f977051a15d36cbfa1ef77f2a2928372eadfe591036b1c5c764b1683671e0"
+              },
+              "width": 854
+            },
+            "anaglyph-on": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "2e1f1436c1dbaaf0505500c9388a51c939eab13bea6000fa1b16903a47d62ea2"
+              },
+              "width": 854
+            },
+            "auto-over-one": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "369f977051a15d36cbfa1ef77f2a2928372eadfe591036b1c5c764b1683671e0"
+              },
+              "width": 854
+            },
+            "bad-line-later-one": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "aebb8e0c233b3c220c258d162fe412af86511c898d602f3ac8fafbf9ec9cbd75"
+              },
+              "width": 854
+            },
+            "explicit-one": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "aebb8e0c233b3c220c258d162fe412af86511c898d602f3ac8fafbf9ec9cbd75"
+              },
+              "width": 854
+            },
+            "loaded-one": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "aebb8e0c233b3c220c258d162fe412af86511c898d602f3ac8fafbf9ec9cbd75"
+              },
+              "width": 854
+            },
+            "loaded-two": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "369f977051a15d36cbfa1ef77f2a2928372eadfe591036b1c5c764b1683671e0"
+              },
+              "width": 854
+            },
+            "negative-over-two": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "aebb8e0c233b3c220c258d162fe412af86511c898d602f3ac8fafbf9ec9cbd75"
+              },
+              "width": 854
+            },
+            "options-directory": {
+              "height": 480,
+              "rgba": {
+                "bytes": 1639680,
+                "sha256": "369f977051a15d36cbfa1ef77f2a2928372eadfe591036b1c5c764b1683671e0"
+              },
+              "width": 854
+            }
+          }
+        }
+      ],
+      "baseline_median_ms": 12363.140449999999,
+      "candidate_median_ms": 6572.3278,
+      "median_paired_reduction_percent": 46.838952714532205,
+      "native_capture_color_counts": {
+        "RGBA": 36
+      },
+      "native_capture_scanline_filter_counts": {
+        "0": 17280
+      }
+    }
+  },
+  "driver_sources": {
+    "baseline": "4683d8d61cea6434359e91f34713edf77ec982fe6ed4821b031152f6b3da146e",
+    "candidate": "3be9765884e125e9a17a431937e8be70ec095c8e9a8f4b460c008509e9f58509"
+  }
+}

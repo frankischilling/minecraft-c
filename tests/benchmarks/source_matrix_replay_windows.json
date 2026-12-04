@@ -1,0 +1,301 @@
+{
+  "baseline_source": "1ca25acf5448b603072a16e75a7ec4ae0fa13052",
+  "candidate_source_sha256": {
+    "src/client/display/source_surface.inc": "9d97354df699f63d64c9d4c29a965cf6f28b411c2683f3ddcc5baaa9bed3b6e4",
+    "tests/client/display/test_source_lists.c": "4273ac43d81856d8ffcdff236db4cc6f694ef48bcc65cbce7e3dc7bc4f35ef1f"
+  },
+  "windows_release_link": {
+    "baseline_executable_sha256": "b2129d97b3c3cd28a758ca515f4cba76dadfef25e1d33c89f15504c2a1d6b641",
+    "executable_sha256": "44d69a18077c8720d2275ab98324afce301564fc01b8dfce7dcde650322c1dd4",
+    "response_sha256": "136bc5a76bc2905ce10b7cd7cc7e079f8f606fcffb44c668cb1aade2dd6d7c74",
+    "archive_pairs": {
+      "mc_client_display.lib": {
+        "before": "f16dd7e4bb14796c2ef1a66c31df4eb4b6e1be702cf62e9a25726471290c806e",
+        "after": "beda42f12a7c6e6c4c41f8b8cb8dec1bc11315687690eb6b877565b384c9f614",
+        "replaced": 1
+      }
+    },
+    "same_libraries": 92,
+    "bindings": {
+      "mc_client_display_lists_call": "mc_client_display:display.c.obj",
+      "mc_client_render_global_sky_begin": "mc_client_render_global:render_global_sky_draw.c.obj"
+    }
+  },
+  "settled_far_scene": {
+    "assets": "authored",
+    "view_distance": "far",
+    "warmup_seconds": 65,
+    "resident_chunks": 784,
+    "world_ticks": 200,
+    "random_block_samples": 5776000,
+    "renderer": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+      "version": "3.3.0 NVIDIA 581.42"
+    },
+    "context": {
+      "major": "3",
+      "minor": "3",
+      "profile": "1",
+      "swap-zero": "1",
+      "width": "854",
+      "height": "480",
+      "view-distance": "0",
+      "performance-mode": "1",
+      "input-policy": "fixed-input"
+    }
+  },
+  "prior_draw_observation": {
+    "report_sha256": "278065445c3b586be77a3412cafa2161c773e701c7fbddb9441989d305964eca",
+    "observer_sha256": "9fde5bff588c9e26b7197c68c834bf62baca65c2cb06958b305c100128cf197f",
+    "frames": 2867,
+    "world_ticks": 200,
+    "plural_counts": {
+      "calls": 11468,
+      "names": 659410,
+      "draws": 659410,
+      "vertices": 1008518856,
+      "modelview": 659410,
+      "projection": 11468,
+      "hits": 659410,
+      "misses": 0
+    },
+    "counts_per_frame": {
+      "calls": 4.0,
+      "names": 230.0,
+      "draws": 230.0,
+      "vertices": 351768.0,
+      "modelview": 230.0,
+      "projection": 4.0,
+      "hits": 230.0,
+      "misses": 0.0
+    },
+    "plural_vertex_cache_hit_percent": 100.0,
+    "draws": "PERF_NATIVE_DRAWS immediate=301035 compiled=668011 gui=0 mesh=0 upper-sky=5734"
+  },
+  "matrix_cpu": {
+    "scope": "Windows current-thread cycles for push, three translations, scale and pop",
+    "sections_per_sample": 117760,
+    "groups": 6,
+    "observer_inputs": {
+      "matrix_cpu.exe": "4231d39864178d3ba611c41985997a5aab2a6e4a4c62ea25b12790223fad65a6",
+      "matrix_cpu.obj": "e268817e28e3117e07d4c3f2b263115bad9e3a48c455d97d7db6395d0040d086",
+      "matrix_cpu.c": "1571ba367857ffa8b1c61f7328a502b20f6da7b31d9b4856762d6e6f4a4dbf0d"
+    },
+    "workloads": {
+      "fixed_camera": {
+        "matrix_digest": "b75d3ee045acf725",
+        "final_mxcsr": "1fa0",
+        "scalar_cycles": [
+          48233665,
+          38432414,
+          45471927,
+          36245391,
+          39831212,
+          52667638
+        ],
+        "packed_cycles": [
+          19397221,
+          21847643,
+          21588503,
+          19725589,
+          25290999,
+          37650207
+        ],
+        "scalar_median_cycles_per_section": 362.19063773777174,
+        "packed_median_cycles_per_section": 184.42657099184783,
+        "paired_median_reduction_percent": 44.365372108601385,
+        "packed_faster_pairs": 6
+      },
+      "moving_camera": {
+        "matrix_digest": "9a093aef5e6ed55d",
+        "final_mxcsr": "1fa0",
+        "scalar_cycles": [
+          38771115,
+          35580815,
+          39223239,
+          52540839,
+          44826630,
+          54428202
+        ],
+        "packed_cycles": [
+          21083135,
+          30977025,
+          34487408,
+          28380682,
+          26650809,
+          28325213
+        ],
+        "scalar_median_cycles_per_section": 356.86934867527174,
+        "packed_median_cycles_per_section": 240.7689155910326,
+        "paired_median_reduction_percent": 43.08423390161729,
+        "packed_faster_pairs": 6
+      }
+    }
+  },
+  "same_process_far_switch": {
+    "report_sha256": "3f58a88cd15984cba83de5ecf0e47f09ad1796dac7a3285a9e94f97391f42e08",
+    "observer_sha256": "b34c986f84d23fec19adc64114cbd6f17f611d764c84de269fcb35db62690275",
+    "scope": "single qualified Far process; CPU elapsed time including GL driver calls, with whole host frame as a separate measure",
+    "frames": 2278,
+    "world_ticks": 200,
+    "frames_per_block": 8,
+    "discarded_at_start_of_each_block": 2,
+    "block_order": [
+      "scalar",
+      "packed",
+      "packed",
+      "scalar"
+    ],
+    "timed_no_world_tick_frames": [
+      778,
+      782
+    ],
+    "complete_groups": 71,
+    "paired_timings": {
+      "terrain_list_replay": {
+        "scalar_median_ms": 0.47845,
+        "packed_median_ms": 0.4716,
+        "paired_median_reduction_percent": -4.258823529411759,
+        "packed_faster_groups": 33
+      },
+      "host_frame": {
+        "scalar_median_ms": 3.6319,
+        "packed_median_ms": 3.5634,
+        "paired_median_reduction_percent": 0.5949708127525932,
+        "packed_faster_groups": 37
+      }
+    },
+    "link": {
+      "executable_sha256": "b34c986f84d23fec19adc64114cbd6f17f611d764c84de269fcb35db62690275",
+      "reused_production_response_sha256": "136bc5a76bc2905ce10b7cd7cc7e079f8f606fcffb44c668cb1aade2dd6d7c74",
+      "observational_objects": {
+        "observer-count.obj": "cf9658f4bb79150d071d51a8308a20cfbb428e5f12c9faf584101fc0ca85f56a",
+        "display-switch.obj": "e35aa85b27e00c754c24cf3c284bc58bfb71d3573b6ed4f812fc349498b41008"
+      },
+      "other_link_inputs": 97
+    }
+  },
+  "uninstrumented_windows_release_frames": {
+    "joined_report_sha256": "109bc16b76968dcfb6e5daa22ca6626b652d7a366b37d04dbaacbc89858bba92",
+    "attempts": [
+      {
+        "round": 0,
+        "label": "baseline",
+        "fps": 295.732806549024,
+        "p99_all_ms": 9.3583,
+        "p99_tick_ms": 12.4753,
+        "p99_zero_tick_ms": 6.3927,
+        "host_cpu_percent": 52.46093750000001,
+        "world_ticks": 200,
+        "observer_sha256": "b2129d97b3c3cd28a758ca515f4cba76dadfef25e1d33c89f15504c2a1d6b641",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.984375,
+        "render_and_update_median_ms": 2.7769
+      },
+      {
+        "round": 0,
+        "label": "candidate",
+        "fps": 287.7718005405772,
+        "p99_all_ms": 9.9523,
+        "p99_tick_ms": 12.9077,
+        "p99_zero_tick_ms": 6.4936,
+        "host_cpu_percent": 54.796875,
+        "world_ticks": 200,
+        "observer_sha256": "44d69a18077c8720d2275ab98324afce301564fc01b8dfce7dcde650322c1dd4",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.90625,
+        "render_and_update_median_ms": 2.8387
+      },
+      {
+        "round": 1,
+        "label": "candidate",
+        "fps": 302.7790598002242,
+        "p99_all_ms": 9.4272,
+        "p99_tick_ms": 11.2496,
+        "p99_zero_tick_ms": 6.2625,
+        "host_cpu_percent": 51.9765625,
+        "world_ticks": 200,
+        "observer_sha256": "44d69a18077c8720d2275ab98324afce301564fc01b8dfce7dcde650322c1dd4",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.875,
+        "render_and_update_median_ms": 2.6929
+      },
+      {
+        "round": 1,
+        "label": "baseline",
+        "fps": 271.08329855797587,
+        "p99_all_ms": 10.6418,
+        "p99_tick_ms": 13.5968,
+        "p99_zero_tick_ms": 6.5505,
+        "host_cpu_percent": 62.1796875,
+        "world_ticks": 200,
+        "observer_sha256": "b2129d97b3c3cd28a758ca515f4cba76dadfef25e1d33c89f15504c2a1d6b641",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.953125,
+        "render_and_update_median_ms": 3.0141
+      }
+    ],
+    "repeat_medians": {
+      "fps": {
+        "baseline": 283.40805255349994,
+        "candidate": 295.2754301704007,
+        "paired_delta": [
+          -7.961006008446816,
+          31.695761242248352
+        ]
+      },
+      "p99_all_ms": {
+        "baseline": 10.00005,
+        "candidate": 9.68975,
+        "paired_delta": [
+          0.5939999999999994,
+          -1.2146000000000008
+        ]
+      },
+      "p99_tick_ms": {
+        "baseline": 13.03605,
+        "candidate": 12.07865,
+        "paired_delta": [
+          0.43239999999999945,
+          -2.347200000000001
+        ]
+      },
+      "p99_zero_tick_ms": {
+        "baseline": 6.4716000000000005,
+        "candidate": 6.37805,
+        "paired_delta": [
+          0.10090000000000021,
+          -0.28800000000000026
+        ]
+      },
+      "host_cpu_percent": {
+        "baseline": 57.3203125,
+        "candidate": 53.38671875,
+        "paired_delta": [
+          2.335937499999993,
+          -10.203125
+        ]
+      }
+    }
+  },
+  "matrix_arithmetic_controls": {
+    "profiles": 256,
+    "initial_mxcsr_sticky_patterns": 64,
+    "comparisons": 32768,
+    "modes": [
+      "modelview",
+      "projection",
+      "texture"
+    ]
+  },
+  "authored_whole_sky_device": {
+    "post_call_rows": 48,
+    "retained_report_sha256": "574f873a016c1bcfab4f6804c56f75ccb93850fae7f675c7d64ebe327b6da94f"
+  },
+  "focused_ctest_output_sha256": {
+    "windows-tests.log": "ec13afd8e016caff7d3834eba74e48cacc58c1ab0cdaaf87ac605aeaf5b5589d",
+    "windows-extra.log": "0d3fb4a72513b02a8119f61991cd0c3d21a449d734a04259b651d63cbd619d8b",
+    "wsl-candidate-tests.log": "a431449b415590f77e36e26dde3a6d3422ef78f200d6e5aa2fa26c66c7985f22"
+  }
+}

@@ -1,6 +1,7 @@
 #include "mc/world/noise/noise.h"
 
 #include <limits.h>
+#include <string.h>
 
 typedef struct noise_axis {
     size_t cell;
@@ -8,18 +9,15 @@ typedef struct noise_axis {
     double fade;
 } noise_axis;
 
-static double noise_fade(double value)
-{
+static double noise_fade(double value) {
     return ((value * value) * value) * (value * (value * 6.0 - 15.0) + 10.0);
 }
 
-static double noise_lerp(double factor, double lower, double upper)
-{
+static double noise_lerp(double factor, double lower, double upper) {
     return lower + factor * (upper - lower);
 }
 
-static noise_axis noise_coordinate(double value)
-{
+static noise_axis noise_coordinate(double value) {
     int32_t integer = mc_java_double_to_i32(value);
     if (value < (double)integer) {
         integer = mc_java_i32_sub(integer, 1);
@@ -31,16 +29,21 @@ static noise_axis noise_coordinate(double value)
     return axis;
 }
 
-static double noise_gradient(uint16_t hash, double x, double y, double z)
-{
+static const unsigned char gradient_second_axis[16] = {
+    1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 0, 2,
+};
+
+static double noise_gradient(uint16_t hash, double x, double y, double z) {
     unsigned int direction = (unsigned int)hash & 15u;
-    double first = direction < 8 ? x : y;
-    double second = direction < 4 ? y : direction == 12 || direction == 14 ? x : z;
+    /* Select the original operands before their signs and addition. Replacing
+     * unused components with zero coefficients changes nonfinite arithmetic. */
+    const double axes[3] = {x, y, z};
+    double first = axes[direction >> 3];
+    double second = axes[gradient_second_axis[direction]];
     return ((direction & 1u) == 0 ? first : -first) + ((direction & 2u) == 0 ? second : -second);
 }
 
-static double noise_gradient2(uint16_t hash, double x, double z)
-{
+static double noise_gradient2(uint16_t hash, double x, double z) {
     unsigned int direction = (unsigned int)hash & 15u;
     /* This multiplication is present in the original specialized corner.
      * Selecting a component instead changes signed-zero/nonfinite arithmetic. */
@@ -49,8 +52,7 @@ static double noise_gradient2(uint16_t hash, double x, double z)
     return ((direction & 1u) == 0 ? first : -first) + ((direction & 2u) == 0 ? second : -second);
 }
 
-static void noise_construct(mc_noise_perlin *noise, mc_java_random *random)
-{
+static void noise_construct(mc_noise_perlin *noise, mc_java_random *random) {
     noise->offset_x = mc_java_random_next_double(random) * 256.0;
     noise->offset_y = mc_java_random_next_double(random) * 256.0;
     noise->offset_z = mc_java_random_next_double(random) * 256.0;
@@ -68,8 +70,7 @@ static void noise_construct(mc_noise_perlin *noise, mc_java_random *random)
     }
 }
 
-bool mc_noise_perlin_init(mc_noise_perlin *noise, mc_java_random *random)
-{
+bool mc_noise_perlin_init(mc_noise_perlin *noise, mc_java_random *random) {
     if (noise == NULL || random == NULL) {
         return false;
     }
@@ -77,8 +78,7 @@ bool mc_noise_perlin_init(mc_noise_perlin *noise, mc_java_random *random)
     return true;
 }
 
-double mc_noise_perlin_sample(const mc_noise_perlin *noise, double x, double y, double z)
-{
+double mc_noise_perlin_sample(const mc_noise_perlin *noise, double x, double y, double z) {
     double shifted_x = x + noise->offset_x;
     double shifted_y = y + noise->offset_y;
     double shifted_z = z + noise->offset_z;
@@ -112,8 +112,7 @@ double mc_noise_perlin_sample(const mc_noise_perlin *noise, double x, double y, 
 }
 
 static bool noise_grid_valid(const mc_noise_grid *grid, const double *output, size_t length,
-                             size_t *elements)
-{
+                             size_t *elements) {
     if (grid == NULL || (output == NULL && length != 0) || length > SIZE_MAX / sizeof(double) ||
         grid->size_x > INT32_MAX || grid->size_y > INT32_MAX || grid->size_z > INT32_MAX) {
         return false;
@@ -137,16 +136,26 @@ static bool noise_grid_valid(const mc_noise_grid *grid, const double *output, si
 }
 
 static void noise_add_height_one(const mc_noise_perlin *noise, const mc_noise_grid *grid,
-                                 double reciprocal, double *output)
-{
+                                 double reciprocal, double *output) {
     const uint16_t *permutation = noise->permutation;
+    /* The gravel surface grid reuses up to 16 Z coordinates across its X rows. */
+    noise_axis z_axes[16];
+    const bool cached_z = grid->size_x > 1 && grid->size_z <= sizeof(z_axes) / sizeof(z_axes[0]);
+    if (cached_z) {
+        for (size_t z = 0; z < grid->size_z; ++z) {
+            z_axes[z] =
+                noise_coordinate((grid->origin_z + (double)z) * grid->scale_z + noise->offset_z);
+        }
+    }
     size_t index = 0;
     for (size_t x = 0; x < grid->size_x; ++x) {
         noise_axis ax =
             noise_coordinate((grid->origin_x + (double)x) * grid->scale_x + noise->offset_x);
         for (size_t z = 0; z < grid->size_z; ++z) {
-            noise_axis az =
-                noise_coordinate((grid->origin_z + (double)z) * grid->scale_z + noise->offset_z);
+            noise_axis az = cached_z
+                                ? z_axes[z]
+                                : noise_coordinate((grid->origin_z + (double)z) * grid->scale_z +
+                                                   noise->offset_z);
             size_t left = permutation[ax.cell];
             size_t left_corner = (size_t)permutation[left] + az.cell;
             size_t right = permutation[ax.cell + 1];
@@ -165,10 +174,37 @@ static void noise_add_height_one(const mc_noise_perlin *noise, const mc_noise_gr
     }
 }
 
+static double signed_gradient_operand(double value, unsigned int sign) {
+    _Static_assert(sizeof(double) == sizeof(uint64_t), "Binary64 gradient operand");
+    uint64_t bits;
+    memcpy(&bits, &value, sizeof(bits));
+    bits ^= (uint64_t)sign << 63u;
+    memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+static double noise_gradient_grid(uint16_t hash, double x, double y, double z) {
+    const unsigned int direction = (unsigned int)hash & 15u;
+    const double axes[3] = {x, y, z};
+    const double first = axes[direction >> 3];
+    const double second = axes[gradient_second_axis[direction]];
+    /* Each sign selects the corresponding binary64 operand before addition. */
+    return signed_gradient_operand(first, direction & 1u) +
+           signed_gradient_operand(second, (direction >> 1) & 1u);
+}
+
 static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid *grid,
-                              double reciprocal, double *output)
-{
+                              double reciprocal, double *output) {
     const uint16_t *permutation = noise->permutation;
+    /* The terrain density grid shares its 17 Y coordinates across X/Z columns. */
+    noise_axis y_axes[17];
+    const bool cached_y = grid->size_y <= sizeof(y_axes) / sizeof(y_axes[0]);
+    if (cached_y) {
+        for (size_t y = 0; y < grid->size_y; ++y) {
+            y_axes[y] =
+                noise_coordinate((grid->origin_y + (double)y) * grid->scale_y + noise->offset_y);
+        }
+    }
     size_t index = 0;
     for (size_t x = 0; x < grid->size_x; ++x) {
         noise_axis ax =
@@ -182,8 +218,10 @@ static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid 
             double upper_left = 0.0;
             double upper_right = 0.0;
             for (size_t y = 0; y < grid->size_y; ++y) {
-                noise_axis ay = noise_coordinate((grid->origin_y + (double)y) * grid->scale_y +
-                                                 noise->offset_y);
+                noise_axis ay =
+                    cached_y ? y_axes[y]
+                             : noise_coordinate((grid->origin_y + (double)y) * grid->scale_y +
+                                                noise->offset_y);
                 if (y == 0 || ay.cell != previous_y) {
                     previous_y = ay.cell;
                     size_t left = (size_t)permutation[ax.cell] + ay.cell;
@@ -195,19 +233,20 @@ static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid 
                     double fx = ax.fraction;
                     double fy = ay.fraction;
                     double fz = az.fraction;
-                    lower_left =
-                        noise_lerp(ax.fade, noise_gradient(permutation[left_lower], fx, fy, fz),
-                                   noise_gradient(permutation[right_lower], fx - 1.0, fy, fz));
+                    lower_left = noise_lerp(
+                        ax.fade, noise_gradient_grid(permutation[left_lower], fx, fy, fz),
+                        noise_gradient_grid(permutation[right_lower], fx - 1.0, fy, fz));
                     lower_right = noise_lerp(
-                        ax.fade, noise_gradient(permutation[left_upper], fx, fy - 1.0, fz),
-                        noise_gradient(permutation[right_upper], fx - 1.0, fy - 1.0, fz));
+                        ax.fade, noise_gradient_grid(permutation[left_upper], fx, fy - 1.0, fz),
+                        noise_gradient_grid(permutation[right_upper], fx - 1.0, fy - 1.0, fz));
                     upper_left = noise_lerp(
-                        ax.fade, noise_gradient(permutation[left_lower + 1], fx, fy, fz - 1.0),
-                        noise_gradient(permutation[right_lower + 1], fx - 1.0, fy, fz - 1.0));
+                        ax.fade, noise_gradient_grid(permutation[left_lower + 1], fx, fy, fz - 1.0),
+                        noise_gradient_grid(permutation[right_lower + 1], fx - 1.0, fy, fz - 1.0));
                     upper_right = noise_lerp(
                         ax.fade,
-                        noise_gradient(permutation[left_upper + 1], fx, fy - 1.0, fz - 1.0),
-                        noise_gradient(permutation[right_upper + 1], fx - 1.0, fy - 1.0, fz - 1.0));
+                        noise_gradient_grid(permutation[left_upper + 1], fx, fy - 1.0, fz - 1.0),
+                        noise_gradient_grid(permutation[right_upper + 1], fx - 1.0, fy - 1.0,
+                                            fz - 1.0));
                 }
                 /* The cached gradients retain the earlier Y fraction while
                  * its masked cell is unchanged. Only this fade is current. */
@@ -222,8 +261,7 @@ static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid 
 }
 
 static void noise_add(const mc_noise_perlin *noise, const mc_noise_grid *grid, double divisor,
-                      double *output)
-{
+                      double *output) {
     double reciprocal = 1.0 / divisor;
     if (grid->size_y == 1) {
         noise_add_height_one(noise, grid, reciprocal, output);
@@ -233,8 +271,7 @@ static void noise_add(const mc_noise_perlin *noise, const mc_noise_grid *grid, d
 }
 
 bool mc_noise_perlin_add(const mc_noise_perlin *noise, const mc_noise_grid *grid, double divisor,
-                         double *output, size_t output_length)
-{
+                         double *output, size_t output_length) {
     size_t elements;
     if (noise == NULL || !noise_grid_valid(grid, output, output_length, &elements)) {
         return false;
@@ -246,8 +283,7 @@ bool mc_noise_perlin_add(const mc_noise_perlin *noise, const mc_noise_grid *grid
 }
 
 bool mc_noise_octaves_init(mc_noise_octaves *noise, mc_noise_perlin *layers, size_t count,
-                           mc_java_random *random)
-{
+                           mc_java_random *random) {
     if (noise == NULL || count > INT32_MAX || count > SIZE_MAX / sizeof(*layers) ||
         (count != 0 && (layers == NULL || random == NULL))) {
         return false;
@@ -260,8 +296,7 @@ bool mc_noise_octaves_init(mc_noise_octaves *noise, mc_noise_perlin *layers, siz
     return true;
 }
 
-double mc_noise_octaves_sample2(const mc_noise_octaves *noise, double x, double y)
-{
+double mc_noise_octaves_sample2(const mc_noise_octaves *noise, double x, double y) {
     double sum = 0.0;
     double frequency = 1.0;
     for (size_t i = 0; i < noise->count; ++i) {
@@ -273,8 +308,7 @@ double mc_noise_octaves_sample2(const mc_noise_octaves *noise, double x, double 
 }
 
 bool mc_noise_octaves_fill(const mc_noise_octaves *noise, const mc_noise_grid *grid, double *output,
-                           size_t output_length)
-{
+                           size_t output_length) {
     size_t elements;
     if (noise == NULL || noise->count > INT32_MAX ||
         noise->count > SIZE_MAX / sizeof(*noise->layers) ||

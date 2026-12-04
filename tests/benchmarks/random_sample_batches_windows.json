@@ -1,0 +1,1167 @@
+{
+  "schema": 1,
+  "reference_commit": "384f5d04c99baba5b2df0840e8ceeac4acdf9c2a",
+  "scope": "One Windows x64 Release authored Far-view scene, 854 by 480, 65 seconds of warmup, followed by ten seconds of normal frames, with steady Chunk residency proven. Frame phase times are nested CPU-side spans and can reflect driver waits. The homogeneous and mixed trials measure the scheduler only.",
+  "source_lf_sha256": {
+    "src/world/runtime/world_tick_random.c": "8643a6bc18c02f8c1c313ae1615bd0a10239d62a336d4c105edce33fdacc82f6",
+    "src/world/runtime/chunk_tick_internal.h": "42c743825c7ad64cabb026efa09b39156f83248f1d9866b7d8d32d5b651ce37c",
+    "tests/world/runtime/test_world_random_tick.c": "a9df648b0b63f651f9409831146998e3b65f50d0cf22e163fea8efa08d71d0ea",
+    "cmake/world_random_tick.cmake": "6b2493430733b118ad6ae320b16bab93c5547e4fec153c398822d4be5165dead"
+  },
+  "settled_frame_attribution": {
+    "profile": {
+      "observer_sha256": "1dbe358505dc44629fa597793cbb1d40b46a1666394b0c40a274419f4d8c7a91",
+      "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+      "work": {
+        "display-random": 1200000,
+        "random-calls": 200,
+        "display-calls": 200,
+        "display-samples": 200000,
+        "world-draws": 2569,
+        "world-ticks": 200,
+        "main-ticks": 200,
+        "random-samples": 5776000
+      },
+      "fps": 256.83636108645,
+      "p99_ms": 11.0785,
+      "host_cpu": 53.30468749999999
+    },
+    "stock": {
+      "observer_sha256": "4107822e4d19353bbcabbd5d6f727d08cd8921c927df833aa1cc6edd3418d1d8",
+      "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+      "work": {
+        "display-calls": 200,
+        "display-random": 1200000,
+        "world-ticks": 200,
+        "random-calls": 200,
+        "main-ticks": 200,
+        "random-samples": 5776000,
+        "world-draws": 2795,
+        "display-samples": 200000
+      },
+      "fps": 279.41516396791604,
+      "p99_ms": 10.5272,
+      "host_cpu": 48.671875
+    },
+    "attributed_phases": {
+      "WORLD_TICK": {
+        "elapsed_ms": {
+          "samples": 200,
+          "p50": 4.45845,
+          "p95": 7.1219,
+          "p99": 8.1717,
+          "max": 10.9678,
+          "sum": 965.051
+        },
+        "cycles": {
+          "samples": 200,
+          "p50": 12480807.0,
+          "p95": 19864315,
+          "p99": 21290095,
+          "max": 30763733,
+          "sum": 2691453498
+        },
+        "calls": 200
+      },
+      "SCHEDULER": {
+        "elapsed_ms": {
+          "samples": 200,
+          "p50": 4.03075,
+          "p95": 6.586,
+          "p99": 7.5377,
+          "max": 10.2939,
+          "sum": 879.8791
+        },
+        "cycles": {
+          "samples": 200,
+          "p50": 11286614.0,
+          "p95": 18277266,
+          "p99": 19549097,
+          "max": 28875794,
+          "sum": 2454757596
+        },
+        "calls": 200
+      },
+      "SPAWNING": {
+        "elapsed_ms": {
+          "samples": 200,
+          "p50": 2.1376999999999997,
+          "p95": 3.32,
+          "p99": 3.6902,
+          "max": 4.1749,
+          "sum": 462.8875
+        },
+        "cycles": {
+          "samples": 200,
+          "p50": 5984598.0,
+          "p95": 9172346,
+          "p99": 9993932,
+          "max": 10357396,
+          "sum": 1292170602
+        },
+        "calls": 200
+      },
+      "RANDOM_TICK": {
+        "elapsed_ms": {
+          "samples": 200,
+          "p50": 1.7097,
+          "p95": 3.1941,
+          "p99": 3.5219,
+          "max": 3.6935,
+          "sum": 390.6896
+        },
+        "cycles": {
+          "samples": 200,
+          "p50": 4768364.5,
+          "p95": 8885204,
+          "p99": 9374419,
+          "max": 9766889,
+          "sum": 1089871167
+        },
+        "calls": 200
+      },
+      "MAINTAIN": {
+        "elapsed_ms": {
+          "samples": 200,
+          "p50": 0.039599999999999996,
+          "p95": 0.0806,
+          "p99": 0.1197,
+          "max": 0.1464,
+          "sum": 9.1399
+        },
+        "cycles": {
+          "samples": 200,
+          "p50": 111721.5,
+          "p95": 227066,
+          "p99": 336829,
+          "max": 411901,
+          "sum": 25736108
+        },
+        "calls": 200
+      },
+      "AUTOSAVE": {
+        "elapsed_ms": {
+          "samples": 5,
+          "p50": 2.6958,
+          "p95": 3.6876,
+          "p99": 3.6876,
+          "max": 3.6876,
+          "sum": 14.745800000000001
+        },
+        "cycles": {
+          "samples": 5,
+          "p50": 7567699,
+          "p95": 10351426,
+          "p99": 10351426,
+          "max": 10351426,
+          "sum": 41389443
+        },
+        "calls": 5
+      },
+      "SCHEDULED": {
+        "elapsed_ms": {
+          "samples": 200,
+          "p50": 0.00315,
+          "p95": 0.0085,
+          "p99": 0.0112,
+          "max": 0.0134,
+          "sum": 0.7787
+        },
+        "cycles": {
+          "samples": 200,
+          "p50": 8878.5,
+          "p95": 22277,
+          "p99": 31604,
+          "max": 37608,
+          "sum": 2172738
+        },
+        "calls": 200
+      },
+      "LIGHT": {
+        "elapsed_ms": {
+          "samples": 2569,
+          "p50": 0.0019,
+          "p95": 0.0037,
+          "p99": 0.0053,
+          "max": 0.0202,
+          "sum": 5.4251
+        },
+        "cycles": {
+          "samples": 2569,
+          "p50": 4350,
+          "p95": 8845,
+          "p99": 12604,
+          "max": 27356,
+          "sum": 12664225
+        },
+        "calls": 2569
+      },
+      "WORLD_DRAW": {
+        "elapsed_ms": {
+          "samples": 2569,
+          "p50": 2.6365,
+          "p95": 4.394,
+          "p99": 5.2275,
+          "max": 7.7914,
+          "sum": 7342.1265
+        },
+        "cycles": {
+          "samples": 2569,
+          "p50": 7326749,
+          "p95": 12198123,
+          "p99": 14315254,
+          "max": 21095236,
+          "sum": 20445366861
+        },
+        "calls": 2569
+      },
+      "OPAQUE": {
+        "elapsed_ms": {
+          "samples": 2569,
+          "p50": 0.5154,
+          "p95": 1.1176,
+          "p99": 1.3723,
+          "max": 1.9625,
+          "sum": 1578.7584
+        },
+        "cycles": {
+          "samples": 2569,
+          "p50": 1436364,
+          "p95": 3088419,
+          "p99": 3797071,
+          "max": 5503890,
+          "sum": 4405384092
+        },
+        "calls": 2569
+      },
+      "COMPILE": {
+        "elapsed_ms": {},
+        "cycles": {},
+        "calls": 0
+      },
+      "DISPLAY_UPDATE": {
+        "elapsed_ms": {
+          "samples": 2569,
+          "p50": 0.2802,
+          "p95": 0.5116,
+          "p99": 0.6681,
+          "max": 1.0478,
+          "sum": 786.4798
+        },
+        "cycles": {
+          "samples": 2569,
+          "p50": 775303,
+          "p95": 1365668,
+          "p99": 1766471,
+          "max": 2349565,
+          "sum": 2156747079
+        },
+        "calls": 2569
+      },
+      "SWAP": {
+        "elapsed_ms": {
+          "samples": 2569,
+          "p50": 0.2612,
+          "p95": 0.4737,
+          "p99": 0.63,
+          "max": 0.9888,
+          "sum": 734.9057
+        },
+        "cycles": {
+          "samples": 2569,
+          "p50": 722020,
+          "p95": 1273592,
+          "p99": 1647264,
+          "max": 2248759,
+          "sum": 2016122280
+        },
+        "calls": 2569
+      },
+      "GL_UPLOAD": {
+        "elapsed_ms": {
+          "samples": 2569,
+          "p50": 0.1277,
+          "p95": 0.1932,
+          "p99": 0.2379,
+          "max": 0.3765,
+          "sum": 358.2978
+        },
+        "cycles": {},
+        "calls": 269745
+      },
+      "GL_DRAW": {
+        "elapsed_ms": {
+          "samples": 2569,
+          "p50": 0.3281,
+          "p95": 0.5003,
+          "p99": 0.5645,
+          "max": 0.8343,
+          "sum": 911.0793
+        },
+        "cycles": {},
+        "calls": 1297345
+      }
+    },
+    "work": {
+      "COMPILES_OK": 0,
+      "RANDOM_COMPLETED_CHUNKS": 72200,
+      "RANDOM_COMPLETED_SAMPLES": 5776000,
+      "RANDOM_COMPLETED_BLOCK_TICKS": 0,
+      "GL_UPLOAD_BYTES": 1258522272
+    },
+    "slowest_frames": [
+      {
+        "frame": 13376,
+        "ticks": 1,
+        "frame_ms": 16.9635,
+        "elapsed_ms": {
+          "WORLD_TICK": 10.9678,
+          "SCHEDULER": 10.2939,
+          "SPAWNING": 3.0984,
+          "RANDOM_TICK": 3.4341,
+          "MAINTAIN": 0.0536,
+          "AUTOSAVE": 3.6876,
+          "SCHEDULED": 0.0061,
+          "LIGHT": 0.0018,
+          "WORLD_DRAW": 4.4424,
+          "OPAQUE": 1.1474,
+          "COMPILE": 0.0,
+          "DISPLAY_UPDATE": 0.4728,
+          "SWAP": 0.4495,
+          "GL_UPLOAD": 0.1941,
+          "GL_DRAW": 0.4996
+        },
+        "cycles": {
+          "WORLD_TICK": 30763733,
+          "SCHEDULER": 28875794,
+          "SPAWNING": 8693713,
+          "RANDOM_TICK": 9637840,
+          "MAINTAIN": 150930,
+          "AUTOSAVE": 10351426,
+          "SCHEDULED": 17151,
+          "LIGHT": 4884,
+          "WORLD_DRAW": 12468093,
+          "OPAQUE": 3219800,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1325416,
+          "SWAP": 1260914,
+          "GL_UPLOAD": 0,
+          "GL_DRAW": 0
+        },
+        "calls": {
+          "WORLD_TICK": 1,
+          "SCHEDULER": 1,
+          "SPAWNING": 1,
+          "RANDOM_TICK": 1,
+          "MAINTAIN": 1,
+          "AUTOSAVE": 1,
+          "SCHEDULED": 1,
+          "LIGHT": 1,
+          "WORLD_DRAW": 1,
+          "OPAQUE": 1,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1,
+          "SWAP": 1,
+          "GL_UPLOAD": 105,
+          "GL_DRAW": 505
+        },
+        "work": {
+          "COMPILES_OK": 0,
+          "LIGHT_QUEUE_BEFORE": 0,
+          "LIGHT_QUEUE_AFTER": 0,
+          "LIGHT_POPPED": 0,
+          "LIGHT_REGION_VOLUME": 0,
+          "CELL_CALLBACKS": 0,
+          "RANGE_CALLBACKS": 0,
+          "SKY_CALLBACKS": 0,
+          "GENERATE_OK": 0,
+          "GENERATE_TICK": 0,
+          "GENERATE_DRAW": 0,
+          "GENERATE_LIGHT": 0,
+          "GENERATE_OTHER": 0,
+          "GENERATE_HASH": 0,
+          "POPULATE_OK": 0,
+          "POPULATE_HASH": 0,
+          "SAVE_CHUNKS": 0,
+          "RANDOM_COMPLETED_CHUNKS": 361,
+          "RANDOM_COMPLETED_SAMPLES": 28880,
+          "RANDOM_COMPLETED_BLOCK_TICKS": 0,
+          "GL_UPLOAD_BYTES": 489888
+        }
+      },
+      {
+        "frame": 13680,
+        "ticks": 1,
+        "frame_ms": 15.4535,
+        "elapsed_ms": {
+          "WORLD_TICK": 8.1717,
+          "SCHEDULER": 7.5377,
+          "SPAWNING": 3.8946,
+          "RANDOM_TICK": 3.5749,
+          "MAINTAIN": 0.0503,
+          "AUTOSAVE": 0.0,
+          "SCHEDULED": 0.0047,
+          "LIGHT": 0.0024,
+          "WORLD_DRAW": 5.8213,
+          "OPAQUE": 1.3426,
+          "COMPILE": 0.0,
+          "DISPLAY_UPDATE": 0.6268,
+          "SWAP": 0.3986,
+          "GL_UPLOAD": 0.2158,
+          "GL_DRAW": 0.6305
+        },
+        "cycles": {
+          "WORLD_TICK": 21063924,
+          "SCHEDULER": 19549097,
+          "SPAWNING": 9993932,
+          "RANDOM_TICK": 9374419,
+          "MAINTAIN": 141951,
+          "AUTOSAVE": 0,
+          "SCHEDULED": 13013,
+          "LIGHT": 5969,
+          "WORLD_DRAW": 15093987,
+          "OPAQUE": 3765923,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1215970,
+          "SWAP": 1119871,
+          "GL_UPLOAD": 0,
+          "GL_DRAW": 0
+        },
+        "calls": {
+          "WORLD_TICK": 1,
+          "SCHEDULER": 1,
+          "SPAWNING": 1,
+          "RANDOM_TICK": 1,
+          "MAINTAIN": 1,
+          "AUTOSAVE": 0,
+          "SCHEDULED": 1,
+          "LIGHT": 1,
+          "WORLD_DRAW": 1,
+          "OPAQUE": 1,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1,
+          "SWAP": 1,
+          "GL_UPLOAD": 105,
+          "GL_DRAW": 505
+        },
+        "work": {
+          "COMPILES_OK": 0,
+          "LIGHT_QUEUE_BEFORE": 0,
+          "LIGHT_QUEUE_AFTER": 0,
+          "LIGHT_POPPED": 0,
+          "LIGHT_REGION_VOLUME": 0,
+          "CELL_CALLBACKS": 0,
+          "RANGE_CALLBACKS": 0,
+          "SKY_CALLBACKS": 0,
+          "GENERATE_OK": 0,
+          "GENERATE_TICK": 0,
+          "GENERATE_DRAW": 0,
+          "GENERATE_LIGHT": 0,
+          "GENERATE_OTHER": 0,
+          "GENERATE_HASH": 0,
+          "POPULATE_OK": 0,
+          "POPULATE_HASH": 0,
+          "SAVE_CHUNKS": 0,
+          "RANDOM_COMPLETED_CHUNKS": 361,
+          "RANDOM_COMPLETED_SAMPLES": 28880,
+          "RANDOM_COMPLETED_BLOCK_TICKS": 0,
+          "GL_UPLOAD_BYTES": 489888
+        }
+      },
+      {
+        "frame": 11883,
+        "ticks": 1,
+        "frame_ms": 14.6323,
+        "elapsed_ms": {
+          "WORLD_TICK": 7.6545,
+          "SCHEDULER": 6.9886,
+          "SPAWNING": 3.32,
+          "RANDOM_TICK": 3.5219,
+          "MAINTAIN": 0.1205,
+          "AUTOSAVE": 0.0,
+          "SCHEDULED": 0.0088,
+          "LIGHT": 0.002,
+          "WORLD_DRAW": 5.1917,
+          "OPAQUE": 1.2633,
+          "COMPILE": 0.0,
+          "DISPLAY_UPDATE": 0.4351,
+          "SWAP": 0.4012,
+          "GL_UPLOAD": 0.2023,
+          "GL_DRAW": 0.5551
+        },
+        "cycles": {
+          "WORLD_TICK": 21127135,
+          "SCHEDULER": 19259262,
+          "SPAWNING": 9098348,
+          "RANDOM_TICK": 9766889,
+          "MAINTAIN": 337265,
+          "AUTOSAVE": 0,
+          "SCHEDULED": 24808,
+          "LIGHT": 5039,
+          "WORLD_DRAW": 14559686,
+          "OPAQUE": 3544106,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1220021,
+          "SWAP": 1126509,
+          "GL_UPLOAD": 0,
+          "GL_DRAW": 0
+        },
+        "calls": {
+          "WORLD_TICK": 1,
+          "SCHEDULER": 1,
+          "SPAWNING": 1,
+          "RANDOM_TICK": 1,
+          "MAINTAIN": 1,
+          "AUTOSAVE": 0,
+          "SCHEDULED": 1,
+          "LIGHT": 1,
+          "WORLD_DRAW": 1,
+          "OPAQUE": 1,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1,
+          "SWAP": 1,
+          "GL_UPLOAD": 105,
+          "GL_DRAW": 505
+        },
+        "work": {
+          "COMPILES_OK": 0,
+          "LIGHT_QUEUE_BEFORE": 0,
+          "LIGHT_QUEUE_AFTER": 0,
+          "LIGHT_POPPED": 0,
+          "LIGHT_REGION_VOLUME": 0,
+          "CELL_CALLBACKS": 0,
+          "RANGE_CALLBACKS": 0,
+          "SKY_CALLBACKS": 0,
+          "GENERATE_OK": 0,
+          "GENERATE_TICK": 0,
+          "GENERATE_DRAW": 0,
+          "GENERATE_LIGHT": 0,
+          "GENERATE_OTHER": 0,
+          "GENERATE_HASH": 0,
+          "POPULATE_OK": 0,
+          "POPULATE_HASH": 0,
+          "SAVE_CHUNKS": 0,
+          "RANDOM_COMPLETED_CHUNKS": 361,
+          "RANDOM_COMPLETED_SAMPLES": 28880,
+          "RANDOM_COMPLETED_BLOCK_TICKS": 0,
+          "GL_UPLOAD_BYTES": 489888
+        }
+      }
+    ],
+    "slowest_ordinary_tick_frames": [
+      {
+        "frame": 13680,
+        "ticks": 1,
+        "frame_ms": 15.4535,
+        "elapsed_ms": {
+          "WORLD_TICK": 8.1717,
+          "SCHEDULER": 7.5377,
+          "SPAWNING": 3.8946,
+          "RANDOM_TICK": 3.5749,
+          "MAINTAIN": 0.0503,
+          "AUTOSAVE": 0.0,
+          "SCHEDULED": 0.0047,
+          "LIGHT": 0.0024,
+          "WORLD_DRAW": 5.8213,
+          "OPAQUE": 1.3426,
+          "COMPILE": 0.0,
+          "DISPLAY_UPDATE": 0.6268,
+          "SWAP": 0.3986,
+          "GL_UPLOAD": 0.2158,
+          "GL_DRAW": 0.6305
+        },
+        "cycles": {
+          "WORLD_TICK": 21063924,
+          "SCHEDULER": 19549097,
+          "SPAWNING": 9993932,
+          "RANDOM_TICK": 9374419,
+          "MAINTAIN": 141951,
+          "AUTOSAVE": 0,
+          "SCHEDULED": 13013,
+          "LIGHT": 5969,
+          "WORLD_DRAW": 15093987,
+          "OPAQUE": 3765923,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1215970,
+          "SWAP": 1119871,
+          "GL_UPLOAD": 0,
+          "GL_DRAW": 0
+        },
+        "calls": {
+          "WORLD_TICK": 1,
+          "SCHEDULER": 1,
+          "SPAWNING": 1,
+          "RANDOM_TICK": 1,
+          "MAINTAIN": 1,
+          "AUTOSAVE": 0,
+          "SCHEDULED": 1,
+          "LIGHT": 1,
+          "WORLD_DRAW": 1,
+          "OPAQUE": 1,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1,
+          "SWAP": 1,
+          "GL_UPLOAD": 105,
+          "GL_DRAW": 505
+        },
+        "work": {
+          "COMPILES_OK": 0,
+          "LIGHT_QUEUE_BEFORE": 0,
+          "LIGHT_QUEUE_AFTER": 0,
+          "LIGHT_POPPED": 0,
+          "LIGHT_REGION_VOLUME": 0,
+          "CELL_CALLBACKS": 0,
+          "RANGE_CALLBACKS": 0,
+          "SKY_CALLBACKS": 0,
+          "GENERATE_OK": 0,
+          "GENERATE_TICK": 0,
+          "GENERATE_DRAW": 0,
+          "GENERATE_LIGHT": 0,
+          "GENERATE_OTHER": 0,
+          "GENERATE_HASH": 0,
+          "POPULATE_OK": 0,
+          "POPULATE_HASH": 0,
+          "SAVE_CHUNKS": 0,
+          "RANDOM_COMPLETED_CHUNKS": 361,
+          "RANDOM_COMPLETED_SAMPLES": 28880,
+          "RANDOM_COMPLETED_BLOCK_TICKS": 0,
+          "GL_UPLOAD_BYTES": 489888
+        }
+      },
+      {
+        "frame": 11883,
+        "ticks": 1,
+        "frame_ms": 14.6323,
+        "elapsed_ms": {
+          "WORLD_TICK": 7.6545,
+          "SCHEDULER": 6.9886,
+          "SPAWNING": 3.32,
+          "RANDOM_TICK": 3.5219,
+          "MAINTAIN": 0.1205,
+          "AUTOSAVE": 0.0,
+          "SCHEDULED": 0.0088,
+          "LIGHT": 0.002,
+          "WORLD_DRAW": 5.1917,
+          "OPAQUE": 1.2633,
+          "COMPILE": 0.0,
+          "DISPLAY_UPDATE": 0.4351,
+          "SWAP": 0.4012,
+          "GL_UPLOAD": 0.2023,
+          "GL_DRAW": 0.5551
+        },
+        "cycles": {
+          "WORLD_TICK": 21127135,
+          "SCHEDULER": 19259262,
+          "SPAWNING": 9098348,
+          "RANDOM_TICK": 9766889,
+          "MAINTAIN": 337265,
+          "AUTOSAVE": 0,
+          "SCHEDULED": 24808,
+          "LIGHT": 5039,
+          "WORLD_DRAW": 14559686,
+          "OPAQUE": 3544106,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1220021,
+          "SWAP": 1126509,
+          "GL_UPLOAD": 0,
+          "GL_DRAW": 0
+        },
+        "calls": {
+          "WORLD_TICK": 1,
+          "SCHEDULER": 1,
+          "SPAWNING": 1,
+          "RANDOM_TICK": 1,
+          "MAINTAIN": 1,
+          "AUTOSAVE": 0,
+          "SCHEDULED": 1,
+          "LIGHT": 1,
+          "WORLD_DRAW": 1,
+          "OPAQUE": 1,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1,
+          "SWAP": 1,
+          "GL_UPLOAD": 105,
+          "GL_DRAW": 505
+        },
+        "work": {
+          "COMPILES_OK": 0,
+          "LIGHT_QUEUE_BEFORE": 0,
+          "LIGHT_QUEUE_AFTER": 0,
+          "LIGHT_POPPED": 0,
+          "LIGHT_REGION_VOLUME": 0,
+          "CELL_CALLBACKS": 0,
+          "RANGE_CALLBACKS": 0,
+          "SKY_CALLBACKS": 0,
+          "GENERATE_OK": 0,
+          "GENERATE_TICK": 0,
+          "GENERATE_DRAW": 0,
+          "GENERATE_LIGHT": 0,
+          "GENERATE_OTHER": 0,
+          "GENERATE_HASH": 0,
+          "POPULATE_OK": 0,
+          "POPULATE_HASH": 0,
+          "SAVE_CHUNKS": 0,
+          "RANDOM_COMPLETED_CHUNKS": 361,
+          "RANDOM_COMPLETED_SAMPLES": 28880,
+          "RANDOM_COMPLETED_BLOCK_TICKS": 0,
+          "GL_UPLOAD_BYTES": 489888
+        }
+      },
+      {
+        "frame": 11897,
+        "ticks": 1,
+        "frame_ms": 13.5947,
+        "elapsed_ms": {
+          "WORLD_TICK": 6.9997,
+          "SCHEDULER": 6.5104,
+          "SPAWNING": 4.1749,
+          "RANDOM_TICK": 2.2671,
+          "MAINTAIN": 0.0511,
+          "AUTOSAVE": 0.0,
+          "SCHEDULED": 0.0064,
+          "LIGHT": 0.0019,
+          "WORLD_DRAW": 5.3193,
+          "OPAQUE": 1.1278,
+          "COMPILE": 0.0,
+          "DISPLAY_UPDATE": 0.3363,
+          "SWAP": 0.3118,
+          "GL_UPLOAD": 0.2015,
+          "GL_DRAW": 0.5406
+        },
+        "cycles": {
+          "WORLD_TICK": 17970868,
+          "SCHEDULER": 16597249,
+          "SPAWNING": 10050465,
+          "RANDOM_TICK": 6362200,
+          "MAINTAIN": 143715,
+          "AUTOSAVE": 0,
+          "SCHEDULED": 17942,
+          "LIGHT": 4973,
+          "WORLD_DRAW": 13585092,
+          "OPAQUE": 3163599,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 944400,
+          "SWAP": 876500,
+          "GL_UPLOAD": 0,
+          "GL_DRAW": 0
+        },
+        "calls": {
+          "WORLD_TICK": 1,
+          "SCHEDULER": 1,
+          "SPAWNING": 1,
+          "RANDOM_TICK": 1,
+          "MAINTAIN": 1,
+          "AUTOSAVE": 0,
+          "SCHEDULED": 1,
+          "LIGHT": 1,
+          "WORLD_DRAW": 1,
+          "OPAQUE": 1,
+          "COMPILE": 0,
+          "DISPLAY_UPDATE": 1,
+          "SWAP": 1,
+          "GL_UPLOAD": 105,
+          "GL_DRAW": 505
+        },
+        "work": {
+          "COMPILES_OK": 0,
+          "LIGHT_QUEUE_BEFORE": 0,
+          "LIGHT_QUEUE_AFTER": 0,
+          "LIGHT_POPPED": 0,
+          "LIGHT_REGION_VOLUME": 0,
+          "CELL_CALLBACKS": 0,
+          "RANGE_CALLBACKS": 0,
+          "SKY_CALLBACKS": 0,
+          "GENERATE_OK": 0,
+          "GENERATE_TICK": 0,
+          "GENERATE_DRAW": 0,
+          "GENERATE_LIGHT": 0,
+          "GENERATE_OTHER": 0,
+          "GENERATE_HASH": 0,
+          "POPULATE_OK": 0,
+          "POPULATE_HASH": 0,
+          "SAVE_CHUNKS": 0,
+          "RANDOM_COMPLETED_CHUNKS": 361,
+          "RANDOM_COMPLETED_SAMPLES": 28880,
+          "RANDOM_COMPLETED_BLOCK_TICKS": 0,
+          "GL_UPLOAD_BYTES": 489888
+        }
+      }
+    ],
+    "probe_bindings": {
+      "mc_client_menu_loop_frame": [
+        "src_client_runtime_menu_loop.obj"
+      ],
+      "mc_client_render_global_update_begin": [
+        "src_client_world_render_global_update.obj"
+      ],
+      "mc_world_runtime_tick_begin": [
+        "src_world_runtime_world_tick.obj"
+      ],
+      "mc_client_entity_renderer_world_frame_begin": [
+        "src_client_world_entity_renderer_world_frame.obj"
+      ],
+      "mc_client_display_update_owner": [
+        "src_client_display_display.obj"
+      ],
+      "swap_internal": [
+        "src_client_display_display.obj"
+      ],
+      "source_execute_batch": [
+        "src_client_display_display.obj"
+      ],
+      "mc_probe_frame_begin": [
+        "frame_probe.obj"
+      ],
+      "main": [
+        "tests_benchmarks_client_frames.obj"
+      ]
+    }
+  },
+  "production_observer_link": {
+    "executable_sha256": "86348eae2828c5a366a99cd0b690683d090934f252f66e53a23ab745b2222bde",
+    "baseline_executable_sha256": "4107822e4d19353bbcabbd5d6f727d08cd8921c927df833aa1cc6edd3418d1d8",
+    "response_sha256": "743cf2198645afd803f5ad042503324c90da5384473550c6b459129cd7eb2298",
+    "baseline_archive_sha256": "9698852f00f92fcec56db1b3262cb1b563fb9a15d8387c6e91f17cceeda151b5",
+    "candidate_archive_sha256": "a7bf4da50ee0ab79f09bd023266e2a9c0e131fb319ada3473ecfbebec7b94ce3",
+    "same_libraries": 92,
+    "bindings": {
+      "mc_world_runtime_random_tick_begin": "mc_simulation:world_tick_random.c.obj",
+      "mc_world_chunk_tick_capture_begin": "mc_simulation:chunk_tick.c.obj"
+    },
+    "recompiled_archives": {
+      "mc_simulation.lib": {
+        "before": 297,
+        "after": 297,
+        "replaced": 2
+      }
+    }
+  },
+  "fixed_scheduler_link": {
+    "source_lf_sha256": "8643a6bc18c02f8c1c313ae1615bd0a10239d62a336d4c105edce33fdacc82f6",
+    "candidate_archive_sha256": "a7bf4da50ee0ab79f09bd023266e2a9c0e131fb319ada3473ecfbebec7b94ce3",
+    "common_library_sha256": {
+      "mc_simulation.lib": "9698852f00f92fcec56db1b3262cb1b563fb9a15d8387c6e91f17cceeda151b5",
+      "mc_resources.lib": "af985d2aa291a265441329ea421c3be7f400627d797d39194b42906fe4c9d1ec",
+      "mc_persistence.lib": "836cc12c4a7cc689034713a4363e908f9ccf6e8f5fc2e9412b3733ce53a939f5",
+      "mc_world_saved_data.lib": "834bd1b01b44ade5aefd41968768e850a2fde6fd22c7f37d79f09720cc4eeca6",
+      "mc_gzip_input.lib": "d009b26718a288893bdfdba921d41fba051e0172e3ad4de30fe718d9f915496d",
+      "mc_compressed_output.lib": "cb801bf2ff4cb30f55e17664d1f0b322d98c6994af5e658ed320504135f10a91",
+      "mc_inventory.lib": "ca585e2664147d62f18ef1dc405b29d653f3eab4e655176349cf599d12a20d78",
+      "mc_movement_input.lib": "c9cad57a5d4d0cb6f9f0a433f15933495ade8bcd807d2bb897951ab56f8d29ff",
+      "mc_math_classes.lib": "6ed294256fd738a98c794212b4ce355b4f5976c16c6c0cd749a6afe5d3c6cbbd",
+      "mc_client_notice.lib": "b9140e54a642227c58ae48e858a572670b7dc5b7fa0481d578c8e9fad54e94ea",
+      "mc_game_settings.lib": "c3919ebdfa2f2e586259919236aa0b658b18ae14f2f0b4ad4d0f498f6a23ac5b",
+      "mc_client_sound_pool.lib": "ab29686bb46ad27a7bcf867c07d749e772676f650eb48e6d83d0b1bf4a645323",
+      "mc_client_sound_files.lib": "ae5671898f3cff3a4e43e97a8cfb33d9b4da82f32d1b96f3c7c8d8da0bfd0b3f",
+      "mc_java_file_urls.lib": "8df9027f0009c167c6f06e05c7cac9ebfd77335bb096c91773616ca91c3025fe",
+      "mc_client_game_directory.lib": "496aba7f5a01f23429a42638e77dbe2c82f4f414eebc48aa18aff7dc80df0a70",
+      "mc_client_directory_native.lib": "fe5ddd4d288503e78af539d368fe73546b03bb00d17e971243e9a91f36b8414a",
+      "mc_java_file_writers.lib": "911e2083ed3646f0fc6a4a67ce703065cbd3ccbad0ae637fe90ec7d8c936ef74",
+      "mc_java_outputs.lib": "d8d4218dfe55b8bdee6109a020cfb26bb19338eeaff8ed7f3656db708b205405",
+      "mc_java_files.lib": "38f19bbdc7e44f33ccebf88c3ba5d1b39d1e1ad1488705fe5ccf79ce3bab2640",
+      "mc_world_info.lib": "c9c6d37dcc439183f1afb13464d7c9cc2311532a897a46a20b7a5da8079bf5fa",
+      "mc_registry.lib": "27b4ebb5438084fef519da2678bfa7df77d69813471c781d08977d15fa749f31",
+      "mc_item.lib": "f28e8f6dd22c7c4270705a056774cd23683420694a04b6561c64866962cad19b",
+      "mc_storage.lib": "55a59b417a90cb28d121e079102787681b836790654d3d52181ad73800d89220",
+      "zs.lib": "e5f147e20b8f18515ff25126561f83c54c79fe3bcdafc6d1179b21ba35c693ae",
+      "mc_world.lib": "b6ccc323768cb04a2d6fc2f965f18fe7c198f72e11f886432933ee4c710b650f",
+      "mc_block.lib": "ab520c557f31ce727ab1ad520c547c0e4e51e6df7fe4c05f9a4da8bf3227736d",
+      "mc_entity_classes.lib": "5d3908f067f79c4ab2547025e060003696147653d53b4bbb8a4422978d435fa2",
+      "mc_core.lib": "b53d0b4fb4a867eb1975f365e85a3e9355a14214feeaec1d3ab3a228d065f8b9",
+      "mc_platform_time.lib": "bfcd44b1493fc1846cdbc344733747f1e64b3a80c6347a14141e28e74d724366",
+      "mc_platform_text.lib": "937580812b54f7f46267e569b421941a0eb0a6d45e24c4dfcfe9c78d5911753a",
+      "mc_platform_files.lib": "a3937a88bfbc3ca3bc33997498dd73be560a1e22532ef28cece531fd4832cbbe"
+    },
+    "arms": {
+      "standard-baseline": {
+        "executable_sha256": "f4e4830e0ab34c7b6e74db4ea4ef5fb3b2f0631721c7e462603da4fe9019f7bf",
+        "runner_sha256": "45a077797241c4a46f38c9b35f72a0aa6122318f44ebf29f706d3c9eb893c93e",
+        "symbol_owner": "mc_simulation:world_tick_random.c.obj",
+        "response_sha256": "80e10bde9a77e4c8b1874ddfab76d809a73bc51231b2fa79f504568aa9b36e32",
+        "simulation_sha256": "9698852f00f92fcec56db1b3262cb1b563fb9a15d8387c6e91f17cceeda151b5"
+      },
+      "standard-candidate": {
+        "executable_sha256": "8aeef26f55ad484112a17e4ced75f03176c4e59b8c7d41f58725b845902949c6",
+        "runner_sha256": "45a077797241c4a46f38c9b35f72a0aa6122318f44ebf29f706d3c9eb893c93e",
+        "symbol_owner": "mc_simulation:world_tick_random.c.obj",
+        "response_sha256": "4f199876af8d8eb27766a10818772f9aecea126048011e611d4296f2a23d1421",
+        "simulation_sha256": "a7bf4da50ee0ab79f09bd023266e2a9c0e131fb319ada3473ecfbebec7b94ce3"
+      },
+      "mixed-baseline": {
+        "executable_sha256": "8e2487c21befdcc8ef392264c0e654688f1fcae63bdf8e182adb7e2bcbd71c6d",
+        "runner_sha256": "30dbf01980704df930c27fba576cca20f0b7c26c9e22e2340acbe358b708f199",
+        "symbol_owner": "mc_simulation:world_tick_random.c.obj",
+        "response_sha256": "c04668e86b39a4dda03bb4bf7449bcca72e38a574d976671557e75f7502d4c3d",
+        "simulation_sha256": "9698852f00f92fcec56db1b3262cb1b563fb9a15d8387c6e91f17cceeda151b5"
+      },
+      "mixed-candidate": {
+        "executable_sha256": "111cb9509de3f7be3b57fe8864fd70a873086c96e64f4d5efd7e56e679601234",
+        "runner_sha256": "30dbf01980704df930c27fba576cca20f0b7c26c9e22e2340acbe358b708f199",
+        "symbol_owner": "mc_simulation:world_tick_random.c.obj",
+        "response_sha256": "6871b1178b5bc556ddbc7766c1e136a6f8c77f9d3451d6915209948ba687ecd4",
+        "simulation_sha256": "a7bf4da50ee0ab79f09bd023266e2a9c0e131fb319ada3473ecfbebec7b94ce3"
+      }
+    }
+  },
+  "homogeneous_scheduler": {
+    "world_controls_native_output_sha256": "6bc06a130a4d504354558940e49d44066d1ada6e49e99e162d1cd0682a6b7640",
+    "processes": 24,
+    "rounds": 6,
+    "samples_per_arm_per_workload": 84,
+    "results": {
+      "air_qhigh": {
+        "baseline": {
+          "count": 84,
+          "min": 1.7125,
+          "median": 2.3159,
+          "mean": 2.5083892857142858,
+          "p95_nearest_rank": 3.5072,
+          "max": 4.3764
+        },
+        "candidate": {
+          "count": 84,
+          "min": 1.2434,
+          "median": 1.6391,
+          "mean": 1.952775,
+          "p95_nearest_rank": 3.2514,
+          "max": 3.7368
+        }
+      },
+      "stone_q0": {
+        "baseline": {
+          "count": 84,
+          "min": 1.6696,
+          "median": 2.18715,
+          "mean": 2.4311714285714285,
+          "p95_nearest_rank": 3.627,
+          "max": 4.4969
+        },
+        "candidate": {
+          "count": 84,
+          "min": 1.1391,
+          "median": 1.492,
+          "mean": 1.716740476190476,
+          "p95_nearest_rank": 2.9378,
+          "max": 3.8092
+        }
+      }
+    },
+    "raw_report_sha256": "f349f4ffeb9282d1c5611627b6929be3c979c70c8aa382afd46708a5b14da4e0"
+  },
+  "mixed_named_snapshot": {
+    "inputs": {
+      "tape_sha256": "25d298a9de287444260b4d6911815e1e356d3a192cdd22f2904badd1d35f893d",
+      "coords": {
+        "snapshot": 395,
+        "authored_dirt": 46,
+        "snapshot_active": 344,
+        "authored_dirt_active": 17
+      },
+      "removed_entity_lists_entries": {
+        "Entities": 22,
+        "TileEntities": 7
+      },
+      "region_sha256": {
+        "r.-1.-1.mcr": "2208806e2cfea8f7b3dbb7eb087bf85325aabc189187df0afed74f559c7a6408",
+        "r.-1.0.mcr": "a45ab7854464ec62ece8c187fe0fd5d8160d52dcdeb961ae787a59237ffc47b3",
+        "r.0.-1.mcr": "e387e4f7ff7e5a579b5983fab662615d85c4767ed4aa328aa3d86d0bd03d52aa",
+        "r.0.0.mcr": "29fb3fb562a431d7d0f7178af0991dfa18a7e7966ad790e29022a69fb0674fd1"
+      }
+    },
+    "samples_per_call": 28880,
+    "warm_and_timed_calls_per_process": 18,
+    "warm_calls_excluded": 4,
+    "enabled_block_ticks_per_process": 1209,
+    "matching_observation_files": {
+      "case9-height.bin": "e86fea4e7a74ee8b7b676483aef35b5c5b3c275251d7e6acc6f1448e572b11b9",
+      "case9-membership.bin": "eb5093b6758cf4aac3e634f786eb5b54d9da316ec0ed0fe57a74ed44263f8777",
+      "case9-nibbles.bin": "418fdb96ef1c30a7021f1d47100778d21463c20fdb178bc91c207247bddae4b4",
+      "case9-P.bin": "9457505dabd9fbda489e6ae1208fa22472e6d503c14cf8f171e704cf005c4d30",
+      "case9-raw.bin": "26ddb9a88a7dce816eafc17be4b2691f24241556ba0af18f7b76f71ffe263cb7",
+      "events.txt": "105f54a24326aaa83ba145431df6f8779fe70176d7666e37f5d78b5c247faef0",
+      "state.txt": "5acca9e1648cd33ddb088bdb73a85db84ed734f8a2e74e681ab850ecd92fde55"
+    },
+    "private_preliminary": {
+      "candidate": {
+        "baseline": 12056173.75,
+        "compared": 9272567.25,
+        "paired_percent": 24.497956637245277,
+        "faster": 6
+      },
+      "control": {
+        "baseline": 12056173.75,
+        "compared": 12302994.25,
+        "paired_percent": -2.194284498396243,
+        "faster": 3
+      }
+    },
+    "production_pair_results": {
+      "candidate": {
+        "baseline": 11111445.75,
+        "compared": 7667540.75,
+        "paired_percent": 28.051644151244936,
+        "faster": 6
+      },
+      "control": {
+        "baseline": 11111445.75,
+        "compared": 10308946.0,
+        "paired_percent": 9.606658136121299,
+        "faster": 4
+      }
+    },
+    "process_medians": [
+      {
+        "round": 0,
+        "label": "baseline",
+        "median_cycles": 15813326.5
+      },
+      {
+        "round": 0,
+        "label": "candidate",
+        "median_cycles": 7376871.5
+      },
+      {
+        "round": 0,
+        "label": "control",
+        "median_cycles": 9625065.5
+      },
+      {
+        "round": 1,
+        "label": "candidate",
+        "median_cycles": 7579452.5
+      },
+      {
+        "round": 1,
+        "label": "control",
+        "median_cycles": 17545258.5
+      },
+      {
+        "round": 1,
+        "label": "baseline",
+        "median_cycles": 9664425.5
+      },
+      {
+        "round": 2,
+        "label": "control",
+        "median_cycles": 10373673.5
+      },
+      {
+        "round": 2,
+        "label": "baseline",
+        "median_cycles": 11449717.0
+      },
+      {
+        "round": 2,
+        "label": "candidate",
+        "median_cycles": 7607476.5
+      },
+      {
+        "round": 3,
+        "label": "control",
+        "median_cycles": 12201935.5
+      },
+      {
+        "round": 3,
+        "label": "candidate",
+        "median_cycles": 9925138.0
+      },
+      {
+        "round": 3,
+        "label": "baseline",
+        "median_cycles": 10630337.5
+      },
+      {
+        "round": 4,
+        "label": "baseline",
+        "median_cycles": 11889417.0
+      },
+      {
+        "round": 4,
+        "label": "control",
+        "median_cycles": 10244218.5
+      },
+      {
+        "round": 4,
+        "label": "candidate",
+        "median_cycles": 7727605.0
+      },
+      {
+        "round": 5,
+        "label": "candidate",
+        "median_cycles": 8344279.0
+      },
+      {
+        "round": 5,
+        "label": "baseline",
+        "median_cycles": 10773174.5
+      },
+      {
+        "round": 5,
+        "label": "control",
+        "median_cycles": 9715752.5
+      }
+    ],
+    "raw_report_sha256": "d01a68f3da9d761bcf03b6df1b1f29821bd55db4417d323d6a113029287f3707"
+  },
+  "settled_production_pair": {
+    "raw_report_sha256": "b9cf076d50f96b6231690cbd2b733f46613c468706df521bec194efb324a4716",
+    "arms": {
+      "baseline": {
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "resident_chunks": 784,
+        "terrain_work_delta": {
+          "map-count": 0,
+          "insertion-count": 0,
+          "misses": 0,
+          "loads": 0,
+          "generations": 0
+        },
+        "observer_sha256": "4107822e4d19353bbcabbd5d6f727d08cd8921c927df833aa1cc6edd3418d1d8",
+        "work": {
+          "random-samples": 5776000,
+          "world-draws": 3111,
+          "display-samples": 200000,
+          "world-ticks": 200,
+          "display-random": 1200000,
+          "main-ticks": 200,
+          "display-calls": 200,
+          "random-calls": 200
+        },
+        "fps": 311.08,
+        "p99_ms": 9.0164,
+        "p50_tick_frame_ms": 7.6937,
+        "p99_tick_frame_ms": 14.0887,
+        "p99_zero_tick_frame_ms": 5.4471,
+        "host_cpu_percent": 37.41
+      },
+      "candidate": {
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "resident_chunks": 784,
+        "terrain_work_delta": {
+          "map-count": 0,
+          "insertion-count": 0,
+          "misses": 0,
+          "loads": 0,
+          "generations": 0
+        },
+        "observer_sha256": "86348eae2828c5a366a99cd0b690683d090934f252f66e53a23ab745b2222bde",
+        "work": {
+          "display-calls": 200,
+          "world-ticks": 200,
+          "random-samples": 5776000,
+          "display-random": 1200000,
+          "random-calls": 200,
+          "main-ticks": 200,
+          "world-draws": 2900,
+          "display-samples": 200000
+        },
+        "fps": 289.94,
+        "p99_ms": 8.9208,
+        "p50_tick_frame_ms": 7.279,
+        "p99_tick_frame_ms": 11.6361,
+        "p99_zero_tick_frame_ms": 6.0319,
+        "host_cpu_percent": 37.95
+      }
+    }
+  }
+}

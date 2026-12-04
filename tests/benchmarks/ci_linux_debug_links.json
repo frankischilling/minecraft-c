@@ -1,0 +1,646 @@
+{
+  "baseline_commit": "9ec89e26e8f1b3b17b5fb73f1dcc92f7a6af9d5b",
+  "environment": "Ubuntu WSL2, existing Clang 21.1.8 Debug objects with ASan, UBSan and -g1",
+  "linker": "Ubuntu LLD 18.1.8 (compatible with GNU linkers)",
+  "concurrent_links": 6,
+  "logical_cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "comparability": "All pairs use the same selected link commands, object files and libraries. Each cohort excludes its first pair from summary statistics.",
+  "executables": [
+    "mc_test_entity_minecart",
+    "mc_test_client_iron_door_pulse",
+    "mc_test_door_placement",
+    "mc_test_render_manager",
+    "mc_test_falling_tick_reference",
+    "mc_test_iron_door_pulse",
+    "mc_test_render_manager_frame",
+    "mc_test_render_global_access",
+    "mc_test_falling_tick",
+    "mc_test_water_particle",
+    "mc_test_falling_block_draw",
+    "mc_test_render_manager_sleeping",
+    "mc_test_water_entry",
+    "mc_test_door_geometry",
+    "mc_test_client_door_placement",
+    "mc_test_world_selection_loop"
+  ],
+  "uncompressed": [
+    {
+      "pair": 0,
+      "warmup": true,
+      "order": [
+        "zlib",
+        "none"
+      ],
+      "results": {
+        "zlib": {
+          "seconds": 6.837093,
+          "output_bytes": 1350949680,
+          "user_seconds": 19.965994,
+          "system_seconds": 6.171235
+        },
+        "none": {
+          "seconds": 5.857121,
+          "output_bytes": 1477722352,
+          "user_seconds": 16.704625,
+          "system_seconds": 6.383452
+        }
+      }
+    },
+    {
+      "pair": 1,
+      "warmup": false,
+      "order": [
+        "none",
+        "zlib"
+      ],
+      "results": {
+        "none": {
+          "seconds": 5.893975,
+          "output_bytes": 1477722352,
+          "user_seconds": 16.675873,
+          "system_seconds": 6.601239
+        },
+        "zlib": {
+          "seconds": 6.558814,
+          "output_bytes": 1350949680,
+          "user_seconds": 18.937619,
+          "system_seconds": 6.100239
+        }
+      }
+    },
+    {
+      "pair": 2,
+      "warmup": false,
+      "order": [
+        "zlib",
+        "none"
+      ],
+      "results": {
+        "zlib": {
+          "seconds": 6.68863,
+          "output_bytes": 1350949680,
+          "user_seconds": 19.618192,
+          "system_seconds": 6.344143
+        },
+        "none": {
+          "seconds": 6.162495,
+          "output_bytes": 1477722352,
+          "user_seconds": 17.371648,
+          "system_seconds": 6.46351
+        }
+      }
+    },
+    {
+      "pair": 3,
+      "warmup": false,
+      "order": [
+        "none",
+        "zlib"
+      ],
+      "results": {
+        "none": {
+          "seconds": 6.026229,
+          "output_bytes": 1477722352,
+          "user_seconds": 16.593727,
+          "system_seconds": 6.496239
+        },
+        "zlib": {
+          "seconds": 6.966226,
+          "output_bytes": 1350949680,
+          "user_seconds": 20.059415,
+          "system_seconds": 6.6756
+        }
+      }
+    },
+    {
+      "pair": 4,
+      "warmup": false,
+      "order": [
+        "zlib",
+        "none"
+      ],
+      "results": {
+        "zlib": {
+          "seconds": 6.508348,
+          "output_bytes": 1350949680,
+          "user_seconds": 18.742464,
+          "system_seconds": 5.795253
+        },
+        "none": {
+          "seconds": 6.104638,
+          "output_bytes": 1477722352,
+          "user_seconds": 16.895486,
+          "system_seconds": 6.531709
+        }
+      }
+    },
+    {
+      "pair": 5,
+      "warmup": false,
+      "order": [
+        "none",
+        "zlib"
+      ],
+      "results": {
+        "none": {
+          "seconds": 5.839393,
+          "output_bytes": 1477722352,
+          "user_seconds": 16.159761,
+          "system_seconds": 6.262775
+        },
+        "zlib": {
+          "seconds": 7.445958,
+          "output_bytes": 1350949680,
+          "user_seconds": 21.692192,
+          "system_seconds": 6.680562
+        }
+      }
+    },
+    {
+      "pair": 6,
+      "warmup": false,
+      "order": [
+        "zlib",
+        "none"
+      ],
+      "results": {
+        "zlib": {
+          "seconds": 6.601066,
+          "output_bytes": 1350949680,
+          "user_seconds": 19.437613,
+          "system_seconds": 5.956605
+        },
+        "none": {
+          "seconds": 5.859317,
+          "output_bytes": 1477722352,
+          "user_seconds": 16.614668,
+          "system_seconds": 6.26566
+        }
+      }
+    },
+    {
+      "pair": 7,
+      "warmup": false,
+      "order": [
+        "none",
+        "zlib"
+      ],
+      "results": {
+        "none": {
+          "seconds": 6.002755,
+          "output_bytes": 1477722352,
+          "user_seconds": 16.852588,
+          "system_seconds": 6.175728
+        },
+        "zlib": {
+          "seconds": 7.016638,
+          "output_bytes": 1350949680,
+          "user_seconds": 20.141012,
+          "system_seconds": 6.725773
+        }
+      }
+    },
+    {
+      "pair": 8,
+      "warmup": false,
+      "order": [
+        "zlib",
+        "none"
+      ],
+      "results": {
+        "zlib": {
+          "seconds": 6.529827,
+          "output_bytes": 1350949680,
+          "user_seconds": 19.307341,
+          "system_seconds": 5.815787
+        },
+        "none": {
+          "seconds": 5.916211,
+          "output_bytes": 1477722352,
+          "user_seconds": 16.192144,
+          "system_seconds": 6.224699
+        }
+      }
+    }
+  ],
+  "zstd": [
+    {
+      "pair": 0,
+      "warmup": true,
+      "order": [
+        "zlib",
+        "zstd"
+      ],
+      "results": {
+        "zlib": {
+          "seconds": 6.823783,
+          "output_bytes": 1350949680,
+          "user_seconds": 20.452407,
+          "system_seconds": 6.16125
+        },
+        "zstd": {
+          "seconds": 7.375484,
+          "output_bytes": 1338907528,
+          "user_seconds": 21.423609,
+          "system_seconds": 6.795199
+        }
+      }
+    },
+    {
+      "pair": 1,
+      "warmup": false,
+      "order": [
+        "zstd",
+        "zlib"
+      ],
+      "results": {
+        "zstd": {
+          "seconds": 7.128838,
+          "output_bytes": 1338907528,
+          "user_seconds": 21.209219,
+          "system_seconds": 6.531832
+        },
+        "zlib": {
+          "seconds": 6.438531,
+          "output_bytes": 1350949680,
+          "user_seconds": 18.958473,
+          "system_seconds": 5.894318
+        }
+      }
+    },
+    {
+      "pair": 2,
+      "warmup": false,
+      "order": [
+        "zlib",
+        "zstd"
+      ],
+      "results": {
+        "zlib": {
+          "seconds": 6.511381,
+          "output_bytes": 1350949680,
+          "user_seconds": 18.775926,
+          "system_seconds": 5.957788
+        },
+        "zstd": {
+          "seconds": 7.413799,
+          "output_bytes": 1338907528,
+          "user_seconds": 21.405481,
+          "system_seconds": 6.870038
+        }
+      }
+    },
+    {
+      "pair": 3,
+      "warmup": false,
+      "order": [
+        "zstd",
+        "zlib"
+      ],
+      "results": {
+        "zstd": {
+          "seconds": 7.051574,
+          "output_bytes": 1338907528,
+          "user_seconds": 20.818607,
+          "system_seconds": 6.485265
+        },
+        "zlib": {
+          "seconds": 6.616757,
+          "output_bytes": 1350949680,
+          "user_seconds": 19.685158,
+          "system_seconds": 5.97013
+        }
+      }
+    },
+    {
+      "pair": 4,
+      "warmup": false,
+      "order": [
+        "zlib",
+        "zstd"
+      ],
+      "results": {
+        "zlib": {
+          "seconds": 6.528177,
+          "output_bytes": 1350949680,
+          "user_seconds": 19.363325,
+          "system_seconds": 5.59593
+        },
+        "zstd": {
+          "seconds": 7.314216,
+          "output_bytes": 1338907528,
+          "user_seconds": 21.492766,
+          "system_seconds": 6.497314
+        }
+      }
+    },
+    {
+      "pair": 5,
+      "warmup": false,
+      "order": [
+        "zstd",
+        "zlib"
+      ],
+      "results": {
+        "zstd": {
+          "seconds": 6.927141,
+          "output_bytes": 1338907528,
+          "user_seconds": 20.558016,
+          "system_seconds": 6.491787
+        },
+        "zlib": {
+          "seconds": 7.254366,
+          "output_bytes": 1350949680,
+          "user_seconds": 21.736332,
+          "system_seconds": 6.310111
+        }
+      }
+    },
+    {
+      "pair": 6,
+      "warmup": false,
+      "order": [
+        "zlib",
+        "zstd"
+      ],
+      "results": {
+        "zlib": {
+          "seconds": 7.407564,
+          "output_bytes": 1350949680,
+          "user_seconds": 21.602652,
+          "system_seconds": 6.913095
+        },
+        "zstd": {
+          "seconds": 7.199214,
+          "output_bytes": 1338907528,
+          "user_seconds": 21.202514,
+          "system_seconds": 6.213372
+        }
+      }
+    },
+    {
+      "pair": 7,
+      "warmup": false,
+      "order": [
+        "zstd",
+        "zlib"
+      ],
+      "results": {
+        "zstd": {
+          "seconds": 7.373135,
+          "output_bytes": 1338907528,
+          "user_seconds": 21.716185,
+          "system_seconds": 6.369118
+        },
+        "zlib": {
+          "seconds": 6.421303,
+          "output_bytes": 1350949680,
+          "user_seconds": 18.640694,
+          "system_seconds": 5.950328
+        }
+      }
+    },
+    {
+      "pair": 8,
+      "warmup": false,
+      "order": [
+        "zlib",
+        "zstd"
+      ],
+      "results": {
+        "zlib": {
+          "seconds": 7.007455,
+          "output_bytes": 1350949680,
+          "user_seconds": 20.606055,
+          "system_seconds": 5.984582
+        },
+        "zstd": {
+          "seconds": 6.857675,
+          "output_bytes": 1338907528,
+          "user_seconds": 20.310693,
+          "system_seconds": 6.488068
+        }
+      }
+    }
+  ],
+  "threads": [
+    {
+      "pair": 0,
+      "warmup": true,
+      "order": [
+        "auto",
+        "1",
+        "2",
+        "4"
+      ],
+      "results": {
+        "auto": {
+          "seconds": 8.821475,
+          "user_seconds": 20.417416,
+          "system_seconds": 14.475883
+        },
+        "1": {
+          "seconds": 7.165559,
+          "user_seconds": 20.510448,
+          "system_seconds": 5.815392
+        },
+        "2": {
+          "seconds": 6.794506,
+          "user_seconds": 19.642038,
+          "system_seconds": 6.397054
+        },
+        "4": {
+          "seconds": 7.096039,
+          "user_seconds": 20.783638,
+          "system_seconds": 6.716614
+        }
+      }
+    },
+    {
+      "pair": 1,
+      "warmup": false,
+      "order": [
+        "1",
+        "2",
+        "4",
+        "auto"
+      ],
+      "results": {
+        "1": {
+          "seconds": 7.082857,
+          "user_seconds": 20.605866,
+          "system_seconds": 5.53437
+        },
+        "2": {
+          "seconds": 7.04181,
+          "user_seconds": 20.907905,
+          "system_seconds": 6.478362
+        },
+        "4": {
+          "seconds": 6.549707,
+          "user_seconds": 19.109097,
+          "system_seconds": 6.057865
+        },
+        "auto": {
+          "seconds": 7.161125,
+          "user_seconds": 20.622905,
+          "system_seconds": 6.740841
+        }
+      }
+    },
+    {
+      "pair": 2,
+      "warmup": false,
+      "order": [
+        "2",
+        "4",
+        "auto",
+        "1"
+      ],
+      "results": {
+        "2": {
+          "seconds": 6.928967,
+          "user_seconds": 19.277648,
+          "system_seconds": 6.947229
+        },
+        "4": {
+          "seconds": 7.114326,
+          "user_seconds": 20.434358,
+          "system_seconds": 6.343708
+        },
+        "auto": {
+          "seconds": 6.665235,
+          "user_seconds": 19.367329,
+          "system_seconds": 5.913306
+        },
+        "1": {
+          "seconds": 7.310567,
+          "user_seconds": 21.733722,
+          "system_seconds": 6.024389
+        }
+      }
+    },
+    {
+      "pair": 3,
+      "warmup": false,
+      "order": [
+        "4",
+        "auto",
+        "1",
+        "2"
+      ],
+      "results": {
+        "4": {
+          "seconds": 6.438813,
+          "user_seconds": 18.658198,
+          "system_seconds": 6.049146
+        },
+        "auto": {
+          "seconds": 6.664523,
+          "user_seconds": 19.470764,
+          "system_seconds": 6.000705
+        },
+        "1": {
+          "seconds": 7.209606,
+          "user_seconds": 21.267268,
+          "system_seconds": 5.822697
+        },
+        "2": {
+          "seconds": 6.691523,
+          "user_seconds": 19.482468,
+          "system_seconds": 5.882772
+        }
+      }
+    }
+  ],
+  "binary_checks": {
+    "description": "Loaded ELF content apart from the build ID, decoded DWARF, ELF program headers, entry points and LLVM symbolizer main results matched from zlib to uncompressed.",
+    "compressed_sha256": {
+      "mc_test_entity_minecart": "6f58a5deb39091b21610ee3fb0c4c2b08873eccf973196f6eecb0110867d2e7f",
+      "mc_test_client_iron_door_pulse": "4a95019f9cac66cfe0642b762900c5a9205be8e15a146371a1254e4ce8e06e21",
+      "mc_test_door_placement": "0f49f0a1dab1d4883a22d2d46d442f4283200d5697a6be5a747db48f84e35b0a",
+      "mc_test_render_manager": "9b7b3baee0a689c7673b2729f435348484ba3c8a22d8d9c17c9e217d140adfaf",
+      "mc_test_falling_tick_reference": "f3684b9ddb716e9fe1ccb431818bf06a349a4cb24d61ef1e643a54835ffacb1a",
+      "mc_test_iron_door_pulse": "46ac2d5b501da678a2ce2ff64aa65082e81922b4cae30cd1fc1a21392c2f478d",
+      "mc_test_render_manager_frame": "fbc1f9005e233f65d8963f2efd5b441c313be5f5503808a804dae4dfa1eaec09",
+      "mc_test_render_global_access": "85fe36c59318568031fbb49ca10b390af89cb109faa6b0a1ba00e0423922e019",
+      "mc_test_falling_tick": "cef4a5e4464dc2bde33399c227c812be5feb32265503c75f74eed67a7e72f74f",
+      "mc_test_water_particle": "7447a055e14d6956096e33bed07e18503fed646190b365cc46f865c2c2863c9c",
+      "mc_test_falling_block_draw": "7d840f40c7ae02d672b3a5a612c370bb5b9eaa5ab16d1d4b8084168df52e69e8",
+      "mc_test_render_manager_sleeping": "b6a7525ad1c09e11c38551674f0706894adf257ad0ddc265c488741c78f1071f",
+      "mc_test_water_entry": "55b545a2f9f08cd29f5b9893902365cc56d612e66254e2b233c69b28ccbce873",
+      "mc_test_door_geometry": "a3c4f94090601999233b33d4ef7a1f585b48aa5e53eb0102cf6aa0878465cb6a",
+      "mc_test_client_door_placement": "492d29d9330b59c69e4f23d35b71526dc702e9fef53dfad8e89c610a459f2ed5",
+      "mc_test_world_selection_loop": "b04200ad02ec90579c6ac2f936c0c220e70228e931154169c8b264eb6e353faf"
+    },
+    "uncompressed_sha256": {
+      "mc_test_entity_minecart": "90c4dcf92809a1877192dbeaaa23eb52ee9a7c629174690e205aac75a71ad319",
+      "mc_test_client_iron_door_pulse": "eef4841fee280f42d859624817f39c41f62799225564737a26515e3f02cbe813",
+      "mc_test_door_placement": "4a68fd6cf047eeb8da92f1e629bb8c4dd6b2918582c4c3ad2eebb9d257957e7d",
+      "mc_test_render_manager": "c87f3d2948b2342692d08e521daa2884b01e221de4c0a8a264e2ca4b5f449b7b",
+      "mc_test_falling_tick_reference": "223350686c74c09bf1bb6d74f34023f2e1a355b08bbf03f5be6e919fdfcffcc5",
+      "mc_test_iron_door_pulse": "fe62586b15f215757035c04b95d1776be0fdeb8ae882b8e4a4f14c4d98e0671e",
+      "mc_test_render_manager_frame": "14e2d6534a0d28a1c7c607b54fb961acbba65e92b3fcaf0ca813d8979d40b6c4",
+      "mc_test_render_global_access": "2911564dfed711acebbdfe9baf182b3ccf15332a9d2664a6ebdae33ebb103b44",
+      "mc_test_falling_tick": "46ae9f05fea930ef497ac3a61cc00a88969923d6e06979e7c78bf1493482d7ec",
+      "mc_test_water_particle": "2647bb9767cd289534849a8b81345b3cd67db1ee28d14eac6c6593946cdada43",
+      "mc_test_falling_block_draw": "96e79d0dfc35fb7c5e3d97a6993eb93f72af886eb523ead776e3bc5118e537cb",
+      "mc_test_render_manager_sleeping": "c9c73d849a10821c8ada7b580962ea002de6e3dc9418eab8c97b36478038600d",
+      "mc_test_water_entry": "77aef7d3a0b49f954d1f47f6c7cfc65ce9ed4f007bee9ad77b7a1b942387b2f6",
+      "mc_test_door_geometry": "84aa49587125bbc82ba54bec22a5d206497256c781a4b962366a37e3d9d6c552",
+      "mc_test_client_door_placement": "90ad6d1210d13a5c729c4f8a23d7c0f0922d896ca4774f2b653103fb3d84c616",
+      "mc_test_world_selection_loop": "22ca7e2b48318ccd497e22d91c9ea01bac737d91094fe55cb5b7ac95563be4a5"
+    },
+    "matched_sections": {
+      "mc_test_entity_minecart": 36,
+      "mc_test_client_iron_door_pulse": 37,
+      "mc_test_door_placement": 36,
+      "mc_test_render_manager": 37,
+      "mc_test_falling_tick_reference": 36,
+      "mc_test_iron_door_pulse": 36,
+      "mc_test_render_manager_frame": 37,
+      "mc_test_render_global_access": 37,
+      "mc_test_falling_tick": 36,
+      "mc_test_water_particle": 37,
+      "mc_test_falling_block_draw": 37,
+      "mc_test_render_manager_sleeping": 37,
+      "mc_test_water_entry": 37,
+      "mc_test_door_geometry": 37,
+      "mc_test_client_door_placement": 37,
+      "mc_test_world_selection_loop": 37
+    },
+    "default_output_matches_explicit_none": true,
+    "link_verification_receipt_sha256": "1beca68ca6d51287a6cee63903f7a0ab8df10599795b14d551c700c29d35a926"
+  },
+  "workflow_branch_checks": [
+    {
+      "label": "one-kib-below",
+      "exit": 0,
+      "linker_flag": "-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -Wl,--compress-debug-sections=zlib",
+      "cleanup": true
+    },
+    {
+      "label": "at-threshold",
+      "exit": 0,
+      "linker_flag": "-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld",
+      "cleanup": false
+    },
+    {
+      "label": "configure-error",
+      "exit": 3,
+      "linker_flag": "-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -Wl,--compress-debug-sections=zlib",
+      "cleanup": true
+    },
+    {
+      "label": "cleanup-error",
+      "exit": 7,
+      "linker_flag": "-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -Wl,--compress-debug-sections=zlib",
+      "cleanup": true
+    }
+  ]
+}
