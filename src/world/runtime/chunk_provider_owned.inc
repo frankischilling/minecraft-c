@@ -271,8 +271,7 @@ bool mc_chunk_provider_cache_recent_get(mc_world_runtime *world, int32_t x, int3
         cache->insertion_capacity != owner->insertion_capacity ||
         (!mutating &&
          (cache->count != owner->count || cache->insertion_count != owner->insertion_count)) ||
-        cache->count > cache->capacity ||
-        cache->insertion_count > cache->insertion_capacity ||
+        cache->count > cache->capacity || cache->insertion_count > cache->insertion_capacity ||
         (cache->insertion_capacity != 0 && cache->insertions == NULL))
         return false;
     const mc_chunk_cache_entry *const entry = &cache->entries[recent];
