@@ -157,9 +157,9 @@ settled Far-view records, another 18.65 million of the 34.21 million match
 insertions could be batched inside other matches. The existing shortcut
 covered 12.69 million.
 
-Eight alternating Windows Release pairs per corpus compared the encoder
-before and after the change. Each process was pinned to one logical CPU.
-Every pair used fewer encode cycles.
+Eight alternating Windows Release pairs per corpus compared the first
+batching implementation with the previous encoder. Each process was pinned
+to one logical CPU. Every pair used fewer encode cycles.
 
 | Chunk input | Records | Median paired reduction in encode cycles |
 | --- | ---: | ---: |
@@ -178,6 +178,36 @@ Windows Release and WSL Clang with ASan and UBSan each matched 13,087
 compressed streams byte for byte against upstream zlib on the same
 platform. The additional controls cover internal runs, alignments,
 window boundaries, compression levels, strategies, and flushes.
+[Per-pair measurements](../../tests/benchmarks/zlib_internal_runs_windows.json)
+
+#### Skipping probes on nonconstant matches
+
+A run of at least 17 equal bytes beginning at any of the first 16 positions
+must include bytes 15 and 16. If those bytes differ, the encoder can use
+scalar insertion for those positions and resume probing farther along
+the match. The check stays inside the available match bytes.
+
+The first batching implementation used 21.1% more cycles on a synthetic
+corpus of long periodic matches without constant-byte runs. With the
+two-byte check, the paired median was 8.3% lower than the pre-batching
+encoder and 19.8% lower than the first batching implementation. A second
+copy of the pre-batching encoder used 3.6% fewer cycles than the first copy
+in the same comparison.
+
+Eight alternating Windows Release pairs per Chunk corpus measured
+31.2% fewer encode cycles on settled-save records, 49.0% fewer on generated
+records, and 41.1% fewer on authored records than the pre-batching encoder.
+The settled records used 3.2% more cycles than the first batching
+implementation in the same comparison.
+
+Eight further pairs exercised all three 512-Chunk writes. Median paired
+elapsed times fell 21.9%, 18.5%, and 15.0%. Cycle reductions were 21.8%,
+18.4%, and 15.8%. Every pair used fewer cycles and less elapsed time
+on each pass. The Region files matched outside their timestamp sectors.
+
+Windows Release and WSL Clang with ASan and UBSan each matched 16,287
+streams against upstream zlib. The extra controls include constant runs
+starting at different positions within a repeated pattern.
 [Per-pair measurements](../../tests/benchmarks/zlib_internal_runs_windows.json)
 
 ## Adler-32 checksums

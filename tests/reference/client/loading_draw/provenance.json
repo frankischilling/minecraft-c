@@ -6,8 +6,8 @@
       "sha256": "36984c8d524abe2533c935a7496de8fd42f6c4daae8c4fe89bebaccff322f23d"
     },
     "cmake/zlib_native_match.cmake": {
-      "bytes": 6796,
-      "sha256": "8ff0bd1976c65cdacb002517da45dbe1f732c6b44eeb1c3a76344f77b3977683"
+      "bytes": 7032,
+      "sha256": "da36394538accf15f3c8043418bf2e946cdc7b5c324624a9865822ce1850b17d"
     },
     "src/storage/compression/zlib_match_x64.h": {
       "bytes": 4540,

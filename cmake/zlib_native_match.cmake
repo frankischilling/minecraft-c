@@ -114,7 +114,11 @@ string(REPLACE [=[            s->prev_length -= 2;
                 while (s->prev_length >= 16) {
                     const Bytef *bytes = s->window + s->strstart;
                     uInt length = 1;
-                    if (mc_zlib_match_word(bytes) == (uint32_t)bytes[0] * UINT32_C(0x01010101))
+                    /* A run of 17 bytes starting at any of the first 16
+                     * positions includes both of these bytes. */
+                    if (bytes[15] != bytes[16])
+                        length = 16;
+                    else if (mc_zlib_match_word(bytes) == (uint32_t)bytes[0] * UINT32_C(0x01010101))
                         length = mc_zlib_constant_prefix_x64(bytes, s->prev_length + 1);
                     if (length >= 17) {
                         const uInt count = length - 3;
@@ -126,8 +130,8 @@ string(REPLACE [=[            s->prev_length -= 2;
                         s->prev_length -= count;
                         length -= count;
                     }
-                    /* Advance through this run's tail, reserving at least one
-                     * position for the original loop below. */
+                    /* Insert remaining strings one at a time, reserving at
+                     * least one position for the original loop below. */
                     do {
                         if (++s->strstart <= max_insert) {
                             INSERT_STRING(s, s->strstart, hash_head);
