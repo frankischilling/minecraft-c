@@ -85,7 +85,10 @@ mc_mutf8_status mc_mutf8_decode(const uint8_t *input, size_t length, uint16_t *o
 
     while (offset < length) {
         uint16_t unit;
-        (void)read_unit(input, length, &offset, &unit);
+        status = read_unit(input, length, &offset, &unit);
+        if (status != MC_MUTF8_OK) {
+            return status;
+        }
         output[index++] = unit;
     }
 

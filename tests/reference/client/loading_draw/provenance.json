@@ -2394,8 +2394,8 @@
       "sha256": "e41fdc0fd7c4046bff9a06e1900e991e14c3bef94898ed2b500a51cc111eff46"
     },
     "src/core/text/mutf8.c": {
-      "bytes": 6360,
-      "sha256": "6bab1dff3040916cc9f80ae00a5c94f94c4d1408d522896a1af05336b1883a17"
+      "bytes": 6437,
+      "sha256": "ae62da1e4df47dcd020e7e1d2ed635d722bbde05eca376b6ca0bf8704360e521"
     },
     "src/core/text/mutf8_input.h": {
       "bytes": 827,
@@ -3134,8 +3134,8 @@
       "sha256": "eaa7978484086e6d6470a10e4b0fff4ba135ed19cdf81b5d820fc5b6ad3cb606"
     },
     "src/world/noise/noise.c": {
-      "bytes": 13834,
-      "sha256": "0ca7943f5c4523959e6e6d14860374d7ff0aba7cbb0058ecfbeb52230a2a99ef"
+      "bytes": 14768,
+      "sha256": "daaa2a17ebd684cf0ca788eca53011193d494db3956aa96952d61bb05c7c86ee"
     },
     "src/world/noise/simplex.c": {
       "bytes": 8358,
@@ -3686,8 +3686,8 @@
       "sha256": "54b0b2ddd7b5b97150147e1e345c713c7b0a7248fc8c35e18b4db5d908f88cb9"
     },
     "src/world/schedule/ordered.c": {
-      "bytes": 16565,
-      "sha256": "b44f3c056b1b215bf7ee9967fb4b53a719483f66854a71628c60609c62377830"
+      "bytes": 16505,
+      "sha256": "857bf666999be45cbd986135b6ac9d28516f465082ab68cfbf409231ac048be5"
     },
     "src/world/storage/chunk.c": {
       "bytes": 30956,
@@ -4990,8 +4990,8 @@
       "sha256": "b95dbdc482d520fc228bc553dbdebe31bab8c54e237aa60422a0023c41929a2e"
     },
     "tests/world/noise/test_noise.c": {
-      "bytes": 16027,
-      "sha256": "2de1f99d2ac8d499e727c0138fba6262b6de31e32efa949c06351507f25d26a9"
+      "bytes": 17596,
+      "sha256": "b5d7c1ebf6ce9d10d0f0cfdd7bfefc5ff8eb8c483abbada6884a68541e209fdd"
     },
     "tests/world/noise/test_simplex.c": {
       "bytes": 22799,

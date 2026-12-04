@@ -186,10 +186,8 @@ ordered_search(const mc_scheduled_ordered *ordered, const mc_scheduled_tick *que
     unsigned side = 0;
     while (node != NULL) {
         int32_t comparison;
-        const mc_scheduled_tick_status status =
-            mc_scheduled_tick_compare(query, node->tick, &comparison);
-        if (status != MC_SCHEDULED_TICK_OK) {
-            return ordered_record_status(status);
+        if (mc_scheduled_tick_compare(query, node->tick, &comparison) != MC_SCHEDULED_TICK_OK) {
+            return MC_SCHEDULED_ORDERED_INVALID_ARGUMENT;
         }
         if (comparison == 0) {
             *match = node;

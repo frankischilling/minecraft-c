@@ -1590,8 +1590,8 @@
       "sha256": "dfc409411976db13b1fa8f647ea5c4ce68db8b8bae7db78d82759d68af2d6e22"
     },
     "src/core/text/mutf8.c": {
-      "bytes": 6360,
-      "sha256": "6bab1dff3040916cc9f80ae00a5c94f94c4d1408d522896a1af05336b1883a17"
+      "bytes": 6437,
+      "sha256": "ae62da1e4df47dcd020e7e1d2ed635d722bbde05eca376b6ca0bf8704360e521"
     },
     "src/core/text/mutf8_input.h": {
       "bytes": 827,

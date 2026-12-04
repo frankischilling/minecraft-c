@@ -316,3 +316,30 @@ python -B scripts/benchmarks/client_frames.py \
   --view-distance far --generate-terrain --warmup-seconds 2 --rounds 2 \
   --artifacts FRAME_RECORDS
 ```
+
+
+## Gradient signs in general Perlin grids
+
+The general-grid sampler selects each gradient operand and applies its sign
+bit before adding. The shared axis table retains directions 12 and 14.
+Interpolation keeps its original grouping and uses the earlier Y fraction
+for the cached corner terms while the masked Y cell stays the same.
+
+Eight alternating Windows x64 Release pairs used the same work on a Core
+i9-10900F. Median thread cycles fell by 46.6% across the pairs
+for 1,000 density grids and by 14.8% for 289 native ChunkProvider
+generations. The height-one gravel control used 0.2% more
+cycles. Earlier trials that applied sign-bit selection to the shared scalar
+helper used more cycles on that control, so the optimization is in the
+general grid sampler. Noise values, Chunk arrays and Random states matched.
+
+| WSL Release workload | Calls per process | Clang time reduction | GCC time reduction |
+| --- | ---: | ---: | ---: |
+| 16-octave 5×17×5 density grids | 1,000 | 10.4% | 54.1% |
+| Numerical Chunk generations | 500 | 3.0% | 28.9% |
+
+The x86 floating-point comparison matched 1,119,744 general corner cases,
+including signed zero, nonfinite inputs, all rounding modes and final
+MXCSR flags. NaN payloads were normalized. A public test compares the
+general-grid and scalar samplers where each Y step enters a new cell.
+[Pair timings and output hashes](../../tests/benchmarks/noise_gradient_signs_x64.json)

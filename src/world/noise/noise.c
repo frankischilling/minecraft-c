@@ -1,6 +1,7 @@
 #include "mc/world/noise/noise.h"
 
 #include <limits.h>
+#include <string.h>
 
 typedef struct noise_axis {
     size_t cell;
@@ -28,14 +29,17 @@ static noise_axis noise_coordinate(double value) {
     return axis;
 }
 
+static const unsigned char gradient_second_axis[16] = {
+    1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 0, 2,
+};
+
 static double noise_gradient(uint16_t hash, double x, double y, double z) {
     unsigned int direction = (unsigned int)hash & 15u;
-    static const unsigned char second_axis[16] = {1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 0, 2};
     /* Select the original operands before their signs and addition. Replacing
      * unused components with zero coefficients changes nonfinite arithmetic. */
     const double axes[3] = {x, y, z};
     double first = axes[direction >> 3];
-    double second = axes[second_axis[direction]];
+    double second = axes[gradient_second_axis[direction]];
     return ((direction & 1u) == 0 ? first : -first) + ((direction & 2u) == 0 ? second : -second);
 }
 
@@ -170,6 +174,25 @@ static void noise_add_height_one(const mc_noise_perlin *noise, const mc_noise_gr
     }
 }
 
+static double signed_gradient_operand(double value, unsigned int sign) {
+    _Static_assert(sizeof(double) == sizeof(uint64_t), "Binary64 gradient operand");
+    uint64_t bits;
+    memcpy(&bits, &value, sizeof(bits));
+    bits ^= (uint64_t)sign << 63u;
+    memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+static double noise_gradient_grid(uint16_t hash, double x, double y, double z) {
+    const unsigned int direction = (unsigned int)hash & 15u;
+    const double axes[3] = {x, y, z};
+    const double first = axes[direction >> 3];
+    const double second = axes[gradient_second_axis[direction]];
+    /* Each sign selects the corresponding binary64 operand before addition. */
+    return signed_gradient_operand(first, direction & 1u) +
+           signed_gradient_operand(second, (direction >> 1) & 1u);
+}
+
 static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid *grid,
                               double reciprocal, double *output) {
     const uint16_t *permutation = noise->permutation;
@@ -210,19 +233,20 @@ static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid 
                     double fx = ax.fraction;
                     double fy = ay.fraction;
                     double fz = az.fraction;
-                    lower_left =
-                        noise_lerp(ax.fade, noise_gradient(permutation[left_lower], fx, fy, fz),
-                                   noise_gradient(permutation[right_lower], fx - 1.0, fy, fz));
+                    lower_left = noise_lerp(
+                        ax.fade, noise_gradient_grid(permutation[left_lower], fx, fy, fz),
+                        noise_gradient_grid(permutation[right_lower], fx - 1.0, fy, fz));
                     lower_right = noise_lerp(
-                        ax.fade, noise_gradient(permutation[left_upper], fx, fy - 1.0, fz),
-                        noise_gradient(permutation[right_upper], fx - 1.0, fy - 1.0, fz));
+                        ax.fade, noise_gradient_grid(permutation[left_upper], fx, fy - 1.0, fz),
+                        noise_gradient_grid(permutation[right_upper], fx - 1.0, fy - 1.0, fz));
                     upper_left = noise_lerp(
-                        ax.fade, noise_gradient(permutation[left_lower + 1], fx, fy, fz - 1.0),
-                        noise_gradient(permutation[right_lower + 1], fx - 1.0, fy, fz - 1.0));
+                        ax.fade, noise_gradient_grid(permutation[left_lower + 1], fx, fy, fz - 1.0),
+                        noise_gradient_grid(permutation[right_lower + 1], fx - 1.0, fy, fz - 1.0));
                     upper_right = noise_lerp(
                         ax.fade,
-                        noise_gradient(permutation[left_upper + 1], fx, fy - 1.0, fz - 1.0),
-                        noise_gradient(permutation[right_upper + 1], fx - 1.0, fy - 1.0, fz - 1.0));
+                        noise_gradient_grid(permutation[left_upper + 1], fx, fy - 1.0, fz - 1.0),
+                        noise_gradient_grid(permutation[right_upper + 1], fx - 1.0, fy - 1.0,
+                                            fz - 1.0));
                 }
                 /* The cached gradients retain the earlier Y fraction while
                  * its masked cell is unchanged. Only this fade is current. */

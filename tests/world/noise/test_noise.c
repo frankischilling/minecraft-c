@@ -161,6 +161,39 @@ static int test_bulk_observations(void) {
     return 0;
 }
 
+static int test_grid_gradient_directions(void) {
+    static const int64_t seeds[] = {0, -3, 123};
+    const mc_noise_grid grid = {-2.125, 0.375, -9.75, 3, 5, 4, 0.75, 1.25, 0.5};
+    for (size_t i = 0; i < sizeof(seeds) / sizeof(seeds[0]); ++i) {
+        mc_java_random random;
+        mc_java_random_seed(&random, seeds[i]);
+        mc_noise_perlin noise;
+        CHECK(mc_noise_perlin_init(&noise, &random));
+
+        double output[3 * 5 * 4], initial[3 * 5 * 4];
+        prefill(initial, sizeof(initial) / sizeof(initial[0]));
+        memcpy(output, initial, sizeof(output));
+        CHECK(mc_noise_perlin_add(&noise, &grid, 1.0, output, sizeof(output) / sizeof(output[0])));
+
+        /* Consecutive Y samples cross a lattice boundary, so the bulk path
+         * refreshes every corner and agrees with the scalar path. */
+        size_t index = 0;
+        for (size_t x = 0; x < grid.size_x; ++x) {
+            const double nx = (grid.origin_x + (double)x) * grid.scale_x;
+            for (size_t z = 0; z < grid.size_z; ++z) {
+                const double nz = (grid.origin_z + (double)z) * grid.scale_z;
+                for (size_t y = 0; y < grid.size_y; ++y, ++index) {
+                    const double ny = (grid.origin_y + (double)y) * grid.scale_y;
+                    const double expected =
+                        initial[index] + mc_noise_perlin_sample(&noise, nx, ny, nz);
+                    CHECK(bits_of(output[index]) == bits_of(expected));
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 static int test_octave_observations_and_order(void) {
     static const uint64_t expected[] = {UINT64_C(0xc0010366a8e07e76),
                                         UINT64_C(0xbffd290e3bcb77ae),
@@ -345,7 +378,8 @@ static int test_grid_validation_and_zero_sizes(void) {
 int main(void) {
     if (test_constructor_state() || test_scalar_observations() || test_bulk_observations() ||
         test_octave_observations_and_order() || test_invalid_constructors() ||
-        test_grid_validation_and_zero_sizes() || test_axis_cache_boundaries())
+        test_grid_validation_and_zero_sizes() || test_axis_cache_boundaries() ||
+        test_grid_gradient_directions())
         return 1;
     printf("Noise: %u checks passed\n", checks);
     return 0;
