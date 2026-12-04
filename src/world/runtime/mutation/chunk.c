@@ -265,7 +265,7 @@ static bool metadata(mc_world_chunk *chunk, int32_t x, int32_t y, int32_t z, int
 static bool hook(mc_world_chunk *chunk, int32_t id, int32_t x, int32_t y, int32_t z, bool added,
                  unsigned int capture_pc, unsigned int element_pc, unsigned int invoke_pc,
                  mc_world_mutation_error *error, mc_world_mutation_chunk_execution *execution,
-                 mc_world_runtime_classes *code) {
+                 mc_world_runtime_classes *code, bool *no_nested_diagnostic) {
     mc_world_runtime *world = execution == NULL ? chunk->d : execution->initiating_world;
     mc_registry_classes *classes =
         execution == NULL ? mc_world_runtime_registry(world) : execution->registry;
@@ -336,14 +336,16 @@ static bool hook(mc_world_chunk *chunk, int32_t id, int32_t x, int32_t y, int32_
         return mc_world_mutation_chunk_close(execution, completed);
     }
     error->chunk_bytecode = invoke_pc;
-    return added ? mc_world_mutation_block_added_with_code(code, receiver, block, x, y, z, error)
-                 : mc_world_mutation_block_removed_with_code(code, receiver, block, x, y, z, error);
+    return added ? mc_world_mutation_block_added_with_code(code, receiver, block, x, y, z, error,
+                                                           no_nested_diagnostic)
+                 : mc_world_mutation_block_removed_with_code(code, receiver, block, x, y, z, error,
+                                                             no_nested_diagnostic);
 }
 
 static bool height(mc_world_chunk *chunk, int32_t x, int32_t y, int32_t z, int32_t id,
                    int32_t old_height, unsigned int capture_pc, unsigned int element_pc,
                    unsigned int raise_pc, unsigned int lower_pc, mc_world_mutation_error *error,
-                   mc_world_mutation_chunk_execution *execution) {
+                   mc_world_mutation_chunk_execution *execution, bool *no_nested_diagnostic) {
     mc_world_runtime *world = execution == NULL ? chunk->d : execution->initiating_world;
     const int32_t narrowed = (int32_t)((uint32_t)id & 255u);
     int32_t opacity;
@@ -358,6 +360,8 @@ static bool height(mc_world_chunk *chunk, int32_t x, int32_t y, int32_t z, int32
     const bool raises = opacity != 0 && y >= old_height;
     if (!raises && !(opacity == 0 && y == mc_java_i32_sub(old_height, 1)))
         return true;
+    if (no_nested_diagnostic != NULL)
+        *no_nested_diagnostic = false;
     error->chunk_bytecode = raises ? raise_pc : lower_pc;
     const int32_t requested = raises ? mc_java_i32_add(y, 1) : y;
     return execution == NULL
@@ -386,7 +390,7 @@ static bool submit(mc_world_chunk *chunk, mc_light_kind kind, int32_t x, int32_t
 static bool chunk_block(mc_world_chunk *chunk, int32_t x, int32_t y, int32_t z, int32_t id,
                         bool *out, mc_world_mutation_error *error,
                         mc_world_mutation_chunk_execution *execution,
-                        mc_world_runtime_classes *code) {
+                        mc_world_runtime_classes *code, bool *preserved) {
     int32_t old_height, old;
     if (!initial(chunk, x, y, z, &old_height, &old, error))
         return false;
@@ -399,11 +403,13 @@ static bool chunk_block(mc_world_chunk *chunk, int32_t x, int32_t y, int32_t z, 
     const int32_t world_z = mc_java_i32_add(mc_java_i32_mul(chunk->state->z, 16), z);
     if (!put(chunk, x, y, z, id, 96, error))
         return false;
-    if (old != 0 &&
-        !hook(chunk, old, world_x, y, world_z, false, 102, 107, 117, error, execution, code))
+    bool removal_clean = true, height_clean = true, addition_clean = true;
+    if (old != 0 && !hook(chunk, old, world_x, y, world_z, false, 102, 107, 117, error, execution,
+                          code, preserved == NULL ? NULL : &removal_clean))
         return false;
     if (!metadata(chunk, x, y, z, 0, 128, error) ||
-        !height(chunk, x, y, z, id, old_height, 131, 140, 156, 174, error, execution) ||
+        !height(chunk, x, y, z, id, old_height, 131, 140, 156, 174, error, execution,
+                preserved == NULL ? NULL : &height_clean) ||
         !submit(chunk, MC_LIGHT_SKY, world_x, y, world_z, 178, 181, 194, error, execution) ||
         !submit(chunk, MC_LIGHT_BLOCK, world_x, y, world_z, 198, 201, 214, error, execution))
         return false;
@@ -422,19 +428,23 @@ static bool chunk_block(mc_world_chunk *chunk, int32_t x, int32_t y, int32_t z, 
                                           MC_WORLD_STORAGE_UNSUPPORTED_STATE,
                                           "Chunk setter current World remote field receiver");
         }
-        if (!world->fields.B &&
-            !hook(chunk, id, world_x, y, world_z, true, 238, 243, 253, error, execution, code))
+        if (!world->fields.B && !hook(chunk, id, world_x, y, world_z, true, 238, 243, 253, error,
+                                      execution, code, preserved == NULL ? NULL : &addition_clean))
             return false;
     }
     mc_world_chunk_state(chunk)->dirty = true; /* o258 */
     error->chunk_bytecode = 0;
+    /* The light submits and column wrapper project failures only. Hooks
+     * and height changes can leave their own details on success. */
+    if (preserved != NULL)
+        *preserved = removal_clean && height_clean && addition_clean;
     *out = true;
     return true;
 }
 
 bool mc_world_mutation_chunk_block(mc_world_chunk *chunk, int32_t x, int32_t y, int32_t z,
                                    int32_t id, bool *out, mc_world_mutation_error *error) {
-    return chunk_block(chunk, x, y, z, id, out, error, NULL, NULL);
+    return chunk_block(chunk, x, y, z, id, out, error, NULL, NULL, NULL);
 }
 
 void mc_world_mutation_chunk_execution_init(mc_world_mutation_chunk_execution *frame,
@@ -534,7 +544,7 @@ static bool chunk_set_in_execution(mc_world_mutation_chunk_execution *frame,
     const bool returned =
         with_metadata
             ? chunk_block_metadata(chunk, x, y, z, id, value, &changed, error, frame, NULL)
-            : chunk_block(chunk, x, y, z, id, &changed, error, frame, NULL);
+            : chunk_block(chunk, x, y, z, id, &changed, error, frame, NULL, NULL);
     frame->source_returned = returned;
     frame->changed = returned && changed;
     *raw = returned ? MC_WORLD_STORAGE_OK : error->status;
@@ -607,8 +617,8 @@ static bool chunk_block_metadata(mc_world_chunk *chunk, int32_t x, int32_t y, in
                                           MC_WORLD_STORAGE_UNSUPPORTED_STATE,
                                           "Chunk metadata setter current World remote receiver");
         }
-        if (!world->fields.B &&
-            !hook(chunk, old, world_x, y, world_z, false, 127, 132, 142, error, execution, code))
+        if (!world->fields.B && !hook(chunk, old, world_x, y, world_z, false, 127, 132, 142, error,
+                                      execution, code, NULL))
             return false;
     }
     if (!metadata(chunk, x, y, z, value, 154, error))
@@ -628,7 +638,7 @@ static bool chunk_block_metadata(mc_world_chunk *chunk, int32_t x, int32_t y, in
         return mc_world_mutation_fail(world, error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
                                       "Chunk setter current Dimension");
     if (!dimension.e &&
-        (!height(chunk, x, y, z, id, old_height, 170, 179, 195, 213, error, execution) ||
+        (!height(chunk, x, y, z, id, old_height, 170, 179, 195, 213, error, execution, NULL) ||
          !submit(chunk, MC_LIGHT_SKY, world_x, y, world_z, 217, 220, 233, error, execution)))
         return false;
     if (!submit(chunk, MC_LIGHT_BLOCK, world_x, y, world_z, 237, 240, 253, error, execution))
@@ -640,7 +650,7 @@ static bool chunk_block_metadata(mc_world_chunk *chunk, int32_t x, int32_t y, in
     if (!column_completed || !metadata(chunk, x, y, z, value, 271, error))
         return false;
     if (id != 0 &&
-        !hook(chunk, id, world_x, y, world_z, true, 279, 284, 294, error, execution, code))
+        !hook(chunk, id, world_x, y, world_z, true, 279, 284, 294, error, execution, code, NULL))
         return false;
     mc_world_chunk_state(chunk)->dirty = true; /* o299 */
     error->chunk_bytecode = 0;
@@ -657,8 +667,8 @@ bool mc_world_mutation_chunk_block_metadata(mc_world_chunk *chunk, int32_t x, in
 bool mc_world_mutation_chunk_piston_set(mc_world_runtime_classes *code, mc_world_chunk *chunk,
                                         int32_t x, int32_t y, int32_t z, int32_t id,
                                         bool with_metadata, int32_t metadata, bool *out,
-                                        mc_world_mutation_error *error) {
+                                        mc_world_mutation_error *error, bool *preserved) {
     return with_metadata
                ? chunk_block_metadata(chunk, x, y, z, id, metadata, out, error, NULL, code)
-               : chunk_block(chunk, x, y, z, id, out, error, NULL, code);
+               : chunk_block(chunk, x, y, z, id, out, error, NULL, code, preserved);
 }

@@ -543,8 +543,8 @@
       "sha256": "216975455c0984a86a98feb04d54db5b9020964342ff941a46141319e7cfdf4e"
     },
     "src/world/runtime/mutation/world.c": {
-      "bytes": 89482,
-      "sha256": "5ce2c31f7626e8c281ba7f65c1a7f203378b45ab42c0d19913cb05d5bbbbcd2a"
+      "bytes": 89836,
+      "sha256": "b8c721c1ffffde3f978350403afb08a03e9739ea4c4560fc61f593f315f969a3"
     },
     "src/world/runtime/mutation/world_execution_internal.h": {
       "bytes": 18962,
@@ -559,8 +559,8 @@
       "sha256": "c6a801ffff6f83f35d7f889699cd7bd8e619c6d81a52fdb08de465e441ffa4d7"
     },
     "src/world/runtime/mutation/hooks.c": {
-      "bytes": 41577,
-      "sha256": "1321afead734c2e155fec639e0f8c7d46ca7f33e1a5bb45985d712c112131ad3"
+      "bytes": 42249,
+      "sha256": "12827c7ecb93d0efd8e0086f5698f2d8c8bf9cadf99f7cb330d92eaeaf46f6c9"
     },
     "src/world/runtime/mutation/mutation_internal.h": {
       "bytes": 21369,

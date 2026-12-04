@@ -460,8 +460,8 @@ static bool in_domain(int32_t x, int32_t y, int32_t z) {
     return x >= -32000000 && x < 32000000 && z >= -32000000 && z <= 32000000 && y >= 0 && y < 128;
 }
 
-/* Ordinary wrappers project canonical success only at their returned output.
- * Retained calls still reset their own frame before raw/projection/retirement. */
+/* Ordinary wrappers project canonical success at their output. Retained
+ * calls leave their frame canonical before projection or retirement. */
 typedef enum mutation_success_diagnostic {
     MUTATION_SUCCESS_PROJECT_CALLER,
     MUTATION_SUCCESS_RESET_RETAINED
@@ -604,7 +604,8 @@ static bool acquire(mc_world_runtime *world, int32_t x, int32_t z, mc_chunk_stat
  * leased across all synchronous descendants of that one concrete invocation. */
 static bool quiet(mc_world_runtime *world, int32_t x, int32_t y, int32_t z, int32_t id,
                   bool with_metadata, int32_t metadata, bool *out, mc_world_mutation_error *frame,
-                  mc_world_mutation_execution_call *owned, mc_world_runtime_classes *code) {
+                  mc_world_mutation_execution_call *owned, mc_world_runtime_classes *code,
+                  bool *preserved) {
     mc_chunk_state *state = NULL;
     if (!acquire(world, x, z, &state, frame, with_metadata, owned))
         return false;
@@ -667,8 +668,8 @@ static bool quiet(mc_world_runtime *world, int32_t x, int32_t y, int32_t z, int3
         mc_world_runtime_call_leave(binding);
         return storage_fail(world, frame, cause);
     }
-    const bool completed = mc_world_mutation_chunk_piston_set(code, chunk, local_x, y, local_z, id,
-                                                              with_metadata, metadata, out, frame);
+    const bool completed = mc_world_mutation_chunk_piston_set(
+        code, chunk, local_x, y, local_z, id, with_metadata, metadata, out, frame, preserved);
     (void)mc_world_store_release_chunk(store, state, NULL);
     mc_world_runtime_call_leave(binding);
     if (!completed)
@@ -740,15 +741,20 @@ static bool set_body(mc_world_runtime *world, int32_t x, int32_t y, int32_t z, i
     bool changed = false;
     if (notify)
         frame->wrapper_bytecode = with_metadata ? 8u : 6u;
-    bool completed =
-        quiet(world, x, y, z, id, with_metadata, metadata, &changed, frame, owned, code);
+    const bool retained = success_diagnostic == MUTATION_SUCCESS_RESET_RETAINED;
+    /* Only the private quiet ID setter supplies a canonical input frame
+     * and can reuse it when the reached children preserve it. */
+    bool preserved = true;
+    bool *preservation = retained && owned == NULL && !with_metadata && !notify ? &preserved : NULL;
+    bool completed = quiet(world, x, y, z, id, with_metadata, metadata, &changed, frame, owned,
+                           code, preservation);
     if (completed && changed && notify) {
         frame->wrapper_bytecode = with_metadata ? 20u : 18u;
         completed = notify_and_neighbors(world, x, y, z, id, frame, owned, code);
     }
     if (completed) {
         *out = changed;
-        if (success_diagnostic == MUTATION_SUCCESS_RESET_RETAINED)
+        if (retained && (preservation == NULL || !preserved))
             mc_world_mutation_error_init(frame);
     }
     mc_world_runtime_call_leave(world);

@@ -175,7 +175,10 @@ static bool mark_leaves(mc_world_runtime *world, const mc_block *block, int32_t 
 
 static bool block_removed(mc_world_runtime *world, const mc_block *block, int32_t x, int32_t y,
                           int32_t z, mc_world_mutation_error *error, const hook_execution *owned,
-                          mc_world_mutation_execution_call *call, mc_world_runtime_classes *code) {
+                          mc_world_mutation_execution_call *call, mc_world_runtime_classes *code,
+                          bool *no_nested_diagnostic) {
+    if (no_nested_diagnostic != NULL)
+        *no_nested_diagnostic = false;
     if (!receiver(world, block, error))
         return false;
     switch (block->kind) {
@@ -230,6 +233,8 @@ static bool block_removed(mc_world_runtime *world, const mc_block *block, int32_
         case MC_BLOCK_REPEATER:
         case MC_BLOCK_LOCKED_CHEST:
         case MC_BLOCK_TRAPDOOR:
+            if (no_nested_diagnostic != NULL)
+                *no_nested_diagnostic = true;
             return hook_return(error); /* uu/na.b: return0. */
         case MC_BLOCK_LOG:
             return owned == NULL
@@ -314,10 +319,13 @@ static bool block_removed(mc_world_runtime *world, const mc_block *block, int32_
 
 static bool block_added(mc_world_runtime *world, const mc_block *block, int32_t x, int32_t y,
                         int32_t z, mc_world_mutation_error *error, const hook_execution *owned,
-                        mc_world_mutation_execution_call *call, mc_world_runtime_classes *code) {
+                        mc_world_mutation_execution_call *call, mc_world_runtime_classes *code,
+                        bool *no_nested_diagnostic) {
     (void)x;
     (void)y;
     (void)z;
+    if (no_nested_diagnostic != NULL)
+        *no_nested_diagnostic = false;
     if (!receiver(world, block, error))
         return false;
     switch (block->kind) {
@@ -364,6 +372,8 @@ static bool block_added(mc_world_runtime *world, const mc_block *block, int32_t 
         case MC_BLOCK_CAKE:
         case MC_BLOCK_LOCKED_CHEST:
         case MC_BLOCK_TRAPDOOR:
+            if (no_nested_diagnostic != NULL)
+                *no_nested_diagnostic = true;
             return hook_return(error); /* uu/na.c: return0. */
         case MC_BLOCK_MOVING_PISTON:
             return hook_return(error); /* ut/mz.c is itself return0. */
@@ -677,7 +687,7 @@ static bool block_neighbor(mc_world_runtime *world, const mc_block *block, int32
 
 bool mc_world_mutation_block_removed(mc_world_runtime *world, const mc_block *block, int32_t x,
                                      int32_t y, int32_t z, mc_world_mutation_error *error) {
-    return block_removed(world, block, x, y, z, error, NULL, NULL, NULL);
+    return block_removed(world, block, x, y, z, error, NULL, NULL, NULL, NULL);
 }
 
 bool mc_world_mutation_block_removed_in_execution(mc_world_runtime *world, const mc_block *block,
@@ -686,7 +696,7 @@ bool mc_world_mutation_block_removed_in_execution(mc_world_runtime *world, const
                                                   mc_world_runtime_execution_result *result,
                                                   mc_entity_tick_execution_site site) {
     const hook_execution owned = {result, site};
-    return result != NULL && block_removed(world, block, x, y, z, error, &owned, NULL, NULL);
+    return result != NULL && block_removed(world, block, x, y, z, error, &owned, NULL, NULL, NULL);
 }
 
 bool mc_world_mutation_block_removed_with_call(mc_world_mutation_execution_call *call,
@@ -695,12 +705,12 @@ bool mc_world_mutation_block_removed_with_call(mc_world_mutation_execution_call 
                                                mc_world_mutation_error *error) {
     const hook_execution owned = {mc_world_mutation_execution_result_of(call),
                                   {"rw", "b", "(Lfd;III)V", 0}};
-    return call != NULL && block_removed(world, block, x, y, z, error, &owned, call, NULL);
+    return call != NULL && block_removed(world, block, x, y, z, error, &owned, call, NULL, NULL);
 }
 
 bool mc_world_mutation_block_added(mc_world_runtime *world, const mc_block *block, int32_t x,
                                    int32_t y, int32_t z, mc_world_mutation_error *error) {
-    return block_added(world, block, x, y, z, error, NULL, NULL, NULL);
+    return block_added(world, block, x, y, z, error, NULL, NULL, NULL, NULL);
 }
 
 bool mc_world_mutation_block_added_in_execution(mc_world_runtime *world, const mc_block *block,
@@ -709,7 +719,7 @@ bool mc_world_mutation_block_added_in_execution(mc_world_runtime *world, const m
                                                 mc_world_runtime_execution_result *result,
                                                 mc_entity_tick_execution_site site) {
     const hook_execution owned = {result, site};
-    return result != NULL && block_added(world, block, x, y, z, error, &owned, NULL, NULL);
+    return result != NULL && block_added(world, block, x, y, z, error, &owned, NULL, NULL, NULL);
 }
 
 bool mc_world_mutation_block_added_with_call(mc_world_mutation_execution_call *call,
@@ -718,7 +728,7 @@ bool mc_world_mutation_block_added_with_call(mc_world_mutation_execution_call *c
                                              mc_world_mutation_error *error) {
     const hook_execution owned = {mc_world_mutation_execution_result_of(call),
                                   {"uu", "c", "(Lfd;III)V", 0}};
-    return call != NULL && block_added(world, block, x, y, z, error, &owned, call, NULL);
+    return call != NULL && block_added(world, block, x, y, z, error, &owned, call, NULL, NULL);
 }
 
 bool mc_world_mutation_block_neighbor(mc_world_runtime *world, const mc_block *block, int32_t x,
@@ -738,15 +748,17 @@ bool mc_world_mutation_block_neighbor_in_execution(mc_world_mutation_execution_c
 bool mc_world_mutation_block_added_with_code(mc_world_runtime_classes *code,
                                              mc_world_runtime *world, const mc_block *block,
                                              int32_t x, int32_t y, int32_t z,
-                                             mc_world_mutation_error *error) {
-    return block_added(world, block, x, y, z, error, NULL, NULL, code);
+                                             mc_world_mutation_error *error,
+                                             bool *no_nested_diagnostic) {
+    return block_added(world, block, x, y, z, error, NULL, NULL, code, no_nested_diagnostic);
 }
 
 bool mc_world_mutation_block_removed_with_code(mc_world_runtime_classes *code,
                                                mc_world_runtime *world, const mc_block *block,
                                                int32_t x, int32_t y, int32_t z,
-                                               mc_world_mutation_error *error) {
-    return block_removed(world, block, x, y, z, error, NULL, NULL, code);
+                                               mc_world_mutation_error *error,
+                                               bool *no_nested_diagnostic) {
+    return block_removed(world, block, x, y, z, error, NULL, NULL, code, no_nested_diagnostic);
 }
 
 bool mc_world_mutation_block_neighbor_with_code(mc_world_runtime_classes *code,

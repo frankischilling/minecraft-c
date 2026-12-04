@@ -1,4 +1,4 @@
-"""Ordinary setter diagnostics on authored Source Worlds; one call per process."""
+"""Ordinary and retained setter diagnostics on authored Source Worlds."""
 import argparse
 import copy
 import hashlib
@@ -17,7 +17,9 @@ APIS = ('block', 'block-meta', 'notify', 'notify-meta', 'metadata')
 CASES = tuple((api, scene, poison) for api in APIS
               for scene in ('equal', 'changed', 'outside') for poison in ('a5', '5a', 'null')) + tuple(
     ('metadata-observe', scene, poison) for scene in ('equal', 'changed')
-    for poison in ('a5', '5a', 'null'))
+    for poison in ('a5', '5a', 'null')) + tuple(
+    ('retained', scene, poison) for scene in ('equal', 'changed', 'outside', 'replace')
+    for poison in ('a5', '5a'))
 FINISH_KEYS = {'api', 'scene', 'poison', 'checks', 'physical_calls',
                'canonical_checked', 'cleanup', 't1_restored', 'layout'}
 CAPTURE_KEYS = {'command', 'exit', 'timeout_seconds', 'timed_out', 'pipe_capture_complete',
@@ -164,7 +166,7 @@ def author(root, api, scene, saving):
             not decoder.unconsumed_tail, 'bounded complete canonical NBT')
     expected = copy.deepcopy(saving.Nbt(wire).root())
     metadata = api.startswith('metadata')
-    air = not metadata and scene != 'equal'
+    air = not metadata and scene not in ('equal', 'replace')
     cell = (8 * 16 + 8) * 128 + 64
     planes = {'Blocks': bytearray(32768), 'Data': bytearray(16384),
               'SkyLight': bytearray(16384), 'BlockLight': bytearray(16384),
@@ -172,7 +174,7 @@ def author(root, api, scene, saving):
     if not air:
         planes['Blocks'][cell] = 1
         planes['HeightMap'][136] = 65
-        if scene == 'equal':
+        if scene in ('equal', 'replace'):
             planes['Data'][cell // 2] = 3
     for name, array in planes.items():
         old = bytes([64 if name == 'HeightMap' else 0]) * len(array)
@@ -330,7 +332,7 @@ def main():
         saving = source_module(helper, before[str(helper)], 'ordinary_projection_authored_source')
         bounded_capture = source_module(capture_helper, before[str(capture_helper)],
                                         'ordinary_projection_bounded_capture')
-        require(len(CASES) == len(set(CASES)) == 51, 'exact finite fresh case set')
+        require(len(CASES) == len(set(CASES)) == 59, 'exact finite fresh case set')
         worlds = native_root(args.native_temp_dir, report)
         report['native_worlds'] = str(worlds)
         report['planned_cases'] = [dict(ordinal=i, api=api, scene=scene, poison=poison)
@@ -379,8 +381,8 @@ def main():
                     row['status'] = 'PASS'
             if case_failure is not None:
                 raise case_failure
-        require(len(report['cases']) == 51, 'all physical cases completed without retry')
-        report['status'] = 'PASS_51_ORDINARY_SETTER_CASES'
+        require(len(report['cases']) == 59, 'all physical cases completed without retry')
+        report['status'] = 'PASS_59_SETTER_CASES'
     except BaseException as error:
         failure = error
         report['error'] = repr(error)

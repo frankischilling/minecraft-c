@@ -458,3 +458,37 @@ separate eight-round comparison and improved in every pair. A second
 copy of the baseline executable varied by 0.01% at the paired median.
 All runs matched 3,395 checks, 801 light drains and four Chunk snapshots.
 [Timing and replay data](../../tests/benchmarks/population_quiet_writes_windows.json)
+
+## Retained diagnostics during population
+
+The quiet block setter used by ore, clay and lakes can reuse its diagnostic
+after a successful write when the actual hooks return directly and the
+column height stays the same. The setter clears the sites it records along
+that path. If a reached hook or height update can leave nested details, it
+resets the full diagnostic before returning success. On failure, the caller
+receives the recorded sites and nested cause from that write.
+
+An instrumented startup replay compared the complete diagnostic against the
+ordinary initializer every time it skipped a reset. It also matched the
+startup transcript and all four Chunk snapshots. Separate native tests
+covered an equal write, an out-of-bounds write, a height change, a same-height
+replacement and retained failure details after an earlier write succeeded.
+
+The Windows Release screening build used 4.7% fewer thread cycles at the
+paired median over eight fixed 289-Chunk replays. Seven of eight pairs
+improved. The rebuilt Release code used 5.0% fewer cycles in a separate
+six-round comparison and improved in every pair. A second invocation of
+the baseline varied by 1.1% at the paired median in that comparison. Each
+process matched 3,395 checks, 801 light drains and four Chunk snapshots.
+
+All four live Far-view pairs qualified. Median p95 moved from 29.60 to
+28.61 ms and improved in every pair. Median p99 moved from 37.88 to
+36.08 ms and improved in three pairs. Median FPS moved from 54.47 to
+54.41. Median generated Chunk counts were 84.5 and 85.0 in the ten-second
+measurement intervals.
+
+Resets that copied only nonzero spans were faster when measured repeatedly
+on one diagnostic in isolation. All three scoped reset variants used more
+cycles at the paired median in the startup replay. Inlining coordinate
+arithmetic across the same workload produced mixed results.
+[Paired samples and replay checks](../../tests/benchmarks/retained_mutation_diagnostics_windows.json)

@@ -213,13 +213,14 @@ static int qf_input(const qf_snapshot *s, bool air, int32_t metadata) {
     return 0;
 }
 
-/* CLI: root-utf8-hex api(block|block-meta|notify|notify-meta|metadata|metadata-observe)
- * scene(equal|changed|outside) poison(a5|5a|null). One physical call/process. */
+/* CLI: root-utf8-hex api(block|block-meta|notify|notify-meta|metadata|metadata-observe|retained)
+ * scene(equal|changed|outside|replace) poison(a5|5a|null). One physical call/process. */
 int main(int argc, char **argv) {
     char root[8192];
     VERIFY(argc == 5 && decode_path(argv[1], root, sizeof(root)));
     const char *api = argv[2], *scene = argv[3], *poison = argv[4];
-    const bool id_only = strcmp(api, "block") == 0;
+    const bool retained = strcmp(api, "retained") == 0;
+    const bool id_only = strcmp(api, "block") == 0 || retained;
     const bool id_meta = strcmp(api, "block-meta") == 0;
     const bool notify = strcmp(api, "notify") == 0;
     const bool notify_meta = strcmp(api, "notify-meta") == 0;
@@ -227,9 +228,11 @@ int main(int argc, char **argv) {
     const bool observe = strcmp(api, "metadata-observe") == 0;
     const bool equal = strcmp(scene, "equal") == 0, changed_scene = strcmp(scene, "changed") == 0;
     const bool outside = strcmp(scene, "outside") == 0;
+    const bool replace = strcmp(scene, "replace") == 0;
     const bool nullable = strcmp(poison, "null") == 0;
     VERIFY((id_only || id_meta || notify || notify_meta || metadata) &&
-           (equal || changed_scene || outside) && (!observe || !outside) &&
+           (equal || changed_scene || outside || (retained && replace)) && (!observe || !outside) &&
+           (!retained || !nullable) &&
            (nullable || strcmp(poison, "a5") == 0 || strcmp(poison, "5a") == 0));
     const unsigned char fill = strcmp(poison, "a5") == 0 ? 0xa5u : 0x5au;
     source_save_fixture *source = calloc(1, sizeof(*source));
@@ -264,8 +267,8 @@ int main(int argc, char **argv) {
                MC_WORLD_STORAGE_OK &&
            mc_world_runtime_add_world_access(world, observer.receiver, NULL) ==
                MC_WORLD_STORAGE_OK);
-    const bool air = !metadata && !equal;
-    const int32_t initial_metadata = !air && equal ? 3 : 0;
+    const bool air = !metadata && !equal && !replace;
+    const int32_t initial_metadata = equal || replace ? 3 : 0;
     VERIFY(qf_read(source, &observer, before) == 0 &&
            qf_input(before, air, initial_metadata) == 0 && before->t1 == observe);
     unit_layout layout = {.size = sizeof(*error), .valid = 1};
@@ -291,11 +294,16 @@ int main(int argc, char **argv) {
     memset(canonical, (unsigned char)~fill, sizeof(*canonical));
     mc_world_mutation_error_init(canonical);
     memset(error, fill, sizeof(*error));
-    bool changed = !changed_scene;
+    const bool expected_change = changed_scene || replace;
+    bool changed = !expected_change;
     const int32_t x = outside ? 32000000 : 8;
     mc_world_mutation_error *argument = nullable ? NULL : error;
+    const int32_t id = replace ? 16 : 1;
     mc_world_storage_status status;
-    if (id_only)
+    if (retained) {
+        mc_world_mutation_error_init(error);
+        status = mc_world_runtime_block_set_quiet_in_place(world, x, 64, 8, id, &changed, error);
+    } else if (id_only)
         status = mc_world_runtime_block_set_quiet(world, x, 64, 8, 1, &changed, argument);
     else if (id_meta)
         status =
@@ -308,7 +316,8 @@ int main(int argc, char **argv) {
         status = mc_world_runtime_metadata_set(world, x, 64, 8, 3, argument);
     VERIFY(qf_read(source, &observer, after) == 0);
     VERIFY(
-        status == MC_WORLD_STORAGE_OK && observer.valid && (metadata || changed == changed_scene) &&
+        status == MC_WORLD_STORAGE_OK && observer.valid &&
+        (metadata || changed == expected_change) &&
         (nullable || (qf_equal(&layout, error, canonical) && oc_registry_empty(&error->registry) &&
                       oc_load_empty(&error->load_entity) && qf_neutral(error))) &&
         after->calls == before->calls && after->leases == before->leases &&
@@ -335,8 +344,9 @@ int main(int argc, char **argv) {
         after->cache.misses == before->cache.misses &&
         after->cache.rebuilds == before->cache.rebuilds);
     for (size_t i = 0; i < MC_CHUNK_BLOCKS; ++i)
-        VERIFY(after->blocks[i] == (i == qf_cell && !outside ? 1u : before->blocks[i]));
-    const int32_t final_metadata = outside               ? initial_metadata
+        VERIFY(after->blocks[i] == (i == qf_cell && !outside ? (uint8_t)id : before->blocks[i]));
+    const int32_t final_metadata = replace               ? 0
+                                   : outside             ? initial_metadata
                                    : (id_only || notify) ? initial_metadata
                                                          : 3;
     for (size_t i = 0; i < MC_CHUNK_NIBBLE_BYTES; ++i) {
@@ -347,7 +357,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < MC_CHUNK_HEIGHTMAP_BYTES; ++i)
         VERIFY(after->data.heightmap[i] ==
                (i == 136 && changed_scene && !metadata ? 65u : before->data.heightmap[i]));
-    VERIFY(after->chunk.dirty == (!outside && (changed_scene || metadata)) &&
+    VERIFY(after->chunk.dirty == (!outside && (expected_change || metadata)) &&
            after->chunk.active == before->chunk.active &&
            after->chunk.terrain_populated == before->chunk.terrain_populated &&
            after->chunk.never_save == before->chunk.never_save &&
@@ -355,10 +365,10 @@ int main(int argc, char **argv) {
            after->chunk.last_save_time == before->chunk.last_save_time &&
            after->data.minimum_height ==
                (changed_scene && !metadata ? 64 : before->data.minimum_height));
-    const size_t expected_events = outside || (equal && !metadata) ? 0u
-                                   : metadata                      ? (observe ? 1u : 0u)
-                                   : (notify || notify_meta)       ? 2u
-                                                                   : 1u;
+    const size_t expected_events = outside || replace || (equal && !metadata) ? 0u
+                                   : metadata                                 ? (observe ? 1u : 0u)
+                                   : (notify || notify_meta)                  ? 2u
+                                                                              : 1u;
     VERIFY(observer.count == expected_events);
     if (changed_scene && !metadata) {
         VERIFY(observer.events[0].kind == 1 && observer.events[0].xyz[0] == 8 &&
@@ -366,6 +376,8 @@ int main(int argc, char **argv) {
                observer.events[0].xyz[3] == 8 && observer.events[0].xyz[4] == 65 &&
                observer.events[0].xyz[5] == 8 && observer.events[0].height == 64 &&
                after->lights > 0);
+    } else if (replace) {
+        VERIFY(after->lights > 0);
     } else {
         VERIFY(after->lights == before->lights);
     }

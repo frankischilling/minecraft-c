@@ -8570,8 +8570,8 @@
       "sha256": "dc8ad8cdb9cf45a9e969b01bb9d94c2c25a718985a88bd4cb45c8db821402df9"
     },
     "src/world/runtime/mutation/hooks.c": {
-      "bytes": 41577,
-      "sha256": "1321afead734c2e155fec639e0f8c7d46ca7f33e1a5bb45985d712c112131ad3"
+      "bytes": 42249,
+      "sha256": "12827c7ecb93d0efd8e0086f5698f2d8c8bf9cadf99f7cb330d92eaeaf46f6c9"
     },
     "src/world/runtime/placement/bed.inc": {
       "bytes": 23697,
@@ -9875,7 +9875,7 @@
     },
     "tests/tools/world/test_world_query_controls.py": {
       "bytes": 76652,
-      "sha256": "1c4c964094fb5484ac55b84d562f9507f7fde48407718ea8ef0bd35eaabdf673"
+      "sha256": "e23e3690da3fe2c90a045045ab16df32586e7cf189400809d6427987242d7c12"
     },
     "tests/tools/world/world_query_inputs.py": {
       "bytes": 4725,
@@ -10055,7 +10055,7 @@
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "75b82dced3b759122fa72b26c7f2c627e0b8ac94b0d923ed898f24eb1e23c457"
+      "sha256": "8e73c10426e5d741a80e6db788112811c2fdb0c3a6ae23ffc12a4ac5faf89cea"
     },
     "cmake/tests/damage_native_close.cmake": {
       "bytes": 2115,
@@ -11714,8 +11714,8 @@
       "sha256": "911d836269237f22b9bf48cf11822890eb594c97d87373b2b07c229e33d82b5b"
     },
     "src/world/runtime/mutation/piston_internal.h": {
-      "bytes": 3899,
-      "sha256": "b2268ad47328811fa3d77d2791c0dec12a4a14084d2919dbfc503c54621c2b10"
+      "bytes": 4217,
+      "sha256": "0e2396ac0bc52d4f1744a3ec7af78a03828279329083ce2fae31050754ebbbfa"
     },
     "tests/benchmarks/piston_windows.json": {
       "bytes": 26842,
