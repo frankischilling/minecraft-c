@@ -222,6 +222,17 @@ static int hand_arm_profiles(fixture *runtime, client_application *app, mc_math_
     mc_client_biped_model *model = &renderer->own_model->fields;
     mc_client_model_part *part = model->d;
     CHECK(!part->n);
+    mc_client_model_draw_error refused;
+    mc_math_class_error unavailable;
+    model->m = 1.0f;
+    CHECK(!entity_renderer_ds_arm_draw(renderer, NULL, runtime->graphics,
+                                       runtime->services.entities, app->display, &refused,
+                                       &unavailable));
+    CHECK(refused.native_policy && refused.site.pc == 19 && refused.operation != NULL &&
+          strcmp(refused.operation, "held draw Math active use") == 0 &&
+          unavailable.status == MC_MATH_CLASS_INVALID_ARGUMENT && !renderer->active &&
+          hand_bits(model->m) == 0 && !part->n);
+    static const unsigned char empty_math_error[sizeof(mc_math_class_error)] = {0};
     int32_t first_list = 0;
     for (unsigned int repeat = 0; repeat < 2; ++repeat) {
         CHECK(mc_client_display_source_matrix_mode(app->display, GL_MODELVIEW, NULL));
@@ -246,6 +257,7 @@ static int hand_arm_profiles(fixture *runtime, client_application *app, mc_math_
                                           &math_error));
         CHECK(error.returned && error.faces == (repeat == 0 ? 6u : 0u) &&
               error.vertices == (repeat == 0 ? 24u : 0u));
+        CHECK(!renderer->active && memcmp(&math_error, empty_math_error, sizeof(math_error)) == 0);
         mc_client_source_list_state list;
         CHECK(mc_client_display_list_inspect(app->display, part->o, &list) && list.defined &&
               !list.building && list.draws == 6 && list.vertices == 36);

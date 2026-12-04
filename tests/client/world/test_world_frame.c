@@ -202,6 +202,8 @@ static bool frame_controls(picking_fixture *f, const char *directory) {
               state.camera_setup->projection_reset && state.camera_setup->modelview_reset &&
               state.camera_setup->fov_returned && !state.camera_returned);
         CHECK(state.color_masked == state.anaglyph && state.eye_stored == state.anaglyph);
+        CHECK(state.selection_calls == 0 && state.selections[0] == NULL &&
+              state.selections[1] == NULL);
         if (state.anaglyph)
             CHECK(f->models->px_b == 0);
         const uint32_t blend = frame_float_bits(state.fog_distance_blend);

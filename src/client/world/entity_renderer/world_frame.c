@@ -32,6 +32,7 @@
 #endif
 
 #include <emmintrin.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -113,10 +114,13 @@ struct mc_client_world_frame_call {
     mc_entity_view_error eye_error;
     mc_entity_vector *entity_eye;
     mc_entity_classes *eye_classes;
-    mc_world_frame_selection_work selections[2];
     mc_platform_nanotime update_clock;
 #endif
     bool owner_held, camera_held;
+#ifdef MC_SOURCE_HAS_RENDER_GLOBAL
+    /* Keep selection storage last so unused occurrences need no initialization. */
+    mc_world_frame_selection_work selections[2];
+#endif
 };
 
 static bool fail(mc_client_world_frame_call *call, mc_client_world_frame_status status,
@@ -883,9 +887,16 @@ mc_client_world_frame_status mc_client_entity_renderer_world_frame_begin(
     if (owner->active || owner->phase != MC_CLIENT_ENTITY_RENDERER_READY ||
         owner->pick_call != NULL || owner->world_frame_call != NULL)
         return result(error, MC_CLIENT_WORLD_FRAME_BUSY, "World-frame active/pending owner");
+#ifdef MC_SOURCE_HAS_RENDER_GLOBAL
+    mc_client_world_frame_call *call = malloc(sizeof(*call));
+#else
     mc_client_world_frame_call *call = calloc(1, sizeof(*call));
+#endif
     if (call == NULL)
         return result(error, MC_CLIENT_WORLD_FRAME_ALLOCATION, "World-frame diagnostic allocation");
+#ifdef MC_SOURCE_HAS_RENDER_GLOBAL
+    memset(call, 0, offsetof(mc_client_world_frame_call, selections));
+#endif
     call->state.owner = owner;
     call->state.partial = partial;
     call->state.deadline = deadline;

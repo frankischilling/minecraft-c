@@ -179,6 +179,7 @@ static bool selection_body(mc_client_world_frame_call *call, mc_math_classes *ma
         return outer_fail(call, MC_CLIENT_WORLD_FRAME_BUSY,
                           "selection finite caller occurrence capacity", invoke_pc, true);
     mc_world_frame_selection_work *selection = &call->selections[call->state.selection_calls];
+    memset(selection, 0, sizeof(*selection));
     selection->state.underwater = underwater;
     selection->state.failure = &selection->failure;
     selection->parent_pc = invoke_pc;

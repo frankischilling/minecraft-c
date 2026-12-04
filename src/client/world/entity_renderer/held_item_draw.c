@@ -78,10 +78,13 @@ static bool fail(mc_client_held_item_draw_call *c, mc_client_held_item_draw_stat
     return false;
 }
 
+static bool strict_fp(void) {
+    return (_mm_getcsr() & 0xffc0u) == 0x1f80u;
+}
+
 static bool fp(mc_client_held_item_draw_call *c, unsigned int pc) {
-    return (_mm_getcsr() & 0xffc0u) == 0x1f80u ||
-           fail(c, MC_CLIENT_HELD_ITEM_DRAW_UNSUPPORTED_FP, "held draw strict floating controls",
-                pc, true);
+    return strict_fp() || fail(c, MC_CLIENT_HELD_ITEM_DRAW_UNSUPPORTED_FP,
+                               "held draw strict floating controls", pc, true);
 }
 
 static mc_client_display *device(mc_client_held_item_draw_call *c) {
@@ -202,26 +205,40 @@ static bool swing(mc_client_held_item_draw_call *c, mc_entity *p, unsigned int p
     return true;
 }
 
+static bool pose_fail(mc_client_model_draw_error *error, const char *operation, bool native) {
+    error->operation = operation;
+    error->native_policy = native;
+    return false;
+}
+
 /* Actual DS.b sets KO.m=0 then FH.b(0,0,0,0,0,1/16). Every reached
  * trigonometric operation still reads the canonical Math table. Mutable riding,
  * held-item and sneaking model flags remain the actual FH fields. */
-static bool pose(mc_client_held_item_draw_call *c, mc_client_biped_model *m) {
+static bool pose(mc_client_biped_model *m, mc_math_classes *math, mc_client_model_draw_error *error,
+                 mc_math_class_error *math_error) {
     if (m == NULL)
-        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL, "actual DS.a null model", 1363, false);
+        return pose_fail(error, "actual DS.a null model", false);
     m->m = 0.0f;
     if (m->a == NULL || m->b == NULL || m->c == NULL || m->d == NULL || m->e == NULL ||
         m->f == NULL || m->g == NULL)
-        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL, "actual FH null model part", 1363,
-                    false);
-    if (!fp(c, 1363))
-        return false;
+        return pose_fail(error, "actual FH null model part", false);
+    if (!strict_fp())
+        return pose_fail(error, "held draw strict floating controls", true);
     m->a->e = at_fdiv(0.0f, 57.295776f);
     m->a->d = at_fdiv(0.0f, 57.295776f);
     m->b->e = m->a->e;
     m->b->d = m->a->d;
-    if (!math_use(c, 1363))
-        return false;
-    const mc_math_trig *t = mc_math_classes_table(c->math);
+    /* Publish the borrowed Math occurrence's diagnostic only on a pose failure. */
+    mc_math_class_error cause;
+    if (mc_math_classes_ensure(math, &cause) != MC_MATH_CLASS_OK) {
+        *math_error = cause;
+        return pose_fail(error, "held draw Math active use", true);
+    }
+    if (!strict_fp()) {
+        *math_error = cause;
+        return pose_fail(error, "held draw strict floating controls", true);
+    }
+    const mc_math_trig *t = mc_math_classes_table(math);
     const float phase = at_fmul(0.0f, 0.6662f);
     m->d->d =
         at_fmul(at_fmul(at_fmul(mc_math_cos(t, at_fadd(phase, 3.1415927f)), 2.0f), 0.0f), 0.5f);
@@ -286,7 +303,6 @@ static bool pose(mc_client_held_item_draw_call *c, mc_client_biped_model *m) {
         at_fsub(m->e->f, at_fadd(at_fmul(mc_math_cos(t, at_fmul(0.0f, 0.09f)), 0.05f), 0.05f));
     m->d->d = at_fadd(m->d->d, at_fmul(mc_math_sin(t, at_fmul(0.0f, 0.067f)), 0.05f));
     m->e->d = at_fsub(m->e->d, at_fmul(mc_math_sin(t, at_fmul(0.0f, 0.067f)), 0.05f));
-    c->state.pose_returned = true;
     return true;
 }
 
@@ -314,29 +330,16 @@ bool entity_renderer_ds_arm_draw(mc_client_managed_renderer *renderer, mc_math_c
         model_error->native_policy = renderer != NULL;
         return false;
     }
-    mc_client_held_item_draw_call *c = calloc(1, sizeof(*c));
-    if (c == NULL) {
-        model_error->operation = "DS.b native operation storage";
-        model_error->site = (mc_client_graphics_site){"ds", "b", "()V", -1};
-        model_error->native_policy = true;
-        return false;
-    }
-    c->math = math;
-    c->math_held = true; /* Synchronous borrow; caller owns the occurrence. */
     renderer->active = true;
     mc_client_biped_model *m = renderer->own_model == NULL ? NULL : &renderer->own_model->fields;
-    bool ok = pose(c, m);
+    bool ok = pose(m, math, model_error, math_error);
     if (!ok) {
-        model_error->operation = c->failure.operation;
         model_error->site = (mc_client_graphics_site){"ds", "b", "()V", m == NULL ? 5 : 19};
-        model_error->native_policy = c->failure.native_policy;
-        *math_error = c->failure.math;
     } else {
         ok = mc_client_model_part_draw(m->d, graphics_owner, entity_classes, display, 0.0625f,
                                        model_error);
     }
     renderer->active = false;
-    free(c);
     return ok;
 }
 

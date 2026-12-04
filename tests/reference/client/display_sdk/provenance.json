@@ -3386,8 +3386,8 @@
       "sha256": "baa5fdacd446c1edd4c66b1b2506d4ac804755e0538cdb82431b1e82f6955489"
     },
     "src/client/world/entity_renderer/world_frame.c": {
-      "bytes": 62190,
-      "sha256": "8302dd70fae3d48b2466f5154500e89558c83b733d24c9bacfba1b25ab2a7f56"
+      "bytes": 62559,
+      "sha256": "e918fcf71dbc5c7012cf65bf8ca097c3854a1b73df63ccb862f1c6754246a198"
     },
     "src/entity/player/mouse_filter.c": {
       "bytes": 1627,
@@ -3426,8 +3426,8 @@
       "sha256": "2b36295d304e6ddb3a7ea6daf0a832b6d8fe2308f0ce77fe20c33b971c3b5ebe"
     },
     "tests/client/world/test_world_frame.c": {
-      "bytes": 16950,
-      "sha256": "ac857b1789a72524f5ff1a399cec8f7da287fd2c252168dc5d2306bd5ce797e7"
+      "bytes": 17069,
+      "sha256": "072d9e673761d236f4bc8a417747deecb9ca74fe6e9f80d039960ddab099e6d0"
     },
     "tests/reference/client/mouse_filter/capture_reference.py": {
       "bytes": 6175,
@@ -4550,8 +4550,8 @@
       "sha256": "4a34190a183fb67f3b48d0b9a2207974f4b1f73665be600d9aff7bb6dc02c2fb"
     },
     "src/client/world/entity_renderer/world_frame_after_particles.inc": {
-      "bytes": 35125,
-      "sha256": "6a1ab7c6b9b734126ad72d92ebe85605b271133227b3d39e625a59b1c54c41d8"
+      "bytes": 35171,
+      "sha256": "e198513e2c9590ce96b081739b3c7dd00cbe078abaeb6f933fe820cca2aeeb9b"
     },
     "src/entity/particles/origin.c": {
       "bytes": 1518,
@@ -4686,16 +4686,16 @@
       "sha256": "eb5ab3b1cbb831ae07689979ece538dc612584bd154da4f1ab9de2488d755dd9"
     },
     "src/client/world/entity_renderer/held_item_draw.c": {
-      "bytes": 36783,
-      "sha256": "11f063427b08c92569da80f9df35bbb1426c8e0b7ac32c4ebe3581b901a005cb"
+      "bytes": 36864,
+      "sha256": "f37b41bd6ab1d8fa87cfc0a831f330cdcc3469476c12cdfe6cd82c38de1f736c"
     },
     "src/client/world/entity_renderer/held_item_draw_internal.h": {
       "bytes": 1412,
       "sha256": "61117a0f8024f40b6505f7cb8d5a2a4b93fbc85abeaad443b8c884f09792977c"
     },
     "tests/client/world/test_first_person_hand.c": {
-      "bytes": 36982,
-      "sha256": "f567085c4f53756fb11a47b02ec10d4f917aef2681f09994dde807a0e5354d1c"
+      "bytes": 37782,
+      "sha256": "6832d000ce8575918efa0245e8ac18591aa1b8d768eb048438d41633c28456ba"
     },
     "tests/reference/client/first_person_hand/capture_arm.py": {
       "bytes": 8606,
@@ -6014,8 +6014,8 @@
       "sha256": "7f059611bd3a1097588ea8aa375dff428cc34d7dba85430da2564a190e73644b"
     },
     "tests/client/gui/test_block_selection.c": {
-      "bytes": 19329,
-      "sha256": "72bcc67397e29f9a23b5cf5a4208e525f2b334c6964581cf8591f79e6dd572a4"
+      "bytes": 19361,
+      "sha256": "fb6155eb184f951f4c0f8782a167021c243c4416234a7da6ca475eb4967bccad"
     },
     "tests/tools/client/test_block_selection.py": {
       "bytes": 20619,

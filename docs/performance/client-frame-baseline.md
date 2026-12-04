@@ -995,3 +995,33 @@ Both trials were reverted. The existing scalar path had the best
 median in both steady-camera comparisons. The terrain scan trial
 measured work inside the opaque pass.
 [Terrain section selection](chunk-rendering.md#terrain-section-selection-trial)
+
+## Deferred World-frame selection storage and empty-hand pose
+
+A World-frame call allocates 472,344 bytes in the Windows x64 build.
+Its two selection records occupy 64,976 bytes. The frame initializes
+the main record at admission and clears a selection record when its pass
+is reached. This keeps one same-size allocation and preserves the two
+possible occurrences and reverse retirement order.
+
+The empty-hand pose borrows the caller's Math occurrence and keeps its
+own error local. This removes a 280,376-byte scratch allocation before
+the arm draw. A Math or floating-point failure still reports the
+reached diagnostic and leaves the renderer available for another call.
+
+Six alternating Windows Release groups checked 8,192 calls per sample.
+The paired median fell 37.0% in frame admission and retirement with the
+missing-Display prefix and 98.1% in the empty-hand pose through model-draw
+namespace refusal. Same-binary repeat medians moved 6.6% and
+1.7%. The setup loops measure CPU work before drawing.
+
+The frame control poisons both selection slots on the deferred path,
+checks both early camera refusals and retries a partially retired pair
+of Hit occurrences. The arm control matches pose results across 16
+model-flag combinations and checks missing model and part, null Math,
+first and latched Math allocation limits, and floating-point refusal.
+The full Windows controls pass dirt and snow aiming with both
+coordinate profiles, and exercise a loaded no-hit frame. The World-frame
+and first-person hand tests also pass under Linux Clang sanitizers.
+
+[Windows measurements and build hashes](../../tests/benchmarks/client_frame_storage_windows.json)

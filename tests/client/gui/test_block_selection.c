@@ -114,7 +114,7 @@ static int aim_receipt(fixture *f, aim_work *work, const char *directory, int32_
           world->picking_block_published &&
           world->picking_result_identity == (uintptr_t)f->app->y &&
           world->picking_block_identity == (uintptr_t)f->app->y && world->selection_calls == 1 &&
-          !world->selection_water && world->selection_hit_present &&
+          world->selections[1] == NULL && !world->selection_water && world->selection_hit_present &&
           world->selection_current_returned);
     const mc_client_selection_state *s = world->selections[0];
     CHECK(s != NULL && s->failure != NULL && s->failure->operation == NULL && !s->underwater &&
