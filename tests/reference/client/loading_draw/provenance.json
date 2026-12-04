@@ -3566,8 +3566,8 @@
       "sha256": "098eecbb6170b58ce0b8311de18d84a9e13a7cecb37185ef184cae0ecf4da911"
     },
     "src/world/runtime/runtime.c": {
-      "bytes": 78317,
-      "sha256": "8517eb7c5b5e088c8adb1a89364393ebaa06f8aebc1d67c9ab5fb6be084fa878"
+      "bytes": 78775,
+      "sha256": "66b4b019dd9cb8b419013161e6835b6615e2657197f6a5b2b21c120ff567f7fa"
     },
     "src/world/runtime/runtime_internal.h": {
       "bytes": 6072,
@@ -8262,8 +8262,8 @@
       "sha256": "94353150799a171e6e6ed0454437132690d4abf44687dbc2ca4b543e95334c2e"
     },
     "tests/world/runtime/saving/test_owned_cache.c": {
-      "bytes": 74372,
-      "sha256": "038168f0332ff1e2a3ac6e12bf4f21802f7a68ffdb935da4182399bed7c5610a"
+      "bytes": 76565,
+      "sha256": "bd7cc90796e4111b55f2e55fc7d6371463a8fbcdaa2897934e2e862ef17ef9dc"
     },
     "src/world/storage/chunk_lookup.inc": {
       "bytes": 8386,
@@ -11747,7 +11747,7 @@
     },
     "tests/tools/world/test_kernel_execution.py": {
       "bytes": 25708,
-      "sha256": "21661a5ae504bce2575b0a82e749773d6b9c1f5c4e7f674aea5696f2b58d1d03"
+      "sha256": "862eee8cd9b2bc9d962c8389b36f3ef0ceb9fdf55a3ef5adc5bc49bf91386da6"
     },
     "cmake/tests/world_query_controls.cmake": {
       "bytes": 9329,
@@ -11763,7 +11763,7 @@
     },
     "tests/tools/world/test_world_query_controls.py": {
       "bytes": 76652,
-      "sha256": "e23e3690da3fe2c90a045045ab16df32586e7cf189400809d6427987242d7c12"
+      "sha256": "5d7c7a4783044f8a697e72899437d9339283e1ebe23e8e4207ccb79871db9462"
     },
     "tests/tools/world/world_query_inputs.py": {
       "bytes": 4725,
@@ -11939,7 +11939,7 @@
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "8e73c10426e5d741a80e6db788112811c2fdb0c3a6ae23ffc12a4ac5faf89cea"
+      "sha256": "25fd3e1dd7e30eae3dff1815356cdf25de9fb88ea1e8c92474c19f5833966b68"
     },
     "cmake/tests/damage_native_close.cmake": {
       "bytes": 2115,
@@ -11947,7 +11947,7 @@
     },
     "tests/tools/entity/test_damage_native_close.py": {
       "bytes": 17605,
-      "sha256": "40e768890ff69e6e0c5fefc1030e31f59948f8b544f4ee30fd879f2bbef65c82"
+      "sha256": "4ddf0d9e202a1819f855efba564193935cacd339093a32e9c15fc335e36c020a"
     },
     "tests/world/runtime/world_access/test_damage_close_execution.c": {
       "bytes": 30398,

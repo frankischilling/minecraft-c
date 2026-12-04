@@ -492,3 +492,32 @@ on one diagnostic in isolation. All three scoped reset variants used more
 cycles at the paired median in the startup replay. Inlining coordinate
 arithmetic across the same workload produced mixed results.
 [Paired samples and replay checks](../../tests/benchmarks/retained_mutation_diagnostics_windows.json)
+
+## Recent Chunk lookups during block reads
+
+During an active acquisition, ordinary block reads can reuse its World
+hold when the provider's recent entry satisfies the GET. The provider
+checks the live bindings, key, payload and pending state. A miss enters
+the existing acquiring getter, which can load a Chunk or run population.
+A successful recent lookup leaves the caller's failure diagnostic intact.
+
+An instrumented 289-Chunk startup replay recorded 240 population calls,
+3,666,805 ore and clay candidate reads and 414,844 writes. Each replay
+matched 3,395 checks, 801 light drains and four Chunk snapshots. A cache
+test checks the preserved diagnostic on a packed-key hit inside a real
+acquisition callback and checks the failure result for invalid pending
+data.
+
+The broader trial saved 2.9% of thread cycles in the rebuilt Release
+startup replay. It raised p99 in all eight live Far-view pairs. The
+acquisition-scoped trial saved 4.5% of thread cycles at the paired median,
+with three of four startup pairs faster. In four live Far-view pairs,
+median p99 moved from 51.85 to 46.47 ms, and median FPS from 49.40 to 50.35.
+
+The rebuilt scoped code used 6.7% fewer cycles at the paired median, with
+five of six startup pairs faster. A second invocation of the baseline
+varied by 1.1% at the paired median. In four live pairs, median p99 moved
+from 52.74 to 51.33 ms and was lower in two pairs. Median FPS moved from
+48.70 to 47.33. Median generated Chunk counts were 49 and 43.5, and median
+host CPU use was 67.5% and 74.8%, respectively.
+[Paired results and replay checks](../../tests/benchmarks/recent_chunk_block_reads_windows.json)

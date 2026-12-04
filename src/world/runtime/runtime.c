@@ -1208,6 +1208,13 @@ mc_chunk_acquire_status mc_world_runtime_get_failure(mc_world_runtime *runtime, 
 mc_chunk_acquire_status mc_world_runtime_get_failure_cause(mc_world_runtime *runtime, int32_t x,
                                                            int32_t z, mc_chunk_state **out,
                                                            mc_world_storage_error *cause) {
+    /* A live recent entry needs no callbacks or additional World hold.
+     * Misses still enter the ordinary acquiring getter. */
+    if (runtime != NULL && runtime->acquisition_error != NULL && runtime->active_calls != 0 &&
+        out != NULL && runtime->construction.phase != MC_WORLD_RUNTIME_RETIRED &&
+        runtime->acquisition.world == runtime &&
+        mc_chunk_provider_cache_recent_get(runtime, x, z, out))
+        return MC_CHUNK_ACQUIRE_OK;
     return acquire_attempt(runtime, x, z, out, ACQUISITION_GET, NULL, false, cause, NULL, NULL,
                            (mc_world_runtime_execution_code){0}, NULL);
 }

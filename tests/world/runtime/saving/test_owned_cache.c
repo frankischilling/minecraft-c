@@ -693,6 +693,19 @@ static bool oc_callback_live_reads(oc_callback_state *state, mc_world_runtime *w
                      got == state->nested && memcmp(untouched, &detail, sizeof(detail)) == 0) &&
          ok;
 
+    /* A cause-only GET under the real acquisition can reuse the selected
+     * Chunk's packed key and the enclosing World call. */
+    const size_t held = world->active_calls;
+    const mc_world_storage_error sentinel = {MC_WORLD_STORAGE_LIMIT, "prior callback cause", 37};
+    mc_world_storage_error cause = sentinel;
+    got = NULL;
+    ok = OC_CALLBACK(mc_world_runtime_get_failure_cause(world, 32770, 2, &got, &cause) ==
+                         MC_CHUNK_ACQUIRE_OK &&
+                     got == state->nested && world->active_calls == held &&
+                     cause.status == sentinel.status && cause.operation == sentinel.operation &&
+                     cause.system_error == sentinel.system_error) &&
+         ok;
+
     /* A completed same-key publication changes the live map while the outer
      * provider scope's index and count snapshot still precede both loads. */
     const bool replaced = mc_chunk_cache_publish(fields.cache, 0, 0, state->nested);
@@ -727,7 +740,7 @@ static bool oc_callback_live_reads(oc_callback_state *state, mc_world_runtime *w
                      mc_chunk_provider_cache_observe(world->fields.v, &after) &&
                      after.map_count == before.map_count &&
                      after.insertion_count == before.insertion_count + 2 &&
-                     after.generic_gets == before.generic_gets + 5 && after.hits == before.hits &&
+                     after.generic_gets == before.generic_gets + 6 && after.hits == before.hits &&
                      after.misses == before.misses && after.rebuilds == before.rebuilds &&
                      after.raw_exports == before.raw_exports && after.owned == before.owned &&
                      after.mutation_depth == before.mutation_depth) &&
@@ -1151,13 +1164,33 @@ static int oc_scope_presence(source_save_fixture *s) {
     VERIFY(mc_chunk_provider_cache_recent_get(world, 32768, 0, &selected) && selected == resident &&
            oc_observe(world, &hit) == 0 && hit.generic_gets == warm.generic_gets + 1 &&
            hit.hits == warm.hits && hit.rebuilds == warm.rebuilds);
+    const size_t held = world->active_calls;
+    const mc_world_storage_error sentinel = {MC_WORLD_STORAGE_LIMIT, "prior scoped cause", 37};
+    mc_world_storage_error cause = sentinel;
+    selected = NULL;
+    VERIFY(mc_world_runtime_get_failure_cause(world, 32768, 0, &selected, &cause) ==
+               MC_CHUNK_ACQUIRE_OK &&
+           selected == resident && cause.status == sentinel.status &&
+           cause.operation == sentinel.operation && cause.system_error == sentinel.system_error &&
+           world->active_calls == held && oc_observe(world, &after) == 0 &&
+           after.generic_gets == hit.generic_gets + 1 && after.hits == hit.hits &&
+           after.mutation_depth == hit.mutation_depth && after.rebuilds == hit.rebuilds);
     const size_t pending_count = fields.pending->count;
     fields.pending->count = fields.pending->capacity + 1;
     const bool invalid_get = mc_chunk_provider_cache_recent_get(world, 0, 0, &selected);
+    const bool refused_unchanged = selected == resident && oc_observe(world, &refused) == 0 &&
+                                   oc_same_observation(&after, &refused);
+    selected = &world->fallback;
+    const mc_chunk_acquire_status invalid_scalar =
+        mc_world_runtime_get_failure_cause(world, 0, 0, &selected, &cause);
     fields.pending->count = pending_count;
     mc_world_runtime_call_leave(world);
-    VERIFY(!invalid_get && selected == resident && oc_observe(world, &refused) == 0 &&
-           oc_same_observation(&hit, &refused));
+    VERIFY(!invalid_get && refused_unchanged &&
+           invalid_scalar == MC_CHUNK_ACQUIRE_INVALID_ARGUMENT && selected == &world->fallback &&
+           world->active_calls == held - 1 && cause.status == MC_WORLD_STORAGE_OK &&
+           cause.operation == NULL && cause.system_error == 0 && oc_observe(world, &refused) == 0 &&
+           refused.generic_gets == after.generic_gets + 1 && refused.hits == after.hits &&
+           refused.mutation_depth == after.mutation_depth && refused.rebuilds == after.rebuilds);
 
     /* Presence is key membership even when an entry has a malformed value. */
     cache->entries[0].chunk = NULL;

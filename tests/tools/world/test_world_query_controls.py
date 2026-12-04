@@ -76,7 +76,7 @@ FOOTER_SCOPES = {'loader': b'kernel direct-loader',
  'insert': b'owned single-Entity insertion',
  'ray': b'owned Ray',
  'presentation-capture': b'detailed presentation native capture'}
-BUNDLE_SHA = '3b5a68437d21cdd727cc5c034d23d07373d253e9683e0179424f627ab5d93412'
+BUNDLE_SHA = '89871ac5465f7963ec563f6664a1187b6f7622928816d0208adb338825d2f913'
 MODES = {'loader': ('error', 'null-error'),
  'lookup': ('map', 'lazy', 'armed', 'held', 'nested'),
  'collision': ('id-first',
