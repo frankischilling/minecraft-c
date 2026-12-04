@@ -601,6 +601,16 @@ class GeneratedTerrainQualification(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 FRAMES.generated_chunk_counts(value, cache)
 
+    def test_settled_terrain_requires_pre_measurement_growth_and_equal_timed_counts(self):
+        wire, cache = self.inputs((0, 180, 190, 190))
+        counts = FRAMES.generated_chunk_counts(wire, cache, expect_settled=True)
+        self.assertEqual(counts['warmup-returned'], 190)
+        self.assertEqual(counts['timed-returned'], 190)
+        for counts in ((0, 180, 190, 191), (0, 180, 190, 189), (0, 0, 0, 0)):
+            wire, cache = self.inputs(counts)
+            with self.subTest(counts=counts), self.assertRaises(ValueError):
+                FRAMES.generated_chunk_counts(wire, cache, expect_settled=True)
+
     def test_timed_host_load_and_legacy_observer(self):
         self.assertIsNone(FRAMES.host_cpu_load(''))
         row = 'PERF_HOST_LOAD idle-100ns=20 kernel-100ns=60 user-100ns=40 processors=20'

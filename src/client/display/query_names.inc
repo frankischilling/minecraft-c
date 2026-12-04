@@ -270,12 +270,12 @@ bool mc_client_display_lists_abort(mc_client_display *display, int32_t id,
     if (display->source.active_calls != 0)
         return fail(error, MC_CLIENT_DISPLAY_BUSY, "abort native list definition",
                     "Display source call active", 0);
-    mc_client_source_list *actual = source_find_list(display, id, NULL);
-    if (actual == NULL ||
-        (display->source.compiling != NULL && display->source.compiling != actual))
+    mc_client_display_list_range *range;
+    mc_client_source_list *actual = source_find_list(display, id, &range);
+    if (range == NULL || (display->source.compiling != NULL && display->source.compiling != actual))
         return fail(error, MC_CLIENT_DISPLAY_INVALID_ARGUMENT, "abort native list definition",
                     "unregistered or foreign pending definition", 0);
-    if (display->source.compiling == actual) {
+    if (actual != NULL && display->source.compiling == actual) {
         display->source.compiling = NULL;
         display->source.compiling_range = NULL;
         /* Preserve building=true and every appended command: this partial
@@ -288,9 +288,14 @@ bool mc_client_display_list_inspect(mc_client_display *display, int32_t id,
                                     mc_client_source_list_state *out) {
     if (display == NULL || out == NULL)
         return false;
-    const mc_client_source_list *list = source_find_list(display, id, NULL);
-    if (list == NULL)
+    mc_client_display_list_range *range;
+    const mc_client_source_list *list = source_find_list(display, id, &range);
+    if (range == NULL)
         return false;
+    if (list == NULL) {
+        *out = (mc_client_source_list_state){0};
+        return true;
+    }
     mc_client_source_list_state state = {.defined = list->defined, .building = list->building};
     if (list->pending != NULL) {
         state.pending_commands = list->pending->commands;

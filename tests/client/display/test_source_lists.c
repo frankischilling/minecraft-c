@@ -1368,6 +1368,30 @@ int main(int argc, char **argv) {
           MC_CLIENT_RENDER_ENGINE_OK);
     CHECK(mc_client_display_source_array(display, MC_CLIENT_SOURCE_COLOR_ARRAY, false, &error));
     CHECK(mc_client_display_lists_generate(display, 786432, 65536, &large, &large_id, &error));
+    const int32_t tail_id = large_id + 786431;
+    mc_client_source_list_state empty = {.defined = true, .commands = 1};
+    CHECK(mc_client_display_list_inspect(display, tail_id, &empty) && !empty.defined &&
+          !empty.building && empty.commands == 0 && empty.pending_commands == 0);
+    CHECK(mc_client_display_lists_abort(display, tail_id, &error));
+    CHECK(!mc_client_display_list_call(display, tail_id, &error) &&
+          error.status == MC_CLIENT_DISPLAY_UNSUPPORTED_GL);
+    CHECK(source_find_list(display, tail_id, NULL) == NULL);
+    const size_t charge_before = display->source.command_bytes;
+    display->source.command_bytes = SOURCE_RETAINED_COMMAND_BYTES;
+    const bool quota_refused = !mc_client_display_lists_begin(display, tail_id, &error);
+    display->source.command_bytes = charge_before;
+    CHECK(quota_refused && error.status == MC_CLIENT_DISPLAY_LIMIT &&
+          source_find_list(display, tail_id, NULL) == NULL);
+    CHECK(mc_client_display_lists_begin(display, tail_id, &error));
+    CHECK(!mc_client_display_lists_abort(display, large_id, &error) &&
+          error.status == MC_CLIENT_DISPLAY_INVALID_ARGUMENT);
+    CHECK(mc_client_display_lists_end(display, &error));
+    CHECK(mc_client_display_list_inspect(display, tail_id, &empty) && empty.defined &&
+          !empty.building && empty.commands == 0);
+    CHECK(mc_client_display_list_call(display, tail_id, &error));
+    CHECK(mc_client_display_list_inspect(display, tail_id - 1, &empty) && !empty.defined &&
+          empty.commands == 0);
+    CHECK(!mc_client_display_list_inspect(display, tail_id + 1, &empty));
     const mc_entity_bounds box = {-6, -6, -6, 22, 22, 22};
     const unsigned bbox_queries = queries;
     display->gl.Enable((GLenum)UINT32_MAX);

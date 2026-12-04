@@ -866,6 +866,15 @@ bool mc_client_display_source_batch(mc_client_display_context_lease *lease, cons
     return source_leave(display, ok, error);
 }
 
+static size_t source_list_page_count(size_t count) {
+    return (count + SOURCE_LISTS_PER_PAGE - 1u) / SOURCE_LISTS_PER_PAGE;
+}
+
+static size_t source_list_page_size(const mc_client_display_list_range *range, size_t page) {
+    const size_t remaining = (size_t)range->count - page * SOURCE_LISTS_PER_PAGE;
+    return remaining < SOURCE_LISTS_PER_PAGE ? remaining : SOURCE_LISTS_PER_PAGE;
+}
+
 bool mc_client_display_lists_generate(mc_client_display *display, int32_t count,
                                       size_t max_commands, mc_client_display_list_range **out,
                                       int32_t *base, mc_client_display_error *error) {
@@ -883,22 +892,16 @@ bool mc_client_display_lists_generate(mc_client_display *display, int32_t count,
         goto done;
     }
     if (s->range_count >= SOURCE_RANGES || (uint32_t)count > INT32_MAX - s->next_list_base ||
-        (size_t)count > SOURCE_COMMAND_BYTES / sizeof(mc_client_source_list)) {
+        count > SOURCE_LIST_NAMES) {
         fail(error, MC_CLIENT_DISPLAY_LIMIT, "source list range",
              "context range/name/allocation limit", 0);
         goto done;
     }
-    mc_client_display_list_range *range = calloc(1, sizeof(*range));
+    const size_t pages = source_list_page_count((size_t)count);
+    mc_client_display_list_range *range = calloc(1, sizeof(*range) + pages * sizeof(*range->pages));
     if (range == NULL) {
         fail(error, MC_CLIENT_DISPLAY_ALLOCATION_FAILED, "source list range",
              "range allocation failed", 0);
-        goto done;
-    }
-    range->lists = calloc((size_t)count, sizeof(*range->lists));
-    if (range->lists == NULL) {
-        free(range);
-        fail(error, MC_CLIENT_DISPLAY_ALLOCATION_FAILED, "source list range",
-             "definition storage failed", 0);
         goto done;
     }
     range->display = display;
@@ -916,16 +919,31 @@ done:
     return source_leave(display, ok, error);
 }
 
-static mc_client_source_list *source_find_list(mc_client_display *display, int32_t id,
-                                               mc_client_display_list_range **owner) {
+static bool source_range_contains(const mc_client_display_list_range *range, int32_t id) {
+    return id >= range->base && id - range->base < range->count;
+}
+
+static mc_client_source_list *source_range_list(const mc_client_display_list_range *range,
+                                                int32_t id) {
+    const size_t index = (size_t)(id - range->base);
+    mc_client_source_list *page = range->pages[index / SOURCE_LISTS_PER_PAGE];
+    return page == NULL ? NULL : &page[index % SOURCE_LISTS_PER_PAGE];
+}
+
+static mc_client_display_list_range *source_find_range(mc_client_display *display, int32_t id) {
     for (mc_client_display_list_range *range = display->source.ranges; range != NULL;
          range = range->next)
-        if (id >= range->base && (uint32_t)(id - range->base) < (uint32_t)range->count) {
-            if (owner != NULL)
-                *owner = range;
-            return &range->lists[id - range->base];
-        }
+        if (source_range_contains(range, id))
+            return range;
     return NULL;
+}
+
+static mc_client_source_list *source_find_list(mc_client_display *display, int32_t id,
+                                               mc_client_display_list_range **owner) {
+    mc_client_display_list_range *range = source_find_range(display, id);
+    if (owner != NULL)
+        *owner = range;
+    return range == NULL ? NULL : source_range_list(range, id);
 }
 
 bool mc_client_display_pending_list_identity(mc_client_display *display, int32_t id,
@@ -962,7 +980,7 @@ bool mc_client_display_lists_begin(mc_client_display *display, int32_t id,
     bool ok = false;
     mc_client_display_list_range *range = NULL;
     mc_client_source_list *list = source_find_list(display, id, &range);
-    if (display->source.compiling != NULL || list == NULL || list->building) {
+    if (display->source.compiling != NULL || range == NULL || (list != NULL && list->building)) {
         fail(error, MC_CLIENT_DISPLAY_UNSUPPORTED_GL, "source glNewList",
              "unregistered/interrupted/nested list path", 0);
     } else if (sizeof(mc_client_source_definition) >
@@ -976,6 +994,22 @@ bool mc_client_display_lists_begin(mc_client_display *display, int32_t id,
                                 fail(error, MC_CLIENT_DISPLAY_ALLOCATION_FAILED, "source glNewList",
                                      "pending definition allocation failed", 0),
                                 error);
+        if (list == NULL) {
+            const size_t index = (size_t)(id - range->base);
+            const size_t page_index = index / SOURCE_LISTS_PER_PAGE;
+            mc_client_source_list *page =
+                calloc(source_list_page_size(range, page_index), sizeof(*page));
+            if (page == NULL) {
+                free(pending);
+                return source_leave(display,
+                                    fail(error, MC_CLIENT_DISPLAY_ALLOCATION_FAILED,
+                                         "source glNewList", "definition page allocation failed",
+                                         0),
+                                    error);
+            }
+            range->pages[page_index] = page;
+            list = &page[index % SOURCE_LISTS_PER_PAGE];
+        }
         /* GL_COMPILE preserves the current definition until the matching
          * EndList. Old and pending commands both remain owned and charged. */
         list->pending = pending;
@@ -1002,7 +1036,6 @@ bool mc_client_display_lists_end(mc_client_display *display, mc_client_display_e
         mc_client_source_definition *pending = list->pending;
         mc_client_source_command *old = list->first;
         list->first = pending->first;
-        list->last = pending->last;
         list->pending = NULL;
         list->defined = true;
         list->building = false;
@@ -1246,9 +1279,8 @@ static bool source_lists_execute(mc_client_display *display, const int32_t *ids,
     for (size_t i = 0; i < count && ok; ++i) {
         const int32_t id = ids[i];
         mc_client_source_list *list;
-        if (range != NULL && id >= range->base &&
-            (uint32_t)(id - range->base) < (uint32_t)range->count)
-            list = &range->lists[id - range->base];
+        if (range != NULL && source_range_contains(range, id))
+            list = source_range_list(range, id);
         else
             list = source_find_list(display, id, count > 1 ? &range : NULL);
         if (list == NULL || !list->defined) {
@@ -1341,17 +1373,23 @@ bool mc_client_display_lists_retire(mc_client_display_list_range **slot,
     while (*link != range)
         link = &(*link)->next;
     *link = range->next;
-    for (int32_t i = 0; i < range->count; ++i) {
-        mc_client_source_list *list = &range->lists[i];
-        source_free_commands(range, list->first);
-        if (list->pending != NULL) {
-            source_free_commands(range, list->pending->first);
-            display->source.command_bytes -= sizeof(*list->pending);
-            free(list->pending);
+    const size_t pages = source_list_page_count((size_t)range->count);
+    for (size_t page_index = 0; page_index < pages; ++page_index) {
+        mc_client_source_list *page = range->pages[page_index];
+        if (page == NULL)
+            continue;
+        const size_t count = source_list_page_size(range, page_index);
+        for (size_t i = 0; i < count; ++i) {
+            source_free_commands(range, page[i].first);
+            if (page[i].pending != NULL) {
+                source_free_commands(range, page[i].pending->first);
+                display->source.command_bytes -= sizeof(*page[i].pending);
+                free(page[i].pending);
+            }
         }
+        free(page);
     }
     --display->source.range_count;
-    free(range->lists);
     free(range);
     *slot = NULL;
     return success(error);

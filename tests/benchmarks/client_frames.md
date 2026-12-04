@@ -62,6 +62,13 @@ the starting save, assets, timed-entry pose, GL version/profile, swap setting,
 window size, Tiny/performance mode and GPU strings. Natural work totals can
 differ between processes. No FPS threshold determines success.
 
+Use `--view-distance far --generate-terrain --warmup-seconds 90
+--expect-settled-terrain` to measure after the generated terrain has settled.
+That mode requires net growth in the count of generated Chunks outside the
+authored save before measurement and equal counts at the two timed checkpoints.
+The checkpoints measure cache occupancy. The usual `--generate-terrain` mode
+still requires net growth during measurement.
+
 When a native frame fails during setup, warmup or measurement, the observer
 prints the retained failure before cleanup. For a render update, it reports
 the update site and the failing chunk compile site to stderr. The chunk row

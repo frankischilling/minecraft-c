@@ -196,6 +196,42 @@ Chunks during measurement, ending with 245.2 MiB of retained commands.
 The display checks individual commands and ranges separately. It allocates
 committed and pending definitions as commands arrive.
 
+### Display-list descriptor pages
+
+The terrain range reserves 786,432 consecutive names. Previously it
+allocated a 32-byte descriptor for each name up front. The range now
+allocates a 64-name page when a definition first needs one. An authored
+Far run reached 495 Chunks outside the starting save. Its terrain range
+held 254 pages with 16,256 slots. The page table and list descriptors
+took 488,448 bytes, down from 25,165,824 bytes for the old dense array.
+The retained vertex and command payloads have a separate budget.
+
+Six alternating Windows Release pairs timed the actual Display range
+creation and retirement functions. Each process sampled twelve ranges
+per iteration. The workload checked sequential name assignment, the
+final list state and removal on retirement.
+
+| Definitions per 786,432-name range | Median time before | Median time after | Faster pairs |
+| --- | ---: | ---: | ---: |
+| 0 | 22.218 ms | 0.023 ms | 6 of 6 |
+| 256 empty definitions | 15.269 ms | 0.101 ms | 6 of 6 |
+
+The synthetic terrain benchmark matched the framebuffer hashes, covered
+pixel counts and draw order for stationary and moving views on both grid
+sizes. The first six pairs per workload had higher candidate medians. In
+an eight-pair stationary repeat, the 17-grid went from 0.299 to 0.314 ms
+and the 33-grid went from 0.502 to 0.491 ms. Four pairs improved on each
+grid. Running the original 17-grid executable on both sides of an
+eight-pair control yielded medians of 0.317 and 0.305 ms.
+
+The natural Far run kept its 256 MiB command limit. In the two attempted
+90-second warmup pairs, one candidate still generated Chunks during the
+timed interval and another stopped in Living travel during warmup. One
+baseline stopped at a Fire block render. These runs give no matched
+gameplay FPS result. The frame observer can qualify a settled generated
+scene with `--expect-settled-terrain`.
+[Frame observer](../../tests/benchmarks/client_frames.md#saved-world-client-frames)
+
 ## Autosave attribution after 90 seconds
 
 A Windows x64 Release observer timed actual autosave phases in a ten-second

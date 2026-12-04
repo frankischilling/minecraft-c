@@ -64,10 +64,14 @@ def main():
     parser.add_argument('--view-distance', choices=VIEW_DISTANCES, default='tiny')
     parser.add_argument('--generate-terrain', action='store_true',
                         help='At Far distance, save only the central 17x17 Chunks and generate the surrounding terrain live')
+    parser.add_argument('--expect-settled-terrain', action='store_true',
+                        help='Require net growth before sampling and equal timed cache counts')
     parser.add_argument('--warmup-seconds', type=warmup_seconds, default=DEFAULT_WARMUP_SECONDS)
     parser.add_argument('--artifacts', type=Path, help='Parent directory for retained run evidence')
     parser.add_argument('--rounds', type=int, default=3)
     options = parser.parse_args()
+    if options.expect_settled_terrain and not options.generate_terrain:
+        parser.error('--expect-settled-terrain requires --generate-terrain')
     if options.generate_terrain and options.view_distance != 'far':
         parser.error('--generate-terrain requires --view-distance far')
     if os.name != 'nt':
@@ -110,6 +114,7 @@ def main():
               'asset_fixture': 'authored' if options.authored_assets else 'provided',
               'view_distance': options.view_distance,
               'generate_terrain': options.generate_terrain,
+              'expect_settled_terrain': options.expect_settled_terrain,
               'warmup_seconds': options.warmup_seconds,
               'qualification': 'Only complete focused screen-free intervals support this finite scene comparison. No failed attempt is discarded.'}
     timeout = 300 + options.warmup_seconds - DEFAULT_WARMUP_SECONDS
@@ -125,6 +130,8 @@ def main():
                        '--warmup-seconds', str(options.warmup_seconds)]
             if options.generate_terrain:
                 command.append('--generate-terrain')
+            if options.expect_settled_terrain:
+                command.append('--expect-settled-terrain')
             result = subprocess.run(command, capture_output=True, timeout=timeout)
             (output / f'{round_index}-{label}.stdout').write_bytes(result.stdout)
             (output / f'{round_index}-{label}.stderr').write_bytes(result.stderr)

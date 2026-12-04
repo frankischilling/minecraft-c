@@ -165,6 +165,8 @@ def qualify_cohort(profiles):
         matched = all(
             p['observation']['save_before'] == first['save_before'] and
             p['observation']['assets_before'] == first['assets_before'] and
+            p['observation'].get('expect_settled_terrain', False) ==
+            first.get('expect_settled_terrain', False) and
             p['observation']['summary']['context'] == first['summary']['context'] and
             p['observation']['summary']['gpu'] == first['summary']['gpu'] and
             p['observation']['summary'].get('requested_warmup_seconds', DEFAULT_WARMUP_SECONDS) ==
@@ -344,7 +346,7 @@ def summarize(stdout, expected_view_distance=3, expected_warmup_seconds=DEFAULT_
     return summary
 
 
-def generated_chunk_counts(stdout, cache_receipts):
+def generated_chunk_counts(stdout, cache_receipts, *, expect_settled=False):
     generated = [fields(line) for line in stdout.splitlines()
                  if line.startswith('PERF_GENERATED ')]
     stages = ['first-loaded', 'setup-returned', 'warmup-returned', 'timed-returned']
@@ -358,7 +360,14 @@ def generated_chunk_counts(stdout, cache_receipts):
         if outside > total:
             raise ValueError('Generated Chunk count exceeds the live cache')
         counts[stage] = outside
-    if counts['timed-returned'] <= counts['warmup-returned']:
+    warmup = counts['warmup-returned']
+    timed = counts['timed-returned']
+    if expect_settled:
+        if warmup <= counts['first-loaded']:
+            raise ValueError('No net generated Chunk growth before measurement')
+        if timed != warmup:
+            raise ValueError('Generated Chunk count changed during the settled interval')
+    elif timed <= warmup:
         raise ValueError('Measured frames did not add any generated Chunks outside the authored save')
     return counts
 
@@ -397,8 +406,11 @@ def main():
     p.add_argument('--artifacts', type=Path, required=True)
     p.add_argument('--view-distance', choices=VIEW_DISTANCES, default='tiny')
     p.add_argument('--generate-terrain', action='store_true')
+    p.add_argument('--expect-settled-terrain', action='store_true')
     p.add_argument('--warmup-seconds', type=warmup_seconds, default=DEFAULT_WARMUP_SECONDS)
     args = p.parse_args()
+    if args.expect_settled_terrain and not args.generate_terrain:
+        p.error('--expect-settled-terrain requires --generate-terrain')
     view_distance, chunk_radius = VIEW_DISTANCES[args.view_distance]
     if args.generate_terrain:
         if args.view_distance != 'far':
@@ -430,6 +442,7 @@ def main():
               'monitor': monitor,
               'view_distance': args.view_distance, 'authored_chunk_radius': chunk_radius,
               'warmup_seconds': args.warmup_seconds,
+              'expect_settled_terrain': args.expect_settled_terrain,
               'assets_before': asset_before, 'read_only_source_clock_observations': True,
               'audio_backend': 'existing SDK fixture OpenAL null driver; Source sound work unchanged',
               'per_frame_test_screenshots_disk_checks_assertion_helpers': False,
@@ -506,7 +519,8 @@ def main():
                                       include_frame_cadence=True)
         report['host_cpu_load'] = host_cpu_load(stdout)
         if args.generate_terrain:
-            counts = generated_chunk_counts(stdout, report['summary']['cache_receipts'])
+            counts = generated_chunk_counts(stdout, report['summary']['cache_receipts'],
+                                            expect_settled=args.expect_settled_terrain)
             report['generated_chunks_outside_save'] = counts
             report['timed_added_generated_chunks'] = counts['timed-returned'] - counts['warmup-returned']
         if report['summary']['context'].get('input-policy') != 'fixed-input':

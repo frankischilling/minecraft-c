@@ -8,6 +8,8 @@
 
 enum {
     SOURCE_RANGES = 128,
+    SOURCE_LIST_NAMES = 1024 * 1024,
+    SOURCE_LISTS_PER_PAGE = 64,
     SOURCE_COMMAND_BYTES = 32 * 1024 * 1024,
     /* Live and pending list definitions share this aggregate budget. */
     SOURCE_RETAINED_COMMAND_BYTES = 256 * 1024 * 1024,
@@ -51,7 +53,7 @@ typedef struct mc_client_source_definition {
 } mc_client_source_definition;
 
 typedef struct mc_client_source_list {
-    mc_client_source_command *first, *last;
+    mc_client_source_command *first;
     mc_client_source_definition *pending;
     bool defined, building;
 } mc_client_source_list;
@@ -61,7 +63,7 @@ struct mc_client_display_list_range {
     mc_client_display *display;
     int32_t base, count;
     size_t max_commands, command_count;
-    mc_client_source_list *lists;
+    mc_client_source_list *pages[];
 };
 
 struct mc_client_display_context_lease {

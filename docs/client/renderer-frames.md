@@ -245,6 +245,13 @@ Individual command and staging limits are 32 MiB. The device test covers
 admission above 128 MiB, refusal at 256 MiB, continued replay of the
 committed list and charge retirement.
 
+Allocating a range reserves its consecutive names and a page table. Each
+page can hold 64 list descriptors and is allocated on the first successful
+definition in that page. The last page has space for only its reserved names.
+Inspecting an unused name still reports an undefined list. Replaying an unused
+name reports the same error, and retiring the range visits only its allocated
+pages. Committed and interrupted definitions keep their existing lifetimes.
+
 The 128 MiB Windows device test passed 32,697 checks. The Linux Clang sanitizer run
 passed the other 24 focused tests. Both revisions of the device test reached
 the same attribute-profile refusal on local Mesa 26.0.8, before the quota
