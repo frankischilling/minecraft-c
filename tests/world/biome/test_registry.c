@@ -6,6 +6,8 @@
 #include "../../../src/core/java/random_profile_internal.h"
 #include "../../../src/world/biome/registry_internal.h"
 
+#include <emmintrin.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -352,6 +354,61 @@ static double double_bits(uint64_t bits) {
     return value;
 }
 
+static bool check_normalized_lookup(fixture *f, const mc_biome_registry_view *view) {
+    const mc_biome *sentinel = view->a;
+    VERIFY(sentinel != NULL);
+
+    /* Make an exact cell observable even when its neighbors contain the same Biome. */
+    const mc_biome **table = f->owner->biomes.x;
+    const double mid = 0.5;
+    for (int32_t i = 0; i <= 63; ++i) {
+        const double boundary = (double)i / 63.0;
+        const double inputs[] = {nextafter(boundary, 0.0), boundary, nextafter(boundary, 1.0)};
+        for (size_t j = 0; j < COUNT(inputs); ++j) {
+            volatile double scaled = inputs[j] * 63.0;
+            const int32_t bucket = mc_java_double_to_i32(scaled);
+            for (unsigned int axis = 0; axis < 2; ++axis) {
+                const double temperature = axis == 0 ? inputs[j] : mid;
+                const double rainfall = axis == 0 ? mid : inputs[j];
+                const size_t index =
+                    axis == 0 ? (size_t)(bucket + 31 * 64) : (size_t)(31 + bucket * 64);
+                const mc_biome *saved = table[index];
+                VERIFY(saved != NULL);
+                table[index] = NULL;
+                const mc_biome *result = sentinel;
+                const mc_registry_status status =
+                    mc_biome_registry_lookup(f->owner, temperature, rainfall, &result, NULL);
+                table[index] = saved;
+                VERIFY(status == MC_REGISTRY_OK && result == NULL);
+            }
+        }
+    }
+
+    const unsigned int saved_csr = _mm_getcsr();
+    const mc_biome *result = sentinel;
+    mc_registry_error error;
+    _mm_setcsr((saved_csr & ~0x6000u) | 0x2000u);
+    const mc_registry_status status = mc_biome_registry_lookup(f->owner, 0.5, 0.5, &result, &error);
+    _mm_setcsr(saved_csr);
+    VERIFY(status == MC_REGISTRY_UNIMPLEMENTED_DEPENDENCY && error.status == status &&
+           error.constructor_pc == 4 && result == sentinel);
+
+    f->owner->biomes.x = NULL;
+    const mc_registry_status null_table =
+        mc_biome_registry_lookup(f->owner, mid, mid, &result, &error);
+    f->owner->biomes.x = table;
+    VERIFY(null_table == MC_REGISTRY_NULL_REFERENCE && error.constructor_pc == 27 &&
+           result == sentinel);
+
+    f->owner->biomes.x_length = 1;
+    const mc_registry_status short_table =
+        mc_biome_registry_lookup(f->owner, mid, mid, &result, &error);
+    f->owner->biomes.x_length = view->x_length;
+    VERIFY(short_table == MC_REGISTRY_INDEX_OUT_OF_RANGE && error.constructor_pc == 27 &&
+           result == sentinel);
+    return true;
+}
+
 static bool check_queries(fixture *f, const mc_biome_registry_view *view) {
     const mc_biome *biomes[13];
     named_cells(view, biomes);
@@ -522,6 +579,7 @@ static bool test_success(mc_registry_side side, mc_materials *materials,
     for (size_t i = 0; i < COUNT(table_snapshot); ++i)
         table_snapshot[i] = view.x[i];
     CHECK(check_queries(f, &view));
+    CHECK(check_normalized_lookup(f, &view));
     for (char field = 'a'; field <= 'm'; ++field) {
         const mc_biome *value = NULL;
         CHECK(mc_biome_static_get(f->owner, field, &value, NULL) == MC_REGISTRY_OK);

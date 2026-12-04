@@ -329,16 +329,26 @@ mc_registry_status mc_registry_biome_lookup(mc_registry_classes *classes, double
     TRY(admitted(classes));
     if (out == NULL)
         return mc_registry_fail(classes, MC_REGISTRY_INVALID_ARGUMENT, "Biome lookup output", NULL);
-    TRY(mc_registry_biomes_active_use(classes));
+    /* Run active use for phases that can initialize or report a retained failure. */
+    if (classes->biome_states[MC_BIOME_KIND_KD_GS].phase != MC_REGISTRY_READY)
+        TRY(mc_registry_biomes_active_use(classes));
     if (!strict_fp())
         return method_fail(classes, 4, MC_REGISTRY_UNIMPLEMENTED_DEPENDENCY,
                            "Biome strict floating-point environment");
-    volatile double product = temperature * 63.0;
-    const int32_t t = mc_java_double_to_i32(product);
-    product = rainfall * 63.0;
-    const int32_t r = mc_java_double_to_i32(product);
+    int32_t index;
+    if (temperature >= 0.0 && temperature <= 1.0 && rainfall >= 0.0 && rainfall <= 1.0) {
+        /* The two truncations and the index sum are representable in C for normalized climate. */
+        const int32_t t = (int32_t)(temperature * 63.0);
+        const int32_t r = (int32_t)(rainfall * 63.0);
+        index = t + r * 64;
+    } else {
+        volatile double product = temperature * 63.0;
+        const int32_t t = mc_java_double_to_i32(product);
+        product = rainfall * 63.0;
+        const int32_t r = mc_java_double_to_i32(product);
+        index = mc_java_i32_add(t, mc_java_i32_mul(r, 64));
+    }
     const mc_biome *const *array = classes->biomes.x;
-    const int32_t index = mc_java_i32_add(t, mc_java_i32_mul(r, 64));
     if (array == NULL)
         return method_fail(classes, 27, MC_REGISTRY_NULL_REFERENCE, "Biome lookup array");
     if (index < 0 || (size_t)index >= classes->biomes.x_length)

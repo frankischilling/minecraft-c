@@ -667,6 +667,31 @@ run.
 The trial was dropped. It improved the Stone median and produced slower
 frame p99 in two of the three qualified pairs.
 
+### Warm Biome table lookups
+
+A ready Biome Registry can read its live table without repeating class
+admission. With temperature and rainfall in the unit interval, the two
+truncated products and their table index fit in C's integer ranges. Other
+inputs still use Java conversion and wrapping. The table and floating-point
+checks run for every lookup.
+
+Eight Windows MSVC Release groups compared 867 chunk coordinates per pass on
+one thread pinned to a logical CPU. Each group repeated the original binary as
+a control. The returned Biome, all three climate bit patterns, reference-array
+identity and suffix, and positive-zero climate suffixes matched in every run.
+
+| Workload | Median cycles per lookup, before / after | Median reduction within paired groups | Original repeat |
+| --- | ---: | ---: | ---: |
+| Direct table, one-element climate inputs | 50.07 / 23.25 | 52.2% | 0.4% |
+| Direct table, reused 256-element climate inputs | 51.60 / 26.52 | 48.5% | 5.5% |
+| Complete Chunk Manager sample, one-element arrays | 2,106 / 2,025 | 3.6% | 3.1% |
+| Complete Chunk Manager sample, reused 256-element arrays | 2,267 / 2,317 | −0.8% | 1.1% |
+
+The direct lookup used fewer cycles in all eight groups at both array sizes.
+The complete sampler moved within the spread of the repeat controls. Raw runs,
+binary hashes, and the separate class-admission and arithmetic trials are in
+the [Windows timing receipt](../../tests/benchmarks/biome_lookup_windows.json).
+
 ### Cost within spawning
 
 The same authored Far scene ran another 200-tick Windows Release capture

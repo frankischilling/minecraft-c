@@ -72,6 +72,11 @@ unit-interval clamp. The reached array reference and index are checked, and a
 valid null cell remains a null result. Native null/index statuses are distinct
 from Java Throwable identities.
 
+An initialized Registry goes straight to lookup. In the unit interval, both
+truncated products fit in `0..63`, so the index fits in `0..4095`. Other inputs
+use the Java conversion and wrapping arithmetic. Every lookup checks the live
+table and the floating-point environment.
+
 `mc_biome_table_rebuild` rewrites the same table and repeats the late Desert/Ice
 Desert field stores. It creates no replacement catalogue or table. A cold
 external call first completes class initialization and then executes the
