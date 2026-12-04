@@ -173,6 +173,8 @@ mc_world_storage_status mc_chunk_provider_cache_eligible(const mc_chunk_provider
 void mc_chunk_provider_cache_export(mc_chunk_provider *);
 void mc_chunk_provider_cache_mutation_begin(mc_chunk_provider *);
 void mc_chunk_provider_cache_mutation_end(mc_chunk_provider *);
+/* A completed hit can satisfy a combined presence check and GET. */
+bool mc_chunk_provider_cache_recent_get(mc_world_runtime *, int32_t, int32_t, mc_chunk_state **);
 bool mc_chunk_provider_cache_get(mc_chunk_provider *, const mc_chunk_acquire_context *, int32_t,
                                  int32_t, mc_chunk_state **, mc_chunk_acquire_status *);
 

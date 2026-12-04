@@ -378,3 +378,30 @@ ordered Chunk plane digests, Random states, queued lighting, scheduled
 ticks, and saved Region bytes outside the timestamp sectors.
 
 [Paired timing and replay data](../../tests/benchmarks/quiet_lake_writes_windows.json)
+
+## Saved-light reads from the resident Chunk
+
+When the source-owned provider's most recent entry matches the requested
+key, saved-light queries can establish presence and complete the ordinary
+GET from the same live entry. The hit still checks acquisition bindings,
+pending state and the selected Chunk, and counts one GET. The Store borrow
+and packed light read remain shared with the generic path. Misses, raw
+exports and mutation scopes continue through the separate presence check
+and getter.
+
+| Pinned Windows Release workload | Pairs | Median before / after | Median paired cycle reduction |
+| --- | ---: | ---: | ---: |
+| 499-region unchanged drain | 10 | 5.63 / 4.33 ms | 25.1% |
+| Changed-light drain with callbacks | 12 | 8.11 / 6.95 ms | 16.8% |
+
+The fixed drains retained 37,924 GETs per unchanged sample and 43,465 GETs
+per changed sample. All 1,536 callbacks in each changed sample matched in
+order and content. The checks also matched Chunk planes, queue remnants,
+Random state, held references and reached failure diagnostics. An owned
+cache regression covers a resident key with invalid pending metadata.
+
+A separate packed-key inlining trial had a 1.0% median paired increase in
+cycles and was dropped. Sampled unchanged drains made 27,944 saved-light
+reads each. Sampling adds overhead and covers nested calls.
+
+[Paired fixed-work results](../../tests/benchmarks/saved_light_resident_windows.json)

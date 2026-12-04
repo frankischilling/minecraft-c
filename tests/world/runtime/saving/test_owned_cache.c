@@ -1,5 +1,6 @@
 /* Genuine source World/Store ownership; no provider or validity flag is forged. */
 #include "../../../support/java_random.h"
+#include "mc/world/runtime/queries.h"
 #include "mc/world/runtime/world_access.h"
 #include "mob_nbt_source_support.inc"
 #include "world/cache/cache_internal.h"
@@ -446,6 +447,38 @@ static int oc_index_build(void) {
     return 0;
 }
 
+static int oc_saved_light_hit(mc_world_runtime *world, mc_chunk_state *expected) {
+    const mc_world_light_type *sky = NULL;
+    mc_chunk_state *chunk = NULL;
+    mc_world_query_error error;
+    mc_chunk_provider_cache_observation before, after;
+    int32_t light = -1;
+    VERIFY(mc_world_runtime_light_type_get(world->classes, MC_LIGHT_SKY, &sky, NULL) ==
+               MC_WORLD_STORAGE_OK &&
+           mc_world_runtime_get_detailed(world, 0, 0, &chunk, NULL) == MC_CHUNK_ACQUIRE_OK &&
+           chunk == expected && chunk->data != NULL && chunk->data->skylight != NULL &&
+           oc_observe(world, &before) == 0 && before.owned &&
+           mc_world_runtime_saved_light(world, sky, 0, 0, 0, &light, &error) ==
+               MC_WORLD_STORAGE_OK &&
+           error.status == MC_WORLD_STORAGE_OK && light == (chunk->data->skylight[0] & 15) &&
+           oc_observe(world, &after) == 0 && after.hits == before.hits + 1);
+
+    /* The same positive hint cannot hide an invalid acquisition context. */
+    mc_chunk_pending *pending = world->acquisition.pending;
+    const size_t count = pending->count;
+    pending->count = pending->capacity + 1u;
+    light = -1;
+    const mc_world_storage_status status =
+        mc_world_runtime_saved_light(world, sky, 0, 0, 0, &light, &error);
+    pending->count = count;
+    VERIFY(status == MC_WORLD_STORAGE_UNSUPPORTED_STATE && light == -1 &&
+           error.acquisition == MC_CHUNK_ACQUIRE_INVALID_ARGUMENT && error.bytecode == 87 &&
+           error.provider_bytecode == 6 && oc_observe(world, &before) == 0 &&
+           oc_same_observation(&before, &after) && world->active_calls == 0 &&
+           world->local_leases == 0);
+    return 0;
+}
+
 static int oc_owned(source_save_fixture *s) {
     VERIFY(oc_index_build() == 0);
     mc_world_runtime *world = s->game.worlds[0];
@@ -466,7 +499,7 @@ static int oc_owned(source_save_fixture *s) {
            states[0] != states[1] && states[1] != states[2] && states[0] != states[2]);
     VERIFY(oc_observe(world, &after) == 0 && after.owned && after.map_count == 3 &&
            after.insertion_count == 3 && after.hits >= hit.hits + 1 && after.mutation_depth == 0);
-    VERIFY(oc_diagnostics(s, states[0]) == 0);
+    VERIFY(oc_diagnostics(s, states[0]) == 0 && oc_saved_light_hit(world, states[0]) == 0);
     VERIFY(oc_presence_contracts(world, states[0]) == 0 && oc_presence_foreign(s) == 0);
     mc_chunk_provider_fields raw = {0};
     VERIFY(mc_chunk_provider_bind_fields(world->fields.v, &raw, &s->error) == MC_WORLD_STORAGE_OK &&

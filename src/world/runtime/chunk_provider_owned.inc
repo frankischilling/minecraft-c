@@ -246,6 +246,38 @@ bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
     return false;
 }
 
+/* A successful recent hit proves both presence and callback-free GET.
+ * A refused probe leaves provider state, counters and outputs untouched. */
+bool mc_chunk_provider_cache_recent_get(mc_world_runtime *world, int32_t x, int32_t z,
+                                        mc_chunk_state **out) {
+    mc_chunk_provider *const provider = world->fields.v;
+    const mc_chunk_acquire_context *const context = &world->acquisition;
+    /* The caller already holds a World call. Match the separate GET's live
+     * bindings and admission before completing a callback-free hit. */
+    if (provider == NULL || provider->world != world || &provider->cache != context->cache ||
+        &provider->pending != context->pending || provider->store != world->options.store ||
+        !world->construction.contexts_bound || world->active_calls == SIZE_MAX)
+        return false;
+    mc_source_owned_cache *const owner = provider->owned_cache;
+    if (owner == NULL || owner->mutation_depth != 0)
+        return false;
+    const mc_chunk_cache *const cache = &provider->cache;
+    const size_t recent = owner->recent_index;
+    if (recent >= cache->count || cache->entries == NULL || cache->entries != owner->entries ||
+        cache->insertions != owner->insertions || cache->capacity != owner->capacity ||
+        cache->insertion_capacity != owner->insertion_capacity || cache->count != owner->count ||
+        cache->insertion_count != owner->insertion_count || cache->count > cache->capacity ||
+        cache->insertion_count > cache->insertion_capacity ||
+        (cache->insertion_capacity != 0 && cache->insertions == NULL))
+        return false;
+    const mc_chunk_cache_entry *const entry = &cache->entries[recent];
+    if (entry->key != mc_chunk_cache_key(x, z) || !mc_chunk_acquire_validate_without_cache(context))
+        return false;
+    mc_chunk_acquire_status status;
+    owned_cache_return_get(provider, entry, false, out, &status);
+    return status == MC_CHUNK_ACQUIRE_OK;
+}
+
 static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, int32_t z,
                                  bool *out) {
     mc_source_owned_cache *owner = provider->owned_cache;

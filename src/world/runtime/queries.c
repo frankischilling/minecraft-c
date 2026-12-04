@@ -4,6 +4,7 @@
 #include "../../block/registry/runtime_internal.h"
 #include "../chunk/object_state_internal.h"
 #include "../storage/objects_internal.h"
+#include "chunk_provider_internal.h"
 #include "chunk_provider_state_internal.h"
 #include "construction_internal.h"
 #include "execution_children_internal.h"
@@ -127,6 +128,26 @@ static bool query_acquisition_failed(mc_world_query_error *error,
     return fail(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World query acquisition");
 }
 
+static bool acquired_object(mc_world_runtime *world, query_chunk *out, mc_world_query_error *error,
+                            bool hold) {
+    error->provider_bytecode = 0;
+    if (out->state == NULL)
+        return fail(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World query Chunk receiver");
+    if (out->state->blank)
+        return true;
+    out->store = world->fields.w;
+    mc_world_storage_error cause;
+    const mc_world_storage_status status =
+        hold ? mc_world_store_lease_chunk_object(out->store, out->state, &out->object, &cause)
+             : mc_world_store_borrow_chunk_object(out->store, out->state, &out->object, &cause);
+    if (status != MC_WORLD_STORAGE_OK)
+        return storage_fail(error, &cause);
+    if (out->object == NULL)
+        return fail(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World query concrete Chunk");
+    out->leased = hold;
+    return true;
+}
+
 /* World.c(II) invokes the provider's b getter, preserving pending on a hit
  * and the dedicated denied-load fallback. Store leases protect the captured
  * source local across later Registry active use, without blocking reentry. */
@@ -188,22 +209,7 @@ static bool acquire_query(mc_world_runtime *world, int32_t chunk_x, int32_t chun
         if (execution->native_stopped)
             return false;
     }
-    error->provider_bytecode = 0;
-    if (out->state == NULL)
-        return fail(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World query Chunk receiver");
-    if (out->state->blank)
-        return true;
-    out->store = world->fields.w;
-    mc_world_storage_error cause;
-    const mc_world_storage_status status =
-        hold ? mc_world_store_lease_chunk_object(out->store, out->state, &out->object, &cause)
-             : mc_world_store_borrow_chunk_object(out->store, out->state, &out->object, &cause);
-    if (status != MC_WORLD_STORAGE_OK)
-        return storage_fail(error, &cause);
-    if (out->object == NULL)
-        return fail(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World query concrete Chunk");
-    out->leased = hold;
-    return true;
+    return acquired_object(world, out, error, hold);
 }
 
 static bool acquire(mc_world_runtime *world, int32_t x, int32_t z, query_chunk *out,
@@ -348,19 +354,25 @@ static mc_world_storage_status saved_light(mc_world_runtime *world, const mc_wor
      * nonnegative shift even for negative block coordinates. */
     const int32_t chunk_x = (int32_t)((uint32_t)(x + border) >> 4u) - border / 16;
     const int32_t chunk_z = (int32_t)((uint32_t)(z + border) >> 4u) - border / 16;
-    bool present;
-    if (mc_world_runtime_chunk_provider_contains(world, chunk_x, chunk_z, &present,
-                                                 &frame->cause) != MC_WORLD_STORAGE_OK) {
-        (void)storage_fail(frame, &frame->cause);
-        goto done;
+    if (mc_chunk_provider_cache_recent_get(world, chunk_x, chunk_z, &chunk.state)) {
+        frame->bytecode = 87;
+        if (!acquired_object(world, &chunk, frame, false))
+            goto done;
+    } else {
+        bool present;
+        if (mc_world_runtime_chunk_provider_contains(world, chunk_x, chunk_z, &present,
+                                                     &frame->cause) != MC_WORLD_STORAGE_OK) {
+            (void)storage_fail(frame, &frame->cause);
+            goto done;
+        }
+        frame->provider_bytecode = 0;
+        if (!present)
+            goto done;
+        frame->bytecode = 87;
+        /* Only the callback-free Light static and Nibble reads follow the GET. */
+        if (!acquire_query(world, chunk_x, chunk_z, &chunk, frame, NULL, false))
+            goto done;
     }
-    frame->provider_bytecode = 0;
-    if (!present)
-        goto done;
-    frame->bytecode = 87;
-    /* Only the callback-free Light static and Nibble reads follow the GET. */
-    if (!acquire_query(world, chunk_x, chunk_z, &chunk, frame, NULL, false))
-        goto done;
     frame->bytecode = 105;
     if (chunk.state->blank)
         goto done;
