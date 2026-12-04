@@ -495,6 +495,9 @@ static bool test_finish_source(fixture *f) {
     uint8_t *blocks = data->blocks;
     int32_t *opacity = f->registries[0]->blocks.q;
     data->blocks = NULL;
+    const bool ready_block_failed = mc_world_runtime_chunk_finish(f->chunks[1].object, &error) ==
+                                        MC_WORLD_STORAGE_UNSUPPORTED_STATE &&
+                                    error.bytecode == 53 && error.registry.status == MC_REGISTRY_OK;
     f->registries[0]->blocks.q = NULL;
     const bool block_failed = mc_world_runtime_chunk_finish(f->chunks[1].object, &error) ==
                                   MC_WORLD_STORAGE_UNSUPPORTED_STATE &&
@@ -503,8 +506,9 @@ static bool test_finish_source(fixture *f) {
     const mc_world_storage_status opacity_failure =
         mc_world_runtime_chunk_finish(f->chunks[1].object, &error);
     f->registries[0]->blocks.q = opacity;
-    CHECK(block_failed && opacity_failure != MC_WORLD_STORAGE_OK && error.bytecode == 58 &&
-          error.registry.status == MC_REGISTRY_NULL_REFERENCE && native_q_error(&error.registry) &&
+    CHECK(ready_block_failed && block_failed && opacity_failure != MC_WORLD_STORAGE_OK &&
+          error.bytecode == 58 && error.registry.status == MC_REGISTRY_NULL_REFERENCE &&
+          native_q_error(&error.registry) &&
           bytes_are(data->heightmap, sizeof(data->heightmap), 0xee) && data->minimum_height == -73);
     CHECK(mc_world_chunk_fields_get(f->chunks[1].object, &before) == MC_WORLD_STORAGE_OK);
     CHECK(mc_world_runtime_construct_default_random(f->worlds[0], NULL) ==
@@ -544,12 +548,16 @@ static bool test_finish_source(fixture *f) {
     old_sky = malloc(sizeof(data->skylight));
     CHECK(old_sky != NULL);
     memcpy(old_sky, data->skylight, sizeof(data->skylight));
-    /* Ordinary byte edits before a repeat call: every direct-sky write now
-     * skips, so the first pass's nonzero/zero packed history must survive. */
+    /* Replace the live opacity array before the repeat call. Its air opacity
+     * skips every direct-sky write and preserves the first pass's history. */
     memset(data->blocks, 0, MC_CHUNK_BLOCKS);
-    live[0] = 15;
+    int32_t replacement[MC_REGISTRY_BLOCK_SLOTS] = {15};
+    f->registries[0]->blocks.q = replacement;
     f->chunks[1].state->dirty = false;
-    CHECK(mc_world_runtime_chunk_finish(f->chunks[1].object, &error) == MC_WORLD_STORAGE_OK);
+    const mc_world_storage_status repeat =
+        mc_world_runtime_chunk_finish(f->chunks[1].object, &error);
+    f->registries[0]->blocks.q = live;
+    CHECK(repeat == MC_WORLD_STORAGE_OK);
     CHECK(data->minimum_height == 127 && bytes_are(data->heightmap, sizeof(data->heightmap), 127) &&
           memcmp(data->skylight, old_sky, sizeof(data->skylight)) == 0 &&
           bytes_are(data->blocks, MC_CHUNK_BLOCKS, 0) && f->chunks[1].state->dirty);

@@ -203,9 +203,13 @@ static bool ready_block_int_element(const int32_t *array, int32_t index, int32_t
     return true;
 }
 
+const int32_t *mc_registry_block_q_ready_array(const mc_registry_classes *classes) {
+    return blocks_ready_idle(classes) ? classes->blocks.q : NULL;
+}
+
 bool mc_registry_block_q_read_ready(const mc_registry_classes *classes, int32_t index,
                                     int32_t *out) {
-    return blocks_ready_idle(classes) && ready_block_int_element(classes->blocks.q, index, out);
+    return ready_block_int_element(mc_registry_block_q_ready_array(classes), index, out);
 }
 
 bool mc_registry_block_m_read_ready(const mc_registry_classes *classes, int32_t index,

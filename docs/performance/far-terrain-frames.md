@@ -275,3 +275,25 @@ bound-five draw at the start of the scan. Another 768 cases matched base
 Block output and final MXCSR flags across signed zero, subnormal, infinite
 and NaN inputs.
 [Per-pair results](../../tests/benchmarks/terrain_inner_loops_windows.json)
+
+## Opacity reads during Chunk finishing
+
+The heightmap and skylight pass borrows the ready Block opacity array and
+the Chunk's Block bytes once per call. Every sample still reads the selected
+opacity value. A cold Registry or missing array goes through the ordinary
+active-use and element checks, including their failure order. The controls
+replace the live opacity array between calls and exercise missing Block and
+opacity arrays.
+
+Eight alternating Windows Release pairs generated the same 289 Chunks
+through the native ChunkProvider on a Core i9-10900F. Median thread cycles
+fell by 19.4% across the pairs. Median elapsed generation time moved from
+877 to 705 ms, with all eight pairs faster. Chunk arrays, density, and both
+Random states matched. The benchmark times generation before hashing and
+retiring each Chunk.
+
+Separate instrumented runs put the local heightmap and skylight pass at
+177 ms before and 33 ms after, using the median of five samples for each
+build. In those runs density sampling remained the largest phase at about
+247 ms, followed by caves at 132 ms.
+[Phase timings and per-pair results](../../tests/benchmarks/chunk_finishing_windows.json)

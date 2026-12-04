@@ -754,8 +754,8 @@
       "sha256": "5ce7d7dc6059edfe5087fb044f56bd5b62f8a7440aa60450e5b643a746bd6918"
     },
     "src/block/registry/runtime_internal.h": {
-      "bytes": 13925,
-      "sha256": "e64894cecc1dbed58d13d08d4da3db3f65fa432469e645927d7511939ebbe72c"
+      "bytes": 14225,
+      "sha256": "364c086c59b8febdabc032d084e9f64ab74f82070b23bc430ef5716626c63f10"
     },
     "src/client/achievements/description_registry.h": {
       "bytes": 2378,
@@ -8362,8 +8362,8 @@
       "sha256": "acebcb6df44f71dbad182592a1e91eec5dabb8c380997ca608786b103dac8c8f"
     },
     "src/block/registry/runtime.c": {
-      "bytes": 33195,
-      "sha256": "4c2c9ca12f52aca582dc6bfee908db64539429faf118d7469952a6ba54f31443"
+      "bytes": 33342,
+      "sha256": "e98e7196b518b70b1408d7c42f9ebe4261d99fc49b35c91ce9768606a47008ab"
     },
     "src/client/gui/gui_ingame_chat.c": {
       "bytes": 22354,

@@ -79,9 +79,9 @@ mc_world_storage_status mc_world_runtime_chunk_construct(mc_world_runtime *world
     return result(error, &frame, cause, 0);
 }
 
-static bool opacity(mc_world_chunk *chunk, mc_world_runtime *world, size_t block_index,
-                    unsigned int capture_pc, unsigned int byte_pc, unsigned int element_pc,
-                    int32_t *out, mc_world_chunk_error *frame) {
+static bool opacity_slow(mc_world_chunk *chunk, mc_world_runtime *world, size_t block_index,
+                         unsigned int capture_pc, unsigned int byte_pc, unsigned int element_pc,
+                         int32_t *out, mc_world_chunk_error *frame) {
     mc_registry_classes *classes = mc_world_runtime_registry(world);
     mc_registry_error cause;
     mc_registry_block_q_view array;
@@ -115,6 +115,17 @@ static bool opacity(mc_world_chunk *chunk, mc_world_runtime *world, size_t block
         return false;
     }
     return true;
+}
+
+static inline bool opacity(mc_world_chunk *chunk, mc_world_runtime *world, const int32_t *values,
+                           const uint8_t *blocks, size_t block_index, unsigned int capture_pc,
+                           unsigned int byte_pc, unsigned int element_pc, int32_t *out,
+                           mc_world_chunk_error *frame) {
+    if (values != NULL) {
+        *out = values[blocks[block_index]];
+        return true;
+    }
+    return opacity_slow(chunk, world, block_index, capture_pc, byte_pc, element_pc, out, frame);
 }
 
 static bool interval(mc_world_chunk *chunk, int32_t x, int32_t z, int32_t local_height,
@@ -242,6 +253,13 @@ mc_world_storage_status mc_world_runtime_chunk_finish(mc_world_chunk *chunk,
         return result(error, &frame, cause, 0);
     }
 
+    /* With ready Block statics, the local height and skylight pass only reads
+     * and writes native arrays. Neighbor calls below can enter the World. */
+    const int32_t *values = mc_registry_block_q_ready_array(mc_world_runtime_registry(world));
+    const uint8_t *blocks = values == NULL ? NULL : chunk->data->blocks;
+    if (blocks == NULL)
+        values = NULL;
+
     int32_t minimum = 127;
     for (int32_t x = 0; x < 16; ++x) {
         for (int32_t z = 0; z < 16; ++z) {
@@ -249,7 +267,8 @@ mc_world_storage_status mc_world_runtime_chunk_finish(mc_world_chunk *chunk,
             int32_t height = 127;
             while (height > 0) {
                 int32_t value;
-                if (!opacity(chunk, world, base + (size_t)(height - 1), 39, 53, 58, &value, &frame))
+                if (!opacity(chunk, world, values, blocks, base + (size_t)(height - 1), 39, 53, 58,
+                             &value, &frame))
                     goto failed;
                 if (value != 0)
                     break;
@@ -274,7 +293,8 @@ mc_world_storage_status mc_world_runtime_chunk_finish(mc_world_chunk *chunk,
                 int32_t light = 15, y = 127;
                 do {
                     int32_t value;
-                    if (!opacity(chunk, world, base + (size_t)y, 113, 125, 130, &value, &frame))
+                    if (!opacity(chunk, world, values, blocks, base + (size_t)y, 113, 125, 130,
+                                 &value, &frame))
                         goto failed;
                     light = mc_java_i32_sub(light, value);
                     if (light > 0) {

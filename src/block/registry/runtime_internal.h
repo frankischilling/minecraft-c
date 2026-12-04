@@ -63,6 +63,11 @@ mc_registry_status mc_registry_block_q_get_failure(mc_registry_classes *,
 mc_registry_status mc_registry_block_q_at_failure(const mc_registry_block_q_view *, int32_t,
                                                   int32_t *, mc_registry_error *);
 
+/* Passive lookup for a callback-free span of opacity reads. The returned
+ * array has the fixed Block extent and is borrowed from the ready Registry.
+ * A null result leaves the caller on the ordinary active-use path. */
+const int32_t *mc_registry_block_q_ready_array(const mc_registry_classes *);
+
 /* For an immediate element read with no intervening work. These complete the
  * read when the live Registry is ready and idle and its array/index is valid.
  * On false, perform the original capture and element operations at their
