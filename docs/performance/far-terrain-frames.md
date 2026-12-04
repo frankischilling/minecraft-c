@@ -621,3 +621,51 @@ FPS moved from 274.98 to 257.61 and p99 from 10.41 to 11.80 ms, with host
 CPU use at 41.7% and 60.2%. This single pair establishes the change in
 index rebuilds. An overall FPS effect remains unverified.
 [Benchmarks and linked binary receipts](../../tests/benchmarks/settled_frame_maintenance_windows.json)
+
+## Random Block sampling on settled frames
+
+A 200-tick Far-view profile held the same 784 resident Chunks throughout
+the timed interval. The client completed 5,776,000 random Block samples.
+The observer recorded zero Chunk compiles. Spawning took 2.14 ms at the
+median per tick, and random Block ticks took 1.71 ms. World drawing took
+2.64 ms per frame at the median, including 0.52 ms in opaque terrain
+submission. The longest frame took 16.96 ms, with 3.10 ms in spawning,
+3.43 ms in random Block ticks, 3.69 ms in autosave, and 4.44 ms in World
+drawing. These are CPU-side spans. The subphases sit inside their parent
+calls.
+
+The random tick scheduler checks the captured Chunk's Block array and the
+ready Registry before sampling. It can reuse those arrays across consecutive
+samples until an enabled Block tick, when it publishes the exact read
+count and final position before running the callback. The next run reads
+both live bindings again. A native regression replaces the Block bytes and
+Registry flags during a callback. It checks that the next sample sees
+both replacements and reports the correct position, read count and error.
+An unqualified array or capture follows the existing checked reads.
+
+Six linked Windows Release pairs measured 84 calls per build for each
+homogeneous workload. Each timed call sampled the same 28,880 positions.
+
+| Fixed workload | Median before / after | p95 before / after |
+| --- | --- | --- |
+| Air with ambient cooldown | 2.316 / 1.639 ms | 3.507 / 3.251 ms |
+| Stone with ambient checks | 2.187 / 1.492 ms | 3.627 / 2.938 ms |
+
+The mixed snapshot replay covered 361 active Chunks and 1,209 enabled
+Block ticks per process. The baseline rejected an opaque entity or
+TileEntity during the initial load, so the replay used a copy with
+22 Entity and seven TileEntity entries removed. Block, metadata, lighting
+and other Chunk data were preserved and checked. The paired median used
+28.1% fewer thread cycles, with all six pairs faster.
+The repeated-baseline control varied by 9.6% at the paired median.
+The output arrays, Random state, scheduled counts and ordered callbacks
+matched across all processes.
+
+A separate linked client pair held the same 784 residents and reported
+200 and 200 World ticks. FPS moved from
+311.08 to 289.94 and frame interval p99 from 9.02 to 8.92 ms.
+Host CPU use was 37.4% and 38.0%.
+The p99 of frames that ran a World tick fell from 14.09 to 11.64 ms.
+The p99 of frames without a World tick rose from 5.45 to 6.03 ms.
+This single pair leaves the overall frame-rate effect unresolved.
+[Frame and scheduler measurements](../../tests/benchmarks/random_sample_batches_windows.json)

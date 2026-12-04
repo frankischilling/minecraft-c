@@ -85,6 +85,13 @@ mc_world_storage_status mc_world_chunk_tick_raw_diagnostic(
 #define MC_CHUNK_TICK_INLINE inline
 #endif
 
+static inline void mc_world_chunk_tick_raw_return(mc_world_chunk_tick_capture *c, int32_t index) {
+    c->state.site = (mc_world_chunk_tick_site){"fd", "n", "()V", 948};
+    c->state.child = (mc_world_chunk_tick_site){0};
+    c->state.packed_index = c->state.array_index = index;
+    c->state.active = false;
+}
+
 static MC_CHUNK_TICK_INLINE mc_world_storage_status
 mc_world_chunk_tick_raw_read(mc_world_chunk_tick_capture *c, int32_t x, int32_t y, int32_t z,
                              int32_t *out, mc_world_chunk_tick_error *error, bool success_error) {
@@ -112,10 +119,7 @@ mc_world_chunk_tick_raw_read(mc_world_chunk_tick_capture *c, int32_t x, int32_t 
     if (success_error)
         return mc_world_chunk_tick_raw_diagnostic(c, true, MC_WORLD_STORAGE_OK, NULL, NULL, 948,
                                                   index, error);
-    c->state.site = (mc_world_chunk_tick_site){"fd", "n", "()V", 948};
-    c->state.child = (mc_world_chunk_tick_site){0};
-    c->state.packed_index = c->state.array_index = index;
-    c->state.active = false;
+    mc_world_chunk_tick_raw_return(c, index);
     return MC_WORLD_STORAGE_OK;
 }
 

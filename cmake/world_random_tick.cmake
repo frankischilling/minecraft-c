@@ -52,7 +52,9 @@ if(BUILD_TESTING)
     set_tests_properties(world.random_blocks_probe PROPERTIES
         LABELS "public;unit;world;ownership" TIMEOUT 420)
 
-    add_executable(mc_test_world_random_tick tests/world/runtime/test_world_random_tick.c)
+    add_executable(mc_test_world_random_tick tests/world/runtime/test_world_random_tick.c
+        src/world/runtime/world_tick_random.c)
+    target_compile_definitions(mc_test_world_random_tick PRIVATE MC_WORLD_RANDOM_TICK_TEST_OBSERVER)
     target_include_directories(mc_test_world_random_tick PRIVATE src src/core/java)
     target_link_libraries(mc_test_world_random_tick PRIVATE
         mc_simulation mc_resources mc_c_atomics mc_math_classes mc_build_options)

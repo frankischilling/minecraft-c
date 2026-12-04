@@ -946,6 +946,25 @@ static bool snow_ice(mc_world_random_tick_call *c) {
     return true;
 }
 
+/* A private capture and the ready registry are exclusive during a run of
+ * inactive samples. Any potentially reentrant call ends that run. */
+static bool sample_arrays(mc_world_chunk_tick_capture *capture, const mc_registry_classes *registry,
+                          size_t remaining, const uint8_t **blocks, const bool **flags) {
+    if (capture == NULL || capture->state.active || !capture->state.ready ||
+        !capture->state.world_held || !capture->state.chunk_held ||
+        capture->state.reads > SIZE_MAX - remaining || registry == NULL || registry->entered != 0 ||
+        registry->blocks_phase != MC_REGISTRY_READY || registry->blocks.n == NULL)
+        return false;
+    _Static_assert(MC_REGISTRY_BLOCK_SLOTS > UINT8_MAX, "Block byte table coverage");
+    const mc_chunk_data *data =
+        capture->state.blank ? capture->state.captured->data : capture->object->data;
+    if (data == NULL || data->blocks == NULL || data->blocks_capacity < MC_CHUNK_BLOCKS)
+        return false;
+    *blocks = data->blocks;
+    *flags = registry->blocks.n;
+    return true;
+}
+
 static bool samples(mc_world_random_tick_call *c) {
     const int32_t sample_count = 80;
     mc_world_runtime *world = c->state.world;
@@ -955,21 +974,47 @@ static bool samples(mc_world_random_tick_call *c) {
     int32_t block_id = c->state.block_id;
 
     for (int32_t sample = 0; sample < sample_count; ++sample) {
-        const uint32_t next = advance_lcg(world);
+        uint32_t next;
+        bool enabled = false, block_read, ready;
+        const uint8_t *block_bytes;
+        const bool *flags;
+        mc_world_chunk_tick_capture *capture = c->chunk;
+        if (sample_arrays(capture, world->classes->registry, (size_t)(sample_count - sample),
+                          &block_bytes, &flags)) {
+            const int32_t first = sample;
+            int32_t packed;
+            for (;;) {
+                next = advance_lcg(world);
+                /* The Java coordinate masks restrict packed to the 32 KiB Block array. */
+                packed = (int32_t)(((next << 9u) & UINT32_C(0x7800)) |
+                                   ((next >> 3u) & UINT32_C(0x0780)) |
+                                   ((next >> 18u) & UINT32_C(0x007f)));
+                block_id = (int32_t)block_bytes[packed];
+                enabled = flags[block_id];
+                if (enabled || sample + 1 == sample_count)
+                    break;
+                ++sample;
+            }
+            capture->state.operation = MC_WORLD_CHUNK_TICK_RAW_BLOCK;
+            capture->state.reads += (size_t)(sample - first + 1);
+            mc_world_chunk_tick_raw_return(capture, packed);
+            block_read = ready = true;
+        } else {
+            next = advance_lcg(world);
+            block_read = mc_world_chunk_tick_raw_block_failure(
+                             capture, (int32_t)((next >> 2u) & 15u),
+                             (int32_t)((next >> 18u) & 127u), (int32_t)((next >> 10u) & 15u),
+                             &block_id, &c->chunk_error) == MC_WORLD_STORAGE_OK;
+            ready = block_read &&
+                    mc_registry_block_n_read_ready(world->classes->registry, block_id, &enabled);
+            if (ready && !enabled && sample + 1 < sample_count)
+                continue;
+        }
         const int32_t x = (int32_t)((next >> 2u) & 15u);
         const int32_t z = (int32_t)((next >> 10u) & 15u);
         const int32_t y = (int32_t)((next >> 18u) & 127u);
-        const bool block_read =
-            mc_world_chunk_tick_raw_block_failure(c->chunk, x, y, z, &block_id, &c->chunk_error) ==
-            MC_WORLD_STORAGE_OK;
-        bool enabled = false;
-        const bool ready = block_read && mc_registry_block_n_read_ready(world->classes->registry,
-                                                                        block_id, &enabled);
-        if (ready && !enabled && sample + 1 < sample_count)
-            continue;
 
-        /* A ready, inactive sample only touches the live LCG and checked reads.
-         * Publish its diagnostics before callbacks, errors or the loop exit. */
+        /* Publish the current sample before callbacks, errors or exit. */
         c->state.sample = sample;
         c->state.samples_started = started + (size_t)sample + 1;
         c->state.samples_returned = returned + (size_t)sample;

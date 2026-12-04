@@ -811,6 +811,117 @@ static bool teardown(random_fixture *f) {
     return true;
 }
 
+#ifdef MC_WORLD_RANDOM_TICK_TEST_OBSERVER
+typedef struct random_sample_rebind {
+    mc_chunk_state *chunk;
+    mc_registry_classes *registry;
+    uint8_t *new_blocks;
+    bool new_flags[MC_REGISTRY_BLOCK_SLOTS];
+    unsigned int callbacks;
+    bool valid;
+} random_sample_rebind;
+
+static random_sample_rebind *active_rebind;
+
+void mc_test_world_random_block_tick(const mc_world_random_tick_state *state, bool returned);
+
+void mc_test_world_random_block_tick(const mc_world_random_tick_state *state, bool returned) {
+    random_sample_rebind *rebind = active_rebind;
+    if (rebind == NULL)
+        return;
+    ++rebind->callbacks;
+    rebind->valid = rebind->valid && state->active && state->samples_started == 3 &&
+                    state->samples_returned == 2 && state->block_id == 1 &&
+                    state->chunk.captured == rebind->chunk;
+    if (returned) {
+        rebind->chunk->data->blocks = rebind->new_blocks;
+        rebind->registry->blocks.n = rebind->new_flags;
+        rebind->registry->blocks.m[3] = NULL;
+    }
+}
+
+static size_t sample_index(int32_t lcg) {
+    const uint32_t bits = (uint32_t)lcg;
+    return (size_t)(((bits >> 2u) & 15u) << 11u) | (size_t)(((bits >> 10u) & 15u) << 7u) |
+           ((bits >> 18u) & 127u);
+}
+
+static bool rebind_sample_arrays(random_fixture *fixture) {
+    point order[361];
+    CHECK(make_order(order) && prepare_chunks(fixture) && player(fixture));
+    mc_world_runtime *world = fixture->world;
+    world->fields.q = 1;
+    world->fields.f = world->fields.m = 0;
+    world->fields.i = world->fields.j = world->fields.k = world->fields.l = 0.0f;
+    world->fields.g = 17;
+    world->fields.Q = 6001;
+    mc_java_random_reseed(world->fields.r, 0);
+    mc_java_random expected_random = *world->fields.r;
+    int32_t ticket;
+    CHECK(mc_java_random_next_bounded(&expected_random, 100000, &ticket) &&
+          mc_java_random_next_bounded(&expected_random, 16, &ticket) && ticket != 0);
+    int32_t g = world->fields.g;
+    size_t indices[4];
+    for (size_t i = 0; i < COUNT(indices); ++i) {
+        g = step(g);
+        indices[i] = sample_index(g);
+        for (size_t j = 0; j < i; ++j)
+            CHECK(indices[j] != indices[i]);
+    }
+
+    mc_chunk_state *chunk = NULL;
+    CHECK(mc_chunk_cache_lookup(fixture->provider.cache, order[0].x, order[0].z, &chunk) && chunk &&
+          chunk->data->blocks[indices[2]] == 0 && chunk->data->blocks[indices[3]] == 0 &&
+          mc_entity_bounds_pool_reset(fixture->entities, NULL) == MC_ENTITY_OK &&
+          mc_entity_vector_pool_reset(fixture->entities, NULL) == MC_ENTITY_OK);
+    uint8_t *const old_blocks = chunk->data->blocks;
+    mc_registry_block_storage *const registry = &fixture->registry->blocks;
+    bool *const old_flags = registry->n;
+    mc_block *const old_dirt = registry->m[3];
+    const bool stone_ticks = old_flags[1];
+    CHECK(registry->m[1] && old_dirt && !old_flags[3]);
+    random_sample_rebind rebind = {.chunk = chunk, .registry = fixture->registry, .valid = true};
+    uint8_t *replacement = malloc(MC_CHUNK_BLOCKS);
+    CHECK(replacement != NULL);
+    rebind.new_blocks = replacement;
+    memcpy(replacement, old_blocks, MC_CHUNK_BLOCKS);
+    memcpy(rebind.new_flags, old_flags, sizeof(rebind.new_flags));
+    replacement[indices[3]] = 3;
+    rebind.new_flags[3] = true;
+    old_blocks[indices[2]] = 1;
+    old_flags[1] = true;
+
+    active_rebind = &rebind;
+    const mc_world_storage_status status =
+        mc_world_runtime_random_tick_begin(world, fixture->math, &fixture->call, NULL);
+    active_rebind = NULL;
+    mc_world_random_tick_state observed;
+    const bool matched =
+        status == MC_WORLD_STORAGE_UNSUPPORTED_STATE && rebind.callbacks == 2 && rebind.valid &&
+        mc_world_runtime_random_tick_inspect(fixture->call, &observed) &&
+        observed.source_pc == 982 && observed.block_id == 3 && observed.block_ticks == 1 &&
+        observed.samples_started == 4 && observed.samples_returned == 3 &&
+        observed.lcg_updates == 4 && observed.chunk.reads == 4 &&
+        observed.chunk.captured == chunk && observed.chunk.packed_index == (int32_t)indices[3] &&
+        observed.chunk.site.pc == 948 && observed.error != NULL && !observed.error->native_policy &&
+        observed.error->exception_class &&
+        !strcmp(observed.error->exception_class, "java/lang/NullPointerException") &&
+        world->fields.g == g && world->fields.r->state == expected_random.state &&
+        world->local_leases == 1 && world->active_calls == 1;
+    const mc_world_storage_status retired =
+        mc_world_runtime_random_tick_retire(&fixture->call, NULL);
+    chunk->data->blocks = old_blocks;
+    old_blocks[indices[2]] = 0;
+    registry->n = old_flags;
+    old_flags[1] = stone_ticks;
+    registry->m[3] = old_dirt;
+    free(replacement);
+    CHECK(matched && retired == MC_WORLD_STORAGE_OK && fixture->call == NULL &&
+          world->local_leases == 0 && world->active_calls == 0);
+    return true;
+}
+#endif
+
 int main(int argc, char **argv) {
     if (argc != 4)
         return 2;
@@ -840,6 +951,20 @@ int main(int argc, char **argv) {
     }
     if (fclose(events))
         return 1;
+#ifdef MC_WORLD_RANDOM_TICK_TEST_OBSERVER
+    random_fixture *rebind = calloc(1, sizeof(*rebind));
+    if (rebind == NULL)
+        return 2;
+    rebind->index = 1;
+    n = snprintf(path, sizeof(path), "%s/case1", argv[2]);
+    const bool rebound = n > 0 && (size_t)n < sizeof(path) && setup(rebind, argv[1], path) &&
+                         rebind_sample_arrays(rebind);
+    if (!teardown(rebind))
+        return 1;
+    free(rebind);
+    if (!rebound)
+        return 1;
+#endif
     printf("World random tick: %u checks;14 paired profiles and native h-ignored control\n",
            checks);
     return 0;
