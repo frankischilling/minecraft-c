@@ -415,38 +415,42 @@ light_submit(mc_world_runtime *runtime, const mc_world_light_type *type,
     const int32_t chunk_x = mc_java_i32_shr(midpoint_x, 4);
     const int32_t chunk_z = mc_java_i32_shr(midpoint_z, 4);
     bool present = false;
-    bytecode = 67;
-    provider_bytecode = 6;
-    status = mc_world_runtime_chunk_provider_contains(runtime, chunk_x, chunk_z, &present, &cause);
-    if (status != MC_WORLD_STORAGE_OK)
-        goto failed;
-    if (!present)
-        goto success;
-
-    /* The getter evaluates the current provider independently of presence. */
-    bytecode = 87;
-    if (runtime->fields.v == NULL) {
-        cause = native_error(MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World light getter provider");
-        goto failed;
-    }
     mc_chunk_state *chunk = NULL;
-    mc_world_population_context discarded;
-    mc_world_population_context *population = error == NULL ? &discarded : &error->population;
-    acquisition =
-        mc_world_light_get_chunk(execution, runtime, chunk_x, chunk_z, &chunk, &cause, population);
-    if (acquisition != MC_CHUNK_ACQUIRE_OK) {
-        if (cause.status == MC_WORLD_STORAGE_OK)
-            cause =
-                acquisition == MC_CHUNK_ACQUIRE_LIMIT ||
-                        acquisition == MC_CHUNK_ACQUIRE_PARTIAL_LIMIT
-                    ? native_error(MC_WORLD_STORAGE_LIMIT, "World light getter acquisition limit")
-                    : native_error(MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                                   "World light getter acquisition");
-        goto failed;
-    }
-    if (execution != NULL && execution->native_stopped) {
-        status = mc_world_light_result(error, &cause, bytecode, provider_bytecode, acquisition);
-        goto leave;
+    if (execution != NULL ||
+        !mc_chunk_provider_cache_recent_get(runtime, chunk_x, chunk_z, &chunk)) {
+        bytecode = 67;
+        provider_bytecode = 6;
+        status =
+            mc_world_runtime_chunk_provider_contains(runtime, chunk_x, chunk_z, &present, &cause);
+        if (status != MC_WORLD_STORAGE_OK)
+            goto failed;
+        if (!present)
+            goto success;
+
+        /* The getter evaluates the current provider independently of presence. */
+        bytecode = 87;
+        if (runtime->fields.v == NULL) {
+            cause = native_error(MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World light getter provider");
+            goto failed;
+        }
+        mc_world_population_context discarded;
+        mc_world_population_context *population = error == NULL ? &discarded : &error->population;
+        acquisition = mc_world_light_get_chunk(execution, runtime, chunk_x, chunk_z, &chunk, &cause,
+                                               population);
+        if (acquisition != MC_CHUNK_ACQUIRE_OK) {
+            if (cause.status == MC_WORLD_STORAGE_OK)
+                cause = acquisition == MC_CHUNK_ACQUIRE_LIMIT ||
+                                acquisition == MC_CHUNK_ACQUIRE_PARTIAL_LIMIT
+                            ? native_error(MC_WORLD_STORAGE_LIMIT,
+                                           "World light getter acquisition limit")
+                            : native_error(MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                                           "World light getter acquisition");
+            goto failed;
+        }
+        if (execution != NULL && execution->native_stopped) {
+            status = mc_world_light_result(error, &cause, bytecode, provider_bytecode, acquisition);
+            goto leave;
+        }
     }
     bytecode = 90;
     provider_bytecode = 0;

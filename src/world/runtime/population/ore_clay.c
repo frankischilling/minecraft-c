@@ -9,6 +9,7 @@
 
 #include <float.h>
 #include <stddef.h>
+#include <string.h>
 #if !defined(__x86_64__) && !defined(_M_X64)
 #error "Ore/clay requires the captured x86-64 strict floating profile"
 #endif
@@ -26,7 +27,7 @@ _Static_assert(FLT_EVAL_METHOD == 0, "Ore/clay requires source-width evaluation"
 typedef struct feature_frame {
     mc_world_runtime *world;
     mc_java_random *random;
-    bool entered;
+    bool entered, mutation_ready;
     mc_population_ore_clay_error *error;
 } feature_frame;
 
@@ -38,11 +39,19 @@ static mc_registry_error empty_registry(void) {
                                .item_argument = -1};
 }
 
-static mc_population_ore_clay_error empty_error(void) {
+static void prepare_error(mc_population_ore_clay_error *error) {
+    memset(error, 0, offsetof(mc_population_ore_clay_error, mutation));
     const mc_registry_error registry = empty_registry();
-    return (mc_population_ore_clay_error){.registry = registry,
-                                          .material = {.registry = registry},
-                                          .mutation = mc_world_mutation_empty_error()};
+    error->registry = registry;
+    error->material.registry = registry;
+}
+
+/* A write or a returned failure needs a complete mutation diagnostic. */
+static void prepare_mutation(feature_frame *frame) {
+    if (!frame->mutation_ready) {
+        mc_world_mutation_error_init(&frame->error->mutation);
+        frame->mutation_ready = true;
+    }
 }
 
 static bool fail(feature_frame *frame, mc_world_storage_status status, const char *operation) {
@@ -71,7 +80,7 @@ static bool registry_fail(feature_frame *frame, const mc_registry_error *cause,
 static bool begin(feature_frame *frame, const void *feature, mc_world_runtime *world,
                   mc_java_random *random, bool *out, bool result_required, bool clay,
                   const char *method, mc_population_ore_clay_error *error) {
-    *error = empty_error();
+    prepare_error(error);
     *frame = (feature_frame){.world = world, .random = random, .error = error};
     if (feature == NULL || world == NULL || (result_required && out == NULL))
         return fail(frame, MC_WORLD_STORAGE_INVALID_ARGUMENT, "Ore/clay native arguments");
@@ -92,8 +101,10 @@ static mc_world_storage_status finish(feature_frame *frame, bool completed, bool
     if (completed) {
         if (out != NULL)
             *out = ordinary;
-    } else if (frame->entered) {
-        frame->world->last_error = frame->error->cause;
+    } else {
+        prepare_mutation(frame);
+        if (frame->entered)
+            frame->world->last_error = frame->error->cause;
     }
     if (frame->entered)
         mc_world_runtime_call_leave(frame->world);
@@ -104,9 +115,10 @@ static mc_world_storage_status publish(mc_world_storage_status status,
                                        const mc_population_ore_clay_error *scratch,
                                        mc_population_ore_clay_error *error) {
     if (error != NULL) {
-        if (status == MC_WORLD_STORAGE_OK)
-            *error = empty_error();
-        else
+        if (status == MC_WORLD_STORAGE_OK) {
+            prepare_error(error);
+            mc_world_mutation_error_init(&error->mutation);
+        } else
             *error = *scratch;
     }
     return status;
@@ -230,6 +242,7 @@ static bool candidate(feature_frame *frame, const int32_t *target, bool clay, in
     const int32_t replacement = *target;
     frame->error->bytecode = clay ? 514u : 519u;
     bool ignored;
+    prepare_mutation(frame);
     if (mc_world_runtime_block_set_quiet_in_place(frame->world, x, y, z, replacement, &ignored,
                                                   &frame->error->mutation) != MC_WORLD_STORAGE_OK) {
         frame->error->registry = frame->error->mutation.registry;

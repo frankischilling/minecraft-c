@@ -3310,12 +3310,12 @@
       "sha256": "6db6a5e101030d0053bdf7069c88841fe8941bf4a01c1bf7c832a9ebea6bdf3f"
     },
     "src/world/runtime/height.c": {
-      "bytes": 5484,
-      "sha256": "c95a3f33d1a960b2368be4bd4bcff3b55d07955be2dba6cc9d94a62c2afa8ae3"
+      "bytes": 5839,
+      "sha256": "c57b81bdc2a38ef34ff95bd5a5e9c429a24c1803e4a6dad054e7f4a609998238"
     },
     "src/world/runtime/lighting.c": {
-      "bytes": 25837,
-      "sha256": "e6dc58d53563f435bcdf7a36960e015361a0ba08c257e8cf793e7a654360c34b"
+      "bytes": 26164,
+      "sha256": "6bc72f8fdca2eb88140bd1242d22c03dfa2f5f5e76ff484f122a98ee29801be2"
     },
     "src/world/runtime/lighting_internal.h": {
       "bytes": 980,
@@ -3510,8 +3510,8 @@
       "sha256": "a902e826cfb748d6ebe428a3cbdd43179902e556cd1e134194371e63a57a593c"
     },
     "src/world/runtime/population/ore_clay.c": {
-      "bytes": 21856,
-      "sha256": "080c347b1af4c06277cc86158806126773aa8d6fa5503e5c72a699f32addf37e"
+      "bytes": 22221,
+      "sha256": "10e2c4b81d44ea6345bebd71f61713036bc3a31a590816f646f9c87c808de47c"
     },
     "src/world/runtime/population/overworld.c": {
       "bytes": 48275,
@@ -8254,16 +8254,16 @@
       "sha256": "cf7dc5ea927d06aa75a21b81fe971c26f78030ee35b1d942b2f4ff88308b3897"
     },
     "src/world/runtime/chunk_provider_owned.inc": {
-      "bytes": 16594,
-      "sha256": "560e613de4c4afef8c8f31c0349c21dba29f6127f71f039398e5644fb60187ca"
+      "bytes": 16901,
+      "sha256": "ce8dc1cae16f9e1bcf9fed38c45a17ea5dba4e3465880b5d582293a96616df84"
     },
     "tests/tools/world/test_owned_cache.py": {
       "bytes": 13878,
       "sha256": "94353150799a171e6e6ed0454437132690d4abf44687dbc2ca4b543e95334c2e"
     },
     "tests/world/runtime/saving/test_owned_cache.c": {
-      "bytes": 73265,
-      "sha256": "b18878ef3989770937c733579c84dedf3efec19d8b8ecc5f9cb7ca34719b32d7"
+      "bytes": 74372,
+      "sha256": "038168f0332ff1e2a3ac6e12bf4f21802f7a68ffdb935da4182399bed7c5610a"
     },
     "src/world/storage/chunk_lookup.inc": {
       "bytes": 8386,

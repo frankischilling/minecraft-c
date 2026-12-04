@@ -5770,8 +5770,8 @@
       "sha256": "cf7dc5ea927d06aa75a21b81fe971c26f78030ee35b1d942b2f4ff88308b3897"
     },
     "src/world/runtime/chunk_provider_owned.inc": {
-      "bytes": 16594,
-      "sha256": "560e613de4c4afef8c8f31c0349c21dba29f6127f71f039398e5644fb60187ca"
+      "bytes": 16901,
+      "sha256": "ce8dc1cae16f9e1bcf9fed38c45a17ea5dba4e3465880b5d582293a96616df84"
     },
     "src/world/cache/cache_internal.h": {
       "bytes": 435,
@@ -5782,8 +5782,8 @@
       "sha256": "94353150799a171e6e6ed0454437132690d4abf44687dbc2ca4b543e95334c2e"
     },
     "tests/world/runtime/saving/test_owned_cache.c": {
-      "bytes": 73265,
-      "sha256": "b18878ef3989770937c733579c84dedf3efec19d8b8ecc5f9cb7ca34719b32d7"
+      "bytes": 74372,
+      "sha256": "038168f0332ff1e2a3ac6e12bf4f21802f7a68ffdb935da4182399bed7c5610a"
     },
     "src/world/storage/chunk_lookup.inc": {
       "bytes": 8386,
@@ -8358,8 +8358,8 @@
       "sha256": "2946206e5ba383bdebff3f3e25f0fc2250cc3b0172dd6e0c6cb5d920ae26a721"
     },
     "src/world/runtime/lighting.c": {
-      "bytes": 25837,
-      "sha256": "e6dc58d53563f435bcdf7a36960e015361a0ba08c257e8cf793e7a654360c34b"
+      "bytes": 26164,
+      "sha256": "6bc72f8fdca2eb88140bd1242d22c03dfa2f5f5e76ff484f122a98ee29801be2"
     },
     "src/world/runtime/lighting_internal.h": {
       "bytes": 980,

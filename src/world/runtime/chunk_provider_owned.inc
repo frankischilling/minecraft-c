@@ -259,14 +259,19 @@ bool mc_chunk_provider_cache_recent_get(mc_world_runtime *world, int32_t x, int3
         !world->construction.contexts_bound || world->active_calls == SIZE_MAX)
         return false;
     mc_source_owned_cache *const owner = provider->owned_cache;
-    if (owner == NULL || owner->mutation_depth != 0)
+    if (owner == NULL)
         return false;
+    const bool mutating = owner->mutation_depth != 0;
     const mc_chunk_cache *const cache = &provider->cache;
+    /* A live key at the recent ordinal also proves presence in a scope.
+     * The scoped GET counts a generic dispatch and leaves the index alone. */
     const size_t recent = owner->recent_index;
     if (recent >= cache->count || cache->entries == NULL || cache->entries != owner->entries ||
         cache->insertions != owner->insertions || cache->capacity != owner->capacity ||
-        cache->insertion_capacity != owner->insertion_capacity || cache->count != owner->count ||
-        cache->insertion_count != owner->insertion_count || cache->count > cache->capacity ||
+        cache->insertion_capacity != owner->insertion_capacity ||
+        (!mutating &&
+         (cache->count != owner->count || cache->insertion_count != owner->insertion_count)) ||
+        cache->count > cache->capacity ||
         cache->insertion_count > cache->insertion_capacity ||
         (cache->insertion_capacity != 0 && cache->insertions == NULL))
         return false;
@@ -274,8 +279,12 @@ bool mc_chunk_provider_cache_recent_get(mc_world_runtime *world, int32_t x, int3
     if (entry->key != mc_chunk_cache_key(x, z) || !mc_chunk_acquire_validate_without_cache(context))
         return false;
     mc_chunk_acquire_status status;
-    owned_cache_return_get(provider, entry, false, out, &status);
-    return status == MC_CHUNK_ACQUIRE_OK;
+    owned_cache_return_get(provider, entry, mutating, out, &status);
+    if (status != MC_CHUNK_ACQUIRE_OK)
+        return false;
+    if (mutating)
+        ++provider->cache_generic_gets;
+    return true;
 }
 
 static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, int32_t z,

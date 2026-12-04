@@ -1141,6 +1141,24 @@ static int oc_scope_presence(source_save_fixture *s) {
     mc_chunk_provider_cache_mutation_begin(provider);
     VERIFY(oc_presence_read(world, 32768, 0, true) == 0 &&
            oc_presence_read(world, 10, 0, false) == 0);
+    /* A combined presence and GET can use the current recent ordinal
+     * during reentry. An invalid pending descriptor still takes the full path. */
+    VERIFY(oc_scoped_read(world, 0, 0, resident) == 0 &&
+           mc_world_runtime_call_enter(world, NULL) == MC_WORLD_STORAGE_OK);
+    mc_chunk_provider_cache_observation warm, hit, refused;
+    VERIFY(oc_observe(world, &warm) == 0);
+    mc_chunk_state *selected = NULL;
+    VERIFY(mc_chunk_provider_cache_recent_get(world, 32768, 0, &selected) && selected == resident &&
+           oc_observe(world, &hit) == 0 && hit.generic_gets == warm.generic_gets + 1 &&
+           hit.hits == warm.hits && hit.rebuilds == warm.rebuilds);
+    const size_t pending_count = fields.pending->count;
+    fields.pending->count = fields.pending->capacity + 1;
+    const bool invalid_get = mc_chunk_provider_cache_recent_get(world, 0, 0, &selected);
+    fields.pending->count = pending_count;
+    mc_world_runtime_call_leave(world);
+    VERIFY(!invalid_get && selected == resident && oc_observe(world, &refused) == 0 &&
+           oc_same_observation(&hit, &refused));
+
     /* Presence is key membership even when an entry has a malformed value. */
     cache->entries[0].chunk = NULL;
     const int null_value = oc_presence_read(world, 0, 0, true);

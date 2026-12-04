@@ -431,3 +431,30 @@ diagnostic and checks that a spring failure before any write returns the
 canonical mutation fields.
 
 [Paired timings and fixture checks](../../tests/benchmarks/spring_placement_diagnostics_windows.json)
+
+## Height and lighting queries during ore writes
+
+Two instrumented Windows Far-view runs split 173
+terrain population calls into stages. Ore placement accounted for about
+60% of the elapsed population time in both runs. Quiet setters accounted
+for about 70% of the ore time. One frame spent 25.48 ms in population
+while a Grass update ran, including 14.15 ms in ore placement.
+
+Height queries and light submissions can resolve presence and GET from
+the provider's most recent entry when its live key and payload pass the
+usual checks. This also works during a population scope, where the current
+map entry must still match the key. The scoped hit counts one generic
+GET. Misses, raw exports and execution-owned calls use the existing
+presence and GET paths.
+
+Ore and clay placement prepare the mutation portion of their diagnostic
+when a write or failure needs it. The public placement and constructor
+entry points still return complete diagnostics.
+
+The combined screening build used 4.3%
+fewer cycles at the paired median in four 289-Chunk startup replays.
+The Release build used 4.1% fewer cycles at the paired median in a
+separate eight-round comparison and improved in every pair. A second
+copy of the baseline executable varied by 0.01% at the paired median.
+All runs matched 3,395 checks, 801 light drains and four Chunk snapshots.
+[Timing and replay data](../../tests/benchmarks/population_quiet_writes_windows.json)
