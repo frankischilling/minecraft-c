@@ -557,6 +557,30 @@ static int test_native_repeat_links(void) {
     return 0;
 }
 
+static int test_native_constant_prefix(void) {
+#ifdef MC_ZLIB_MATCH_X64
+    static const unsigned int lengths[] = {1, 4, 15, 16, 17, 18, 31, 32, 33, 257, 258};
+    for (unsigned int alignment = 0; alignment < 16; ++alignment) {
+        for (size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); ++i) {
+            const unsigned int length = lengths[i];
+            uint8_t *storage = malloc(alignment + length);
+            CHECK(storage != NULL);
+            uint8_t *input = storage + alignment;
+            const uint8_t repeated = (uint8_t)(0x80u + alignment);
+            memset(input, repeated, length);
+            CHECK(mc_zlib_constant_prefix_x64(input, length) == length);
+            for (unsigned int mismatch = 1; mismatch < length; ++mismatch) {
+                input[mismatch] ^= 1u;
+                CHECK(mc_zlib_constant_prefix_x64(input, length) == mismatch);
+                input[mismatch] = repeated;
+            }
+            free(storage);
+        }
+    }
+#endif
+    return 0;
+}
+
 static int test_zlib_checksum(void) {
     static const size_t lengths[] = {63, 64, 65, 2047, 2048, 2049, 8193};
     uint8_t bytes[8193 + 16];
@@ -595,7 +619,7 @@ int main(void) {
         test_concatenation_and_trailing() || test_malformed_and_truncated() || test_byte_limits() ||
         test_allocation_limits() || test_invalid_arguments() || test_allocation_growth() ||
         test_bounded_mutations() || test_native_match_prefix() || test_native_repeat_links() ||
-        test_zlib_checksum())
+        test_native_constant_prefix() || test_zlib_checksum())
         return 1;
     printf("Compression: %u checks passed\n", checks);
     return 0;

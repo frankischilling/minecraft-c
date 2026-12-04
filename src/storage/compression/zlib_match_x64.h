@@ -66,6 +66,30 @@ static inline void mc_zlib_repeat_links_x64(unsigned short *prev, unsigned first
     }
 }
 
+/* Scan no more than the bytes inside the accepted match. */
+static inline unsigned mc_zlib_constant_prefix_x64(const unsigned char *bytes, unsigned length) {
+    const __m128i repeated = _mm_set1_epi8((char)bytes[0]);
+    unsigned offset = 0;
+    for (; length - offset >= 16; offset += 16) {
+        __m128i current;
+        memcpy(&current, bytes + offset, sizeof(current));
+        const unsigned int different =
+            (unsigned int)_mm_movemask_epi8(_mm_cmpeq_epi8(current, repeated)) ^ 0xffffu;
+        if (different != 0) {
+#if defined(_MSC_VER)
+            unsigned long first;
+            _BitScanForward(&first, different);
+            return offset + (unsigned int)first;
+#else
+            return offset + (unsigned int)__builtin_ctz(different);
+#endif
+        }
+    }
+    while (offset < length && bytes[offset] == bytes[0])
+        ++offset;
+    return offset;
+}
+
 /* The zlib 1.3.2 caller has compared bytes 0 and 1. Both pointers have 258
  * readable bytes in the window. The final comparison ends at byte 257. */
 static inline unsigned int mc_zlib_match_x64(const unsigned char *scan,

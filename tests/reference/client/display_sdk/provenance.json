@@ -10350,12 +10350,12 @@
       "sha256": "36984c8d524abe2533c935a7496de8fd42f6c4daae8c4fe89bebaccff322f23d"
     },
     "cmake/zlib_native_match.cmake": {
-      "bytes": 5364,
-      "sha256": "68e7231b97a4496d66f3233de48cedb024500728475fc7249dd9e7d0be748dde"
+      "bytes": 6796,
+      "sha256": "8ff0bd1976c65cdacb002517da45dbe1f732c6b44eeb1c3a76344f77b3977683"
     },
     "src/storage/compression/zlib_match_x64.h": {
-      "bytes": 3657,
-      "sha256": "83638627dfc570285842564cb2208ea382c30a4264a02c09cb11cb1c55438036"
+      "bytes": 4540,
+      "sha256": "8360228f33ec249377c96de7cecd4ed12f5702bfe6f92ebcc7f7e9ab26daadd2"
     },
     "cmake/client_arrow_pig.cmake": {
       "bytes": 2280,

@@ -95,9 +95,9 @@ string(REPLACE [=[    s->slid = 1;
 }
 ]=] _mc_zlib_source "${_mc_zlib_source}")
 
-# Within a distance-one match, every complete three-byte string has the
-# same hash. Install the same chain links in a batch and let the original
-# loop insert the final two strings, which can cross the end of the run.
+# Every complete three-byte string inside a constant-byte run has the same hash.
+# Keep the distance-one shortcut and batch other runs inside an accepted
+# match. The scalar insertions still handle strings that cross a run boundary.
 string(REPLACE [=[            s->prev_length -= 2;
             do {
 ]=] [=[            s->prev_length -= 2;
@@ -110,6 +110,31 @@ string(REPLACE [=[            s->prev_length -= 2;
                 s->strstart += count;
                 s->head[s->ins_h] = (Pos)s->strstart;
                 s->prev_length -= count;
+            } else if (s->prev_length >= 16) {
+                while (s->prev_length >= 16) {
+                    const Bytef *bytes = s->window + s->strstart;
+                    uInt length = 1;
+                    if (mc_zlib_match_word(bytes) == (uint32_t)bytes[0] * UINT32_C(0x01010101))
+                        length = mc_zlib_constant_prefix_x64(bytes, s->prev_length + 1);
+                    if (length >= 17) {
+                        const uInt count = length - 3;
+                        Assert(s->strstart + count <= max_insert, "constant lookahead");
+                        Assert(s->head[s->ins_h] == s->strstart, "constant hash head");
+                        mc_zlib_repeat_links_x64(s->prev, s->strstart + 1, count, s->w_mask);
+                        s->strstart += count;
+                        s->head[s->ins_h] = (Pos)s->strstart;
+                        s->prev_length -= count;
+                        length -= count;
+                    }
+                    /* Advance through this run's tail, reserving at least one
+                     * position for the original loop below. */
+                    do {
+                        if (++s->strstart <= max_insert) {
+                            INSERT_STRING(s, s->strstart, hash_head);
+                        }
+                        --s->prev_length;
+                    } while (--length != 0 && s->prev_length > 1);
+                }
             }
 #endif
             do {

@@ -42,12 +42,12 @@
       "sha256": "36984c8d524abe2533c935a7496de8fd42f6c4daae8c4fe89bebaccff322f23d"
     },
     "cmake/zlib_native_match.cmake": {
-      "bytes": 5364,
-      "sha256": "68e7231b97a4496d66f3233de48cedb024500728475fc7249dd9e7d0be748dde"
+      "bytes": 6796,
+      "sha256": "8ff0bd1976c65cdacb002517da45dbe1f732c6b44eeb1c3a76344f77b3977683"
     },
     "src/storage/compression/zlib_match_x64.h": {
-      "bytes": 3657,
-      "sha256": "83638627dfc570285842564cb2208ea382c30a4264a02c09cb11cb1c55438036"
+      "bytes": 4540,
+      "sha256": "8360228f33ec249377c96de7cecd4ed12f5702bfe6f92ebcc7f7e9ab26daadd2"
     },
     "CONTEXT.md": {
       "bytes": 2107,
@@ -834,8 +834,8 @@
       "sha256": "b93574c3eeb26d382cbe3d03cfebd4bcbe481b89b8a6e028820f9f395e644d53"
     },
     "docs/storage/compression.md": {
-      "bytes": 9795,
-      "sha256": "d2744deac9e9744c093e5c12a1d36a9b8c2c15dc0104389dd8666b12c162ba05"
+      "bytes": 11682,
+      "sha256": "3f36d743e7af6ed20337f8beee6139001abe9c5e87527b4ee2bffafb69e2f917"
     },
     "docs/storage/level.md": {
       "bytes": 3382,
@@ -6467,7 +6467,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 938979,
-      "sha256": "3f0ee9f90b936783c2572ee3a5bdff1e744c29b753921ce1d9c37e223ccb07d9"
+      "sha256": "6ba9e4256def3352063d3d414d0a480ac2552f0a7b3a45ca60f6e27388fe0ee5"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6531,7 +6531,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069240,
-      "sha256": "907f8e0bc9e05bb7f0b5b4c6bba89059b01487702d4ddcab62b6c3081716cd4a"
+      "sha256": "480f4934adeab020e87b62fcb59ad7513fe6ba15203fe991bc8c03ce8137467e"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6663,7 +6663,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935804,
-      "sha256": "e6e3656f2861dcaabc8c13854a53606b1909f209eccc35af430c759a433f841c"
+      "sha256": "db4d8b489a6a092e91afc40ae50b047af3728d28d99634ea0971a67218ca6ad7"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -8330,8 +8330,8 @@
       "sha256": "103689984a9b64e4049c594944360e4206c6c2598c6ea9e45a50b586dd4cccc2"
     },
     "tests/storage/compression/test_compression.c": {
-      "bytes": 30139,
-      "sha256": "f20ba6ee486be58dbc44c23166e5f1c57ba2eca1b470cdd637f8550bb22d0005"
+      "bytes": 31178,
+      "sha256": "b5adfd6cb960c51c3d50cdf16174afa715d9fcb91ea8b261592ab7f6020bd73a"
     },
     "tests/storage/level/level_probe.c": {
       "bytes": 5259,

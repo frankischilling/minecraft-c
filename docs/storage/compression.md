@@ -143,6 +143,43 @@ in all four. Host CPU use ranged from 81.6% to 96.0%. The new build generated
 more Chunks in every pair, so these runs include different amounts of
 terrain work. [Per-pair measurements](../../tests/benchmarks/zlib_repeat_runs_windows.json)
 
+### Constant-byte runs inside other matches
+
+An accepted match can contain repeated bytes even when its distance is
+greater than one. The pinned x86-64 encoder checks for these runs within
+the match and batches the hash-chain links for complete three-byte strings.
+The original insertion code handles strings that cross each run boundary.
+The distance-one shortcut still handles matches it can batch directly.
+
+A sampled baseline save estimated 692,431 thread cycles per written Chunk
+for bulk compression calls and 72,114 for the Region commit. On the 423
+settled Far-view records, another 18.65 million of the 34.21 million match
+insertions could be batched inside other matches. The existing shortcut
+covered 12.69 million.
+
+Eight alternating Windows Release pairs per corpus compared the encoder
+before and after the change. Each process was pinned to one logical CPU.
+Every pair used fewer encode cycles.
+
+| Chunk input | Records | Median paired reduction in encode cycles |
+| --- | ---: | ---: |
+| Saved during settled Far-view play | 423 | 32.9% |
+| Client-generated | 256 | 51.8% |
+| Authored | 128 | 45.3% |
+
+Ten alternating pairs wrote 512 Chunks and then rewrote all of them twice.
+Median paired writer-cycle reductions were 19.6%, 21.3%, and 23.4%, with
+every cycle pair faster. Median paired elapsed-time reductions were 19.5%,
+8.1%, and 19.1%. Elapsed time improved in seven, six, and seven pairs.
+An independent decoder read all 513 stored records in each result. The
+Region files matched outside their timestamp sectors.
+
+Windows Release and WSL Clang with ASan and UBSan each matched 13,087
+compressed streams byte for byte against upstream zlib on the same
+platform. The additional controls cover internal runs, alignments,
+window boundaries, compression levels, strategies, and flushes.
+[Per-pair measurements](../../tests/benchmarks/zlib_internal_runs_windows.json)
+
 ## Adler-32 checksums
 
 The pinned x86-64 zlib build uses SSE2 to update Adler-32 for spans of at
