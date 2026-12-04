@@ -3506,16 +3506,16 @@
       "sha256": "5d16acaea544c98c0882d7c35e94e40fdb0828885744e4df48b375bfb04a5245"
     },
     "src/world/runtime/population/lake_spring.c": {
-      "bytes": 27527,
-      "sha256": "56ead1d8f7430b0ce2af1838c93817fb87813d85a5740e9d873ecc1ee35aca04"
+      "bytes": 29353,
+      "sha256": "a902e826cfb748d6ebe428a3cbdd43179902e556cd1e134194371e63a57a593c"
     },
     "src/world/runtime/population/ore_clay.c": {
       "bytes": 21856,
       "sha256": "080c347b1af4c06277cc86158806126773aa8d6fa5503e5c72a699f32addf37e"
     },
     "src/world/runtime/population/overworld.c": {
-      "bytes": 48112,
-      "sha256": "c6442353a54d7dfea3eca28b7648b26e487dedb35642bcbdf7f682c85b2c6ff5"
+      "bytes": 48275,
+      "sha256": "e57c61e2b5fbff168df7b11fd51d54d53ee08d56b6d460c2c1e78b8d24557d47"
     },
     "src/world/runtime/population/plants.c": {
       "bytes": 24889,
@@ -5078,8 +5078,8 @@
       "sha256": "6b44898369c5cb8bb204ef2673bb57950503140f661f9e7ce07d560f38faea09"
     },
     "tests/world/runtime/population/lake_spring_contracts.h": {
-      "bytes": 59844,
-      "sha256": "30dccba2b2030ef143cf9cf6ef0d7c495ffe45432532e0a13c0cfd95849877ee"
+      "bytes": 60637,
+      "sha256": "b766a6d9cb99b22eef131472292ad5a322d1b64011cc3343c5575f062018587e"
     },
     "tests/world/runtime/population/named_data_probe.h": {
       "bytes": 16485,

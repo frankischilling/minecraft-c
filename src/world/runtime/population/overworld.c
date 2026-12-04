@@ -1,4 +1,5 @@
 #include "mc/world/runtime/population/overworld.h"
+#include "lake_spring_internal.h"
 #include "mc/block/registry/falling.h"
 #include "ore_clay_internal.h"
 
@@ -337,8 +338,9 @@ static bool lake(overworld_frame *f, overworld_point p, const char *target, unsi
     stage(f, ppc);
     f->error.child = MC_OVERWORLD_CHILD_LAKE_SPRING;
     bool ignored;
-    status = mc_population_lake_place(&feature, f->world, &f->provider->generator.generator_random,
-                                      p.x, p.y, p.z, &ignored, &f->error.lake_spring);
+    status = mc_population_lake_place_in_place(&feature, f->world,
+                                               &f->provider->generator.generator_random, p.x, p.y,
+                                               p.z, &ignored, &f->error.lake_spring);
     return child_result(f, status, &f->error.lake_spring.cause, &f->error.lake_spring.registry);
 }
 
@@ -802,9 +804,9 @@ static bool spring(overworld_frame *f, overworld_point p, const char *target, un
     stage(f, ppc);
     f->error.child = MC_OVERWORLD_CHILD_LAKE_SPRING;
     bool ignored;
-    status =
-        mc_population_spring_place(&feature, f->world, &f->provider->generator.generator_random,
-                                   p.x, p.y, p.z, &ignored, &f->error.lake_spring);
+    status = mc_population_spring_place_in_place(&feature, f->world,
+                                                 &f->provider->generator.generator_random, p.x, p.y,
+                                                 p.z, &ignored, &f->error.lake_spring);
     return child_result(f, status, &f->error.lake_spring.cause, &f->error.lake_spring.registry);
 }
 

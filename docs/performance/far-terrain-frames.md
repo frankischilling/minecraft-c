@@ -405,3 +405,29 @@ cycles and was dropped. Sampled unchanged drains made 27,944 saved-light
 reads each. Sampling adds overhead and covers nested calls.
 
 [Paired fixed-work results](../../tests/benchmarks/saved_light_resident_windows.json)
+
+## Lake and spring placement diagnostics
+
+The population loop gives lake and spring placement its active child record.
+The placement code initializes the mutation diagnostic when it reaches a
+write. It also initializes that child when an earlier failure needs a full
+diagnostic. Rejection and other successful paths that reach no write can
+leave the mutation record untouched. Public calls still return canonical
+success diagnostics.
+
+Eight alternating Windows MSVC Release pairs ran 8,192 spring attempts per
+process across four authored cases and two World owners. The attempts
+included early rejection and a successful return without placement. Median
+thread cycles per batch moved from 270.5 million to 20.8 million, with a
+92.4% paired median reduction and all eight pairs faster. An unchanged
+executable control had a 0.4% paired median reduction. The timed cases
+matched decisions, Chunk data, lighting and scheduled work. The broader
+fixture also exercised accepted placements and failures after a write.
+
+The sampled baseline prepared a 25,656-byte placement diagnostic for each
+attempt. A separate trial that reused the record while still initializing it
+eagerly reduced cycles by 55.7%. The regression supplies a stale mutation
+diagnostic and checks that a spring failure before any write returns the
+canonical mutation fields.
+
+[Paired timings and fixture checks](../../tests/benchmarks/spring_placement_diagnostics_windows.json)

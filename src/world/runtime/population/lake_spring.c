@@ -1,4 +1,4 @@
-#include "mc/world/runtime/population/lake_spring.h"
+#include "lake_spring_internal.h"
 
 /* Staging includes; root integration places the body below runtime/population. */
 #include "../../../block/registry/runtime_internal.h"
@@ -10,6 +10,7 @@
 #include <float.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 #if !defined(__x86_64__) && !defined(_M_X64)
 #error "Lake geometry requires the captured x86-64 strict floating profile"
 #endif
@@ -29,7 +30,8 @@ typedef struct feature_frame {
     mc_java_random *random;
     bool entered;
     bool *mask;
-    mc_population_lake_spring_error error;
+    bool mutation_ready;
+    mc_population_lake_spring_error *error;
 } feature_frame;
 
 static mc_registry_error empty_registry(void) {
@@ -40,34 +42,43 @@ static mc_registry_error empty_registry(void) {
                                .item_argument = -1};
 }
 
-static mc_population_lake_spring_error empty_error(void) {
+/* The mutation child is much larger than the other fields. Keep it untouched
+ * until a write needs it or a failure must publish a full diagnostic. */
+static void prepare_error(mc_population_lake_spring_error *error) {
+    memset(error, 0, offsetof(mc_population_lake_spring_error, mutation));
     const mc_registry_error registry = empty_registry();
-    return (mc_population_lake_spring_error){.registry = registry,
-                                             .material = {.registry = registry},
-                                             .query = {.registry = registry},
-                                             .mutation = mc_world_mutation_empty_error()};
+    error->registry = registry;
+    error->material.registry = registry;
+    error->query.registry = registry;
+}
+
+static void prepare_mutation(feature_frame *frame) {
+    if (!frame->mutation_ready) {
+        mc_world_mutation_error_init(&frame->error->mutation);
+        frame->mutation_ready = true;
+    }
 }
 
 static bool fail(feature_frame *frame, mc_world_storage_status status, const char *operation) {
-    frame->error.status = status;
-    frame->error.operation = operation;
-    frame->error.cause = (mc_world_storage_error){status, operation, 0};
+    frame->error->status = status;
+    frame->error->operation = operation;
+    frame->error->cause = (mc_world_storage_error){status, operation, 0};
     return false;
 }
 
 static bool storage_fail(feature_frame *frame, const mc_world_storage_error *cause) {
-    frame->error.status = cause->status;
-    frame->error.operation = cause->operation;
-    frame->error.cause = *cause;
+    frame->error->status = cause->status;
+    frame->error->operation = cause->operation;
+    frame->error->cause = *cause;
     return false;
 }
 
 static bool registry_fail(feature_frame *frame, const mc_registry_error *cause,
                           const char *operation) {
-    frame->error.registry = *cause;
-    frame->error.status = mc_world_runtime_registry_result(frame->world, cause->status, cause,
-                                                           operation, &frame->error.cause);
-    frame->error.operation = frame->error.cause.operation;
+    frame->error->registry = *cause;
+    frame->error->status = mc_world_runtime_registry_result(frame->world, cause->status, cause,
+                                                            operation, &frame->error->cause);
+    frame->error->operation = frame->error->cause.operation;
     return false;
 }
 
@@ -79,41 +90,55 @@ static bool null_reference(feature_frame *frame, const char *operation) {
 }
 
 static void stage(feature_frame *frame, unsigned int pc) {
-    frame->error.bytecode = pc;
-    frame->error.air_bytecode = 0;
+    frame->error->bytecode = pc;
+    frame->error->air_bytecode = 0;
 }
 
 static bool begin(feature_frame *frame, const void *feature, mc_world_runtime *world,
-                  mc_java_random *random, bool *out, bool lake) {
-    *frame = (feature_frame){.world = world, .random = random, .error = empty_error()};
+                  mc_java_random *random, bool *out, bool lake,
+                  mc_population_lake_spring_error *error) {
+    prepare_error(error);
+    *frame = (feature_frame){.world = world, .random = random, .error = error};
     if (feature == NULL || world == NULL || out == NULL)
         return fail(frame, MC_WORLD_STORAGE_INVALID_ARGUMENT, "Lake/spring native arguments");
     if (world->construction.mode != MC_WORLD_RUNTIME_GAME ||
         world->construction.phase == MC_WORLD_RUNTIME_RETIRED)
         return fail(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "Lake/spring World phase");
-    if (mc_world_runtime_call_enter(world, &frame->error.cause) != MC_WORLD_STORAGE_OK)
-        return storage_fail(frame, &frame->error.cause);
+    if (mc_world_runtime_call_enter(world, &frame->error->cause) != MC_WORLD_STORAGE_OK)
+        return storage_fail(frame, &frame->error->cause);
     frame->entered = true;
     const bool client = world->classes->side == MC_WORLD_INFO_CLIENT;
-    frame->error.feature_class = lake ? (client ? "dj" : "cd") : (client ? "xo" : "pc");
-    frame->error.feature_method = "a";
+    frame->error->feature_class = lake ? (client ? "dj" : "cd") : (client ? "xo" : "pc");
+    frame->error->feature_method = "a";
     return true;
 }
 
 static mc_world_storage_status finish(feature_frame *frame, bool completed, bool ordinary,
-                                      bool *out, mc_population_lake_spring_error *error) {
+                                      bool *out) {
     free(frame->mask);
-    if (completed) {
+    if (completed)
         *out = ordinary;
-        frame->error = empty_error();
-    } else if (frame->entered) {
-        frame->world->last_error = frame->error.cause;
+    else {
+        prepare_mutation(frame);
+        if (frame->entered)
+            frame->world->last_error = frame->error->cause;
     }
     if (frame->entered)
         mc_world_runtime_call_leave(frame->world);
-    if (error != NULL)
-        *error = frame->error;
-    return frame->error.status;
+    return completed ? MC_WORLD_STORAGE_OK : frame->error->status;
+}
+
+static mc_world_storage_status publish(mc_world_storage_status status,
+                                       const mc_population_lake_spring_error *scratch,
+                                       mc_population_lake_spring_error *error) {
+    if (error != NULL) {
+        if (status == MC_WORLD_STORAGE_OK) {
+            prepare_error(error);
+            mc_world_mutation_error_init(&error->mutation);
+        } else
+            *error = *scratch;
+    }
+    return status;
 }
 
 static bool block_get(feature_frame *frame, unsigned int pc, int32_t x, int32_t y, int32_t z,
@@ -128,7 +153,7 @@ static bool block_get(feature_frame *frame, unsigned int pc, int32_t x, int32_t 
 /* Complete fd.d/dj.f(III)Z: World ID invocation4, comparison with zero. */
 static bool air(feature_frame *frame, unsigned int pc, int32_t x, int32_t y, int32_t z, bool *out) {
     stage(frame, pc);
-    frame->error.air_bytecode = 4;
+    frame->error->air_bytecode = 4;
     int32_t id;
     mc_world_storage_error cause = {0};
     if (mc_world_runtime_block_get(frame->world, x, y, z, &id, &cause) != MC_WORLD_STORAGE_OK)
@@ -174,8 +199,8 @@ static bool material_get(feature_frame *frame, unsigned int pc, int32_t x, int32
                          mc_material **out) {
     stage(frame, pc);
     if (mc_world_runtime_material_get_detailed(frame->world, x, y, z, out,
-                                               &frame->error.material) != MC_WORLD_STORAGE_OK)
-        return storage_fail(frame, &frame->error.material.cause);
+                                               &frame->error->material) != MC_WORLD_STORAGE_OK)
+        return storage_fail(frame, &frame->error->material.cause);
     return true;
 }
 
@@ -190,14 +215,15 @@ static bool material_predicate(feature_frame *frame, unsigned int pc, mc_materia
 
 static bool write_block(feature_frame *frame, unsigned int pc, int32_t x, int32_t y, int32_t z,
                         int32_t id, bool notify) {
+    prepare_mutation(frame);
     stage(frame, pc);
     bool ignored;
     const mc_world_storage_status status =
         notify ? mc_world_runtime_block_set(frame->world, x, y, z, id, &ignored,
-                                            &frame->error.mutation)
+                                            &frame->error->mutation)
                : mc_world_runtime_block_set_quiet_in_place(frame->world, x, y, z, id, &ignored,
-                                                           &frame->error.mutation);
-    return status == MC_WORLD_STORAGE_OK || storage_fail(frame, &frame->error.mutation.cause);
+                                                           &frame->error->mutation);
+    return status == MC_WORLD_STORAGE_OK || storage_fail(frame, &frame->error->mutation.cause);
 }
 
 static bool bounded(feature_frame *frame, unsigned int pc, int32_t bound, int32_t *out) {
@@ -398,8 +424,8 @@ static bool grass_lake(feature_frame *frame, int32_t x, int32_t y, int32_t z) {
                 stage(frame, 846);
                 int32_t light;
                 if (mc_world_runtime_saved_light(frame->world, sky, wx, wy, wz, &light,
-                                                 &frame->error.query) != MC_WORLD_STORAGE_OK)
-                    return storage_fail(frame, &frame->error.query.cause);
+                                                 &frame->error->query) != MC_WORLD_STORAGE_OK)
+                    return storage_fail(frame, &frame->error->query.cause);
                 if (light <= 0)
                     continue;
                 int32_t grass;
@@ -510,19 +536,20 @@ mc_world_storage_status mc_population_spring_feature_scale(mc_population_spring_
     return feature == NULL ? MC_WORLD_STORAGE_INVALID_ARGUMENT : MC_WORLD_STORAGE_OK;
 }
 
-mc_world_storage_status mc_population_lake_place(const mc_population_lake_feature *feature,
-                                                 mc_world_runtime *world, mc_java_random *random,
-                                                 int32_t x, int32_t y, int32_t z, bool *out,
-                                                 mc_population_lake_spring_error *error) {
+mc_world_storage_status mc_population_lake_place_in_place(const mc_population_lake_feature *feature,
+                                                          mc_world_runtime *world,
+                                                          mc_java_random *random, int32_t x,
+                                                          int32_t y, int32_t z, bool *out,
+                                                          mc_population_lake_spring_error *error) {
     feature_frame frame;
-    if (!begin(&frame, feature, world, random, out, true))
-        return finish(&frame, false, false, out, error);
+    if (!begin(&frame, feature, world, random, out, true, error))
+        return finish(&frame, false, false, out);
     x = mc_java_i32_sub(x, 8); /* source iinc0 */
     z = mc_java_i32_sub(z, 8); /* source iinc3 */
     while (y > 0) {
         bool is_air;
         if (!air(&frame, 17, x, y, z, &is_air))
-            return finish(&frame, false, false, out, error);
+            return finish(&frame, false, false, out);
         if (!is_air)
             break;
         y = mc_java_i32_sub(y, 1);
@@ -532,47 +559,46 @@ mc_world_storage_status mc_population_lake_place(const mc_population_lake_featur
     frame.mask = calloc(2048u, sizeof(*frame.mask));
     if (frame.mask == NULL) {
         (void)fail(&frame, MC_WORLD_STORAGE_ALLOCATION_FAILED, "Lake temporary boolean array");
-        return finish(&frame, false, false, out, error);
+        return finish(&frame, false, false, out);
     }
     if (!build_mask(&frame))
-        return finish(&frame, false, false, out, error);
+        return finish(&frame, false, false, out);
     bool valid;
     if (!validate_lake(&frame, feature, x, y, z, &valid))
-        return finish(&frame, false, false, out, error);
+        return finish(&frame, false, false, out);
     if (!valid)
-        return finish(&frame, true, false, out, error);
+        return finish(&frame, true, false, out);
     if (!fill_lake(&frame, feature, x, y, z) || !grass_lake(&frame, x, y, z))
-        return finish(&frame, false, false, out, error);
+        return finish(&frame, false, false, out);
     bool lava;
     if (!target_is_lava(&frame, feature, &lava) || (lava && !rim_lake(&frame, x, y, z)))
-        return finish(&frame, false, false, out, error);
-    return finish(&frame, true, true, out, error);
+        return finish(&frame, false, false, out);
+    return finish(&frame, true, true, out);
 }
 
-mc_world_storage_status mc_population_spring_place(const mc_population_spring_feature *feature,
-                                                   mc_world_runtime *world, mc_java_random *random,
-                                                   int32_t x, int32_t y, int32_t z, bool *out,
-                                                   mc_population_lake_spring_error *error) {
+mc_world_storage_status mc_population_spring_place_in_place(
+    const mc_population_spring_feature *feature, mc_world_runtime *world, mc_java_random *random,
+    int32_t x, int32_t y, int32_t z, bool *out, mc_population_lake_spring_error *error) {
     feature_frame frame;
-    if (!begin(&frame, feature, world, random, out, false))
-        return finish(&frame, false, false, out, error);
+    if (!begin(&frame, feature, world, random, out, false, error))
+        return finish(&frame, false, false, out);
     bool matches;
     if (!stone(&frame, 8, 11, 14, x, mc_java_i32_add(y, 1), z, &matches))
-        return finish(&frame, false, false, out, error);
+        return finish(&frame, false, false, out);
     if (!matches)
-        return finish(&frame, true, false, out, error);
+        return finish(&frame, true, false, out);
     if (!stone(&frame, 30, 33, 36, x, mc_java_i32_sub(y, 1), z, &matches))
-        return finish(&frame, false, false, out, error);
+        return finish(&frame, false, false, out);
     if (!matches)
-        return finish(&frame, true, false, out, error);
+        return finish(&frame, true, false, out);
     int32_t id;
     if (!block_get(&frame, 50, x, y, z, &id))
-        return finish(&frame, false, false, out, error);
+        return finish(&frame, false, false, out);
     if (id != 0) {
         if (!stone(&frame, 62, 65, 68, x, y, z, &matches))
-            return finish(&frame, false, false, out, error);
+            return finish(&frame, false, false, out);
         if (!matches)
-            return finish(&frame, true, false, out, error);
+            return finish(&frame, true, false, out);
     }
 
     int32_t stone_count = 0, air_count = 0;
@@ -592,7 +618,7 @@ mc_world_storage_status mc_population_spring_place(const mc_population_spring_fe
             nz = mc_java_i32_add(z, 1);
         if (!stone(&frame, stone_query[direction], stone_static[direction], stone_field[direction],
                    nx, y, nz, &matches))
-            return finish(&frame, false, false, out, error);
+            return finish(&frame, false, false, out);
         if (matches)
             stone_count = mc_java_i32_add(stone_count, 1);
     }
@@ -608,31 +634,51 @@ mc_world_storage_status mc_population_spring_place(const mc_population_spring_fe
             nz = mc_java_i32_add(z, 1);
         bool is_air;
         if (!air(&frame, air_query[direction], nx, y, nz, &is_air))
-            return finish(&frame, false, false, out, error);
+            return finish(&frame, false, false, out);
         if (is_air)
             air_count = mc_java_i32_add(air_count, 1);
     }
     if (stone_count == 3 && air_count == 1) {
         const int32_t target = feature->a; /* source getfield261 */
         if (!write_block(&frame, 264, x, y, z, target, true))
-            return finish(&frame, false, false, out, error);
+            return finish(&frame, false, false, out);
         stage(&frame, 270);
         world->fields.a = true;
         mc_registry_block_m_view array;
         if (!block_table(&frame, 273, &array))
-            return finish(&frame, false, false, out, error);
+            return finish(&frame, false, false, out);
         const int32_t selected_id = feature->a; /* source reload277, after active use */
         const mc_block *block = NULL;
         if (!block_element(&frame, 280, &array, selected_id, &block))
-            return finish(&frame, false, false, out, error);
+            return finish(&frame, false, false, out);
         stage(&frame, 288);
-        frame.error.mutation = mc_world_mutation_empty_error();
-        if (!mc_world_mutation_block_tick(world, block, x, y, z, random, &frame.error.mutation)) {
-            (void)storage_fail(&frame, &frame.error.mutation.cause);
-            return finish(&frame, false, false, out, error);
+        mc_world_mutation_error_init(&frame.error->mutation);
+        if (!mc_world_mutation_block_tick(world, block, x, y, z, random, &frame.error->mutation)) {
+            (void)storage_fail(&frame, &frame.error->mutation.cause);
+            return finish(&frame, false, false, out);
         }
         stage(&frame, 293);
         world->fields.a = false;
     }
-    return finish(&frame, true, true, out, error); /* source literal return297 */
+    return finish(&frame, true, true, out); /* source literal return297 */
+}
+
+mc_world_storage_status mc_population_lake_place(const mc_population_lake_feature *feature,
+                                                 mc_world_runtime *world, mc_java_random *random,
+                                                 int32_t x, int32_t y, int32_t z, bool *out,
+                                                 mc_population_lake_spring_error *error) {
+    mc_population_lake_spring_error scratch;
+    const mc_world_storage_status status =
+        mc_population_lake_place_in_place(feature, world, random, x, y, z, out, &scratch);
+    return publish(status, &scratch, error);
+}
+
+mc_world_storage_status mc_population_spring_place(const mc_population_spring_feature *feature,
+                                                   mc_world_runtime *world, mc_java_random *random,
+                                                   int32_t x, int32_t y, int32_t z, bool *out,
+                                                   mc_population_lake_spring_error *error) {
+    mc_population_lake_spring_error scratch;
+    const mc_world_storage_status status =
+        mc_population_spring_place_in_place(feature, world, random, x, y, z, out, &scratch);
+    return publish(status, &scratch, error);
 }

@@ -6,6 +6,7 @@
  * labeled inputs. Actual owners, queues, counters, bindings and diagnostics
  * are never fabricated, rewound, drained or replaced by successful callbacks. */
 #include "../../../../src/core/java/random_profile_internal.h"
+#include "../../../../src/world/runtime/population/lake_spring_internal.h"
 #include "../../../support/java_random.h"
 #include "mc/world/runtime/population/lake_spring.h"
 #include "mc/world/runtime/scheduling.h"
@@ -916,6 +917,18 @@ static bool ls_springs(fixture *f, size_t side, mc_world_chunk *c, mc_world_runt
     CHECK(status == MC_WORLD_STORAGE_UNSUPPORTED_STATE && out &&
           ls_failure(&e, w, side, false, 14) && e.registry.status == MC_REGISTRY_NULL_REFERENCE &&
           ls_image_same(before, c) && ls_queues_after(w, &q, true, 0));
+    /* A failure before mutation must replace stale caller-owned diagnostics. */
+    e.mutation.status = MC_WORLD_STORAGE_LIMIT;
+    e.mutation.bytecode = 1;
+    e.mutation.registry.initializer_pc = 99;
+    *stone_cell = NULL;
+    status = mc_population_spring_place_in_place(&spring, w, NULL, 8, 64, 8, &out, &e);
+    *stone_cell = stone_block;
+    CHECK(status == MC_WORLD_STORAGE_UNSUPPORTED_STATE && out &&
+          ls_failure(&e, w, side, false, 14) && e.registry.status == MC_REGISTRY_NULL_REFERENCE &&
+          e.mutation.status == MC_WORLD_STORAGE_OK && e.mutation.bytecode == 0 &&
+          e.mutation.registry.initializer_pc == -1 && ls_image_same(before, c) &&
+          ls_queues_after(w, &q, true, 0));
     ls_queues_free(&q);
 
     /* Actual still-water tick is concrete and consumes no Random. Successful
