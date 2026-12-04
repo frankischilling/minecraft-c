@@ -39,6 +39,33 @@ mc_zlib_slide_x64(unsigned short *positions, unsigned count, unsigned window_siz
     }
 }
 
+static inline void mc_zlib_repeat_range_x64(unsigned short *out, unsigned first, unsigned count) {
+    const __m128i offsets = _mm_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7);
+    const __m128i stride = _mm_set1_epi16(8);
+    __m128i previous = _mm_add_epi16(_mm_set1_epi16((short)first), offsets);
+    unsigned i = 0;
+    for (; i + 8 <= count; i += 8) {
+        memcpy(out + i, &previous, sizeof(previous));
+        previous = _mm_add_epi16(previous, stride);
+    }
+    for (; i < count; ++i)
+        out[i] = (unsigned short)(first + i);
+}
+
+/* Each new position links to its immediately preceding window position.
+ * Only the destination index wraps at the end of the prev table. */
+static inline void mc_zlib_repeat_links_x64(unsigned short *prev, unsigned first, unsigned count,
+                                            unsigned mask) {
+    const unsigned offset = first & mask;
+    const unsigned tail = mask + 1u - offset;
+    if (count > tail) {
+        mc_zlib_repeat_range_x64(prev + offset, first - 1u, tail);
+        mc_zlib_repeat_range_x64(prev, first + tail - 1u, count - tail);
+    } else {
+        mc_zlib_repeat_range_x64(prev + offset, first - 1u, count);
+    }
+}
+
 /* The zlib 1.3.2 caller has compared bytes 0 and 1. Both pointers have 258
  * readable bytes in the window. The final comparison ends at byte 257. */
 static inline unsigned int mc_zlib_match_x64(const unsigned char *scan,

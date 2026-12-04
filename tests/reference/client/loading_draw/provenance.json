@@ -6,12 +6,12 @@
       "sha256": "36984c8d524abe2533c935a7496de8fd42f6c4daae8c4fe89bebaccff322f23d"
     },
     "cmake/zlib_native_match.cmake": {
-      "bytes": 4428,
-      "sha256": "5e7d540e6b9f5b242a6ef22b31ef356ae592ba7c2b0b3ff364f55ce88a7826c4"
+      "bytes": 5364,
+      "sha256": "68e7231b97a4496d66f3233de48cedb024500728475fc7249dd9e7d0be748dde"
     },
     "src/storage/compression/zlib_match_x64.h": {
-      "bytes": 2479,
-      "sha256": "dc2711a406f75ab5e28a0a2da227e100011e4faa9249cd0c9e3bbe2dc74eede7"
+      "bytes": 3657,
+      "sha256": "83638627dfc570285842564cb2208ea382c30a4264a02c09cb11cb1c55438036"
     },
     "cmake/client_controllers.cmake": {
       "bytes": 1093,
@@ -4782,8 +4782,8 @@
       "sha256": "103689984a9b64e4049c594944360e4206c6c2598c6ea9e45a50b586dd4cccc2"
     },
     "tests/storage/compression/test_compression.c": {
-      "bytes": 29130,
-      "sha256": "5870f2f07c7b2fc0a4afa263d13a8b4e2b9260f749057ce69909a0d5aaf2af49"
+      "bytes": 30139,
+      "sha256": "f20ba6ee486be58dbc44c23166e5f1c57ba2eca1b470cdd637f8550bb22d0005"
     },
     "tests/storage/level/level_probe.c": {
       "bytes": 5259,

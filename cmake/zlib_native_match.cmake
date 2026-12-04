@@ -17,7 +17,7 @@ endif()
 
 set(_mc_zlib_match_header "${CMAKE_CURRENT_LIST_DIR}/../src/storage/compression/zlib_match_x64.h")
 string(REPLACE [=[#include "deflate.h"]=]
-    "#include \"deflate.h\"\n\n/* Modified by Minecraft C to use SSE2 for bounded matches and hash sliding. */\n#include \"${_mc_zlib_match_header}\""
+    "#include \"deflate.h\"\n\n/* Modified by Minecraft C to use SSE2 for match search and hash chains. */\n#include \"${_mc_zlib_match_header}\""
     _mc_zlib_source "${_mc_zlib_source}")
 string(REPLACE [=[    Bytef *strend = s->window + s->strstart + MAX_MATCH;
 ]=] [=[#ifndef MC_ZLIB_MATCH_X64
@@ -93,6 +93,26 @@ string(REPLACE [=[    s->slid = 1;
 ]=] [=[#endif
     s->slid = 1;
 }
+]=] _mc_zlib_source "${_mc_zlib_source}")
+
+# Within a distance-one match, every complete three-byte string has the
+# same hash. Install the same chain links in a batch and let the original
+# loop insert the final two strings, which can cross the end of the run.
+string(REPLACE [=[            s->prev_length -= 2;
+            do {
+]=] [=[            s->prev_length -= 2;
+#ifdef MC_ZLIB_MATCH_X64
+            if (s->prev_length >= 16 && s->strstart - s->prev_match == 2) {
+                const uInt count = s->prev_length - 2;
+                Assert(s->strstart + count <= max_insert, "repeat lookahead");
+                Assert(s->head[s->ins_h] == s->strstart, "repeat hash head");
+                mc_zlib_repeat_links_x64(s->prev, s->strstart + 1, count, s->w_mask);
+                s->strstart += count;
+                s->head[s->ins_h] = (Pos)s->strstart;
+                s->prev_length -= count;
+            }
+#endif
+            do {
 ]=] _mc_zlib_source "${_mc_zlib_source}")
 
 set(_mc_zlib_generated "${CMAKE_CURRENT_BINARY_DIR}/mc-zlib-native/deflate.c")

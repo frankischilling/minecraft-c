@@ -535,6 +535,28 @@ static int test_native_match_prefix(void) {
     return 0;
 }
 
+static int test_native_repeat_links(void) {
+#ifdef MC_ZLIB_MATCH_X64
+    enum { window = 512 };
+
+    static const unsigned int starts[] = {1, 7, 8, 505, 511, 512, 32767, 32768, 65020};
+    static const unsigned int counts[] = {1, 7, 8, 9, 14, 15, 16, 254};
+    for (size_t a = 0; a < sizeof(starts) / sizeof(starts[0]); ++a) {
+        for (size_t b = 0; b < sizeof(counts) / sizeof(counts[0]); ++b) {
+            unsigned short expected[window], actual[window];
+            for (size_t i = 0; i < window; ++i)
+                actual[i] = expected[i] = (unsigned short)(i * 113u);
+            const unsigned int start = starts[a], count = counts[b];
+            for (unsigned int i = 0; i < count; ++i)
+                expected[(start + i) & (window - 1u)] = (unsigned short)(start + i - 1u);
+            mc_zlib_repeat_links_x64(actual, start, count, window - 1u);
+            CHECK(memcmp(actual, expected, sizeof(actual)) == 0);
+        }
+    }
+#endif
+    return 0;
+}
+
 static int test_zlib_checksum(void) {
     static const size_t lengths[] = {63, 64, 65, 2047, 2048, 2049, 8193};
     uint8_t bytes[8193 + 16];
@@ -572,7 +594,8 @@ int main(void) {
     if (test_fixed_fixtures() || test_large_roundtrip_and_ownership() ||
         test_concatenation_and_trailing() || test_malformed_and_truncated() || test_byte_limits() ||
         test_allocation_limits() || test_invalid_arguments() || test_allocation_growth() ||
-        test_bounded_mutations() || test_native_match_prefix() || test_zlib_checksum())
+        test_bounded_mutations() || test_native_match_prefix() || test_native_repeat_links() ||
+        test_zlib_checksum())
         return 1;
     printf("Compression: %u checks passed\n", checks);
     return 0;

@@ -98,6 +98,51 @@ with the same region cache. Median paired elapsed time fell 6.2% for the first
 slower at the paired median, with six pairs faster and six slower. Region
 contents matched outside the wall-clock timestamp sectors.
 
+### Hash updates for repeated bytes
+
+When the encoder emits a distance-one match of at least 18 bytes, every
+three-byte string inside that run has the same hash. The pinned x86-64
+encoder writes eight previous-position links at a time. It splits the write
+at the end of the ring and uses ordinary insertion for the final two string
+positions, which can reach bytes beyond the run. The resulting hash heads
+and links preserve candidate order and the compressed bytes.
+
+A diagnostic pass on 423 records from an authored Far-view save counted
+12.69 million eligible insertions out of 34.21 million match-insertion loop
+steps. The Windows MSVC Release build ran eight alternating pairs per corpus
+on one logical CPU of a Core i9-10900F. Every pair used fewer thread cycles.
+
+| Chunk input | Records | Median paired reduction in encode cycles |
+| --- | ---: | ---: |
+| Saved during settled Far-view play | 423 | 20.7% |
+| Client-generated | 256 | 27.2% |
+| Authored | 128 | 42.5% |
+
+In twelve Windows Release pairs through the complete save path, median
+paired elapsed time fell 28.0% for the first 512-Chunk write, 30.3% for the
+first rewrite, and 26.9% for the second rewrite. The region files matched
+outside their timestamp sectors.
+
+Windows Release and WSL Clang with ASan and UBSan each matched 9,687 streams
+against upstream zlib on the same platform. The controls cover input and
+window boundaries, compression levels, strategies, and explicit flushes.
+An independent decoder reproduced every Windows input. The native regression
+compares the complete previous-position table against scalar insertion at
+ring boundaries and above position 32,767.
+
+Three separately instrumented Far-view pairs captured 27 autosaves. Each
+saved 24 Chunks. The autosave took 4.8% fewer main-thread cycles at the
+paired median and used fewer cycles in all three pairs. The median of the
+three process medians for elapsed time moved from 24.75 to 25.01 ms. The
+longest autosave after the change took 78.29 ms.
+
+All four uninstrumented Windows Far-view pairs completed a focused
+ten-second interval. Median FPS moved from 37.31 to 39.74 and median p99
+frame time from 86.82 to 73.80 ms. FPS improved in three pairs and p99 fell
+in all four. Host CPU use ranged from 81.6% to 96.0%. The new build generated
+more Chunks in every pair, so these runs include different amounts of
+terrain work. [Per-pair measurements](../../tests/benchmarks/zlib_repeat_runs_windows.json)
+
 ## Adler-32 checksums
 
 The pinned x86-64 zlib build uses SSE2 to update Adler-32 for spans of at
