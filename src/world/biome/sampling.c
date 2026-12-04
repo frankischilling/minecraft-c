@@ -4,9 +4,11 @@
 #include "biome_internal.h"
 #include "sampling_internal.h"
 
+#include <emmintrin.h>
 #include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 struct mc_biome_reference_array {
     mc_registry_classes *classes;
@@ -123,11 +125,22 @@ static mc_registry_status climate_result(mc_biome_status status) {
     }
 }
 
-mc_registry_status mc_biome_sample_references(mc_registry_classes *classes,
-                                              mc_biome_manager *manager, int32_t x, int32_t z,
-                                              size_t size, mc_biome_reference_array *input,
-                                              mc_biome_reference_array **out,
-                                              mc_biome_sampling_error *error) {
+static bool reusable_channels(const mc_biome_manager *manager) {
+    return manager->a.length != 0 && manager->b.length != 0 && manager->c.length != 0 &&
+           manager->a.data != manager->b.data && manager->a.data != manager->c.data &&
+           manager->b.data != manager->c.data;
+}
+
+static void replay_channel(mc_biome_double_buffer *channel, double value) {
+    if (channel->length > 1)
+        memset(channel->data + 1, 0, (channel->length - 1) * sizeof(double));
+    channel->data[0] = value;
+}
+
+static mc_registry_status
+sample_references(mc_registry_classes *classes, mc_biome_manager *manager, int32_t x, int32_t z,
+                  size_t size, mc_biome_reference_array *input, mc_biome_reference_array **out,
+                  mc_biome_sampling_error *error, mc_biome_point_replay *replay) {
     mc_registry_error cause = native_error(MC_REGISTRY_OK, NULL);
     if (classes == NULL || out == NULL) {
         cause = native_error(MC_REGISTRY_INVALID_ARGUMENT, "Biome sampler owner/output");
@@ -163,21 +176,40 @@ mc_registry_status mc_biome_sample_references(mc_registry_classes *classes,
         goto leave;
     }
 
-    pc = 49;
-    climate_status =
-        mc_biome_sample_channel_direct(manager, x, z, size, MC_BIOME_CONSTRUCT_TEMPERATURE);
-    if (climate_status != MC_BIOME_OK)
-        goto climate_failed;
-    pc = 81;
-    climate_status =
-        mc_biome_sample_channel_direct(manager, x, z, size, MC_BIOME_CONSTRUCT_RAINFALL);
-    if (climate_status != MC_BIOME_OK)
-        goto climate_failed;
-    pc = 113;
-    climate_status =
-        mc_biome_sample_channel_direct(manager, x, z, size, MC_BIOME_CONSTRUCT_AUXILIARY);
-    if (climate_status != MC_BIOME_OK)
-        goto climate_failed;
+    const unsigned int csr = replay == NULL ? 0u : _mm_getcsr();
+    const bool remember = (csr & 0xffc0u) == 0x1f80u && reusable_channels(manager);
+    /* A recorded status mask includes all sticky flags the raw fills raised.
+     * Reuse only when those flags are already set, before mixing or lookup. */
+    if (remember && replay->array == array && replay->x == x && replay->z == z &&
+        (csr & replay->raised) == replay->raised) {
+        replay_channel(&manager->a, replay->raw[0]);
+        replay_channel(&manager->b, replay->raw[1]);
+        replay_channel(&manager->c, replay->raw[2]);
+    } else {
+        pc = 49;
+        climate_status =
+            mc_biome_sample_channel_direct(manager, x, z, size, MC_BIOME_CONSTRUCT_TEMPERATURE);
+        if (climate_status != MC_BIOME_OK)
+            goto climate_failed;
+        pc = 81;
+        climate_status =
+            mc_biome_sample_channel_direct(manager, x, z, size, MC_BIOME_CONSTRUCT_RAINFALL);
+        if (climate_status != MC_BIOME_OK)
+            goto climate_failed;
+        pc = 113;
+        climate_status =
+            mc_biome_sample_channel_direct(manager, x, z, size, MC_BIOME_CONSTRUCT_AUXILIARY);
+        if (climate_status != MC_BIOME_OK)
+            goto climate_failed;
+        if (remember) {
+            *replay = (mc_biome_point_replay){
+                .array = array,
+                .raw = {manager->a.data[0], manager->b.data[0], manager->c.data[0]},
+                .x = x,
+                .z = z,
+                .raised = _mm_getcsr() & 0x3fu};
+        }
+    }
 
     while (completed < count) {
         mc_biome_sample_process_cell(manager, completed);
@@ -207,6 +239,23 @@ leave:
     --classes->entered;
     classes->last_error = cause;
     return finish(error, &cause, climate_status, pc, array, completed, next_index);
+}
+
+mc_registry_status mc_biome_sample_point_references(mc_registry_classes *classes,
+                                                    mc_biome_manager *manager, int32_t x, int32_t z,
+                                                    mc_biome_reference_array *input,
+                                                    mc_biome_reference_array **out,
+                                                    mc_biome_sampling_error *error,
+                                                    mc_biome_point_replay *replay) {
+    return sample_references(classes, manager, x, z, 1, input, out, error, replay);
+}
+
+mc_registry_status mc_biome_sample_references(mc_registry_classes *classes,
+                                              mc_biome_manager *manager, int32_t x, int32_t z,
+                                              size_t size, mc_biome_reference_array *input,
+                                              mc_biome_reference_array **out,
+                                              mc_biome_sampling_error *error) {
+    return sample_references(classes, manager, x, z, size, input, out, error, NULL);
 }
 
 size_t mc_biome_reference_array_length(const mc_biome_reference_array *array) {

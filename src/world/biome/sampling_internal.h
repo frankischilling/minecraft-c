@@ -41,4 +41,20 @@ mc_registry_status mc_registry_biome_fixed_sample(mc_registry_classes *classes,
                                                   mc_biome_reference_array **out,
                                                   mc_biome_sampling_error *error);
 
+/* Optional scratch owned by one spawning call. Each reference array is anchored
+ * in that World's retained Registry and belongs to a single Chunk Manager's
+ * cached field. Reuse requires the same array, exact block coordinates, and
+ * matching supported floating-point controls. */
+typedef struct mc_biome_point_replay {
+    const mc_biome_reference_array *array;
+    double raw[3];
+    int32_t x, z;
+    unsigned int raised;
+} mc_biome_point_replay;
+
+mc_registry_status
+mc_biome_sample_point_references(mc_registry_classes *, mc_biome_manager *, int32_t x, int32_t z,
+                                 mc_biome_reference_array *input, mc_biome_reference_array **out,
+                                 mc_biome_sampling_error *, mc_biome_point_replay *);
+
 #endif

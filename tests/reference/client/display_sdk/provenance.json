@@ -3402,8 +3402,8 @@
       "sha256": "1003c02dee067e1696d5e4734a300f515ca5cc21bb875a3fc2af57d14c25980b"
     },
     "src/world/runtime/world_tick.c": {
-      "bytes": 65416,
-      "sha256": "d80013985dc1493a032f06f2fdf24a35f590d67eaefc20d9f7d06f16de0f5ceb"
+      "bytes": 66413,
+      "sha256": "8e77c674485245efc923b8cdd52610ce0f78342d3f54015af40f18c134f3c718"
     },
     "src/world/runtime/world_tick_scheduled.c": {
       "bytes": 11141,
@@ -3674,8 +3674,8 @@
       "sha256": "886cfe1c8c2e79ed630707eab2ddc40ea9f0bf1785e694a8152824ee4f154d66"
     },
     "src/world/dimension/world_provider_internal.h": {
-      "bytes": 1156,
-      "sha256": "7163da8fcdbf1ae37b118cda8a1204e27bb23eb12971a5ee18bdd98033b24437"
+      "bytes": 1689,
+      "sha256": "82f2387f363bb53bbc89ee56091d80d139cf536ea66d10924490f945231aec12"
     },
     "src/world/runtime/colors_internal.h": {
       "bytes": 907,
@@ -8246,8 +8246,8 @@
       "sha256": "3334a415fd7ba07140dca944f5cadb856a07d7cabe6fa58802c61fc466dc1263"
     },
     "src/world/dimension/world_provider.c": {
-      "bytes": 55926,
-      "sha256": "d07afa799adf3929d3270b41f36b245e9710da6077671668a57a03f4fc5cb4f0"
+      "bytes": 57694,
+      "sha256": "b4a19efed559ba296e16434b9c4560e11ef1c8f83065cb54a497ee10ba80ebe3"
     },
     "src/world/runtime/contact.c": {
       "bytes": 12695,
@@ -9014,8 +9014,8 @@
       "sha256": "c3c0a3830ed30981f9956d20373ccb1e8902a48c58a952cb0d9648481f8f9254"
     },
     "src/world/biome/sampling_internal.h": {
-      "bytes": 2591,
-      "sha256": "80c727884dee80780b11a4ce53538dcba6ad315f5918afc0c6bb57647be37d20"
+      "bytes": 3348,
+      "sha256": "7db0538014512cdb3d91d8690621484eb1ce0b0c3639975affddda944dfb883d"
     },
     "src/world/generation/overworld_internal.h": {
       "bytes": 2096,

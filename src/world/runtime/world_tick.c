@@ -4,6 +4,8 @@
 #include "../../core/java/random_internal.h"
 #include "../../entity/entity_internal.h"
 #include "../../entity/player/player_internal.h"
+#include "../biome/sampling_internal.h"
+#include "../dimension/world_provider_internal.h"
 #include "../info/tick_source_internal.h"
 #include "../info/weather_source_internal.h"
 #include "block_queries_internal.h"
@@ -976,29 +978,11 @@ static bool spawn_trials(mc_world_tick_call *c, int32_t category, const int32_t 
     return true;
 }
 
-static bool spawning(mc_world_tick_call *c, bool hostile, bool peaceful) {
+static bool spawn_categories(mc_world_tick_call *c, mc_world_active_chunks *set,
+                             const int32_t spawn[3], bool hostile, bool peaceful,
+                             mc_biome_point_replay *points, size_t capacity) {
     mc_world_runtime *w = c->state.world;
-    mc_world_active_chunks *set = &w->classes->spawning_chunks;
-    const mc_world_storage_status initialized =
-        mc_world_nightmare_classes_ensure(w->classes, &c->nightmare_classes);
-    if (initialized != MC_WORLD_STORAGE_OK) {
-        c->error.nightmare_classes = &c->nightmare_classes;
-        c->error.child_bytecode = c->nightmare_classes.pc;
-        return fail(c, initialized, c->nightmare_classes.operation, true);
-    }
-    if (!hostile && !peaceful)
-        return true;
-    if (!set_prepare(c, set, 13) || !spawn_candidates(c, set))
-        return false;
-    c->state.spawn_chunk_count = set->count;
-    int32_t spawn[3];
-    for (unsigned int axis = 0; axis < 3; ++axis) {
-        c->error.child_bytecode = 151;
-        c->error.descendant_bytecode = 8 + axis * 7;
-        if (mc_world_info_source_spawn_get(w->fields.x, axis, &spawn[axis]) != MC_WORLD_INFO_OK)
-            return fail(c, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World spawn Info point receiver",
-                        false);
-    }
+    const mc_registry_classes *world_registry = mc_world_runtime_registry(w);
     static const int32_t caps[] = {70, 15, 5};
     for (int32_t category = 0; category < 3; ++category) {
         if ((category != 0 && !peaceful) || (category == 0 && !hostile))
@@ -1061,8 +1045,9 @@ static bool spawning(mc_world_tick_call *c, bool hostile, bool peaceful) {
             c->error.child_bytecode = 281;
             c->error.biome = &c->biome;
             const mc_biome *biome = NULL;
-            if (mc_world_chunk_manager_chunk(dimension.b, selected.x, selected.z, &biome,
-                                             &c->biome) != MC_WORLD_PROVIDER_OK) {
+            if (mc_world_chunk_manager_spawn_chunk(
+                    dimension.b, selected.x, selected.z, &biome, &c->biome, world_registry,
+                    index < capacity ? &points[index] : NULL) != MC_WORLD_PROVIDER_OK) {
                 c->error.descendant_bytecode = c->biome.bytecode;
                 const mc_world_storage_status status =
                     c->biome.status == MC_WORLD_PROVIDER_ALLOCATION_FAILED
@@ -1138,6 +1123,39 @@ static bool spawning(mc_world_tick_call *c, bool hostile, bool peaceful) {
     }
     c->error.child_bytecode = 888;
     return true;
+}
+
+static bool spawning(mc_world_tick_call *c, bool hostile, bool peaceful) {
+    mc_world_runtime *w = c->state.world;
+    mc_world_active_chunks *set = &w->classes->spawning_chunks;
+    const mc_world_storage_status initialized =
+        mc_world_nightmare_classes_ensure(w->classes, &c->nightmare_classes);
+    if (initialized != MC_WORLD_STORAGE_OK) {
+        c->error.nightmare_classes = &c->nightmare_classes;
+        c->error.child_bytecode = c->nightmare_classes.pc;
+        return fail(c, initialized, c->nightmare_classes.operation, true);
+    }
+    if (!hostile && !peaceful)
+        return true;
+    if (!set_prepare(c, set, 13) || !spawn_candidates(c, set))
+        return false;
+    c->state.spawn_chunk_count = set->count;
+    int32_t spawn[3];
+    for (unsigned int axis = 0; axis < 3; ++axis) {
+        c->error.child_bytecode = 151;
+        c->error.descendant_bytecode = 8 + axis * 7;
+        if (mc_world_info_source_spawn_get(w->fields.x, axis, &spawn[axis]) != MC_WORLD_INFO_OK)
+            return fail(c, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World spawn Info point receiver",
+                        false);
+    }
+    /* The ordinary one-Player neighborhood has 289 candidates. Bound the
+     * optional scratch while preserving the ordinary path on refusal. */
+    const size_t capacity = peaceful && set->count <= 512 ? set->count : 0;
+    mc_biome_point_replay *points = capacity != 0 ? calloc(capacity, sizeof(*points)) : NULL;
+    const bool returned =
+        spawn_categories(c, set, spawn, hostile, peaceful, points, points != NULL ? capacity : 0);
+    free(points);
+    return returned;
 }
 
 static bool sky_callbacks(mc_world_tick_call *c) {

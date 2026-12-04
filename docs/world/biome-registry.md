@@ -149,6 +149,14 @@ reused array, while an unpublished replacement remains a diagnostic local.
 Noise-backed point sampling calls cached1x1, then reads element0. Noise-backed chunk sampling
 uses Java's wrapping four-bit coordinate shifts before that point call.
 
+Spawning can share the three raw climate values across category visits within
+one World tick. The sampler checks the exact wrapped coordinates and its
+cached reference-array identity. It also checks the floating-point controls
+and requires the recorded sticky flags to be set already. Each lookup
+clears the climate suffixes, writes and mixes the climate values, and reads
+the current Biome table. A replacement manager or array, a cleared flag,
+or unavailable scratch storage uses ordinary sampling.
+
 Fixed managers retain actual nullable `e`, temperature `f` and rainfall `g`.
 Their point and chunk overrides return current `e` directly without arrays or
 cache effects. Fixed direct sampling permits rectangles and follows this order:

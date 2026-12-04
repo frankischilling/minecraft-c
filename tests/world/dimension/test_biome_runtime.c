@@ -3,7 +3,10 @@
 #include "mc/world/runtime/runtime.h"
 
 #include "../../../src/core/java/random_profile_internal.h"
+#include "../../../src/world/biome/sampling_internal.h"
+#include "../../../src/world/dimension/world_provider_internal.h"
 
+#include <emmintrin.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -470,6 +473,98 @@ cleanup:
     return ok;
 }
 
+static bool test_point_replay(fixture *f) {
+    bool ok = false;
+    mc_world_chunk_manager *manager = f->held[0];
+    mc_world_chunk_manager_fields fields;
+    mc_world_provider_fields dimension;
+    mc_biome_reference_array *array = NULL, *other = NULL;
+    mc_biome_point_replay slot = {0};
+    mc_world_chunk_manager_error original_error, replay_error;
+    const mc_biome *original = NULL, *result = NULL;
+    const unsigned int original_csr = _mm_getcsr();
+    const int32_t x = -1, z = 9;
+    CHECK(mc_world_chunk_manager_fields_get(manager, &fields) == MC_WORLD_PROVIDER_OK);
+    const mc_biome_double_buffer *channels[] = {fields.a, fields.b, fields.c};
+    CHECK(mc_world_chunk_manager_cached(manager, 17, -19, 16, 16, &array, NULL) ==
+              MC_WORLD_PROVIDER_OK &&
+          array != NULL);
+    const mc_biome *const *entries = mc_biome_reference_array_data(array);
+    const mc_biome *suffix = entries[255];
+    CHECK(suffix != NULL);
+
+    _mm_setcsr(0x1f80u);
+    const mc_world_provider_status original_status =
+        mc_world_chunk_manager_chunk(manager, x, z, &original, &original_error);
+    const unsigned int normal_flags = _mm_getcsr();
+    _mm_setcsr(original_csr);
+    CHECK(original_status == MC_WORLD_PROVIDER_OK && original != NULL &&
+          original_error.sampling.array == array && normal_flags != 0x1f80u);
+    double climate[3][256];
+    for (size_t c = 0; c < COUNT(channels); ++c)
+        memcpy(climate[c], channels[c]->data, sizeof(climate[c]));
+
+    _mm_setcsr(0x1f80u);
+    const mc_world_provider_status seeded = mc_world_chunk_manager_spawn_chunk(
+        manager, x, z, &result, &replay_error, f->registries[0], &slot);
+    const unsigned int seeded_flags = _mm_getcsr();
+    _mm_setcsr(original_csr);
+    CHECK(seeded == MC_WORLD_PROVIDER_OK && result == original && seeded_flags == normal_flags &&
+          slot.array == array && (slot.raised & 1u) == 0 && (slot.raised & 0x20u) != 0);
+    const unsigned int flags_before_mix = slot.raised;
+
+    /* An already-set invalid flag distinguishes replay from a fresh recording.
+     * The alternate x wraps to the same signed block coordinate. */
+    for (size_t c = 0; c < COUNT(channels); ++c)
+        for (size_t i = 0; i < channels[c]->length; ++i)
+            channels[c]->data[i] = 7.0;
+    _mm_setcsr(normal_flags | 1u);
+    const mc_world_provider_status reused = mc_world_chunk_manager_spawn_chunk(
+        manager, INT32_MAX, z, &result, &replay_error, f->registries[0], &slot);
+    const unsigned int reused_flags = _mm_getcsr();
+    _mm_setcsr(original_csr);
+    CHECK(reused == MC_WORLD_PROVIDER_OK && reused_flags == (normal_flags | 1u) &&
+          slot.raised == flags_before_mix && result == original && entries[255] == suffix &&
+          replay_error.bytecode == 16 && replay_error.sampling.sampler_pc == 331 &&
+          replay_error.sampling.array == array && replay_error.sampling.cells_completed == 1);
+    for (size_t c = 0; c < COUNT(channels); ++c)
+        CHECK(memcmp(climate[c], channels[c]->data, sizeof(climate[c])) == 0);
+
+    /* A flag that the original would raise must be raised by a real fill. */
+    _mm_setcsr(0x1f80u);
+    const mc_world_provider_status replay_missing_flags = mc_world_chunk_manager_spawn_chunk(
+        manager, x, z, &result, &replay_error, f->registries[0], &slot);
+    const unsigned int restored_flags = _mm_getcsr();
+    _mm_setcsr(original_csr);
+    CHECK(replay_missing_flags == MC_WORLD_PROVIDER_OK && restored_flags == normal_flags &&
+          result == original);
+
+    _mm_setcsr(0x3f80u);
+    const mc_world_provider_status altered_status = mc_world_chunk_manager_spawn_chunk(
+        manager, x, z, &result, &replay_error, f->registries[0], &slot);
+    _mm_setcsr(original_csr);
+    CHECK(altered_status == MC_WORLD_PROVIDER_REGISTRY_FAILED &&
+          replay_error.sampling.registry.status == MC_REGISTRY_UNIMPLEMENTED_DEPENDENCY &&
+          replay_error.sampling.registry.constructor_pc == 4 && result == original &&
+          slot.raised == flags_before_mix);
+
+    CHECK(mc_world_provider_fields_get(f->dimensions[3], &dimension) == MC_WORLD_PROVIDER_OK &&
+          dimension.b != NULL && dimension.b != manager);
+    CHECK(mc_world_chunk_manager_cached(dimension.b, 0, 0, 1, 1, &other, NULL) ==
+              MC_WORLD_PROVIDER_OK &&
+          other != NULL && other != array);
+    CHECK(mc_world_chunk_manager_spawn_chunk(dimension.b, x, z, &result, &replay_error,
+                                             f->registries[1], &slot) == MC_WORLD_PROVIDER_OK &&
+          result == original && slot.array == array);
+    CHECK(mc_world_chunk_manager_spawn_chunk(dimension.b, x, z, &result, &replay_error,
+                                             f->registries[0], &slot) == MC_WORLD_PROVIDER_OK &&
+          result == original && slot.array == other);
+    ok = true;
+cleanup:
+    _mm_setcsr(original_csr);
+    return ok;
+}
+
 static bool test_failure(fixture *f) {
     bool ok = false;
     resources *r = &f->sources[1];
@@ -793,6 +888,7 @@ int main(int argc, char **argv) {
     CHECK(create_worlds(f));
     CHECK(test_bindings(f));
     CHECK(test_success(f));
+    CHECK(test_point_replay(f));
     CHECK(test_failure(f));
     CHECK(test_world_constructor_causes(f));
     CHECK(test_lifetime(f));

@@ -1,8 +1,10 @@
 #include "mc/world/noise/noise.h"
 #include "mc/world/noise/simplex.h"
 
+#include "../../../src/world/noise/simplex_internal.h"
 #include "../../support/java_random.h"
 
+#include <emmintrin.h>
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
@@ -526,11 +528,69 @@ static int test_grid_validation_and_zero_sizes(void) {
     return 0;
 }
 
+static int test_biome_points_match_general(void) {
+    static const int64_t seeds[] = {0, -1, INT64_MIN, INT64_MAX, INT64_C(987654321)};
+    static const int32_t points[][2] = {{0, 0},
+                                        {-16, 16},
+                                        {16, -16},
+                                        {1, -1},
+                                        {INT32_MIN, INT32_MIN},
+                                        {INT32_MAX, INT32_MAX},
+                                        {INT32_MIN, INT32_MAX},
+                                        {INT32_MAX, INT32_MIN},
+                                        {-1839410285, 199880036},
+                                        {2147483632, 2147483616}};
+
+    static const struct {
+        size_t count;
+        double scale, frequency;
+    } channels[] = {{4, (double)0.025f, 0.25},
+                    {4, (double)0.05f, 0.3333333333333333},
+                    {2, 0.25, 0.5882352941176471}};
+
+    static const unsigned int controls[] = {0x1f80u, 0x3f80u, 0x5f80u, 0x7f80u, 0x9fc0u};
+    const unsigned int original_csr = _mm_getcsr();
+    for (size_t i = 0; i < sizeof(seeds) / sizeof(seeds[0]); ++i) {
+        for (size_t channel = 0; channel < sizeof(channels) / sizeof(channels[0]); ++channel) {
+            mc_java_random random;
+            mc_java_random_seed(&random, seeds[i]);
+            mc_noise_simplex layers[4];
+            mc_noise_simplex_octaves noise;
+            const double scale = channels[channel].scale;
+            const double frequency = channels[channel].frequency;
+            CHECK(mc_noise_simplex_octaves_init(&noise, layers, channels[channel].count, &random));
+            for (size_t j = 0; j < sizeof(points) / sizeof(points[0]); ++j) {
+                int32_t x = points[j][0], z = points[j][1];
+                mc_noise_simplex_grid grid = {(double)x, (double)z, 1, 1, scale, scale};
+                for (size_t k = 0; k < sizeof(controls) / sizeof(controls[0]); ++k) {
+                    double expected[256], bounded[256];
+                    const size_t length = ((i + j + k) & 1u) != 0 ? 1 : 256;
+                    prefill(expected, 256);
+                    prefill(bounded, 256);
+                    _mm_setcsr(controls[k]);
+                    const bool accepted = mc_noise_simplex_octaves_fill(
+                        &noise, &grid, frequency, MC_NOISE_SIMPLEX_DEFAULT_DIVISOR_MULTIPLIER,
+                        expected, length);
+                    const unsigned int expected_csr = _mm_getcsr();
+                    _mm_setcsr(controls[k]);
+                    mc_noise_simplex_fill_biome_point(layers, noise.count, x, z, scale, frequency,
+                                                      bounded, length);
+                    const unsigned int actual_csr = _mm_getcsr();
+                    _mm_setcsr(original_csr);
+                    CHECK(accepted && actual_csr == expected_csr &&
+                          memcmp(bounded, expected, sizeof(expected)) == 0);
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 int main(void) {
     if (test_constants_and_construction() || test_constructor_order() ||
         test_observed_constructor_states() || test_observed_grids() ||
-        test_single_point_matches_grid() || test_invalid_constructors() ||
-        test_grid_validation_and_zero_sizes())
+        test_single_point_matches_grid() || test_biome_points_match_general() ||
+        test_invalid_constructors() || test_grid_validation_and_zero_sizes())
         return 1;
     printf("Simplex: %u checks passed\n", checks);
     return 0;

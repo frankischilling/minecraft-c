@@ -696,6 +696,33 @@ invalid-operation flag on quiet NaNs and the encoding guard preserves it.
 
 ### Cost within spawning
 
+An ordered trace of 200 settled Far-view ticks recorded 173,400 point
+samples. Every tick traversed the same 289 coordinates in the same order
+for three categories. The second and third visits account for 115,600
+of the sample calls. A tick-local scratch array can reuse the raw climate
+values on those visits while the World still updates the real climate
+arrays and performs the Biome lookup. The array is limited to 512 slots
+and uses about 14 KiB in the traced one-player scene.
+
+Single-point climate fills also use the bounded integer arithmetic
+justified by their signed coordinate range, layer offsets and fixed scales.
+In the Windows MSVC Release experiment, six paired groups replayed the
+traced 867-call order. Every timed process used ten samples, discarded two
+warmups and was compared with a repeat of the original executable.
+
+| Climate and reference buffers | Median cycles per lookup, before / after | Paired reduction | Original repeat |
+| --- | ---: | ---: | ---: |
+| One element | 1,758 / 794 | 54.7% | 1.5% |
+| Reused 256 elements | 2,016 / 1,002 | 48.4% | −1.2% |
+
+The independent bounded-point trial reduced cycles by 7.2% and 7.9%.
+The replay trial alone reduced cycles by 53.3% and 49.6%. Biome identities,
+binary64 climate values and array suffixes matched in every run. The
+[Windows receipt](../../tests/benchmarks/spawn_climate_replay_windows.json)
+includes the captured order, object bindings and raw timing groups.
+
+### Earlier spawning profile
+
 The same authored Far scene ran another 200-tick Windows Release capture
 with timers around individual spawning calls. Frames used the same fixed
 pose and 30-second warmup. Frame interval p99 was 5.931 ms with the ordinary

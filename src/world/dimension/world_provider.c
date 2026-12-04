@@ -879,7 +879,8 @@ static mc_world_provider_status biome_sample_admitted(mc_world_chunk_manager *bi
                                                       int32_t z, size_t width, size_t height,
                                                       mc_biome_reference_array *input,
                                                       mc_biome_reference_array **out,
-                                                      mc_world_chunk_manager_error *error) {
+                                                      mc_world_chunk_manager_error *error,
+                                                      mc_biome_point_replay *replay) {
     mc_world_provider_status status = biome_reference_capability(biome, error);
     if (status != MC_WORLD_PROVIDER_OK)
         return status;
@@ -893,8 +894,13 @@ static mc_world_provider_status biome_sample_admitted(mc_world_chunk_manager *bi
         (void)mc_registry_biome_fixed_sample(biome->registry, &((fixed_biome *)biome)->storage, x,
                                              z, width, height, input, &sampled, &sampling);
     } else {
-        (void)mc_biome_sample_references(biome->registry, &((noise_backed_biome *)biome)->manager,
-                                         x, z, width, input, &sampled, &sampling);
+        mc_biome_manager *manager = &((noise_backed_biome *)biome)->manager;
+        if (replay != NULL)
+            (void)mc_biome_sample_point_references(biome->registry, manager, x, z, input, &sampled,
+                                                   &sampling, replay);
+        else
+            (void)mc_biome_sample_references(biome->registry, manager, x, z, width, input, &sampled,
+                                             &sampling);
     }
     unsigned int pc = sampling.sampler_pc < 0 ? 0u : (unsigned int)sampling.sampler_pc;
     status = biome_sampling_result(error, &sampling, "GAME biome direct sample", pc);
@@ -911,7 +917,7 @@ mc_world_provider_status mc_world_chunk_manager_sample(mc_world_chunk_manager *b
     mc_world_provider_status status = biome_call_enter(biome, out, error);
     if (status != MC_WORLD_PROVIDER_OK)
         return status;
-    status = biome_sample_admitted(biome, x, z, width, height, input, out, error);
+    status = biome_sample_admitted(biome, x, z, width, height, input, out, error, NULL);
     mc_world_chunk_manager_release(biome);
     return status;
 }
@@ -919,11 +925,12 @@ mc_world_provider_status mc_world_chunk_manager_sample(mc_world_chunk_manager *b
 static mc_world_provider_status biome_cached_admitted(mc_world_chunk_manager *biome, int32_t x,
                                                       int32_t z, size_t width, size_t height,
                                                       mc_biome_reference_array **out,
-                                                      mc_world_chunk_manager_error *error) {
+                                                      mc_world_chunk_manager_error *error,
+                                                      mc_biome_point_replay *replay) {
     mc_biome_reference_array *input = biome->reference_d;
     mc_biome_reference_array *sampled = NULL;
     mc_world_provider_status status =
-        biome_sample_admitted(biome, x, z, width, height, input, &sampled, error);
+        biome_sample_admitted(biome, x, z, width, height, input, &sampled, error, replay);
     if (status != MC_WORLD_PROVIDER_OK) {
         if (error != NULL && error->bytecode != 0) {
             error->operation = "GAME biome cached direct";
@@ -947,14 +954,15 @@ mc_world_provider_status mc_world_chunk_manager_cached(mc_world_chunk_manager *b
     mc_world_provider_status status = biome_call_enter(biome, out, error);
     if (status != MC_WORLD_PROVIDER_OK)
         return status;
-    status = biome_cached_admitted(biome, x, z, width, height, out, error);
+    status = biome_cached_admitted(biome, x, z, width, height, out, error, NULL);
     mc_world_chunk_manager_release(biome);
     return status;
 }
 
 static mc_world_provider_status biome_point_admitted(mc_world_chunk_manager *biome, int32_t x,
                                                      int32_t z, const mc_biome **out,
-                                                     mc_world_chunk_manager_error *error) {
+                                                     mc_world_chunk_manager_error *error,
+                                                     mc_biome_point_replay *replay) {
     mc_world_provider_status status = biome_reference_capability(biome, error);
     if (status != MC_WORLD_PROVIDER_OK)
         return status;
@@ -964,7 +972,7 @@ static mc_world_provider_status biome_point_admitted(mc_world_chunk_manager *bio
                                    "fixed GAME biome point return", 4);
     }
     mc_biome_reference_array *sampled = NULL;
-    status = biome_cached_admitted(biome, x, z, 1, 1, &sampled, error);
+    status = biome_cached_admitted(biome, x, z, 1, 1, &sampled, error, replay);
     if (status != MC_WORLD_PROVIDER_OK) {
         if (error != NULL && error->bytecode != 0) {
             error->operation = "noise-backed GAME biome point cached";
@@ -992,26 +1000,28 @@ mc_world_provider_status mc_world_chunk_manager_point(mc_world_chunk_manager *bi
     mc_world_provider_status status = biome_call_enter(biome, out, error);
     if (status != MC_WORLD_PROVIDER_OK)
         return status;
-    status = biome_point_admitted(biome, x, z, out, error);
+    status = biome_point_admitted(biome, x, z, out, error, NULL);
     mc_world_chunk_manager_release(biome);
     return status;
 }
 
-mc_world_provider_status mc_world_chunk_manager_chunk(mc_world_chunk_manager *biome,
-                                                      int32_t chunk_x, int32_t chunk_z,
-                                                      const mc_biome **out,
-                                                      mc_world_chunk_manager_error *error) {
+static mc_world_provider_status biome_chunk(mc_world_chunk_manager *biome, int32_t chunk_x,
+                                            int32_t chunk_z, const mc_biome **out,
+                                            mc_world_chunk_manager_error *error,
+                                            const mc_registry_classes *registry,
+                                            mc_biome_point_replay *replay) {
     mc_world_provider_status status = biome_call_enter(biome, out, error);
     if (status != MC_WORLD_PROVIDER_OK)
         return status;
     if (biome->fixed) {
-        status = biome_point_admitted(biome, chunk_x, chunk_z, out, error);
+        status = biome_point_admitted(biome, chunk_x, chunk_z, out, error, NULL);
         if (status == MC_WORLD_PROVIDER_OK && error != NULL)
             error->operation = "fixed GAME biome chunk return";
     } else {
         const int32_t x = mc_java_i32_shl(chunk_x, 4);
         const int32_t z = mc_java_i32_shl(chunk_z, 4);
-        status = biome_point_admitted(biome, x, z, out, error);
+        status = biome_point_admitted(biome, x, z, out, error,
+                                      biome->registry == registry ? replay : NULL);
         if (error != NULL && error->bytecode != 0) {
             error->operation = status == MC_WORLD_PROVIDER_OK
                                    ? "noise-backed GAME biome chunk return"
@@ -1021,6 +1031,22 @@ mc_world_provider_status mc_world_chunk_manager_chunk(mc_world_chunk_manager *bi
     }
     mc_world_chunk_manager_release(biome);
     return status;
+}
+
+mc_world_provider_status mc_world_chunk_manager_spawn_chunk(mc_world_chunk_manager *biome,
+                                                            int32_t chunk_x, int32_t chunk_z,
+                                                            const mc_biome **out,
+                                                            mc_world_chunk_manager_error *error,
+                                                            const mc_registry_classes *registry,
+                                                            mc_biome_point_replay *replay) {
+    return biome_chunk(biome, chunk_x, chunk_z, out, error, registry, replay);
+}
+
+mc_world_provider_status mc_world_chunk_manager_chunk(mc_world_chunk_manager *biome,
+                                                      int32_t chunk_x, int32_t chunk_z,
+                                                      const mc_biome **out,
+                                                      mc_world_chunk_manager_error *error) {
+    return biome_chunk(biome, chunk_x, chunk_z, out, error, NULL, NULL);
 }
 
 mc_world_provider_status mc_world_provider_celestial_angle(const mc_world_provider *dimension,

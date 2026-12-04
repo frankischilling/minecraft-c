@@ -1,4 +1,4 @@
-#include "mc/world/noise/simplex.h"
+#include "simplex_internal.h"
 
 #include <limits.h>
 
@@ -58,11 +58,9 @@ static double simplex_corner(size_t gradient, double x, double z) {
     return weight * dot;
 }
 
-static double simplex_sample(const mc_noise_simplex *noise, double x, double z) {
-    double skew = (x + z) * mc_noise_simplex_skew;
-    int32_t cell_x = simplex_floor(x + skew);
-    int32_t cell_z = simplex_floor(z + skew);
-    double unskew = (double)mc_java_i32_add(cell_x, cell_z) * mc_noise_simplex_unskew;
+static inline double simplex_cell(const mc_noise_simplex *noise, double x, double z, int32_t cell_x,
+                                  int32_t cell_z, int32_t sum) {
+    double unskew = (double)sum * mc_noise_simplex_unskew;
     double origin_x = (double)cell_x - unskew;
     double origin_z = (double)cell_z - unskew;
     double first_x = x - origin_x;
@@ -90,6 +88,25 @@ static double simplex_sample(const mc_noise_simplex *noise, double x, double z) 
     double middle = simplex_corner(middle_gradient, middle_x, middle_z);
     double last = simplex_corner(last_gradient, last_x, last_z);
     return 70.0 * ((first + middle) + last);
+}
+
+static double simplex_sample(const mc_noise_simplex *noise, double x, double z) {
+    double skew = (x + z) * mc_noise_simplex_skew;
+    int32_t cell_x = simplex_floor(x + skew);
+    int32_t cell_z = simplex_floor(z + skew);
+    return simplex_cell(noise, x, z, cell_x, cell_z, mc_java_i32_add(cell_x, cell_z));
+}
+
+static inline double simplex_biome_sample(const mc_noise_simplex *noise, double x, double z) {
+    /* Int32 origins, initialized offsets below 256 and scale at most 1/6
+     * keep the absolute coordinate below 360 million and each skewed
+     * coordinate below 625 million. Both casts and the signed sum fit. */
+    double skew = (x + z) * mc_noise_simplex_skew;
+    double skewed_x = x + skew;
+    double skewed_z = z + skew;
+    int32_t cell_x = (int32_t)skewed_x - (skewed_x <= 0.0);
+    int32_t cell_z = (int32_t)skewed_z - (skewed_z <= 0.0);
+    return simplex_cell(noise, x, z, cell_x, cell_z, cell_x + cell_z);
 }
 
 static bool simplex_grid_valid(const mc_noise_simplex_grid *grid, const double *output,
@@ -152,6 +169,39 @@ bool mc_noise_simplex_octaves_init(mc_noise_simplex_octaves *noise, mc_noise_sim
     return true;
 }
 
+static inline void simplex_octaves_point(const mc_noise_simplex *layers, size_t count, double x,
+                                         double z, double scale_x, double scale_z,
+                                         double frequency_multiplier,
+                                         double amplitude_divisor_multiplier, double *output,
+                                         bool biome) {
+    double frequency = 1.0;
+    double divisor = 1.0;
+    for (size_t i = 0; i < count; ++i) {
+        const mc_noise_simplex *layer = &layers[i];
+        double scaled_x = scale_x * frequency;
+        double scaled_z = scale_z * frequency;
+        double amplitude = 0.55 / divisor;
+        /* Keep the zero index additions used by the grid path. */
+        double sampled_x = (x + 0.0) * scaled_x + layer->offset_x;
+        double sampled_z = (z + 0.0) * scaled_z + layer->offset_z;
+        double sample = biome ? simplex_biome_sample(layer, sampled_x, sampled_z)
+                              : simplex_sample(layer, sampled_x, sampled_z);
+        output[0] = output[0] + sample * amplitude;
+        frequency *= frequency_multiplier;
+        divisor *= amplitude_divisor_multiplier;
+    }
+}
+
+void mc_noise_simplex_fill_biome_point(const mc_noise_simplex *layers, size_t count, int32_t x,
+                                       int32_t z, double scale, double frequency, double *output,
+                                       size_t length) {
+    double divided = scale / 1.5;
+    for (size_t i = 0; i < length; ++i)
+        output[i] = 0.0;
+    simplex_octaves_point(layers, count, (double)x, (double)z, divided, divided, frequency,
+                          MC_NOISE_SIMPLEX_DEFAULT_DIVISOR_MULTIPLIER, output, true);
+}
+
 bool mc_noise_simplex_octaves_fill(const mc_noise_simplex_octaves *noise,
                                    const mc_noise_simplex_grid *grid, double frequency_multiplier,
                                    double amplitude_divisor_multiplier, double *output,
@@ -171,24 +221,14 @@ bool mc_noise_simplex_octaves_fill(const mc_noise_simplex_octaves *noise,
     if (elements == 0) {
         return true;
     }
-    double frequency = 1.0;
-    double divisor = 1.0;
     if (elements == 1) {
-        for (size_t i = 0; i < noise->count; ++i) {
-            const mc_noise_simplex *layer = &noise->layers[i];
-            double scaled_x = scale_x * frequency;
-            double scaled_z = scale_z * frequency;
-            double amplitude = 0.55 / divisor;
-            /* Keep the zero index additions used by the grid path. */
-            double sampled_x = (grid->origin_x + 0.0) * scaled_x + layer->offset_x;
-            double sampled_z = (grid->origin_z + 0.0) * scaled_z + layer->offset_z;
-            double sample = simplex_sample(layer, sampled_x, sampled_z);
-            output[0] = output[0] + sample * amplitude;
-            frequency *= frequency_multiplier;
-            divisor *= amplitude_divisor_multiplier;
-        }
+        simplex_octaves_point(noise->layers, noise->count, grid->origin_x, grid->origin_z, scale_x,
+                              scale_z, frequency_multiplier, amplitude_divisor_multiplier, output,
+                              false);
         return true;
     }
+    double frequency = 1.0;
+    double divisor = 1.0;
     for (size_t i = 0; i < noise->count; ++i) {
         mc_noise_simplex_grid scaled = *grid;
         scaled.scale_x = scale_x * frequency;

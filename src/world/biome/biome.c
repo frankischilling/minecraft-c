@@ -1,5 +1,6 @@
 #include "mc/world/biome/biome.h"
 
+#include "../noise/simplex_internal.h"
 #include "biome_internal.h"
 
 #include <limits.h>
@@ -481,9 +482,12 @@ mc_biome_status mc_biome_sample_channel_direct(mc_biome_manager *manager, int32_
     /* Raw fill validates before clearing, then has no later failure. Reused
      * storage therefore remains unchanged on refusal, while an unpublished
      * replacement can be retired without touching the actual field. */
-    if (!mc_noise_simplex_octaves_fill(&noise, &grid, frequency,
-                                       MC_NOISE_SIMPLEX_DEFAULT_DIVISOR_MULTIPLIER, target.data,
-                                       target.length)) {
+    if (elements == 1) {
+        mc_noise_simplex_fill_biome_point(layers, layer_count, x, z, scale, frequency, target.data,
+                                          target.length);
+    } else if (!mc_noise_simplex_octaves_fill(&noise, &grid, frequency,
+                                              MC_NOISE_SIMPLEX_DEFAULT_DIVISOR_MULTIPLIER,
+                                              target.data, target.length)) {
         biome_release(replacement.data);
         return MC_BIOME_INVALID_ARGUMENT;
     }
