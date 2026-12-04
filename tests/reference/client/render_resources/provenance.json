@@ -12042,8 +12042,8 @@
       "sha256": "995c734438dd72a9c9238662e9f43215e7b1d606726ba8c866690e9d4761be26"
     },
     "tests/world/runtime/sign/test_lifecycle.c": {
-      "bytes": 25705,
-      "sha256": "2a4106d2810c0606d0a808cd61a6c9e9a71b80795f60aed58024db5f8dd6625c"
+      "bytes": 25711,
+      "sha256": "0146460e77a2a8b5a0de82423b4b15f77b2dd9c1d689df726d0981818a7bf99a"
     },
     "tests/world/runtime/tile_entities/sign_controls.inc": {
       "bytes": 11916,

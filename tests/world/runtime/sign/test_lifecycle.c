@@ -85,7 +85,7 @@ static bool sign_null_world_removal_controls(fixture *f) {
             const bool completed =
                 entry == 0 ? mc_world_mutation_block_removed(NULL, block, 12, 64, 8, error)
                            : mc_world_mutation_block_removed_with_code(f->classes[0], NULL, block,
-                                                                       12, 64, 8, error);
+                                                                       12, 64, 8, error, NULL);
             CHECK(!completed && error->status == MC_WORLD_STORAGE_UNSUPPORTED_STATE &&
                   error->operation != NULL &&
                   strcmp(error->operation, "TileEntity World native admission") == 0 &&
