@@ -980,7 +980,8 @@ static MC_RUNTIME_ACQUISITION_NOINLINE mc_chunk_acquire_status acquire_entered(
     mc_world_storage_error *failure_cause, mc_world_query_acquisition_failure *query_failure,
     const mc_chunk_acquire_context *context, mc_entity_tick_execution *execution,
     mc_world_runtime_execution_code code, mc_world_runtime_execution_result *result,
-    const mc_entity_tick_execution_loader_attempt *attempt) {
+    const mc_entity_tick_execution_loader_attempt *attempt,
+    const mc_world_acquisition_failure_projection *projection) {
     mc_runtime_execution_context owned;
     if (execution != NULL) {
         owned = (mc_runtime_execution_context){*context, execution, code, result};
@@ -1021,6 +1022,8 @@ static MC_RUNTIME_ACQUISITION_NOINLINE mc_chunk_acquire_status acquire_entered(
             *failure_cause = frame.cause;
         if (query_failure != NULL)
             *query_failure = mc_world_query_acquisition_failure_of(&frame);
+        if (projection != NULL)
+            projection->write(runtime, &frame, projection->out);
     }
     if (error != NULL) {
         if (frame.status == MC_CHUNK_ACQUIRE_OK) {
@@ -1037,7 +1040,8 @@ static MC_RUNTIME_ACQUISITION_NOINLINE mc_chunk_acquire_status acquire_entered(
 static MC_RUNTIME_ACQUISITION_NOINLINE void acquisition_unreached(
     mc_entity_tick_execution *execution, mc_world_runtime_execution_result *result,
     const mc_entity_tick_execution_loader_attempt *attempt, mc_chunk_acquire_status status,
-    const mc_world_storage_error *cause, mc_world_query_acquisition_failure *query_failure) {
+    const mc_world_storage_error *cause, mc_world_query_acquisition_failure *query_failure,
+    mc_world_runtime *runtime, const mc_world_acquisition_failure_projection *projection) {
     mc_world_runtime_acquisition_error frame;
     acquisition_error_init(&frame);
     frame.status = status;
@@ -1046,9 +1050,30 @@ static MC_RUNTIME_ACQUISITION_NOINLINE void acquisition_unreached(
         execution_returned(execution, result, attempt, status, &frame);
     if (query_failure != NULL)
         *query_failure = mc_world_query_acquisition_failure_of(&frame);
+    if (projection != NULL)
+        projection->write(runtime, &frame, projection->out);
 }
 
 #undef MC_RUNTIME_ACQUISITION_NOINLINE
+
+static inline bool get_without_callbacks(mc_world_runtime *runtime, int32_t x, int32_t z,
+                                         mc_chunk_state **out, bool ordinary,
+                                         acquisition_operation *operation,
+                                         mc_chunk_acquire_status *status) {
+    mc_chunk_provider *provider = runtime->fields.v;
+    bool completed =
+        mc_chunk_provider_cache_get(provider, &runtime->acquisition, x, z, out, status);
+    /* A live generic provider has no index mutation scope to rebuild.
+     * Validate it just as GET would, before reserving a diagnostic for
+     * callbacks. Only a miss that needs loading enters acquisition. */
+    if (!completed && ordinary && provider != NULL && provider->owned_cache == NULL &&
+        provider == context_cache_owner(runtime, runtime->acquisition.cache)) {
+        completed = mc_chunk_acquire_get_without_loading(&runtime->acquisition, x, z, out, status);
+        if (!completed)
+            *operation = ACQUISITION_ACQUIRE;
+    }
+    return completed;
+}
 
 static mc_chunk_acquire_status
 acquire_attempt(mc_world_runtime *runtime, int32_t x, int32_t z, mc_chunk_state **out,
@@ -1082,30 +1107,19 @@ acquire_attempt(mc_world_runtime *runtime, int32_t x, int32_t z, mc_chunk_state 
     if (status == MC_CHUNK_ACQUIRE_OK) {
         bool completed = false;
         if (operation == ACQUISITION_GET) {
-            mc_chunk_provider *provider = runtime->fields.v;
             completed =
-                mc_chunk_provider_cache_get(provider, &runtime->acquisition, x, z, out, &status);
-            /* A live generic provider has no index mutation scope to rebuild.
-             * Validate it just as GET would, before reserving a diagnostic for
-             * callbacks. Only a miss that needs loading enters acquisition. */
-            if (!completed && execution == NULL && provider != NULL &&
-                provider->owned_cache == NULL &&
-                provider == context_cache_owner(runtime, runtime->acquisition.cache)) {
-                completed =
-                    mc_chunk_acquire_get_without_loading(&runtime->acquisition, x, z, out, &status);
-                if (!completed)
-                    operation = ACQUISITION_ACQUIRE;
-            }
+                get_without_callbacks(runtime, x, z, out, execution == NULL, &operation, &status);
         }
         if (!completed)
             return acquire_entered(runtime, x, z, out, operation, error, clear_success,
                                    failure_cause, query_failure, &runtime->acquisition, execution,
-                                   code, result, execution == NULL ? NULL : &attempt);
+                                   code, result, execution == NULL ? NULL : &attempt, NULL);
         --runtime->active_calls;
     }
     if (status != MC_CHUNK_ACQUIRE_OK) {
         if (execution != NULL || query_failure != NULL)
-            acquisition_unreached(execution, result, &attempt, status, &cause, query_failure);
+            acquisition_unreached(execution, result, &attempt, status, &cause, query_failure,
+                                  runtime, NULL);
         if (failure_cause != NULL)
             *failure_cause = cause;
     } else if (execution != NULL)
@@ -1147,7 +1161,8 @@ mc_world_runtime_acquire_captured_provider(mc_chunk_provider *provider, int32_t 
         if (context.populate != NULL)
             context.populate = captured_populate;
         return acquire_entered(runtime, x, z, out, ACQUISITION_ACQUIRE, error, true, NULL, NULL,
-                               &context, NULL, (mc_world_runtime_execution_code){0}, NULL, NULL);
+                               &context, NULL, (mc_world_runtime_execution_code){0}, NULL, NULL,
+                               NULL);
     }
 refused:
     if (error != NULL) {
@@ -1195,6 +1210,25 @@ mc_chunk_acquire_status mc_world_runtime_get_failure_cause(mc_world_runtime *run
                                                            mc_world_storage_error *cause) {
     return acquire_attempt(runtime, x, z, out, ACQUISITION_GET, NULL, false, cause, NULL, NULL,
                            (mc_world_runtime_execution_code){0}, NULL);
+}
+
+mc_chunk_acquire_status
+mc_world_runtime_get_projected_failure(mc_world_runtime *runtime, int32_t x, int32_t z,
+                                       mc_chunk_state **out,
+                                       const mc_world_acquisition_failure_projection *projection) {
+    mc_world_storage_error cause = {0};
+    mc_chunk_acquire_status status = enter_acquire(runtime, &cause);
+    if (status == MC_CHUNK_ACQUIRE_OK) {
+        acquisition_operation operation = ACQUISITION_GET;
+        if (!get_without_callbacks(runtime, x, z, out, true, &operation, &status))
+            return acquire_entered(runtime, x, z, out, operation, NULL, false, NULL, NULL,
+                                   &runtime->acquisition, NULL,
+                                   (mc_world_runtime_execution_code){0}, NULL, NULL, projection);
+        --runtime->active_calls;
+    }
+    if (status != MC_CHUNK_ACQUIRE_OK && projection != NULL)
+        acquisition_unreached(NULL, NULL, NULL, status, &cause, NULL, runtime, projection);
+    return status;
 }
 
 mc_chunk_acquire_status

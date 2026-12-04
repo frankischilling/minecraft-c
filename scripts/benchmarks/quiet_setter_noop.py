@@ -9,7 +9,7 @@ coordinate/packed-alias selection, the full setter, output-Boolean reset, status
 and checksum folds. Setup, state/diagnostic guards, scope closure and cleanup
 are unclocked. This is one current executable and one fresh process. It makes
 no revision-speedup, changed-cell, natural-population, original-parity or FPS
-claim. The unchanged finite V3 layout guard can reject a different native ABI.
+claim. The guard checks the reviewed diagnostic masks for the current and archived layouts.
 """
 import argparse
 import importlib.util
@@ -27,6 +27,11 @@ BASE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BASE)
 
 CALLS, SAMPLES = 8192, 7
+# Diagnostic bytes classified by the native benchmark's reviewed leaf mask.
+DIAGNOSTIC_LAYOUTS = {
+    24296: (6298, 1650, 16348, 8267465906294600077),
+    24928: (6298, 1650, 16980, 6155859750229779021),
+}
 SOURCES = tuple(dict.fromkeys((
     'tests/benchmarks/quiet_setter_noop.c', 'tests/benchmarks/quiet_setter_diagnostics.h',
     'scripts/benchmarks/provider_cache_scope.py', *BASE.SOURCES,
@@ -58,9 +63,12 @@ def parse(raw, count, depth, setter):
     context = BASE.fields(lines[0], 'QUIET_NOOP_CONTEXT',
                           ('count', 'depth', 'metadata', 'calls', 'samples',
                            'mutation_error_bytes', 'acquisition_error_bytes'))
+    size = context['mutation_error_bytes']
+    BASE.require(size in DIAGNOSTIC_LAYOUTS, 'reviewed diagnostic layout size')
+    named, padding, unknown, layout_hash = DIAGNOSTIC_LAYOUTS[size]
     BASE.require({key: context[key] for key in ('count', 'depth', 'metadata', 'calls', 'samples')} ==
                  dict(count=count, depth=depth, metadata=int(setter == 'metadata'),
-                      calls=CALLS, samples=SAMPLES) and context['mutation_error_bytes'] == 24296 and
+                      calls=CALLS, samples=SAMPLES) and
                  context['acquisition_error_bytes'] > 0, 'exact requested work and finite layout')
     expected, samples = checksum(), []
     for index, line in enumerate(lines[1:SAMPLES + 1]):
@@ -82,11 +90,11 @@ def parse(raw, count, depth, setter):
                  invariants['metadata'] == int(setter == 'metadata') and
                  invariants['calls'] == CALLS * SAMPLES and invariants['planes'] > 0 and
                  invariants['checksum'] == expected and invariants['diagnostic'] > 0 and
-                 invariants['diagnostic_compared_bytes'] == 22646 and
-                 invariants['diagnostic_excluded_padding'] == 1650 and
-                 invariants['diagnostic_named_compared'] == 6298 and
-                 invariants['diagnostic_unknown_compared'] == 16348 and
-                 invariants['diagnostic_layout'] == 8267465906294600077 and
+                 invariants['diagnostic_compared_bytes'] == size - padding and
+                 invariants['diagnostic_excluded_padding'] == padding and
+                 invariants['diagnostic_named_compared'] == named and
+                 invariants['diagnostic_unknown_compared'] == unknown and
+                 invariants['diagnostic_layout'] == layout_hash and
                  all(invariants[key] == 1 for key in ('source_state', 'scopes', 'ownership')),
                  'complete finite Source, diagnostic, scope and ownership guards')
     finish = BASE.fields(lines[-1], 'QUIET_NOOP_FINISH',

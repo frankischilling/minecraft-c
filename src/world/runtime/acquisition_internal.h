@@ -28,6 +28,17 @@ mc_chunk_acquire_status mc_world_runtime_get_failure_cause(mc_world_runtime *run
                                                            int32_t z, mc_chunk_state **out,
                                                            mc_world_storage_error *cause);
 
+typedef struct mc_world_acquisition_failure_projection {
+    void (*write)(mc_world_runtime *, const mc_world_runtime_acquisition_error *, void *);
+    void *out;
+} mc_world_acquisition_failure_projection;
+
+/* Perform one ordinary GET. On failure, project the filled acquisition
+ * receipt while it is live. The writer performs only diagnostic writes. */
+mc_chunk_acquire_status
+mc_world_runtime_get_projected_failure(mc_world_runtime *, int32_t x, int32_t z, mc_chunk_state **,
+                                       const mc_world_acquisition_failure_projection *);
+
 typedef struct mc_world_query_acquisition_failure {
     mc_world_storage_error cause;
     mc_registry_error registry;

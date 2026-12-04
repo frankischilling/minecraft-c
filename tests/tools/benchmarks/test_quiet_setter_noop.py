@@ -54,6 +54,21 @@ class ProtocolTests(unittest.TestCase):
                         self.assertEqual(result['invariants']['diagnostic_compared_bytes'], 22646)
                         self.assertGreater(result['median_ns_per_call'], 0)
 
+    def test_current_diagnostic_layout(self):
+        current = (wire().replace(b'mutation_error_bytes=24296', b'mutation_error_bytes=24928')
+                   .replace(b'acquisition_error_bytes=4648', b'acquisition_error_bytes=4872')
+                   .replace(b'diagnostic_compared_bytes=22646', b'diagnostic_compared_bytes=23278')
+                   .replace(b'diagnostic_unknown_compared=16348', b'diagnostic_unknown_compared=16980')
+                   .replace(b'diagnostic_layout=8267465906294600077',
+                            b'diagnostic_layout=6155859750229779021'))
+        parsed = RUN.parse(current, 8, 0, 'block')
+        self.assertEqual(parsed['invariants']['diagnostic_compared_bytes'], 23278)
+        for bad in (current.replace(b'mutation_error_bytes=24928', b'mutation_error_bytes=24296'),
+                    current.replace(b'diagnostic_unknown_compared=16980',
+                                    b'diagnostic_unknown_compared=16348')):
+            with self.assertRaises(ValueError):
+                RUN.parse(bad, 8, 0, 'block')
+
     def test_startup_pair_optional_but_not_partial(self):
         raw = wire()
         self.assertEqual(RUN.parse(raw, 8, 0, 'block'),

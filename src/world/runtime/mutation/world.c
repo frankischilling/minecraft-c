@@ -556,6 +556,12 @@ static bool acquisition_failure(mc_world_runtime *world, mc_chunk_acquire_status
                                   "World mutation acquisition");
 }
 
+static void project_acquisition_failure(mc_world_runtime *world,
+                                        const mc_world_runtime_acquisition_error *detail,
+                                        void *out) {
+    (void)acquisition_failure(world, detail->status, detail, out);
+}
+
 static bool acquire(mc_world_runtime *world, int32_t x, int32_t z, mc_chunk_state **out,
                     mc_world_mutation_error *frame, bool with_metadata,
                     mc_world_mutation_execution_call *owned) {
@@ -587,12 +593,10 @@ static bool acquire(mc_world_runtime *world, int32_t x, int32_t z, mc_chunk_stat
         result->selection_ready = false;
         return true;
     }
-    mc_world_runtime_acquisition_error detail;
-    const mc_chunk_acquire_status acquired = mc_world_runtime_get_failure(
-        world, mc_java_i32_shr(x, 4), mc_java_i32_shr(z, 4), out, &detail);
-    if (acquired == MC_CHUNK_ACQUIRE_OK)
-        return true;
-    return acquisition_failure(world, acquired, &detail, frame);
+    const mc_world_acquisition_failure_projection projection = {project_acquisition_failure, frame};
+    return mc_world_runtime_get_projected_failure(world, mc_java_i32_shr(x, 4),
+                                                  mc_java_i32_shr(z, 4), out,
+                                                  &projection) == MC_CHUNK_ACQUIRE_OK;
 }
 
 /* Enclosing caller holds the initiating World. Acquiring c(II) is still reached

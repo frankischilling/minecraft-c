@@ -68,11 +68,11 @@ static int quiet_run(source_save_fixture *s, unsigned int count, unsigned int de
     }
     const uint64_t diagnostic_layout_hash =
         ps_hash(UINT64_C(1469598103934665603), diagnostic_layout.mask, diagnostic_layout.size);
-    VERIFY(diagnostic_layout.valid && diagnostic_layout.size == 24296 && diagnostic_named == 6298 &&
-           diagnostic_padding == 1650 && diagnostic_unknown == 16348 &&
+    VERIFY(diagnostic_layout.valid && diagnostic_layout.size == 24928 && diagnostic_named == 6298 &&
+           diagnostic_padding == 1650 && diagnostic_unknown == 16980 &&
            diagnostic_named + diagnostic_padding + diagnostic_unknown == diagnostic_layout.size &&
-           diagnostic_layout_hash == UINT64_C(8267465906294600077));
-    /* Finite two-poison representation guard: all 22,646 retained bytes must
+           diagnostic_layout_hash == UINT64_C(6155859750229779021));
+    /* Finite two-poison representation guard: all 23,278 retained bytes must
      * match, including every UNKNOWN byte. No result bytes are rewritten. */
     memset(expected_detail, 0xa5, sizeof(*expected_detail));
     memset(detail, 0x5a, sizeof(*detail));

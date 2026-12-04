@@ -641,6 +641,24 @@ static bool public_cached(fixture *f) {
           p->cache->count == 1 && p->cache->insertion_count == 1 &&
           p->cache->insertions[0] == f->cached &&
           mc_world_store_chunk_count(f->stores[0]) == before + 1);
+    /* The setter enters successfully, but its GET cannot take a second hold. */
+    mc_world_runtime *world = f->worlds[0];
+    const size_t active = world->active_calls;
+    world->active_calls = SIZE_MAX - 1u;
+    memset(&error, 0xa5, sizeof(error));
+    out = true;
+    const mc_world_storage_status limited =
+        mc_world_runtime_block_set_quiet_failure(world, 136, 120, 8, 4, &out, &error);
+    const size_t remaining = world->active_calls;
+    world->active_calls = active;
+    CHECK(limited == MC_WORLD_STORAGE_LIMIT && out && remaining == SIZE_MAX - 1u &&
+          error.bytecode == 48 && error.chunk_bytecode == 0 && error.provider_bytecode == 0 &&
+          error.cause.status == MC_WORLD_STORAGE_LIMIT && error.cause.operation != NULL &&
+          strcmp(error.cause.operation, "runtime acquisition call hold") == 0 &&
+          error.batch.index == SIZE_MAX && error.load_entity.index == SIZE_MAX &&
+          error.registry.initializer_pc == -1 && !error.population.reached &&
+          f->cached->data->blocks[cell(8, 120, 8)] == 1 &&
+          same_storage(&error.cause, mc_world_runtime_last_error(world)));
     mc_registry_block_t_view t;
     bool flag = true;
     CHECK(mc_registry_block_t_get(f->registry[0], &t, NULL) == MC_REGISTRY_OK &&

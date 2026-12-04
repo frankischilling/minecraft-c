@@ -83,3 +83,51 @@ ctest --test-dir build-windows -R "tools[.]quiet_setter_noop" --output-on-failur
 Adjust the executable location for the configured generator. Use a short writable artifact root. Choose chunks 8 or 256, depth 0 or 1 and setter `block` or `metadata`. The runner retains complete raw output and file/input continuity evidence, rejects failed native captures and never retries a failed process. The reader CTests are separate from the optional native timing process.
 
 One invocation measures one current executable. It supplies neither revision-comparison evidence nor FPS evidence. Comparative work needs separately bound products, the same workload object and library tail, balanced run order and the complete finite protocol used for this record. A different ABI/layout must pass its own diagnostic contract; compiling the target alone does not qualify these Windows counts or fingerprints.
+
+## Acquisition diagnostics on quiet setters
+
+Quiet setters use the ordinary Chunk GET and project its complete acquisition
+receipt into the mutation diagnostic on failure. A successful resident lookup
+skips the caller's temporary acquisition record. The MSVC Release prologue for
+the setter's acquisition helper reserves 168 bytes instead of 5,088, excluding
+saved registers. The callback-capable acquisition body still owns its full
+failure record. The native controls cover both a refused acquisition hold and
+a provider capacity failure.
+
+Two Windows Release cohorts used eight alternating pairs each. Every run used
+256 resident Chunks, the same packed aliases, and seven samples of 8,192
+quiet ID setter calls on one logical CPU. The timing probe reads thread cycles
+around the setter loop. Each process median excludes the first sample for
+thread cycles. Chunk planes, provider counters and diagnostic bytes matched.
+
+| Initial provider mutation depth | First cohort, median cycles | Repeat, median cycles | First cohort with fewer cycles | Repeat with fewer cycles |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 56.06M → 52.74M | 54.70M → 51.43M | 6 of 8 | 6 of 8 |
+| 1 | 54.75M → 51.92M | 52.16M → 47.59M | 6 of 8 | 6 of 8 |
+
+In the repeat, median elapsed time per call moved from 2.565 to 2.448 µs
+at depth zero and from 2.507 to 2.350 µs at depth one. Five pairs
+improved at each depth. Host CPU use across whole benchmark processes
+ranged from 79% to 96%.
+
+An earlier trial also moved the light-propagation diagnostic and changed the
+projection for scalar queries. It used 2.5% more thread cycles at the median
+paired ratio in the changed-light workload and was dropped. The delivered
+setter change kept the 1,536 callbacks, 43,465 Chunk reads and exact light
+arrays per sample. Median cycles were 20.76M before and
+20.94M after, with 5 of 8 pairs using fewer
+cycles. The full 289-position startup check matched four Chunk snapshots,
+801 light drains and 3,395 controls. The timings cover fixed CPU workloads.
+
+### Current diagnostic layout
+
+The native quiet-setter fixture now measures the current 24,928-byte mutation
+diagnostic. Its reviewed mask compares 23,278 bytes and excludes 1,650 bytes
+of proven padding. MSVC, GCC and Clang produced the same mask on x86-64.
+The reader also accepts archived receipts from the 24,296-byte layout.
+Each layout has its own exact mask fingerprint.
+
+Configure with `MC_BUILD_BENCHMARKS=ON` and `BUILD_TESTING=ON` and build
+`mc_benchmark_quiet_setter_noop`. The
+`world.quiet_setter_benchmark_controls` CTest runs the native fixture and
+verifies the layout and state receipts.

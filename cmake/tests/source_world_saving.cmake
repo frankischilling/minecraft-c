@@ -149,6 +149,15 @@ if(MC_BUILD_BENCHMARKS AND BUILD_TESTING AND TARGET mc_simulation)
     target_include_directories(mc_benchmark_quiet_setter_noop PRIVATE src src/platform/time)
     target_link_libraries(mc_benchmark_quiet_setter_noop PRIVATE
         mc_simulation mc_persistence mc_c_atomics mc_build_options)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME world.quiet_setter_benchmark_controls COMMAND Python3::Interpreter -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/scripts/benchmarks/quiet_setter_noop.py"
+            --executable "$<TARGET_FILE:mc_benchmark_quiet_setter_noop>"
+            --artifacts "${CMAKE_CURRENT_BINARY_DIR}/quiet-setter-benchmark-controls"
+            --chunks 8 --depth 1 --setter block)
+        set_tests_properties(world.quiet_setter_benchmark_controls PROPERTIES
+            LABELS "public;integration;world;performance;ownership" TIMEOUT 150)
+    endif()
     add_executable(mc_benchmark_light_drain tests/benchmarks/light_drain.c)
     target_include_directories(mc_benchmark_light_drain PRIVATE src)
     target_link_libraries(mc_benchmark_light_drain PRIVATE
