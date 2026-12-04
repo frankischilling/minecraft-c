@@ -1,0 +1,255 @@
+{
+  "baseline_source": "fbbe3e64a50a4fec6e613c17caa0e0fd8ec90588",
+  "candidate_source_sha256": {
+    "src/client/display/display.c": "d33c5af317f395ed7c4e5b6353eb7c1af60a4136b78576abf2f6bd1e0e75497c",
+    "src/client/display/source_surface.h": "6e61fbe4492e5d349b9c74a437d1c33451828d48ac04f409fe70db21cb958ebc",
+    "src/client/display/source_surface.inc": "7c49ebf5e1761acc022022cd1be67862296f7f3b07939fabd20ae787e85372bc",
+    "src/client/display/source_terrain_lists.inc": "4f69e3a8615a2bd7babe9bc12858208a8d74529410e9033325fe26fefcce7b84",
+    "src/client/display/source_vertex_cache.inc": "63eedb0e9c80d561f8586e849abc1082c4edc74148ba9f8d689c29514d937b88",
+    "src/client/render_engine/ge.h": "090ff6da38b6b02007e36430b690cf515e3a7858df87c6af35f62eb66932e50c",
+    "src/client/render_engine/ge_ranges.c": "4cc0d18bbcf48f1cca42bc6d692bdd5b52d41433f18ffee80e22d11172be9832",
+    "src/client/world/render_batch.c": "515a019fa145aa030cc7c25b50c0f87af9f2a9dffe1a20edd37925faded09a31",
+    "tests/client/display/test_source_lists.c": "94c0fc2b43134ecdcd977bc102976d67af393aaede8fa4bc7ff2293c6ade96f3",
+    "tests/client/display/terrain_list_controls.inc": "c64cfc0ea750c06885afb372b0423fde3fcad26c2c7e5d5667470e3dc8d9f2a9"
+  },
+  "native_link": {
+    "baseline_executable_sha256": "4528f12940e87a901f596158e43ffc267e6bf084ba61550e75cb7c00a218c775",
+    "executable_sha256": "aab619664f797638a7f6ce8b988b628c3943d7b164b01a7ca3c4d0761b37262c",
+    "response_sha256": "3f5853b68f08f16da777ab3123c76eb0c4a0a005dac2fbed6e10cba85b5e8867",
+    "archive_pairs": {
+      "mc_client_display.lib": {
+        "before": "1a90c56aa26fed405c9c7076cc1cb66123ee1d1fa5178949c348735e75d075d3",
+        "after": "0db20f64aadf6af7fd1c537fdd19b8a4a24df80afe3b3e98c65635bb0e6ac5ba",
+        "replaced": 1
+      },
+      "mc_client_render_global.lib": {
+        "before": "41ecd14cec95d15f9fdcab1c354b05246047be4bf7cd5fe48aee68e298526fb3",
+        "after": "1b33a3eeda33012759db1cfbbc14749e27de38e85219f7051c925bfeef8e0243",
+        "replaced": 1
+      },
+      "mc_client_render_textures.lib": {
+        "before": "7847d10cf02d0d2a3b53abceb460bbf165c92cb27b17a6b9921dc8a90e13deae",
+        "after": "133c28e2a48737b0110a37b2f9ed50bbd987580e8fb3dd6ef02103bf2af6a46b",
+        "replaced": 1
+      }
+    },
+    "same_libraries": 90,
+    "bindings": {
+      "mc_client_display_terrain_lists_call": "mc_client_display:display.c.obj",
+      "mc_client_ge_call_terrain_lists": "mc_client_render_textures:ge_ranges.c.obj",
+      "mc_render_batch_draw": "mc_client_render_global:render_batch.c.obj",
+      "mc_client_render_global_sky_begin": "mc_client_render_global:render_global_sky_draw.c.obj"
+    }
+  },
+  "display_archive_after_formatting": {
+    "timed_archive_sha256": "0db20f64aadf6af7fd1c537fdd19b8a4a24df80afe3b3e98c65635bb0e6ac5ba",
+    "formatted_archive_sha256": "c92d33ca84ef674456ed1095f7b25aa4c19dabb35ae7f8311e2794e767aa9f8e",
+    "same_normalized_objects": 1
+  },
+  "settled_far_scene": {
+    "assets": "authored",
+    "view_distance": "far",
+    "warmup_seconds": 65,
+    "resident_chunks": 784,
+    "world_ticks": 200,
+    "random_block_samples": 5776000,
+    "renderer": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+      "version": "3.3.0 NVIDIA 581.42"
+    },
+    "context": {
+      "major": "3",
+      "minor": "3",
+      "profile": "1",
+      "swap-zero": "1",
+      "width": "854",
+      "height": "480",
+      "view-distance": "0",
+      "performance-mode": "1",
+      "input-policy": "fixed-input"
+    }
+  },
+  "same_process_terrain_path_switch": {
+    "ordinary_native_terrain_draws_per_frame": [
+      230,
+      230
+    ],
+    "grouped_native_terrain_draws_per_frame": [
+      9,
+      9
+    ],
+    "atlas_copies_in_timed_frames": 0,
+    "host_frame_without_world_tick_ms": {
+      "ordinary": {
+        "p95": 4.8555,
+        "p99": 5.6289
+      },
+      "grouped": {
+        "p95": 4.4651,
+        "p99": 5.2162
+      }
+    },
+    "grouped_native_blocks_by_frame": {
+      "0": 0,
+      "1": 0,
+      "2": 1408,
+      "3": 0,
+      "4": 0
+    },
+    "opted_in_frames": 1408,
+    "opted_in_total_native_groups": 2816,
+    "report_sha256": "3b642e571f1f554ce80f8d467a108c7bb3bbc228eb7331b956b93844b2a73220",
+    "observer_sha256": "688b7b4386e1eab1af8d3b5c6b9d4933a8e059b3d78e9221523bc8cc9fa1cf53",
+    "scope": "single qualified Far process; CPU elapsed time including GL driver calls, with whole host frame as a separate measure",
+    "frames": 2814,
+    "world_ticks": 200,
+    "frames_per_block": 8,
+    "discarded_at_start_of_each_block": 2,
+    "block_order": [
+      "ordinary",
+      "grouped",
+      "grouped",
+      "ordinary"
+    ],
+    "timed_no_world_tick_frames": [
+      958,
+      974
+    ],
+    "complete_groups": 87,
+    "paired_timings": {
+      "terrain_list_replay": {
+        "ordinary_median_ms": 0.4468,
+        "grouped_median_ms": 0.1691,
+        "paired_median_reduction_percent": 61.16279069767443,
+        "grouped_faster_groups": 87
+      },
+      "host_frame": {
+        "ordinary_median_ms": 3.2352,
+        "grouped_median_ms": 2.8942,
+        "paired_median_reduction_percent": 10.09484486730694,
+        "grouped_faster_groups": 64
+      }
+    },
+    "link": {
+      "executable_sha256": "688b7b4386e1eab1af8d3b5c6b9d4933a8e059b3d78e9221523bc8cc9fa1cf53",
+      "reused_production_response_sha256": "3f5853b68f08f16da777ab3123c76eb0c4a0a005dac2fbed6e10cba85b5e8867",
+      "observational_objects": {
+        "observer-count.obj": "96a8b170712698ad5430b70f5782fddd4bbe752cc9f55da3af36c98f3ed71d91",
+        "display-batch.obj": "30aa9b565ddae581e8a226468acc77eb39469a1df70bb749fcda5c705fa6123f"
+      },
+      "other_link_inputs": 97
+    }
+  },
+  "rejected_observation": {
+    "report_sha256": "3d89c61a18d003bcbe4ff41bca1ee33f6dff31e9698516141648e82344c67da4",
+    "changed_input": "tests/client/display/test_source_lists.c"
+  },
+  "uninstrumented_windows_release_frames": {
+    "joined_report_sha256": "36da259a01c081de7c78d35a665e19fc73d07c939a6e8196f225c75bf356b1c9",
+    "processes": [
+      {
+        "round": 0,
+        "label": "baseline",
+        "fps": 235.26850225291838,
+        "p99_all_ms": 10.6018,
+        "p99_tick_ms": 12.1177,
+        "p99_zero_tick_ms": 6.0377,
+        "host_cpu_percent": 77.5078125,
+        "world_ticks": 200,
+        "observer_sha256": "4528f12940e87a901f596158e43ffc267e6bf084ba61550e75cb7c00a218c775",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.96875,
+        "render_and_update_median_ms": 3.7772
+      },
+      {
+        "round": 0,
+        "label": "candidate",
+        "fps": 254.66145652780517,
+        "p99_all_ms": 11.8274,
+        "p99_tick_ms": 16.7006,
+        "p99_zero_tick_ms": 7.5368,
+        "host_cpu_percent": 78.0703125,
+        "world_ticks": 200,
+        "observer_sha256": "aab619664f797638a7f6ce8b988b628c3943d7b164b01a7ca3c4d0761b37262c",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.75,
+        "render_and_update_median_ms": 3.2503
+      },
+      {
+        "round": 1,
+        "label": "candidate",
+        "fps": 311.46433733337534,
+        "p99_all_ms": 9.6614,
+        "p99_tick_ms": 12.4871,
+        "p99_zero_tick_ms": 5.2013,
+        "host_cpu_percent": 58.59375,
+        "world_ticks": 200,
+        "observer_sha256": "aab619664f797638a7f6ce8b988b628c3943d7b164b01a7ca3c4d0761b37262c",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.96875,
+        "render_and_update_median_ms": 2.6673
+      },
+      {
+        "round": 1,
+        "label": "baseline",
+        "fps": 251.67958375216602,
+        "p99_all_ms": 10.5795,
+        "p99_tick_ms": 13.5101,
+        "p99_zero_tick_ms": 6.4438,
+        "host_cpu_percent": 65.7421875,
+        "world_ticks": 200,
+        "observer_sha256": "4528f12940e87a901f596158e43ffc267e6bf084ba61550e75cb7c00a218c775",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.90625,
+        "render_and_update_median_ms": 3.3637
+      }
+    ],
+    "repeat_medians": {
+      "fps": {
+        "baseline": 243.4740430025422,
+        "candidate": 283.0628969305902,
+        "paired_delta": [
+          19.39295427488679,
+          59.784753581209316
+        ]
+      },
+      "p99_all_ms": {
+        "baseline": 10.59065,
+        "candidate": 10.7444,
+        "paired_delta": [
+          1.2256,
+          -0.918099999999999
+        ]
+      },
+      "p99_tick_ms": {
+        "baseline": 12.8139,
+        "candidate": 14.59385,
+        "paired_delta": [
+          4.582900000000002,
+          -1.0229999999999997
+        ]
+      },
+      "p99_zero_tick_ms": {
+        "baseline": 6.24075,
+        "candidate": 6.36905,
+        "paired_delta": [
+          1.4991000000000003,
+          -1.2425000000000006
+        ]
+      },
+      "host_cpu_percent": {
+        "baseline": 71.625,
+        "candidate": 68.33203125,
+        "paired_delta": [
+          0.5625,
+          -7.1484375
+        ]
+      }
+    }
+  },
+  "focused_ctest_output_sha256": {
+    "windows-final-tests.log": "e3963f29de1817f3d08efc06ffa3c771e9e8cd1d8d92c3d78b2993ecdfd2a183",
+    "wsl-candidate-tests.log": "b90d2c612a21333eb0262584eb7f39fe7907ed08e383cf58fb4c8aabf14202a0"
+  }
+}

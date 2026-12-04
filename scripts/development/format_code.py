@@ -115,6 +115,8 @@ def main():
                  "tests/item/use/farming_controls.inc",
                  "src/storage/nbt/stream_support.inc",
                  "src/client/display/source_surface.inc",
+                 "src/client/display/source_terrain_lists.inc",
+                 "tests/client/display/terrain_list_controls.inc",
                  "src/client/display/source_lighting_draw.inc",
                  "src/client/display/source_vertex_cache.inc",
                  "src/storage/nbt/stream_owner.inc",

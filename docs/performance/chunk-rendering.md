@@ -387,6 +387,49 @@ and match 48 full-sky post-call states. Seven focused tests passed on Windows
 and under WSL Clang sanitizers.
 [Windows measurements and build hashes](../../tests/benchmarks/source_matrix_replay_windows.json)
 
+## Warm terrain draw grouping
+
+RenderBatch can group the middle lists of a warmed terrain call. It
+submits the first and last list normally, so ordinary draw admission,
+final shader and vertex bindings, and current attributes follow their
+usual paths. Each grouped list must contain the existing Chunk transforms
+and one complete vertex, UV and color triangle batch. The Display uses
+the original transforms to populate a model-view table and submits the
+vertex ranges in list order.
+
+One shared 18 MiB vertex buffer holds up to 256 copies of cached sections.
+A copy is valid only for its original vertex-cache upload. Replacing a
+list or overwriting a cache entry requires a new copy. A call copies at
+most eight new sections, and ordinary replay fills in while residency
+builds. Enabled GL debug output, nonstandard commands, cache misses and
+active occlusion queries use ordinary replay.
+
+The fixed-input Far scene submitted 9 native terrain draws per grouped
+frame, down from 230. The same process alternated both paths in eight-frame
+blocks and recorded 0 vertex copies during the timed interval.
+Median terrain-list elapsed time fell from 0.447 to
+0.169 ms, and grouping was faster in all 87 groups.
+For host frames without a World tick, median time fell from
+3.235 to 2.894 ms and p99 fell from
+5.629 to 5.216 ms. Those measurements
+include time inside OpenGL driver calls.
+
+Two separate uninstrumented Windows Release pairs ran in opposite orders
+at 854×480 on an RTX 3060. Both held the same 784 resident Chunks through
+200 World ticks and 5,776,000 Random Block samples per interval. FPS went
+from 235.27 to 254.66 and from 251.68 to 311.46. Frame-interval p99 went from
+10.60 to 11.83 ms and from 10.58 to 9.66 ms, respectively. Host CPU
+load moved from 77.5% to 78.1% and from 65.7% to 58.6%.
+
+The authored Display controls compare framebuffer bytes and retained state
+through texture transforms, fog, alpha testing, and overlapping blended
+triangles. They also cover bounded warmup, list replacement, a missing
+later name, a sticky GL error, and native reentry. Ten focused tests
+passed on Windows and under WSL Clang sanitizers. The first same-process
+capture was invalidated by a fixture edit. The timing and draw counts
+above use the frozen-input repeat.
+[Windows measurements and build hashes](../../tests/benchmarks/warm_terrain_draw_grouping_windows.json)
+
 ## Cached lighting and Tessellator counters
 
 Two Windows Far traces after a two-second warmup recorded 7,005 render-thread

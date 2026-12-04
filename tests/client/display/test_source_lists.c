@@ -1426,6 +1426,8 @@ cleanup:
     return result;
 }
 
+#include "terrain_list_controls.inc"
+
 int main(int argc, char **argv) {
     if (!texture_lookup_controls() || !matrix_arithmetic_controls())
         return 1;
@@ -1471,6 +1473,7 @@ int main(int argc, char **argv) {
     CHECK(mc_client_display_source_array(display, MC_CLIENT_SOURCE_UV_ARRAY, false, &error));
     CHECK(mc_client_display_source_array(display, MC_CLIENT_SOURCE_NORMAL_ARRAY, false, &error));
     CHECK(upper_sky_batch_controls(display, lease, &error));
+    CHECK(terrain_list_device_controls(display, lease, bytes, &error));
     display->gl.GetError = observe_error;
     CHECK(triangle_arrays(display, lease, bytes, &error));
     CHECK(mc_client_display_lists_generate(display, 1, 8, &range, &id, &error));

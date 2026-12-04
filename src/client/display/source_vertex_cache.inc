@@ -43,7 +43,7 @@ _Static_assert(sizeof(source_cached_vertex_prefix) == SOURCE_CACHE_VERTEX_BYTES 
 typedef struct source_cached_vertices {
     /* Recorded draw bytes identify one immutable, committed command. */
     const uint8_t *data;
-    uint64_t generation;
+    uint64_t generation, upload_revision;
     mc_client_source_attribute_profile profile;
     float color[4], normal[3];
     size_t bytes;
@@ -59,7 +59,7 @@ struct source_vertex_cache {
     uint16_t eviction_tree[2 * SOURCE_CACHE_GROUPS];
     uint64_t occupied[SOURCE_CACHE_GROUPS];
     size_t bytes, tiny_bytes;
-    uint64_t sequence, dirty_groups, full_groups;
+    uint64_t sequence, dirty_groups, full_groups, upload_revision;
     uint64_t tiny_occupied[SOURCE_CACHE_GROUPS];
 };
 
@@ -411,6 +411,9 @@ static bool source_vertex_cache_upload(mc_client_display *display, source_cached
     }
     entry->data = draw->bytes;
     entry->generation = display->native_context_generation;
+    if (display->source_cache->upload_revision != UINT64_MAX)
+        ++display->source_cache->upload_revision;
+    entry->upload_revision = display->source_cache->upload_revision;
     entry->profile = profile;
     entry->last_vertex = last;
     if (color != NULL)

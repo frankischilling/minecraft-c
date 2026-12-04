@@ -254,11 +254,8 @@ static bool source_matrix_finite(__m128 a, __m128 b, __m128 c, __m128 d) {
 /* The strict FP admission precedes this operation. Each lane follows one
  * scalar row's rounded products and sums. Nonfinite operands keep the scalar
  * path's NaN payload selection. */
-static void source_matrix_translate(mc_client_source_state *state, float x, float y, float z) {
-    source_material_vertices(state);
-    mc_client_modelview matrix;
-    source_matrix_copy(state, &matrix);
-    float *columns = matrix.column_major;
+static void source_translate_values(mc_client_modelview *matrix, float x, float y, float z) {
+    float *columns = matrix->column_major;
     const __m128 a = _mm_loadu_ps(columns), b = _mm_loadu_ps(columns + 4);
     const __m128 c = _mm_loadu_ps(columns + 8), d = _mm_loadu_ps(columns + 12);
     const __m128 offsets = _mm_setr_ps(x, y, z, 0.0f);
@@ -271,8 +268,15 @@ static void source_matrix_translate(mc_client_source_state *state, float x, floa
         const __m128 xyz = _mm_add_ps(xy, pz);
         _mm_storeu_ps(columns + 12, _mm_add_ps(xyz, d));
     } else {
-        mc_client_source_translate(&matrix, x, y, z);
+        mc_client_source_translate(matrix, x, y, z);
     }
+}
+
+static void source_matrix_translate(mc_client_source_state *state, float x, float y, float z) {
+    source_material_vertices(state);
+    mc_client_modelview matrix;
+    source_matrix_copy(state, &matrix);
+    source_translate_values(&matrix, x, y, z);
     source_matrix_store(state, &matrix);
 }
 
@@ -313,14 +317,11 @@ static bool source_matrix_pop(mc_client_source_state *state, mc_client_display_e
     return true;
 }
 
-static void source_matrix_scale(mc_client_source_state *state, double x, double y, double z) {
-    source_material_vertices(state);
-    mc_client_modelview matrix;
-    source_matrix_copy(state, &matrix);
+static void source_scale_values(mc_client_modelview *matrix, double x, double y, double z) {
     const float scale[3] = {_mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(x))),
                             _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(y))),
                             _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(z)))};
-    float *columns = matrix.column_major;
+    float *columns = matrix->column_major;
     const __m128 a = _mm_loadu_ps(columns), b = _mm_loadu_ps(columns + 4);
     const __m128 c = _mm_loadu_ps(columns + 8);
     if (source_matrix_finite(a, b, c, _mm_setr_ps(scale[0], scale[1], scale[2], 0.0f))) {
@@ -333,6 +334,13 @@ static void source_matrix_scale(mc_client_source_state *state, double x, double 
                 columns[col * 4 + row] =
                     mc_client_source_product(columns[col * 4 + row], scale[col]);
     }
+}
+
+static void source_matrix_scale(mc_client_source_state *state, double x, double y, double z) {
+    source_material_vertices(state);
+    mc_client_modelview matrix;
+    source_matrix_copy(state, &matrix);
+    source_scale_values(&matrix, x, y, z);
     source_matrix_store(state, &matrix);
 }
 
@@ -1380,8 +1388,16 @@ static mc_client_source_draw_command *source_upper_sky_tail(mc_client_display *d
     return &display->upper_sky_tail;
 }
 
+#include "source_terrain_lists.inc"
+
+typedef enum source_list_replay {
+    SOURCE_REPLAY_ORDINARY,
+    SOURCE_REPLAY_UPPER_SKY,
+    SOURCE_REPLAY_TERRAIN
+} source_list_replay;
+
 static bool source_lists_execute(mc_client_display *display, const int32_t *ids, size_t count,
-                                 const char *operation, bool upper_sky,
+                                 const char *operation, source_list_replay mode,
                                  mc_client_display_error *error) {
     /* Native state is known only during this closed command replay. */
     source_replay_state replay = {0};
@@ -1395,6 +1411,12 @@ static bool source_lists_execute(mc_client_display *display, const int32_t *ids,
     /* Range ownership is stable until the entered replay returns. */
     mc_client_display_list_range *range = NULL;
     for (size_t i = 0; i < count && ok; ++i) {
+        if (mode == SOURCE_REPLAY_TERRAIN && i == 1 && count >= 5 &&
+            terrain_middle(display, ids + 1, count - 1, range, &replay, &ok, error)) {
+            if (!ok)
+                break;
+            i = count - 1;
+        }
         const int32_t id = ids[i];
         mc_client_source_list *list;
         if (range != NULL && source_range_contains(range, id))
@@ -1407,8 +1429,8 @@ static bool source_lists_execute(mc_client_display *display, const int32_t *ids,
             break;
         }
         mc_client_source_command *command = list->first;
-        if (upper_sky && !display->source.texture_enabled && !display->source.lighting_enabled &&
-            source_native_dispatch(display)) {
+        if (mode == SOURCE_REPLAY_UPPER_SKY && !display->source.texture_enabled &&
+            !display->source.lighting_enabled && source_native_dispatch(display)) {
             mc_client_source_draw_command *tail = source_upper_sky_tail(display, command);
             if (tail != NULL) {
                 /* Keep the first draw's native setup and errors at their original frontier. */
@@ -1481,7 +1503,8 @@ static bool source_list_call(mc_client_display *display, int32_t id, bool upper_
             return source_leave(display, false, error);
         source_material_current(&display->source);
     }
-    const bool ok = source_lists_execute(display, &id, 1, "source glCallList", upper_sky, error);
+    const source_list_replay mode = upper_sky ? SOURCE_REPLAY_UPPER_SKY : SOURCE_REPLAY_ORDINARY;
+    const bool ok = source_lists_execute(display, &id, 1, "source glCallList", mode, error);
     return source_leave(display, ok, error);
 }
 
@@ -1495,15 +1518,25 @@ bool mc_client_display_list_call_upper_sky(mc_client_display *display, int32_t i
     return source_list_call(display, id, true, error);
 }
 
-bool mc_client_display_lists_call(mc_client_display *display, const int32_t *ids, size_t count,
-                                  mc_client_display_error *error) {
+static bool source_lists_call(mc_client_display *display, const int32_t *ids, size_t count,
+                              source_list_replay mode, mc_client_display_error *error) {
     if (ids == NULL && count != 0)
         return fail(error, MC_CLIENT_DISPLAY_INVALID_ARGUMENT, "source glCallLists",
                     "null input span", 0);
     if (!source_enter(display, "source glCallLists", error))
         return false;
-    const bool ok = source_lists_execute(display, ids, count, "source glCallLists", false, error);
+    const bool ok = source_lists_execute(display, ids, count, "source glCallLists", mode, error);
     return source_leave(display, ok, error);
+}
+
+bool mc_client_display_lists_call(mc_client_display *display, const int32_t *ids, size_t count,
+                                  mc_client_display_error *error) {
+    return source_lists_call(display, ids, count, SOURCE_REPLAY_ORDINARY, error);
+}
+
+bool mc_client_display_terrain_lists_call(mc_client_display *display, const int32_t *ids,
+                                          size_t count, mc_client_display_error *error) {
+    return source_lists_call(display, ids, count, SOURCE_REPLAY_TERRAIN, error);
 }
 
 bool mc_client_display_lists_retire(mc_client_display_list_range **slot,
@@ -1552,6 +1585,7 @@ bool mc_client_display_lists_retire(mc_client_display_list_range **slot,
 static void source_gpu_retire(mc_client_display *display, bool *ok,
                               mc_client_display_error *first) {
     mc_client_source_state *s = &display->source;
+    terrain_retire(display, ok, first);
     source_vertex_cache_retire(display, ok, first);
     if (display->context_lost)
         return;

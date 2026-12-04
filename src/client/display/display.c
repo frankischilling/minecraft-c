@@ -62,6 +62,7 @@ typedef struct display_occlusion_capability {
 } display_occlusion_capability;
 
 typedef struct source_vertex_cache source_vertex_cache;
+typedef struct source_terrain_list_cache source_terrain_list_cache;
 typedef GLboolean(GLAPIENTRY *source_is_enabled_fn)(GLenum);
 
 typedef enum source_debug_output {
@@ -87,6 +88,7 @@ struct mc_client_display {
     size_t texture_resource_count, texture_resource_calls;
     mc_client_source_state source;
     source_vertex_cache *source_cache;
+    source_terrain_list_cache *terrain_lists;
     bool native_retiring, native_cleanup_issued, sdk_profile, stage_active, class_initialized,
         window_created;
     mc_client_display_phase stage_phase;
@@ -1350,6 +1352,8 @@ static bool destroy_native(mc_client_display *display, bool preserve_context, bo
     display->context = NULL;
     free(display->source_cache);
     display->source_cache = NULL;
+    free(display->terrain_lists);
+    display->terrain_lists = NULL;
     if (display->parent != NULL || display->listener_parent != NULL ||
         display->replaced_parent != NULL) {
         mc_client_canvas_error canvas_error = {0};

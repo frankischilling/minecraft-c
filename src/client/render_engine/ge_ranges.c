@@ -116,9 +116,9 @@ done:
     return leave(c, ok, e);
 }
 
-bool mc_client_ge_call_lists(mc_client_render_engine_classes *c, mc_client_display *display,
-                             const mc_client_direct_int_buffer *buffer,
-                             mc_client_graphics_site caller, mc_client_graphics_error *e) {
+static bool call_lists(mc_client_render_engine_classes *c, mc_client_display *display,
+                       const mc_client_direct_int_buffer *buffer, mc_client_graphics_site caller,
+                       bool terrain, mc_client_graphics_error *e) {
     if (!entered(c, caller, e))
         return false;
     bool ok = false;
@@ -133,8 +133,11 @@ bool mc_client_ge_call_lists(mc_client_render_engine_classes *c, mc_client_displ
      * No relative get, position increment, flip or clear occurs here. */
     const int32_t *ids =
         (const int32_t *)(const void *)(buffer->bytes->data + buffer->position * sizeof(int32_t));
-    if (!mc_client_display_lists_call(display, ids, buffer->limit - buffer->position,
-                                      &e->display)) {
+    const size_t count = buffer->limit - buffer->position;
+    const bool called = terrain
+                            ? mc_client_display_terrain_lists_call(display, ids, count, &e->display)
+                            : mc_client_display_lists_call(display, ids, count, &e->display);
+    if (!called) {
         mc_client_graphics_fail(e,
                                 e->display.status == MC_CLIENT_DISPLAY_UNSUPPORTED_FP
                                     ? MC_CLIENT_GRAPHICS_UNSUPPORTED_FP
@@ -147,6 +150,18 @@ bool mc_client_ge_call_lists(mc_client_render_engine_classes *c, mc_client_displ
     ok = true;
 done:
     return leave(c, ok, e);
+}
+
+bool mc_client_ge_call_lists(mc_client_render_engine_classes *c, mc_client_display *display,
+                             const mc_client_direct_int_buffer *buffer,
+                             mc_client_graphics_site caller, mc_client_graphics_error *e) {
+    return call_lists(c, display, buffer, caller, false, e);
+}
+
+bool mc_client_ge_call_terrain_lists(mc_client_render_engine_classes *c, mc_client_display *display,
+                                     const mc_client_direct_int_buffer *buffer,
+                                     mc_client_graphics_site caller, mc_client_graphics_error *e) {
+    return call_lists(c, display, buffer, caller, true, e);
 }
 
 bool mc_client_ge_retire_ranges(mc_client_render_engine_classes *c, mc_client_graphics_error *e) {

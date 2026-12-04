@@ -203,8 +203,8 @@ bool mc_render_batch_draw(mc_client_render_global *o, mc_client_render_batch *b,
                 o, b, e, mc_client_display_source_translate(o->display, x, y, z, &e->display), 71))
             return false;
         if (!graphics_result(o, b, e,
-                             mc_client_ge_call_lists(o->classes, o->display, b->state.g,
-                                                     site("a", "()V", 78), &e->graphics),
+                             mc_client_ge_call_terrain_lists(o->classes, o->display, b->state.g,
+                                                             site("a", "()V", 78), &e->graphics),
                              "a", "()V", 78))
             return false;
         if (!display_result(o, b, e, mc_client_display_source_pop(o->display, &e->display), 81))

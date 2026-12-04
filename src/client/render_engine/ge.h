@@ -86,4 +86,7 @@ bool mc_client_ge_generate_lists(mc_client_render_engine_classes *, mc_client_di
 bool mc_client_ge_call_lists(mc_client_render_engine_classes *, mc_client_display *,
                              const mc_client_direct_int_buffer *, mc_client_graphics_site caller,
                              mc_client_graphics_error *);
+bool mc_client_ge_call_terrain_lists(mc_client_render_engine_classes *, mc_client_display *,
+                                     const mc_client_direct_int_buffer *,
+                                     mc_client_graphics_site caller, mc_client_graphics_error *);
 #endif
