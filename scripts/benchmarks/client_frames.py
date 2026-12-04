@@ -27,8 +27,8 @@ import sys
 import tempfile
 
 from client_frames_build import build_observer
-from client_frames_run import (DEFAULT_WARMUP_SECONDS, VIEW_DISTANCES, module, qualify_cohort,
-                               warmup_seconds)
+from client_frames_run import (DEFAULT_WARMUP_SECONDS, VIEW_DISTANCES, module, observer_executable,
+                               qualify_cohort, warmup_seconds)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -84,7 +84,10 @@ def main():
         if not separator or not label or label in executables or not all(
                 c.isascii() and (c.isalnum() or c in '-_') for c in label):
             parser.error('Use unique LABEL=PATH values with simple filename labels')
-        executables[label] = Path(path).resolve(strict=True)
+        try:
+            executables[label] = observer_executable(path)
+        except argparse.ArgumentTypeError as error:
+            parser.error(f'--executable {label}: {error}')
     build_record = None
     if options.build is not None:
         if options.out is None:

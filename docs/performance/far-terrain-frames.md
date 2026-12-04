@@ -17,6 +17,43 @@ The scene used a seed-123 save with a 17×17 square of saved Chunks, Far render 
 
 The measurement packet records the sources, compiler flags and captured work counters. [Reproduction and checks](../../tests/benchmarks/far_frame_attribution/README.md)
 
+## World tick attribution after the generation changes
+
+Two ten-second Far-view captures at `c90e1544` recorded 414 and 443 frames
+and advanced 200 and 201 World ticks. Both used the authored seed-123 save,
+854×480 window, and two seconds of warmup. The light queue drained 155,705
+and 169,851 regions. Host CPU use averaged 82.7% and 78.7%.
+
+| Longest frame in each capture | World tick | Other work |
+| --- | --- | --- |
+| 95.61 ms | 36.56 ms, including 28.92 ms in autosave | 40.76 ms in lighting and 16.66 ms drawing the World |
+| 64.09 ms | 41.97 ms, including 39.99 ms in random ticks | 15.35 ms in lighting and 5.39 ms drawing the World |
+
+The 64.09 ms frame included two terrain population calls totaling 33.84 ms
+and one generation call taking 2.21 ms. The 95.61 ms frame performed no
+generation or population. Timers cover inclusive operations and add overhead
+to the captures. The two runs separate the population stalls from stalls
+where autosaving and a long lighting drain fall in the same frame.
+
+### Lighting integer arithmetic trial
+
+The trial inlined the existing Java integer operations within light
+propagation. All fixed-work comparisons matched the queue and Chunk results,
+including 37,924 Chunk GETs per unchanged drain. The changed-light workload
+matched 43,465 GETs, 1,536 ordered callbacks and the light arrays.
+
+The first two unchanged-drain groups ran eight and ten alternating pairs.
+Their medians of paired elapsed reductions were 8.8% and 4.6%. A repeat
+pinned to one logical CPU improved five of ten pairs. The pinned changed-light
+trial took 0.3% more thread cycles at the paired median, with five faster
+pairs. The same-executable control varied by 2.7% at the paired median.
+
+All four pairs from the fully rebuilt Windows Release client qualified.
+Median FPS moved from 43.71 to 42.06, and median interval p99 from 64.16 to
+66.29 ms. The trial had higher FPS in one pair. Host CPU use and the number
+of newly generated Chunks varied. The integer inlining trial was reverted.
+[Phase timings and comparison samples](../../tests/benchmarks/propagation_integer_windows.json)
+
 ## Population arithmetic and renderer cache bindings
 
 Ore and clay placement reuse the scaled trig value at each pair of endpoints.

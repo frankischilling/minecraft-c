@@ -1,10 +1,15 @@
 """Check frame-observation parsing without a display or imported resources."""
-import importlib.util
+import argparse
 import copy
 import hashlib
+import importlib.util
 import json
+import os
 from pathlib import Path
 import statistics
+import subprocess
+import sys
+import tempfile
 import unittest
 
 
@@ -87,6 +92,32 @@ def work_receipt(wire=None):
                  f'random-samples={calls * 28880} display-calls={calls} '
                  f'display-samples={calls * 1000} display-random={calls * 6000}')
     return wire
+
+
+class ExecutableArguments(unittest.TestCase):
+    def test_observer_executable_requires_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            observer = folder / 'frame observer.exe'
+            observer.touch()
+            self.assertEqual(FRAMES.observer_executable(str(observer)), observer.resolve())
+            for value in ('', str(folder), str(folder / 'missing.exe')):
+                with self.subTest(value=value), self.assertRaisesRegex(
+                        argparse.ArgumentTypeError, 'Observer executable must be an existing file'):
+                    FRAMES.observer_executable(value)
+
+    @unittest.skipUnless(os.name == 'nt', 'The paired observer runs only on Windows')
+    def test_cohort_rejects_empty_candidate_before_creating_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifacts = Path(directory) / 'artifacts'
+            command = [sys.executable, '-B', str(ROOT / 'scripts/benchmarks/client_frames.py'),
+                       '--executable', f'baseline={sys.executable}', '--executable', 'candidate=',
+                       '--authored-assets', '--artifacts', str(artifacts)]
+            result = subprocess.run(command, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn('--executable candidate: Observer executable must be an existing file',
+                          result.stderr)
+            self.assertFalse(artifacts.exists())
 
 
 class FrameWorkObservations(unittest.TestCase):

@@ -24,6 +24,16 @@ DEFAULT_WARMUP_SECONDS = 2
 MAX_WARMUP_SECONDS = 90
 
 
+def observer_executable(value):
+    try:
+        path = Path(value).resolve(strict=True)
+        if path.is_file():
+            return path
+    except (OSError, RuntimeError):
+        pass
+    raise argparse.ArgumentTypeError(f'Observer executable must be an existing file, got {value!r}')
+
+
 def warmup_seconds(value):
     seconds = int(value)
     if not DEFAULT_WARMUP_SECONDS <= seconds <= MAX_WARMUP_SECONDS:
@@ -401,7 +411,7 @@ def check_observer_exit(returncode, stderr):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--executable', type=Path, required=True)
+    p.add_argument('--executable', type=observer_executable, required=True)
     p.add_argument('--assets', type=Path, required=True)
     p.add_argument('--artifacts', type=Path, required=True)
     p.add_argument('--view-distance', choices=VIEW_DISTANCES, default='tiny')
@@ -424,7 +434,7 @@ def main():
     world = module('perf_world_inputs', 'tests/tools/client/test_world_selection_loop.py')
     monitor = module('perf_monitor', 'tests/tools/client/test_bed_sleep.py').second_monitor()
     bounds = ','.join(map(str, monitor['selected']['work']))
-    exe, assets = args.executable.resolve(strict=True), args.assets.resolve(strict=True)
+    exe, assets = args.executable, args.assets.resolve(strict=True)
     args.artifacts.mkdir(parents=True, exist_ok=True)
     evidence = Path(tempfile.mkdtemp(prefix='release-sky-play-', dir=args.artifacts.resolve()))
     (evidence / 'snapshots').mkdir()
