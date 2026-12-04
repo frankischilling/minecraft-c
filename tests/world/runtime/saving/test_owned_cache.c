@@ -1,10 +1,12 @@
 /* Genuine source World/Store ownership; no provider or validity flag is forged. */
 #include "../../../support/java_random.h"
+#include "mc/world/runtime/propagation.h"
 #include "mc/world/runtime/queries.h"
 #include "mc/world/runtime/world_access.h"
 #include "mob_nbt_source_support.inc"
 #include "world/cache/cache_internal.h"
 #include "world/runtime/acquisition_internal.h"
+#include "world/runtime/lighting_internal.h"
 #include <inttypes.h>
 
 static const int32_t oc_x[] = {0, 2, 4, 7};
@@ -479,6 +481,93 @@ static int oc_saved_light_hit(mc_world_runtime *world, mc_chunk_state *expected)
     return 0;
 }
 
+static int oc_propagation_pair(mc_world_runtime *world, mc_chunk_state *expected, bool owned) {
+    const mc_world_light_type *block = NULL;
+    VERIFY(mc_world_runtime_light_type_get(world->classes, MC_LIGHT_BLOCK, &block, NULL) ==
+           MC_WORLD_STORAGE_OK);
+    VERIFY(mc_world_runtime_light_list_clear(world, NULL) == MC_WORLD_STORAGE_OK);
+    mc_chunk_state *chunk = NULL;
+    VERIFY(mc_world_runtime_get_detailed(world, 0, 0, &chunk, NULL) == MC_CHUNK_ACQUIRE_OK &&
+           chunk == expected && !chunk->blank && chunk->data != NULL);
+    mc_world_chunk *object = mc_world_store_chunk_object(world->fields.w, chunk);
+    VERIFY(object != NULL && object->g != NULL && chunk->data->blocks != NULL);
+    uint8_t zero[MC_CHUNK_NIBBLE_BYTES] = {0};
+    mc_world_chunk_nibble plane = {.a = zero, .length = sizeof(zero)};
+    mc_world_chunk_nibble *const original_plane = object->g;
+    const mc_light_bounds point = {8, 110, 8, 8, 110, 8};
+    const size_t cell = (8u * 16u + 8u) * 128u + 110u;
+    const uint8_t original_id = chunk->data->blocks[cell];
+    const size_t capacity = chunk->data->blocks_capacity;
+    const mc_world_storage_error original_error = world->last_error;
+    mc_chunk_provider *const provider = world->fields.v;
+
+    /* Every sample is in one Chunk. Its Block-light plane is quiet and the
+     * current voxel is AIR. The failed cases remove a single reached read. */
+    for (unsigned int scope = 0; scope <= (owned ? 1u : 0u); ++scope) {
+        if (scope != 0)
+            mc_chunk_provider_cache_mutation_begin(provider);
+        for (unsigned int failure = 0; failure < 3; ++failure) {
+            mc_light_submit_result submitted;
+            VERIFY(mc_world_runtime_light_submit(world, block, &point, false, &submitted, NULL) ==
+                       MC_WORLD_STORAGE_OK &&
+                   submitted == MC_LIGHT_SUBMIT_APPENDED);
+            mc_chunk_provider_cache_observation before, after;
+            VERIFY(oc_observe(world, &before) == 0 && before.owned == owned &&
+                   before.mutation_depth == scope);
+            const mc_world_storage_error sentinel = {MC_WORLD_STORAGE_LIMIT,
+                                                     "retained last World error", 19};
+            world->last_error = sentinel;
+            object->g = failure == 2 ? NULL : &plane;
+            chunk->data->blocks[cell] = 0;
+            if (failure != 0)
+                chunk->data->blocks_capacity = MC_CHUNK_BLOCKS - 1u;
+            bool more = true;
+            mc_world_light_operation_error error;
+            const mc_world_storage_status result =
+                mc_world_runtime_light_drain(world, SIZE_MAX, &more, &error);
+            chunk->data->blocks_capacity = capacity;
+            chunk->data->blocks[cell] = original_id;
+            object->g = original_plane;
+
+            const uint64_t gets = failure == 0 ? 9u : failure == 1 ? 3u : 2u;
+            VERIFY(oc_observe(world, &after) == 0 && after.owned == owned &&
+                   after.mutation_depth == before.mutation_depth &&
+                   after.hits == before.hits + (owned && scope == 0 ? gets : 0u) &&
+                   after.generic_gets == before.generic_gets + (owned && scope == 0 ? 0u : gets) &&
+                   after.misses == before.misses && after.rebuilds == before.rebuilds &&
+                   after.map_count == before.map_count && world->active_calls == 0 &&
+                   world->local_leases == 0 && world->fields.M == 0);
+            mc_world_light_list_view queue;
+            VERIFY(mc_world_runtime_light_list_get(world, &queue, NULL) == MC_WORLD_STORAGE_OK &&
+                   queue.count == 0);
+            if (failure == 0)
+                VERIFY(result == MC_WORLD_STORAGE_OK && !more &&
+                       error.status == MC_WORLD_STORAGE_OK &&
+                       world->last_error.status == sentinel.status &&
+                       world->last_error.operation == sentinel.operation &&
+                       world->last_error.system_error == sentinel.system_error);
+            else if (failure == 1)
+                VERIFY(result == MC_WORLD_STORAGE_UNSUPPORTED_STATE && more &&
+                       error.drain_bytecode == 82 && error.region_bytecode == 272 &&
+                       error.query.bytecode == 0 && error.query.chunk_bytecode == 0 &&
+                       error.acquisition.status == MC_CHUNK_ACQUIRE_OK &&
+                       error.acquisition.batch.index == SIZE_MAX &&
+                       error.acquisition.registry.initializer_pc == -1 &&
+                       error.acquisition.tile_entity.registry.initializer_pc == -1 &&
+                       strcmp(error.cause.operation, "World block chunk payload") == 0);
+            else
+                VERIFY(result == MC_WORLD_STORAGE_UNSUPPORTED_STATE && more &&
+                       error.drain_bytecode == 82 && error.region_bytecode == 257 &&
+                       error.query.bytecode == 105 && error.query.chunk_bytecode == 34 &&
+                       strcmp(error.cause.operation, "Chunk query Nibble backing") == 0);
+        }
+        if (scope != 0)
+            mc_chunk_provider_cache_mutation_end(provider);
+    }
+    world->last_error = original_error;
+    return 0;
+}
+
 static int oc_owned(source_save_fixture *s) {
     VERIFY(oc_index_build() == 0);
     mc_world_runtime *world = s->game.worlds[0];
@@ -500,12 +589,14 @@ static int oc_owned(source_save_fixture *s) {
     VERIFY(oc_observe(world, &after) == 0 && after.owned && after.map_count == 3 &&
            after.insertion_count == 3 && after.hits >= hit.hits + 1 && after.mutation_depth == 0);
     VERIFY(oc_diagnostics(s, states[0]) == 0 && oc_saved_light_hit(world, states[0]) == 0);
+    VERIFY(oc_propagation_pair(world, states[0], true) == 0);
     VERIFY(oc_presence_contracts(world, states[0]) == 0 && oc_presence_foreign(s) == 0);
     mc_chunk_provider_fields raw = {0};
     VERIFY(mc_chunk_provider_bind_fields(world->fields.v, &raw, &s->error) == MC_WORLD_STORAGE_OK &&
            mc_chunk_cache_validate(raw.cache) && oc_observe(world, &after) == 0 && !after.owned &&
            raw.direct_allocation_bytes == after.direct_bytes);
     VERIFY(oc_presence_contracts(world, states[0]) == 0);
+    VERIFY(oc_propagation_pair(world, states[0], false) == 0);
     for (size_t i = 0; i < 3; ++i) {
         VERIFY(raw.cache->entries[i].key == mc_chunk_cache_key(oc_x[i], oc_z[i]) &&
                raw.cache->entries[i].chunk == states[i] && raw.cache->insertions[i] == states[i] &&

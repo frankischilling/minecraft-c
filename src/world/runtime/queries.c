@@ -326,7 +326,8 @@ static bool same_type_class(const mc_world_runtime_classes *classes,
 
 static mc_world_storage_status saved_light(mc_world_runtime *world, const mc_world_light_type *type,
                                            int32_t x, int32_t y, int32_t z, int32_t *out,
-                                           mc_world_query_error *frame) {
+                                           mc_world_query_error *frame,
+                                           mc_chunk_state **same_cell) {
     if (world != NULL && !same_type_class(world->classes, type)) {
         (void)fail(frame, MC_WORLD_STORAGE_INVALID_ARGUMENT, "World query Light class");
         return frame->status;
@@ -335,6 +336,8 @@ static mc_world_storage_status saved_light(mc_world_runtime *world, const mc_wor
         return frame->status;
     query_chunk chunk = {0};
     int32_t value = 0;
+    bool recent = false;
+    const int32_t requested_y = y;
     y = y < 0 ? 0 : y >= 128 ? 127 : y;
 
     enum { border = 32000000 };
@@ -354,7 +357,8 @@ static mc_world_storage_status saved_light(mc_world_runtime *world, const mc_wor
      * nonnegative shift even for negative block coordinates. */
     const int32_t chunk_x = (int32_t)((uint32_t)(x + border) >> 4u) - border / 16;
     const int32_t chunk_z = (int32_t)((uint32_t)(z + border) >> 4u) - border / 16;
-    if (mc_chunk_provider_cache_recent_get(world, chunk_x, chunk_z, &chunk.state)) {
+    recent = mc_chunk_provider_cache_recent_get(world, chunk_x, chunk_z, &chunk.state);
+    if (recent) {
         frame->bytecode = 87;
         if (!acquired_object(world, &chunk, frame, false))
             goto done;
@@ -397,8 +401,13 @@ static mc_world_storage_status saved_light(mc_world_runtime *world, const mc_wor
         (void)nibble(chunk.object->g, light_cell(x, y, z), &value, frame);
     }
 done:
-    if (frame->status == MC_WORLD_STORAGE_OK)
+    if (frame->status == MC_WORLD_STORAGE_OK) {
         *out = value;
+        /* A nonnull admitted Light type already had initialized statics.
+         * The recent path then reaches only the Store borrow and Nibble read. */
+        if (same_cell != NULL && recent && type != NULL && requested_y == y)
+            *same_cell = chunk.state;
+    }
     return finish(world, &chunk, frame, NULL);
 }
 
@@ -407,9 +416,22 @@ mc_world_storage_status mc_world_runtime_saved_light(mc_world_runtime *world,
                                                      int32_t y, int32_t z, int32_t *out,
                                                      mc_world_query_error *error) {
     mc_world_query_error frame = empty_error;
-    const mc_world_storage_status status = saved_light(world, type, x, y, z, out, &frame);
+    const mc_world_storage_status status = saved_light(world, type, x, y, z, out, &frame, NULL);
     if (error != NULL)
         *error = status == MC_WORLD_STORAGE_OK ? empty_error : frame;
+    return status;
+}
+
+static mc_world_storage_status saved_light_canonical(mc_world_runtime *world,
+                                                     const mc_world_light_type *type, int32_t x,
+                                                     int32_t y, int32_t z, int32_t *out,
+                                                     mc_world_query_error *error,
+                                                     mc_chunk_state **same_cell) {
+    const mc_world_storage_status status = saved_light(world, type, x, y, z, out, error, same_cell);
+    /* Only these PCs become noncanonical on a successful saved-light query.
+     * All other successful writes retain their initial zero/sentinel values. */
+    if (status == MC_WORLD_STORAGE_OK)
+        error->bytecode = error->provider_bytecode = error->chunk_bytecode = 0;
     return status;
 }
 
@@ -418,12 +440,14 @@ mc_world_storage_status mc_world_runtime_saved_light_canonical(mc_world_runtime 
                                                                int32_t x, int32_t y, int32_t z,
                                                                int32_t *out,
                                                                mc_world_query_error *error) {
-    const mc_world_storage_status status = saved_light(world, type, x, y, z, out, error);
-    /* Only these PCs become noncanonical on a successful saved-light query.
-     * All other successful writes retain their initial zero/sentinel values. */
-    if (status == MC_WORLD_STORAGE_OK)
-        error->bytecode = error->provider_bytecode = error->chunk_bytecode = 0;
-    return status;
+    return saved_light_canonical(world, type, x, y, z, out, error, NULL);
+}
+
+mc_world_storage_status
+mc_world_runtime_saved_light_for_block(mc_world_runtime *world, const mc_world_light_type *type,
+                                       int32_t x, int32_t y, int32_t z, int32_t *out,
+                                       mc_world_query_error *error, mc_chunk_state **same_cell) {
+    return saved_light_canonical(world, type, x, y, z, out, error, same_cell);
 }
 
 static mc_world_storage_status plant_light(mc_world_runtime *world, int32_t x, int32_t y, int32_t z,

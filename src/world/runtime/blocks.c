@@ -157,15 +157,8 @@ static mc_world_storage_status block_get(mc_world_runtime *runtime, int32_t x, i
                                                      acquisition_failed, execution, provider_null);
     if (status != MC_WORLD_STORAGE_OK || (execution != NULL && execution->native_stopped))
         return status;
-    if (chunk->blank) {
-        *out = 0;
-        return result(error, MC_WORLD_STORAGE_OK, NULL);
-    }
-    if (chunk->data == NULL || chunk->data->blocks == NULL ||
-        chunk->data->blocks_capacity < MC_CHUNK_BLOCKS)
+    if (!mc_world_chunk_read_block_id(chunk, x, y, z, out))
         return result(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE, "World block chunk payload");
-    size_t index = ((size_t)((uint32_t)x & 15u) * 16u + ((uint32_t)z & 15u)) * 128u + (size_t)y;
-    *out = (int32_t)chunk->data->blocks[index];
     return result(error, MC_WORLD_STORAGE_OK, NULL);
 }
 

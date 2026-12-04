@@ -612,6 +612,10 @@
             "higher": 4
           }
         }
+      },
+      "qualification": {
+        "status": "baseline_binary_comparison",
+        "reason": "The observer link response continued to reference the frozen baseline mc_simulation.lib. The separately relinked runtime overlays used their explicit objects."
       }
     },
     "live_repeat_broad_only": {
@@ -770,7 +774,11 @@
           "higher": 1
         }
       },
-      "excluded_variant": "The preliminary scoped build inherited the broad probe. Only the independently linked broad and baseline arms are used."
+      "excluded_variant": "The preliminary scoped build inherited the broad probe. Only the independently linked broad and baseline arms are used.",
+      "qualification": {
+        "status": "baseline_binary_comparison",
+        "reason": "The observer link response continued to reference the frozen baseline mc_simulation.lib. The separately relinked runtime overlays used their explicit objects."
+      }
     }
   },
   "corrected_trial": {
@@ -1813,6 +1821,10 @@
             "higher": 3
           }
         }
+      },
+      "qualification": {
+        "status": "baseline_binary_comparison",
+        "reason": "The observer link response continued to reference the frozen baseline mc_simulation.lib. The separately relinked runtime overlays used their explicit objects."
       }
     }
   },
@@ -2194,6 +2206,10 @@
           "higher": 3
         }
       }
+    },
+    "qualification": {
+      "status": "baseline_binary_comparison",
+      "reason": "The observer link response continued to reference the frozen baseline mc_simulation.lib. The separately relinked runtime overlays used their explicit objects."
     }
   }
 }

@@ -4,6 +4,23 @@
 #include "mc/world/runtime/blocks.h"
 #include "mc/world/runtime/collision/entities.h"
 
+/* Read a resolved Chunk with an already bounded Y. A missing payload leaves out
+ * for the caller's ordinary failure path. */
+static inline bool mc_world_chunk_read_block_id(const mc_chunk_state *chunk, int32_t x, int32_t y,
+                                                int32_t z, int32_t *out) {
+    if (chunk->blank) {
+        *out = 0;
+        return true;
+    }
+    const mc_chunk_data *data = chunk->data;
+    if (data == NULL || data->blocks == NULL || data->blocks_capacity < MC_CHUNK_BLOCKS)
+        return false;
+    const size_t index =
+        ((size_t)((uint32_t)x & 15u) * 16u + ((uint32_t)z & 15u)) * 128u + (size_t)y;
+    *out = (int32_t)data->blocks[index];
+    return true;
+}
+
 /* The same ordinary bounded block getter and its single real acquisition.
  * Required disjoint diagnostics start fresh. provider_null becomes true only
  * when the reached World.c provider-receiver read is NULL; admission, domain

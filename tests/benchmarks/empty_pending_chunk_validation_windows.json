@@ -926,6 +926,10 @@
           "higher": 1
         }
       }
+    },
+    "qualification": {
+      "status": "baseline_binary_comparison",
+      "reason": "The observer link response referenced the frozen baseline mc_world.lib and mc_core.lib in both arms."
     }
   }
 }

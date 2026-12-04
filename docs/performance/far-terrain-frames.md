@@ -509,18 +509,24 @@ acquisition callback and checks the failure result for invalid pending
 data.
 
 The broader trial saved 2.9% of thread cycles in the rebuilt Release
-startup replay. It raised p99 in all eight live Far-view pairs. The
-acquisition-scoped trial saved 4.5% of thread cycles at the paired median,
-with three of four startup pairs faster. In four live Far-view pairs,
-median p99 moved from 51.85 to 46.47 ms, and median FPS from 49.40 to 50.35.
+startup replay. The acquisition-scoped trial saved 4.5% of thread cycles
+at the paired median, with three of four startup pairs faster. The live
+observer that linked the scoped runtime object measured median p99 of
+51.85 and 46.47 ms, and median FPS of 49.40 and 50.35.
 
 The rebuilt scoped code used 6.7% fewer cycles at the paired median, with
 five of six startup pairs faster. A second invocation of the baseline
-varied by 1.1% at the paired median. In four live pairs, median p99 moved
-from 52.74 to 51.33 ms and was lower in two pairs. Median FPS moved from
-48.70 to 47.33. Median generated Chunk counts were 49 and 43.5, and median
-host CPU use was 67.5% and 74.8%, respectively.
+varied by 1.1% at the paired median. The two broader live trials and the
+rebuilt scoped live comparison reused the frozen baseline simulation
+archive for their candidate arm. Their frame figures measure variation
+between runs of the baseline code.
+The verified rerun linked the scoped runtime object. Median FPS moved from
+49.04 to 46.45 and p99 frame time from
+47.90 to 56.90 ms. The tail was higher in
+all four pairs. Median host CPU use was 67.9% and
+74.3%, and the candidate generated fewer Chunks in three pairs.
 [Paired results and replay checks](../../tests/benchmarks/recent_chunk_block_reads_windows.json)
+[Verified Far-view pairs](../../tests/benchmarks/verified_chunk_frame_links_windows.json)
 
 ## Empty pending Chunk validation
 
@@ -543,10 +549,43 @@ four Chunk snapshots. Candidate cycles fell
 1.5% at the paired median. The same-binary control
 fell 4.2%.
 
-In four Far-view pairs, median FPS moved from 43.63 to
-45.10 and median frame-interval p99 from 59.17 to
-55.79 ms. Both improved in three pairs. The candidate
-generated more Chunks in all four pairs. Median p99 for the same-binary
-control was 57.85 ms. Host CPU use and generated work varied
-during the ten-second intervals.
+The first Far-view observer comparison linked the frozen baseline World
+and core archives in both arms. Its archived frame figures measure
+variation between runs of the baseline code.
+The verified rerun linked the original cache and set objects for the baseline.
+Median FPS moved from 46.45 to 49.02
+and p99 from 56.90 to 50.27 ms.
+The candidate generated more Chunks in all four pairs. Median host CPU use
+was 74.3% and 68.6%.
 [Paired samples and replay checks](../../tests/benchmarks/empty_pending_chunk_validation_windows.json)
+[Verified Far-view pairs](../../tests/benchmarks/verified_chunk_frame_links_windows.json)
+
+## Consecutive saved-light and Block reads
+
+Two Far-view profiles each recorded about 3.1 million current-voxel
+saved-light reads with a live recent Chunk and valid Block payload.
+Propagation uses that Chunk for the immediate Block read when the
+saved-light lookup proved the live provider binding. A failed or inconclusive
+lookup follows the ordinary Block getter. Regressions exercise owned,
+mutation-scoped and exported caches, preserve GET counts and verify that
+a missing light plane fails before the Block payload is read.
+
+The fixed 499-region drain kept 37,924 GETs and moved from
+3.29 to
+2.90 ms at the sample median. Its same-binary control was
+3.74 ms. The changed-light drain kept 43,465 GETs,
+1,536 callbacks in the same order and identical light-plane hashes. Thread
+cycles fell 25.7% at the paired median,
+with six of eight pairs faster. The same-binary control fell
+2.5%. The startup grid matched all four
+Chunk snapshots and used 3.9% fewer cycles
+at the paired median, with five of six pairs faster.
+
+In the five-observer Far-view cohort, the paired read moved median FPS
+from 49.02 to 45.97 and p99 from
+50.27 to 52.89 ms. In the separate repeat
+cohort, median FPS moved from 51.63 to 49.78
+and p99 from 45.17 to 45.84 ms. The repeat
+same-binary control measured 50.60 FPS and
+47.26 ms p99. Host CPU load and generated Chunk counts varied.
+[Verified frame, startup and drain results](../../tests/benchmarks/verified_chunk_frame_links_windows.json)

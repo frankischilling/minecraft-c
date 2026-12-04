@@ -4,6 +4,7 @@
 #include "../../platform/text/stdout.h"
 #include "../chunk/object_state_internal.h"
 #include "../storage/objects_internal.h"
+#include "block_queries_internal.h"
 #include "chunk_provider_state_internal.h"
 #include "construction_internal.h"
 #include "lighting_execution_internal.h"
@@ -584,11 +585,17 @@ static bool propagate(mc_world_runtime *world, mc_world_light_region *region, si
                     return false;
                 const mc_world_light_type *type = region->fields.a;
                 int32_t current;
-                if (!saved(world, type, x, y, z, &current, frame))
-                    return false;
+                mc_chunk_state *same_cell = NULL;
+                if (mc_world_runtime_saved_light_for_block(world, type, x, y, z, &current,
+                                                           &frame->query,
+                                                           &same_cell) != MC_WORLD_STORAGE_OK)
+                    return storage_failed(frame, frame->query.cause);
                 frame->region_bytecode = 272;
                 int32_t id;
-                if (!block_get(world, x, y, z, &id, frame))
+                if (same_cell != NULL && mc_world_chunk_read_block_id(same_cell, x, y, z, &id)) {
+                    mc_chunk_provider_cache_count_repeated_get(world->fields.v);
+                    capture_acquisition_success(frame);
+                } else if (!block_get(world, x, y, z, &id, frame))
                     return false;
                 frame->region_bytecode = 277;
                 int32_t opacity;
