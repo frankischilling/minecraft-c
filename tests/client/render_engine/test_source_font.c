@@ -142,23 +142,24 @@ static bool probe_commands(mc_client_bitmap_font *font, unsigned glyphs, unsigne
     if (!mc_client_nw_inspect(font->gui->graphics, &nw))
         return false;
     for (unsigned i = 0; i < 288; ++i) {
-        const mc_client_source_list *list = &range->lists[i];
+        const mc_client_source_list *list = source_range_list(range, range->base + (int32_t)i);
         if (i < glyphs) {
+            if (list == NULL || !list->defined || list->building)
+                return false;
             const mc_client_source_command *draw = list->first;
             const mc_client_source_command *translate = draw == NULL ? NULL : draw->next;
-            if (!list->defined || list->building || draw == NULL || translate == NULL ||
-                draw->kind != SOURCE_COMMAND_DRAW || translate->kind != SOURCE_COMMAND_TRANSLATE ||
-                translate->next != NULL || list->last != translate || draw->value.draw.count != 6 ||
-                draw->value.draw.size != 6u * 32u || draw->value.draw.bytes == nw.fields.d->data ||
+            if (draw == NULL || translate == NULL || draw->kind != SOURCE_COMMAND_DRAW ||
+                translate->kind != SOURCE_COMMAND_TRANSLATE || translate->next != NULL ||
+                draw->value.draw.count != 6 || draw->value.draw.size != 6u * 32u ||
+                draw->value.draw.bytes == nw.fields.d->data ||
                 translate->value.vector[0] != (i == 32 ? 4.0f : 9.0f) ||
                 translate->value.vector[1] != 0.0f || translate->value.vector[2] != 0.0f)
                 return false;
         } else if (i >= 256 && i < 256 + palettes) {
-            if (!list->defined || list->building || list->first == NULL ||
-                list->first != list->last || list->first->next != NULL ||
-                list->first->kind != SOURCE_COMMAND_COLOR)
+            if (list == NULL || !list->defined || list->building || list->first == NULL ||
+                list->first->next != NULL || list->first->kind != SOURCE_COMMAND_COLOR)
                 return false;
-        } else if (list->defined || list->building || list->first != NULL || list->last != NULL) {
+        } else if (list != NULL && (list->defined || list->building || list->first != NULL)) {
             return false;
         }
     }

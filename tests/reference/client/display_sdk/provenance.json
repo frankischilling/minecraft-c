@@ -938,16 +938,16 @@
       "sha256": "f5de2e5b95a7bde1a4b34fa0f4867f427a3bb42bdf8225cc85fbdcc66d0692ae"
     },
     "src/client/display/source_internal.h": {
-      "bytes": 7577,
-      "sha256": "752e95cfc598b8627030483d7a6e4529c551ef38482584f7b358c2d4bb0f9428"
+      "bytes": 7541,
+      "sha256": "a10f8d6cc0f9c2369958f58bdaa2109fc747845c35789398f8915651c08a777a"
     },
     "src/client/display/source_surface.h": {
       "bytes": 10792,
       "sha256": "7b02fadfaf8310e34b2649de9dc5a7c9b79b2773185f035ff5681d9077a8e5e1"
     },
     "src/client/display/source_surface.inc": {
-      "bytes": 70794,
-      "sha256": "e6a01f7ffa0c6d7901e5e2227d5addead36df4560b37b82d1771ea07a1e3ff6b"
+      "bytes": 71158,
+      "sha256": "fe044991d7731654c480fd0b827df59f236712a9be55a271bb1fe74f54512dac"
     },
     "src/client/display/source_vertex_cache.inc": {
       "bytes": 19508,
@@ -1846,8 +1846,8 @@
       "sha256": "148cd661e6c99a555cf6e4417d65c3f5f4eac4d4a95277483e5f98172eb2b599"
     },
     "tests/client/render_engine/test_source_fp.c": {
-      "bytes": 16684,
-      "sha256": "517f230e6f5a1e01366a5ae0f2fb84cda93236a09ec979d23e6749d5f48f7ff5"
+      "bytes": 16775,
+      "sha256": "f9f18b818a94e2ac89eadf7e534fa91c588f0d3f521b3740d35f5d83aa565d3b"
     },
     "tests/client/saves/test_save_format.c": {
       "bytes": 41209,

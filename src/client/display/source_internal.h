@@ -63,7 +63,6 @@ struct mc_client_display_list_range {
     mc_client_display *display;
     int32_t base, count;
     size_t max_commands, command_count;
-    mc_client_source_list *pages[];
 };
 
 struct mc_client_display_context_lease {

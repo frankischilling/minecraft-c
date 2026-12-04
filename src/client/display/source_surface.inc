@@ -875,6 +875,14 @@ static size_t source_list_page_size(const mc_client_display_list_range *range, s
     return remaining < SOURCE_LISTS_PER_PAGE ? remaining : SOURCE_LISTS_PER_PAGE;
 }
 
+_Static_assert(_Alignof(mc_client_display_list_range) >= _Alignof(mc_client_source_list *),
+               "range allocation aligns its trailing list page pointers");
+
+static mc_client_source_list **source_list_pages(mc_client_display_list_range *range) {
+    /* The page table starts after the header in the same allocation. */
+    return (void *)(range + 1);
+}
+
 bool mc_client_display_lists_generate(mc_client_display *display, int32_t count,
                                       size_t max_commands, mc_client_display_list_range **out,
                                       int32_t *base, mc_client_display_error *error) {
@@ -898,7 +906,8 @@ bool mc_client_display_lists_generate(mc_client_display *display, int32_t count,
         goto done;
     }
     const size_t pages = source_list_page_count((size_t)count);
-    mc_client_display_list_range *range = calloc(1, sizeof(*range) + pages * sizeof(*range->pages));
+    mc_client_display_list_range *range =
+        calloc(1, sizeof(*range) + pages * sizeof(mc_client_source_list *));
     if (range == NULL) {
         fail(error, MC_CLIENT_DISPLAY_ALLOCATION_FAILED, "source list range",
              "range allocation failed", 0);
@@ -923,10 +932,9 @@ static bool source_range_contains(const mc_client_display_list_range *range, int
     return id >= range->base && id - range->base < range->count;
 }
 
-static mc_client_source_list *source_range_list(const mc_client_display_list_range *range,
-                                                int32_t id) {
+static mc_client_source_list *source_range_list(mc_client_display_list_range *range, int32_t id) {
     const size_t index = (size_t)(id - range->base);
-    mc_client_source_list *page = range->pages[index / SOURCE_LISTS_PER_PAGE];
+    mc_client_source_list *page = source_list_pages(range)[index / SOURCE_LISTS_PER_PAGE];
     return page == NULL ? NULL : &page[index % SOURCE_LISTS_PER_PAGE];
 }
 
@@ -1007,7 +1015,7 @@ bool mc_client_display_lists_begin(mc_client_display *display, int32_t id,
                                          0),
                                     error);
             }
-            range->pages[page_index] = page;
+            source_list_pages(range)[page_index] = page;
             list = &page[index % SOURCE_LISTS_PER_PAGE];
         }
         /* GL_COMPILE preserves the current definition until the matching
@@ -1375,7 +1383,7 @@ bool mc_client_display_lists_retire(mc_client_display_list_range **slot,
     *link = range->next;
     const size_t pages = source_list_page_count((size_t)range->count);
     for (size_t page_index = 0; page_index < pages; ++page_index) {
-        mc_client_source_list *page = range->pages[page_index];
+        mc_client_source_list *page = source_list_pages(range)[page_index];
         if (page == NULL)
             continue;
         const size_t count = source_list_page_size(range, page_index);

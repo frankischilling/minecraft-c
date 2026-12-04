@@ -261,7 +261,9 @@ int main(int argc, char **argv) {
           display->source.color_known == (adopts_array || color_known_before) &&
           memcmp(display->source.color, adopts_array ? last_array_color : color_before,
                  sizeof(color_before)) == 0);
-    CHECK(display->source.command_bytes == commands_before && range->lists[0].defined);
+    mc_client_source_list_state list;
+    CHECK(display->source.command_bytes == commands_before &&
+          mc_client_display_list_inspect(display, id, &list) && list.defined);
     CHECK(memcmp(&before_draw, &display->source.modelview, sizeof before_draw) == 0);
     CHECK(mc_client_display_capture_rgba(display, &capture, &error));
     bool red_pixel = false;
