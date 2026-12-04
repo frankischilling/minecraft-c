@@ -240,13 +240,39 @@ static mc_client_modelview *source_matrix_stack(mc_client_source_state *state) {
     return state->matrix_mode == GL_PROJECTION ? state->projection_stack : state->stack;
 }
 
-/* Called only after the existing reached FP admission. Copy through the real
- * matrix value type, never alias-cast projection's float-array storage. */
+static __m128i source_matrix_nonfinite(__m128 values) {
+    const __m128i exponent = _mm_set1_epi32(0x7f800000);
+    return _mm_cmpeq_epi32(_mm_and_si128(_mm_castps_si128(values), exponent), exponent);
+}
+
+static bool source_matrix_finite(__m128 a, __m128 b, __m128 c, __m128 d) {
+    const __m128i ab = _mm_or_si128(source_matrix_nonfinite(a), source_matrix_nonfinite(b));
+    const __m128i cd = _mm_or_si128(source_matrix_nonfinite(c), source_matrix_nonfinite(d));
+    return _mm_movemask_ps(_mm_castsi128_ps(_mm_or_si128(ab, cd))) == 0;
+}
+
+/* The strict FP admission precedes this operation. Each lane follows one
+ * scalar row's rounded products and sums. Nonfinite operands keep the scalar
+ * path's NaN payload selection. */
 static void source_matrix_translate(mc_client_source_state *state, float x, float y, float z) {
     source_material_vertices(state);
     mc_client_modelview matrix;
     source_matrix_copy(state, &matrix);
-    mc_client_source_translate(&matrix, x, y, z);
+    float *columns = matrix.column_major;
+    const __m128 a = _mm_loadu_ps(columns), b = _mm_loadu_ps(columns + 4);
+    const __m128 c = _mm_loadu_ps(columns + 8), d = _mm_loadu_ps(columns + 12);
+    const __m128 offsets = _mm_setr_ps(x, y, z, 0.0f);
+    if (source_matrix_finite(a, b, c, d) &&
+        _mm_movemask_ps(_mm_castsi128_ps(source_matrix_nonfinite(offsets))) == 0) {
+        const __m128 px = _mm_mul_ps(a, _mm_set1_ps(x));
+        const __m128 py = _mm_mul_ps(b, _mm_set1_ps(y));
+        const __m128 pz = _mm_mul_ps(c, _mm_set1_ps(z));
+        const __m128 xy = _mm_add_ps(px, py);
+        const __m128 xyz = _mm_add_ps(xy, pz);
+        _mm_storeu_ps(columns + 12, _mm_add_ps(xyz, d));
+    } else {
+        mc_client_source_translate(&matrix, x, y, z);
+    }
     source_matrix_store(state, &matrix);
 }
 
@@ -294,10 +320,19 @@ static void source_matrix_scale(mc_client_source_state *state, double x, double 
     const float scale[3] = {_mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(x))),
                             _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(y))),
                             _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(z)))};
-    for (size_t col = 0; col < 3; ++col)
-        for (size_t row = 0; row < 4; ++row)
-            matrix.column_major[col * 4 + row] =
-                mc_client_source_product(matrix.column_major[col * 4 + row], scale[col]);
+    float *columns = matrix.column_major;
+    const __m128 a = _mm_loadu_ps(columns), b = _mm_loadu_ps(columns + 4);
+    const __m128 c = _mm_loadu_ps(columns + 8);
+    if (source_matrix_finite(a, b, c, _mm_setr_ps(scale[0], scale[1], scale[2], 0.0f))) {
+        _mm_storeu_ps(columns, _mm_mul_ps(a, _mm_set1_ps(scale[0])));
+        _mm_storeu_ps(columns + 4, _mm_mul_ps(b, _mm_set1_ps(scale[1])));
+        _mm_storeu_ps(columns + 8, _mm_mul_ps(c, _mm_set1_ps(scale[2])));
+    } else {
+        for (size_t col = 0; col < 3; ++col)
+            for (size_t row = 0; row < 4; ++row)
+                columns[col * 4 + row] =
+                    mc_client_source_product(columns[col * 4 + row], scale[col]);
+    }
     source_matrix_store(state, &matrix);
 }
 

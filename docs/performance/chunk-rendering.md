@@ -349,6 +349,44 @@ A separate packed matrix-translation trial matched 1,087,776 finite
 cases. It selected a different NaN payload when two distinct payloads
 reached the same addition, so the trial was rejected.
 
+## Packed matrix replay
+
+Display translation and scale evaluate four independent matrix rows in
+parallel with SSE2. Each row keeps its separate rounded products and sums.
+The existing scalar arithmetic handles nonfinite operands and preserves NaN
+payloads. Matrix stacks, current attributes, FP admission, draw order and
+native error checks follow the same paths.
+
+The settled Far scene replays 230 terrain draws and model-view uploads per
+frame, all with cached vertices. Each section executes three translations and
+one scale. Six alternating Windows Release pairs each processed 117,760
+authored section transforms per sample. The paired median used 44.4% fewer
+render-thread cycles with a fixed camera and 43.1% fewer with changing camera
+coordinates. Every pair matched the matrix digest and final MXCSR flags.
+
+One live Far process alternated the two paths in eight-frame blocks.
+Across 71 groups, the median terrain-list replay went from 0.478 to 0.472 ms,
+and the packed path was faster in 33 groups. The paired median replay time
+rose 4.3%. For frames without a World tick, median host-frame time went from
+3.632 to 3.563 ms and the paired median fell 0.6%. These measurements include
+CPU time spent in the OpenGL driver.
+
+Two uninstrumented Windows Release pairs ran in opposite orders at
+854×480 on an RTX 3060. Each held the same 784 resident Chunks through
+200 World ticks and 5,776,000 Random Block samples after a 65-second warmup.
+FPS went from 295.73 to 287.77 and from 271.08 to 302.78. Frame-interval
+p99 went from 9.36 to 9.95 ms and from 10.64 to 9.43 ms, respectively.
+Host CPU load moved from 52.5% to 54.8% and from 62.2% to 52.0%.
+The opposite pair results leave the whole-frame speedup unresolved.
+
+The CPU regression compares matrix bytes and MXCSR after both operations
+for 256 operand sets across all 64 initial sticky-flag combinations. It
+includes nonfinite values, signed zero, subnormals and overflow. The authored
+device tests compare framebuffer bytes through recorded Chunk transforms
+and match 48 full-sky post-call states. Seven focused tests passed on Windows
+and under WSL Clang sanitizers.
+[Windows measurements and build hashes](../../tests/benchmarks/source_matrix_replay_windows.json)
+
 ## Cached lighting and Tessellator counters
 
 Two Windows Far traces after a two-second warmup recorded 7,005 render-thread

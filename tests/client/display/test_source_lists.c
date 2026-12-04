@@ -227,6 +227,84 @@ static bool chunk_matrix_prefix(mc_client_display *display, mc_client_display_er
            mc_client_display_source_translate(display, 8, 8, 8, error);
 }
 
+static void scalar_matrix_scale(mc_client_modelview *matrix, const double factors[3]) {
+    for (size_t column = 0; column < 3; ++column) {
+        const float scale =
+            _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(factors[column])));
+        for (size_t row = 0; row < 4; ++row) {
+            float *element = &matrix->column_major[column * 4 + row];
+            *element = mc_client_source_product(*element, scale);
+        }
+    }
+}
+
+static bool matrix_arithmetic_controls(void) {
+    const unsigned controls = _mm_getcsr();
+    const int32_t modes[] = {GL_MODELVIEW, GL_PROJECTION, GL_TEXTURE};
+    const uint32_t edge[] = {0x00000000u, 0x80000000u, 0x00000001u, 0x807fffffu, 0x00800000u,
+                             0x3f800000u, 0xbf800000u, 0x7f7fffffu, 0xff7fffffu, 0x7f800000u,
+                             0xff800000u, 0x7fc00501u, 0xffc00302u, 0x7f800123u, 0xff800621u};
+    const uint64_t factor_bits[] = {
+        0x0000000000000000ULL, 0x8000000000000000ULL, 0x36a0000000000000ULL, 0x3ff0000100000000ULL,
+        0xbff0000000000000ULL, 0x463ffffff0000000ULL, 0x7fefffffffffffffULL, 0x7ff0000000000000ULL,
+        0x7ff8000100000000ULL, 0xfff0000020000000ULL};
+    mc_client_source_state state = {0};
+    uint32_t rng = 0xda9ba731u;
+    bool result = false;
+    for (size_t profile = 0; profile < 256; ++profile) {
+        mc_client_modelview original = {0};
+        float offsets[3] = {0};
+        for (size_t i = 0; i < 19; ++i) {
+            rng = rng * 1664525u + 1013904223u;
+            uint32_t bits = rng;
+            if (profile < 60) {
+                const size_t edge_count = profile < 30 ? 9 : sizeof(edge) / sizeof(edge[0]);
+                bits = edge[(profile + i * 7) % edge_count];
+            } else if (profile % 2 == 0 && (bits & 0x7f800000u) == 0x7f800000u) {
+                bits ^= 0x00800000u;
+            }
+            float *value = i < 16 ? &original.column_major[i] : &offsets[i - 16];
+            memcpy(value, &bits, sizeof(bits));
+        }
+        double factors[3];
+        const size_t factor_count = profile < 30 ? 6 : sizeof(factor_bits) / sizeof(factor_bits[0]);
+        for (size_t i = 0; i < 3; ++i)
+            memcpy(&factors[i], &factor_bits[(profile + i * 3) % factor_count], sizeof(factors[i]));
+        for (unsigned sticky = 0; sticky < 64; ++sticky) {
+            const unsigned initial = 0x1f80u | sticky;
+            _mm_setcsr(initial);
+            mc_client_modelview expected = original;
+            mc_client_source_translate(&expected, offsets[0], offsets[1], offsets[2]);
+            const mc_client_modelview translated = expected;
+            const unsigned after_translate = _mm_getcsr();
+            scalar_matrix_scale(&expected, factors);
+            const unsigned after_scale = _mm_getcsr();
+
+            const size_t mode = (profile + sticky) % (sizeof(modes) / sizeof(modes[0]));
+            state.matrix_mode = modes[mode];
+            source_matrix_store(&state, &original);
+            state.matrix_changed_since_push[mode] = false;
+            state.texture_matrix_dirty = false;
+            _mm_setcsr(initial);
+            source_matrix_translate(&state, offsets[0], offsets[1], offsets[2]);
+            mc_client_modelview actual;
+            source_matrix_copy(&state, &actual);
+            CHECK(memcmp(&actual, &translated, sizeof(actual)) == 0 &&
+                  _mm_getcsr() == after_translate && state.matrix_changed_since_push[mode]);
+            state.matrix_changed_since_push[mode] = false;
+            source_matrix_scale(&state, factors[0], factors[1], factors[2]);
+            source_matrix_copy(&state, &actual);
+            CHECK(memcmp(&actual, &expected, sizeof(actual)) == 0 && _mm_getcsr() == after_scale &&
+                  state.matrix_changed_since_push[mode] &&
+                  state.texture_matrix_dirty == (mode == 2));
+        }
+    }
+    result = true;
+cleanup:
+    _mm_setcsr(controls);
+    return result;
+}
+
 static bool matrix_controls(mc_client_display *display, mc_client_display_context_lease *lease,
                             uint8_t bytes[96], mc_client_display_error *error) {
     bool result = false;
@@ -1349,7 +1427,7 @@ cleanup:
 }
 
 int main(int argc, char **argv) {
-    if (!texture_lookup_controls())
+    if (!texture_lookup_controls() || !matrix_arithmetic_controls())
         return 1;
     if (argc == 2 && strcmp(argv[1], "--eviction-only") == 0) {
         if (!eviction_controls() || !eviction_invalidation_control())
