@@ -22,6 +22,27 @@ class WorldRandomTickReceipt(unittest.TestCase):
         self.assertEqual(result["initial"]["air_qhigh"]["baseline"]["count"], 42)
         self.assertEqual(result["confirmation"]["stone_q0"]["candidate"]["count"], 84)
 
+    def fresh_report(self):
+        cohort = self.receipt["cohorts"][1]
+        return {"schema": 2, "status": "PASS_FIXED_WORK_CPU_ONLY", "rounds": cohort["rounds"],
+                "processes": cohort["processes"], "statistics": RUNNER.audit_cohort(cohort),
+                "executables_sha256": {"baseline": "0" * 64, "candidate": "1" * 64}}
+
+    def test_fresh_and_unversioned_comparisons(self):
+        report = self.fresh_report()
+        self.assertEqual(RUNNER.audit_receipt(report), report["statistics"])
+        del report["schema"]
+        self.assertEqual(RUNNER.audit_receipt(report), report["statistics"])
+
+    def test_fresh_comparison_rejects_unearned_success(self):
+        report = self.fresh_report()
+        report["statistics"]["air_qhigh"]["baseline"]["count"] += 1
+        with self.assertRaisesRegex(AssertionError, "captured statistics differ"):
+            RUNNER.audit_receipt(report)
+        report["status"] = "PASS_CONTROLS_ONLY"
+        with self.assertRaisesRegex(AssertionError, "completed timing comparison required"):
+            RUNNER.audit_receipt(report)
+
     def test_skipped_samples_rejected(self):
         changed = copy.deepcopy(self.receipt)
         process = changed["cohorts"][0]["processes"][0]

@@ -818,6 +818,7 @@ typedef struct random_sample_rebind {
     uint8_t *new_blocks;
     bool new_flags[MC_REGISTRY_BLOCK_SLOTS];
     unsigned int callbacks;
+    int32_t callback_lcg, resumed_lcg;
     bool valid;
 } random_sample_rebind;
 
@@ -832,8 +833,11 @@ void mc_test_world_random_block_tick(const mc_world_random_tick_state *state, bo
     ++rebind->callbacks;
     rebind->valid = rebind->valid && state->active && state->samples_started == 3 &&
                     state->samples_returned == 2 && state->block_id == 1 &&
-                    state->chunk.captured == rebind->chunk;
+                    state->chunk.captured == rebind->chunk &&
+                    state->last_g == rebind->callback_lcg &&
+                    state->world->fields.g == rebind->callback_lcg;
     if (returned) {
+        state->world->fields.g = rebind->resumed_lcg;
         rebind->chunk->data->blocks = rebind->new_blocks;
         rebind->registry->blocks.n = rebind->new_flags;
         rebind->registry->blocks.m[3] = NULL;
@@ -860,18 +864,22 @@ static bool rebind_sample_arrays(random_fixture *fixture) {
     int32_t ticket;
     CHECK(mc_java_random_next_bounded(&expected_random, 100000, &ticket) &&
           mc_java_random_next_bounded(&expected_random, 16, &ticket) && ticket != 0);
-    int32_t g = world->fields.g;
-    size_t indices[4];
+    int32_t callback_lcg = world->fields.g;
+    size_t indices[3];
     for (size_t i = 0; i < COUNT(indices); ++i) {
-        g = step(g);
-        indices[i] = sample_index(g);
+        callback_lcg = step(callback_lcg);
+        indices[i] = sample_index(callback_lcg);
         for (size_t j = 0; j < i; ++j)
             CHECK(indices[j] != indices[i]);
     }
+    const int32_t resumed_lcg = -19;
+    const int32_t final_lcg = step(resumed_lcg);
+    const size_t rebound_index = sample_index(final_lcg);
+    CHECK(rebound_index != sample_index(step(callback_lcg)));
 
     mc_chunk_state *chunk = NULL;
     CHECK(mc_chunk_cache_lookup(fixture->provider.cache, order[0].x, order[0].z, &chunk) && chunk &&
-          chunk->data->blocks[indices[2]] == 0 && chunk->data->blocks[indices[3]] == 0 &&
+          chunk->data->blocks[indices[2]] == 0 && chunk->data->blocks[rebound_index] == 0 &&
           mc_entity_bounds_pool_reset(fixture->entities, NULL) == MC_ENTITY_OK &&
           mc_entity_vector_pool_reset(fixture->entities, NULL) == MC_ENTITY_OK);
     uint8_t *const old_blocks = chunk->data->blocks;
@@ -880,13 +888,17 @@ static bool rebind_sample_arrays(random_fixture *fixture) {
     mc_block *const old_dirt = registry->m[3];
     const bool stone_ticks = old_flags[1];
     CHECK(registry->m[1] && old_dirt && !old_flags[3]);
-    random_sample_rebind rebind = {.chunk = chunk, .registry = fixture->registry, .valid = true};
+    random_sample_rebind rebind = {.chunk = chunk,
+                                   .registry = fixture->registry,
+                                   .callback_lcg = callback_lcg,
+                                   .resumed_lcg = resumed_lcg,
+                                   .valid = true};
     uint8_t *replacement = malloc(MC_CHUNK_BLOCKS);
     CHECK(replacement != NULL);
     rebind.new_blocks = replacement;
     memcpy(replacement, old_blocks, MC_CHUNK_BLOCKS);
     memcpy(rebind.new_flags, old_flags, sizeof(rebind.new_flags));
-    replacement[indices[3]] = 3;
+    replacement[rebound_index] = 3;
     rebind.new_flags[3] = true;
     old_blocks[indices[2]] = 1;
     old_flags[1] = true;
@@ -902,12 +914,13 @@ static bool rebind_sample_arrays(random_fixture *fixture) {
         observed.source_pc == 982 && observed.block_id == 3 && observed.block_ticks == 1 &&
         observed.samples_started == 4 && observed.samples_returned == 3 &&
         observed.lcg_updates == 4 && observed.chunk.reads == 4 &&
-        observed.chunk.captured == chunk && observed.chunk.packed_index == (int32_t)indices[3] &&
+        observed.chunk.captured == chunk && observed.chunk.packed_index == (int32_t)rebound_index &&
         observed.chunk.site.pc == 948 && observed.error != NULL && !observed.error->native_policy &&
         observed.error->exception_class &&
         !strcmp(observed.error->exception_class, "java/lang/NullPointerException") &&
-        world->fields.g == g && world->fields.r->state == expected_random.state &&
-        world->local_leases == 1 && world->active_calls == 1;
+        observed.last_g == final_lcg && world->fields.g == final_lcg &&
+        world->fields.r->state == expected_random.state && world->local_leases == 1 &&
+        world->active_calls == 1;
     const mc_world_storage_status retired =
         mc_world_runtime_random_tick_retire(&fixture->call, NULL);
     chunk->data->blocks = old_blocks;

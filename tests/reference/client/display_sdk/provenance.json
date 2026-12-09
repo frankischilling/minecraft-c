@@ -4914,8 +4914,8 @@
       "sha256": "545dfebbe7ffd9ea66971557f45c27e400a1e1550f729657b58ea7a69b2f40ac"
     },
     "tests/world/runtime/test_world_random_tick.c": {
-      "bytes": 45393,
-      "sha256": "a9df648b0b63f651f9409831146998e3b65f50d0cf22e163fea8efa08d71d0ea"
+      "bytes": 46122,
+      "sha256": "976143c02f6d52cf7ff130a7177dada58a35d31c3c2561c6bcbee60f347657db"
     },
     "cmake/world_random_display.cmake": {
       "bytes": 1494,
@@ -7798,12 +7798,12 @@
       "sha256": "429e0461b311f7a87119cdc23dd04e436e6c3cc5a0c9eeddc287663a7df6c997"
     },
     "tests/tools/benchmarks/test_world_random_tick.py": {
-      "bytes": 2820,
-      "sha256": "d37e9a9a604bc7ab668654245b959e38a35a46d9d98c344bdecef5433d552a75"
+      "bytes": 3915,
+      "sha256": "bf96bcd08c527d66870141b7ba762387626a9855d6f1f330d291b4343f660eaa"
     },
     "tests/tools/world/benchmark_random_tick.py": {
-      "bytes": 12958,
-      "sha256": "c884db872abb54dd7a9b66d3275f0a9fc0348008219407d5f3942ed86b4450b6"
+      "bytes": 13989,
+      "sha256": "1c68eb16a1e286bd2abe617e09e28e19d523fff5180c6fa70b2bc19476c19315"
     },
     "cmake/item_farming_use.cmake": {
       "bytes": 1203,

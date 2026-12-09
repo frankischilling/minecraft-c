@@ -758,3 +758,27 @@ p99 from 12.79 to 14.50 ms. Host CPU use was
 57.3% and 74.3%. WSL tests ran during the comparison. The overall frame-rate effect
 remains unresolved.
 [Material lookup and frame measurements](../../tests/benchmarks/world_material_lookup_windows.json)
+
+## Random generator state storage trial
+
+The trial kept the random Block sample generator in a local variable
+between calls that can change World state. It published the final value
+before each enabled Block callback. Both builds passed all 89,842
+World random-tick control checks.
+
+Eight alternating Windows Release pairs per workload measured 112
+completed ticks per variant. Each tick made 28,880 samples across 361
+saved Chunks. The runner checked the same generator, Random and work
+records in both builds.
+
+| Fixed workload | Median before / trial | p95 before / trial |
+| --- | --- | --- |
+| Air with ambient cooldown | 0.923 / 0.975 ms | 1.112 / 1.144 ms |
+| Stone with ambient checks | 0.948 / 0.963 ms | 1.131 / 1.087 ms |
+
+Both medians rose, so the runtime trial was dropped. The callback test now
+checks the generator state seen by an enabled Block, changes it on return
+and verifies that the next sample uses the replacement state. A scratch
+build that restored the old value after the callback failed this check.
+The production build passed on Windows and on WSL with ASan and UBSan.
+[Raw timing rows](../../tests/benchmarks/random_tick_lcg_storage_windows.json) · [Benchmark and receipt audit](../../tests/benchmarks/world_random_tick.md)

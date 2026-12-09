@@ -16,6 +16,7 @@ source, flags and dependency closure. The runner defaults to controls only:
 ```sh
 python -B tests/tools/world/benchmark_random_tick.py --executable baseline=BASELINE_EXE --executable candidate=CANDIDATE_EXE --mode controls --artifacts NEW_DIRECTORY
 python -B tests/tools/world/benchmark_random_tick.py --executable baseline=BASELINE_EXE --executable candidate=CANDIDATE_EXE --mode compare --rounds 6 --artifacts ANOTHER_NEW_DIRECTORY
+python -B tests/tools/world/benchmark_random_tick.py --receipt ANOTHER_NEW_DIRECTORY/report.json
 ```
 
 The runner authors saved Chunks and executes all 15 existing World profiles before
@@ -33,6 +34,18 @@ loading, warmup, oracle, inspection, outer retirement, final byte/identity check
 and teardown remain separate. Air begins with an active ambient cooldown; stone
 reaches ambient tests. Neither timed workload enters enabled Block virtuals.
 Those effects remain covered by the separate controls.
+
+The receipt audit checks each timed row against the same fixture inputs,
+recomputes the statistics and compares both process orders. The audit
+computes the expected Random, generator and work states once per workload,
+then uses those states to check every process. Current timing reports and
+archived receipts use the same per-row checker.
+
+Eight alternating Python 3.14 pairs audited the same report with 512 rows
+from 32 processes. The median fell from 1,548.8 to 100.6 ms. Each pass
+recomputed identical statistics. The timer covers report auditing after the
+workload has finished.
+[Timing samples](random_tick_lcg_storage_windows.json)
 
 The [Windows receipt](world_random_tick_windows.json) retains an initial
 three-round cohort and a separate six-round confirmation. All 36 fresh processes,

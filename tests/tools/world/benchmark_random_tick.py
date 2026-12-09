@@ -1,5 +1,6 @@
 """Run or audit finite genuine-World random-Chunk CPU work; no FPS claim."""
 import argparse
+from functools import lru_cache
 import hashlib
 import importlib.util
 import json
@@ -34,18 +35,12 @@ def bounded(state, bound):
             return state, value
 
 
-def parse_rows(lines, workload):
-    require(workload in ("air_qhigh", "stone_q0"), "known authored workload required")
-    require(len(lines) == 16, "two warmups and fourteen complete samples required")
+@lru_cache(maxsize=2)
+def expected_samples(workload):
     g, random, q = 17, 0x5DEECE66D, 6001 if workload == "air_qhigh" else 0
-    rows = []
-    for ordinal, line in enumerate(lines):
-        cells = line.split()
-        require(len(cells) == 17 and cells[0] == workload, "complete native row required")
-        require([int(cells[1]), int(cells[2])] == [ordinal, int(ordinal >= 2)], "sample order differs")
-        times = [float(value) for value in cells[3:5]]
-        require(all(math.isfinite(value) and value >= 0 for value in times), "finite timing required")
-        require([int(cells[5], 16), int(cells[7], 16)] == [g, random], "source state prefix differs")
+    samples = []
+    for _ in range(16):
+        prefix = g, random
         q = max(0, q - 1)
         snow, ambient = 0, 361 if q == 0 else 0
         for _ in range(361):
@@ -58,9 +53,24 @@ def parse_rows(lines, workload):
                 g = (g * 3 + 1013904223) & 0xFFFFFFFF
             for _ in range(80):
                 g = (g * 3 + 1013904223) & 0xFFFFFFFF
-        require([int(cells[6], 16), int(cells[8], 16)] == [g, random], "source RNG/LCG differs")
-        require(list(map(int, cells[9:])) ==
-                [q, 361, 28880, 722, 28880 + ambient + snow, ambient, snow, 0],
+        work = q, 361, 28880, 722, 28880 + ambient + snow, ambient, snow, 0
+        samples.append((prefix, (g, random), work))
+    return tuple(samples)
+
+
+def parse_rows(lines, workload):
+    require(workload in ("air_qhigh", "stone_q0"), "known authored workload required")
+    require(len(lines) == 16, "two warmups and fourteen complete samples required")
+    rows = []
+    for ordinal, (line, (prefix, rng, work)) in enumerate(zip(lines, expected_samples(workload), strict=True)):
+        cells = line.split()
+        require(len(cells) == 17 and cells[0] == workload, "complete native row required")
+        require([int(cells[1]), int(cells[2])] == [ordinal, int(ordinal >= 2)], "sample order differs")
+        times = [float(value) for value in cells[3:5]]
+        require(all(math.isfinite(value) and value >= 0 for value in times), "finite timing required")
+        require((int(cells[5], 16), int(cells[7], 16)) == prefix, "source state prefix differs")
+        require((int(cells[6], 16), int(cells[8], 16)) == rng, "source RNG/LCG differs")
+        require(tuple(map(int, cells[9:])) == work,
                 "all Chunk/sample/Random/ambient/weather work required")
         rows.append({"ms": times[0], "retirement_ms": times[1],
                      "timed": ordinal >= 2, "state": cells[:3] + cells[5:]})
@@ -109,7 +119,18 @@ def audit_cohort(cohort):
 
 
 def audit_receipt(receipt):
-    require(receipt["schema"] == 1, "known CPU receipt schema required")
+    schema = receipt.get("schema")
+    if schema == 2 or (schema is None and "processes" in receipt):
+        require(receipt["status"] == "PASS_FIXED_WORK_CPU_ONLY", "completed timing comparison required")
+        hashes = receipt["executables_sha256"]
+        require(isinstance(hashes, dict) and set(hashes) == {"baseline", "candidate"} and
+                all(isinstance(value, str) and len(value) == 64 and
+                    all(c in "0123456789abcdef" for c in value) for value in hashes.values()),
+                "both executable SHA256 bindings required")
+        computed = audit_cohort(receipt)
+        require(computed == receipt["statistics"], "captured statistics differ from complete raw rows")
+        return computed
+    require(schema == 1, "known CPU receipt schema required")
     controls = receipt["controls"]
     require(controls["baseline_raw_transcript"] == controls["candidate_raw_transcript"],
             "independent original/raw helper control transcript differs")
@@ -159,7 +180,7 @@ def audit_receipt(receipt):
 def collect(executables, rounds, artifacts, mode):
     require(not artifacts.exists(), "new artifact directory required; preserve previous attempts")
     artifacts.mkdir(parents=True)
-    report = {"status": "FAIL", "processes": [], "rounds": rounds,
+    report = {"schema": 2, "status": "FAIL", "processes": [], "rounds": rounds,
               "executables_sha256": {name: digest(path) for name, path in executables.items()}}
     report_path = artifacts / "report.json"
     try:
