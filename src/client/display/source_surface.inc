@@ -1291,7 +1291,7 @@ bool mc_client_display_source_alpha_function(mc_client_display *display, int32_t
     display->source.alpha_function_set = true;
     const uint32_t magnitude = bits & UINT32_C(0x7fffffff);
     display->source.alpha_reference = (bits & UINT32_C(0x80000000)) != 0 && magnitude != 0 ? 0.0f
-                                      : magnitude > UINT32_C(0x3f800000) ? 1.0f
+                                      : magnitude > UINT32_C(0x3f800000)                   ? 1.0f
                                                                          : reference;
     return source_leave(display, true, error);
 }

@@ -2762,8 +2762,8 @@
       "sha256": "6e61fbe4492e5d349b9c74a437d1c33451828d48ac04f409fe70db21cb958ebc"
     },
     "src/client/display/source_surface.inc": {
-      "bytes": 79891,
-      "sha256": "48d670b5f76c79d5b05a5cda7b85cc68b21097e3a0d2a176483ac42646eaa740"
+      "bytes": 79909,
+      "sha256": "52b59f76c28836e89cf6256e3321640cf7686776c221f513b7847cc9af74ce99"
     },
     "src/client/display/source_terrain_lists.inc": {
       "bytes": 22239,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939146,
-      "sha256": "d335f109f3efcf97f4e885fddd42f2e7466b6dcb6ec3af078c93810d3d3f6efa"
+      "sha256": "a93a29c9bc320f042a6894c47f82efa0bbbb5fcc36920e2699f2e5b3fc837745"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "d02ac5ea9ddb6dcf5dc7bde3828798e439d3bd4c18c80b43c499de4a7c382f1c"
+      "sha256": "da184efc35942f207eee748198b2ffa07bed51fac52c323db12afaad4fab4248"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935971,
-      "sha256": "f6d41e57dfc12c253ebbba3145a5ecc1e51865b3311fbe8a2f1bf2c30ba321dc"
+      "sha256": "cce72218e1a599122b6e6b25b9fc15fb066ba81ac745935a0e9b5f07007e1261"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
