@@ -834,8 +834,8 @@
       "sha256": "fec928d0b9356bbf3a14aceba78491510bfda0e727353cd4763cb2b501500405"
     },
     "docs/storage/compression.md": {
-      "bytes": 17596,
-      "sha256": "9ea18f50e4ef0ddbea750451dc4faf0de47aa0766ed2c61222fc467f45774aee"
+      "bytes": 17735,
+      "sha256": "df30d0dd9fca6c5f8e12674debeb2f949fb4b2a4bde99f56ee947709e3bd43de"
     },
     "docs/storage/level.md": {
       "bytes": 3382,

@@ -319,4 +319,6 @@ also decodes a fixed block with repeated and disjoint matches on both
 sides of the fast-path cutoff and checks the output limit.
 
 The load measurements use cached files and include storage, parsing and
-ChunkProvider admission. Frame time and FPS still need measurement.
+ChunkProvider admission. A separate Xvfb client comparison measured the
+frame that opens the World and the settled frames after reload.
+[Saved-world frame measurements](../performance/saved-world-frames.md)
