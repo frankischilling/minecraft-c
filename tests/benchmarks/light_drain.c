@@ -353,12 +353,42 @@ static int light_benchmark(source_save_fixture *s, bool block_samples) {
            e->drain_bytecode == 82 && e->region_bytecode == 393 && e->query.bytecode == 105 &&
            e->query.chunk_bytecode == 15 && world->fields.M == 0 && world->active_calls == 0 &&
            world->local_leases == 0);
-    /* Exercise both axes before the callback below exports the owned cache.
-     * A short X-edge plane fails at +Z and a short Z-edge plane fails at +X. */
     const mc_world_light_type *block = NULL;
     VERIFY(mc_world_runtime_light_type_get(world->classes, MC_LIGHT_BLOCK, &block, NULL) ==
            MC_WORLD_STORAGE_OK);
 
+    /* Each position is the sole brightest sample at both center parities. */
+    static const int32_t directions[][3] = {{-1, 0, 0}, {1, 0, 0},  {0, -1, 0},
+                                            {0, 1, 0},  {0, 0, -1}, {0, 0, 1}};
+    mc_world_chunk_nibble *block_plane = o.chunk->g;
+    VERIFY(block_plane != NULL && block_plane->a != NULL &&
+           block_plane->length == MC_CHUNK_NIBBLE_BYTES);
+    for (int32_t y = 80; y <= 81; ++y) {
+        const mc_light_bounds center_point = {8, y, 8, 8, y, 8};
+        const uint32_t cell = (8u << 11u) | (8u << 7u) | (uint32_t)y;
+        for (size_t i = 0; i < sizeof(directions) / sizeof(directions[0]); ++i) {
+            const uint32_t nx = (uint32_t)(8 + directions[i][0]);
+            const uint32_t ny = (uint32_t)(y + directions[i][1]);
+            const uint32_t nz = (uint32_t)(8 + directions[i][2]);
+            const uint32_t sample = (nx << 11u) | (nz << 7u) | ny;
+            uint8_t *center_byte = &block_plane->a[cell >> 1u];
+            uint8_t *sample_byte = &block_plane->a[sample >> 1u];
+            VERIFY(*center_byte == 0 && *sample_byte == 0);
+            *center_byte = (uint8_t)(7u << ((cell & 1u) * 4u));
+            *sample_byte |= (uint8_t)(8u << ((sample & 1u) * 4u));
+            mc_light_submit_result added;
+            VERIFY(mc_world_runtime_light_submit(world, block, &center_point, false, &added,
+                                                 NULL) == MC_WORLD_STORAGE_OK &&
+                   added == MC_LIGHT_SUBMIT_APPENDED);
+            const unsigned int calls = o.calls;
+            bool more = true;
+            VERIFY(mc_world_runtime_light_drain(world, SIZE_MAX, &more, e) == MC_WORLD_STORAGE_OK &&
+                   !more && o.calls == calls);
+            *center_byte = *sample_byte = 0;
+        }
+    }
+
+    /* A short X-edge plane fails at +Z and a short Z-edge plane fails at +X. */
     static const struct {
         int32_t x, z, chunk_x, chunk_z;
         uint32_t missing_x, missing_z;

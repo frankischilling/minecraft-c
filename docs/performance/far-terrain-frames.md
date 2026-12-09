@@ -707,16 +707,23 @@ reads each. Sampling adds overhead and covers nested calls.
 
 Interior Block-light propagation reads the six neighbors from the center
 Chunk's saved-light plane when the Block and opacity reads keep that view
-current. The Light statics and emission read stay in order. Short planes
-and Chunk boundaries follow the existing checks, and provider counters
-still record each logical read.
+current. The four horizontal neighbors share the center's nibble parity,
+so the six-neighbor reduction uses one shift for those reads. The Light
+statics and emission read stay in order. Short planes and Chunk boundaries
+follow the existing checks, and provider counters still record each
+logical read.
 
-Eight alternating pinned Windows x64 MSVC Release pairs drained 499
-regions covering 3,992 voxels per sample. Median Block-light drain time
-fell from 0.535 to 0.408 ms, a 23.9% median paired reduction. All eight
-pairs were faster. Sky-light medians were 0.370 and 0.366 ms. Both
-modes matched the queue, Chunk planes, World
-Random state, logical GET counts, and reached failure diagnostics.
+Alternating pinned Release pairs drained 499 regions covering 3,992
+voxels per sample. Each Block-light pair was faster.
+
+| Build | Pairs | Block light before / after | Median paired Block-light reduction | Sky light before / after |
+| --- | ---: | ---: | ---: | ---: |
+| Windows x64 MSVC | 10 | 0.524 / 0.395 ms | 24.9% | 0.373 / 0.374 ms |
+| WSL x64 GCC | 8 | 0.476 / 0.339 ms | 29.2% | 0.311 / 0.317 ms |
+
+Both modes matched the queue, Chunk planes, World Random state, logical
+GET counts, and reached failure diagnostics. The benchmark checks each
+direction as the brightest neighbor at both center nibble parities.
 
 The optional `mc_benchmark_light_drain` target measures this workload.
 Use `--light block` with the benchmark driver to select the Block-light

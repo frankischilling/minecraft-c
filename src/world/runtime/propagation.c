@@ -422,6 +422,28 @@ static inline bool saved_neighbors_inside_chunk(mc_world_runtime *world,
     if (plane == NULL || plane->a == NULL || plane->length < MC_CHUNK_NIBBLE_BYTES)
         return false;
 
+    if (first == 0 && end == 6) {
+        /* Interior X and Z neighbors have the same nibble parity. */
+        const uint8_t *bytes = plane->a;
+        const size_t index = cell >> 1u;
+        const unsigned int shift = (unsigned int)(cell & 1u) * 4u;
+        const int32_t west = ((uint32_t)bytes[index - 1024u] >> shift) & 15u;
+        const int32_t east = ((uint32_t)bytes[index + 1024u] >> shift) & 15u;
+        const int32_t north = ((uint32_t)bytes[index - 64u] >> shift) & 15u;
+        const int32_t south = ((uint32_t)bytes[index + 64u] >> shift) & 15u;
+        const int32_t below = read_nibble(bytes, cell - 1u);
+        const int32_t above = read_nibble(bytes, cell + 1u);
+        const int32_t horizontal_x = west > east ? west : east;
+        const int32_t horizontal_z = north > south ? north : south;
+        const int32_t horizontal = horizontal_x > horizontal_z ? horizontal_x : horizontal_z;
+        const int32_t vertical = below > above ? below : above;
+        const int32_t brightest = horizontal > vertical ? horizontal : vertical;
+        if (brightest > *target)
+            *target = brightest;
+        mc_chunk_provider_cache_count_repeated_gets(world->fields.v, 6);
+        return true;
+    }
+
     /* The last ordinary read proved this entry. Sample only neighbors
      * in the same Chunk and still count each logical read. */
     const size_t neighbors[] = {cell - 2048u, cell + 2048u, cell - 1u,
