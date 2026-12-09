@@ -7230,8 +7230,8 @@
       "sha256": "abe058556ab94f300a2e88927fdfdff515c8f2203468850840e99a1f6d58c09a"
     },
     "scripts/benchmarks/client_frames_run.py": {
-      "bytes": 43197,
-      "sha256": "bb47ca907cd9a519f3dda03d3231e56a8356c4b6822f5e5c79fba039d8b442ae"
+      "bytes": 43286,
+      "sha256": "7238fc3c20125f6b677c1b10ca505233fb844bce95fc6e3109bcd163ad096670"
     },
     "src/client/runtime/bootstrap_terminal_internal.h": {
       "bytes": 2975,
@@ -7706,8 +7706,8 @@
       "sha256": "89f07324e2ec1f0222000df3e3c7680a8d541571fe3db001bd2f0ea3bd0ea069"
     },
     "tests/tools/benchmarks/test_client_frames_run.py": {
-      "bytes": 48944,
-      "sha256": "a1c5e18f22ed90639579e0aa8484c20c15dfdfebbdf782eaa5421d9cb874a83b"
+      "bytes": 49021,
+      "sha256": "d009486dffb249f78841a88d3cfa0f6930e5f0c565083bad9ca36710eac00980"
     },
     "cmake/client_ladder_world.cmake": {
       "bytes": 1473,

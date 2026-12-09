@@ -450,7 +450,7 @@ class FrameObservations(unittest.TestCase):
     def test_damaged_failure_receipts_preserve_native_error(self):
         stdout = (b'PERF_RESULT world-ticks=100 malformed\n'
                   b'PERF_TRAVERSAL seconds=60\nPERF_TRAVERSAL seconds=60\n'
-                  b'Optional output: \xff\n')
+                  b'PERF_FINISH cleanup=\xff\n')
         stderr = b'PERF_TRAVERSAL_STOP reason=death-screen world-tick=100\n'
         report = {'status': 'FAIL'}
         with self.assertRaisesRegex(RuntimeError, 'reason=death-screen world-tick=100'):
@@ -467,7 +467,8 @@ class FrameObservations(unittest.TestCase):
 
     def test_timeout_keeps_complete_receipts_without_a_claimed_exit(self):
         report = {'status': 'FAIL'}
-        FRAMES.retain_observer_failure(report, b'PERF_TRAVERSAL seconds=60 water-exits=1\n', b'')
+        stdout = b'PERF_TRAVERSAL seconds=60 water-exits=1\r\nPERF_RESULT world-ticks=58'
+        FRAMES.retain_observer_failure(report, stdout, b'PERF_TRAVERSAL_STOP \n')
         self.assertEqual(report, {'status': 'FAIL', 'interrupted_interval': {
             'traversal': {'seconds': '60', 'water-exits': '1'}}})
 

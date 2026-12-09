@@ -552,20 +552,22 @@ def check_observer_exit(returncode, stderr):
 def retain_observer_failure(report, stdout, stderr):
     """Keep passive native receipts separate from qualified timing summaries."""
     receipts = {}
-    for lines, markers, destination in (
-            (stdout.decode('utf-8', errors='replace').splitlines(),
-             (('PERF_RESULT ', 'measurement'), ('PERF_TRAVERSAL ', 'traversal'),
-              ('PERF_FINISH ', 'cleanup')), receipts),
-            (stderr.decode('utf-8', errors='replace').splitlines(),
-             (('PERF_TRAVERSAL_STOP ', 'traversal_stop'),), report)):
+    for stream, markers, destination in (
+            (stdout, ((b'PERF_RESULT ', 'measurement'), (b'PERF_TRAVERSAL ', 'traversal'),
+                      (b'PERF_FINISH ', 'cleanup')), receipts),
+            (stderr, ((b'PERF_TRAVERSAL_STOP ', 'traversal_stop'),), report)):
+        # A timeout can cut the final row in the middle of an otherwise valid field.
+        lines = stream.split(b'\n')[:-1]
         for marker, key in markers:
             rows = [line for line in lines if line.startswith(marker)]
             if len(rows) == 1:
                 try:
-                    destination[key] = fields(rows[0])
+                    row = fields(rows[0].decode('utf-8'))
                 except ValueError:
                     # A damaged receipt must not replace the native failure.
                     continue
+                if row:
+                    destination[key] = row
     if receipts:
         report['interrupted_interval'] = receipts
 
