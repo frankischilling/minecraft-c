@@ -3566,12 +3566,12 @@
       "sha256": "83dcab52704f6387fdb89785cad96bf527672aa5eb62be5b5e489136f3596413"
     },
     "src/world/runtime/propagation.c": {
-      "bytes": 41301,
-      "sha256": "9d2116dfc3202ff4ecf44c5c7f0ae653a149bcd4fd3cc701a072731268ec13e2"
+      "bytes": 42654,
+      "sha256": "c7517f9645ec6bfb445b9e744b3f1500f01c093ce7daa200e060fd72c6023ec2"
     },
     "src/world/runtime/queries.c": {
-      "bytes": 33841,
-      "sha256": "eb6e252eab59cdc2fc962d6228d2556b2d65233c7f685fce934fd2cad0d713f1"
+      "bytes": 33855,
+      "sha256": "9a82362825b47e3cef82c7ace1a1b2d78475dda1d6b0e7e874ffb9023969a75d"
     },
     "src/world/runtime/registry.c": {
       "bytes": 20173,
@@ -9670,12 +9670,12 @@
       "sha256": "e0ddd35abcc84a5d980d0ae37f804cf6b971262b221c541637237004c44a3b61"
     },
     "src/world/runtime/saved_light_internal.h": {
-      "bytes": 1750,
-      "sha256": "80445ea88e8daf4927bf9db812f47ed9068312579cee1fd04ea8542a7cb1abde"
+      "bytes": 1784,
+      "sha256": "56428341423641dcf4457b17e125b34f629080008d9e7587acfff7a269191ced"
     },
     "tests/benchmarks/light_drain.c": {
-      "bytes": 22442,
-      "sha256": "e474a21f2d4fa4f38992da517b8c56d2f74f920b340357538cba87912cf8d2f1"
+      "bytes": 24598,
+      "sha256": "b4dfe13294160871a02b1f4604591bf24edcd0a797885d81e6e8cc2f08e0bf12"
     },
     "tests/client/gameplay/test_sand_harvest.c": {
       "bytes": 22043,

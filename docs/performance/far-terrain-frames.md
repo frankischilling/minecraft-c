@@ -347,6 +347,32 @@ executable moved the paired elapsed median by 0.5%. Each drain matched
 native ownership.
 [Light-drain workloads](../../tests/benchmarks/light_drain.md)
 
+### Center Chunk reuse during Sky propagation
+
+When the center saved-light read borrows a recent Chunk and the Block and
+opacity reads complete without callbacks, the Sky height read uses that
+same Chunk. All six neighbor reads can also use its validated Sky plane
+inside the Chunk. Edges and incomplete planes use the ordinary reads.
+The new controls preserve the error for missing height backing and the
+first unavailable neighbor in a short interior Sky plane.
+
+Ten Windows Release pairs reduced the median unchanged drain from 0.620
+to 0.372 ms. All ten pairs were faster, with a 40.6% paired median
+reduction. Each sample kept the same 37,924 logical GETs, light planes
+and queue remainder. The repeated baseline moved by less than 0.1%.
+
+| Changed-light drain | Baseline median | New median | Paired elapsed reduction | Faster pairs |
+| --- | ---: | ---: | ---: | ---: |
+| X boundary | 2.106 ms | 2.008 ms | 4.7% | 12 of 12 |
+| Z boundary | 1.834 ms | 1.790 ms | 3.3% | 10 of 12 |
+| Mixed boundaries | 2.046 ms | 1.957 ms | 4.2% | 11 of 12 |
+
+Each trial matched its baseline's logical GETs, 1,536 ordered callbacks,
+saved light planes, and authored files. Repeating the baseline moved
+paired elapsed times by at most 0.7%. These timings cover the fixed
+lighting drains.
+[Light-drain workloads](../../tests/benchmarks/light_drain.md)
+
 ## Opaque terrain vertex cache
 
 After ten seconds of warmup, the two slowest frames in a 64 MiB probe run

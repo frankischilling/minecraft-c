@@ -408,7 +408,7 @@ done:
         /* A nonnull admitted Light type already had initialized statics.
          * The recent path then reaches only the Store borrow and Nibble read. */
         if (view != NULL && recent && type != NULL && requested_y == y)
-            *view = (mc_saved_light_view){chunk.state, plane};
+            *view = (mc_saved_light_view){chunk.state, plane, chunk.object};
     }
     return finish(world, &chunk, frame, NULL);
 }

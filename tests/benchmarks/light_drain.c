@@ -305,6 +305,41 @@ static int light_benchmark(source_save_fixture *s) {
     world->active_calls = 0;
     VERIFY(nested_limit == MC_WORLD_STORAGE_LIMIT && e->point_bytecode == 97 &&
            remaining_calls == SIZE_MAX - 2u && world->local_leases == 0);
+    const mc_light_bounds interior = {8, 80, 8, 8, 80, 8};
+    mc_light_submit_result interior_added;
+    VERIFY(mc_world_runtime_light_submit(world, sky, &interior, false, &interior_added, NULL) ==
+               MC_WORLD_STORAGE_OK &&
+           interior_added == MC_LIGHT_SUBMIT_APPENDED);
+    VERIFY(mc_chunk_provider_cache_observe(world->fields.v, &sky_before) && sky_before.owned);
+    o.chunk->h = NULL;
+    bool interior_more = true;
+    const mc_world_storage_status interior_height =
+        mc_world_runtime_light_drain(world, SIZE_MAX, &interior_more, e);
+    o.chunk->h = height;
+    VERIFY(interior_height == MC_WORLD_STORAGE_UNSUPPORTED_STATE && interior_more &&
+           e->drain_bytecode == 82 && e->region_bytecode == 313 && e->sky_bytecode == 83 &&
+           e->chunk_bytecode == 10 && e->provider_bytecode == 0 &&
+           e->acquisition.status == MC_CHUNK_ACQUIRE_OK && e->acquisition.batch.index == SIZE_MAX &&
+           world->fields.M == 0 && world->active_calls == 0 && world->local_leases == 0);
+    VERIFY(mc_chunk_provider_cache_observe(world->fields.v, &sky_after) &&
+           sky_after.hits - sky_before.hits == 4 &&
+           sky_after.generic_gets == sky_before.generic_gets);
+
+    /* The center and -X still fit. The first missing byte belongs to +X. */
+    VERIFY(mc_world_runtime_light_submit(world, sky, &interior, false, &interior_added, NULL) ==
+               MC_WORLD_STORAGE_OK &&
+           interior_added == MC_LIGHT_SUBMIT_APPENDED);
+    const size_t missing_neighbor = ((9u << 11u) | (8u << 7u) | 80u) >> 1u;
+    VERIFY(recheck_length > missing_neighbor);
+    sky_plane->length = missing_neighbor;
+    interior_more = true;
+    const mc_world_storage_status interior_light =
+        mc_world_runtime_light_drain(world, SIZE_MAX, &interior_more, e);
+    sky_plane->length = recheck_length;
+    VERIFY(interior_light == MC_WORLD_STORAGE_UNSUPPORTED_STATE && interior_more &&
+           e->drain_bytecode == 82 && e->region_bytecode == 393 && e->query.bytecode == 105 &&
+           e->query.chunk_bytecode == 15 && world->fields.M == 0 && world->active_calls == 0 &&
+           world->local_leases == 0);
     /* Exercise both axes before the callback below exports the owned cache.
      * A short X-edge plane fails at +Z and a short Z-edge plane fails at +X. */
     const mc_world_light_type *block = NULL;

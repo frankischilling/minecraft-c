@@ -7,6 +7,7 @@
 typedef struct mc_saved_light_view {
     const mc_chunk_state *chunk;
     const mc_world_chunk_nibble *plane;
+    const mc_world_chunk *object;
 } mc_saved_light_view;
 
 /* Same Source body and admission as the public saved-light query. error must
