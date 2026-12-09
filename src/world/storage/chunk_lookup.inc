@@ -1,6 +1,7 @@
 /* The Store list owns every node and defines all ordinals. This optional,
  * private index owns only integer state identities and borrowed node pointers.
  * No caller-owned Chunk payload, cache descriptor or coordinate is indexed. */
+#include <stdatomic.h>
 #include <stdint.h>
 
 #define STORE_CHUNK_LOOKUP_MIN_COUNT 8u
@@ -13,8 +14,12 @@ typedef struct store_chunk_lookup_slot {
 
 typedef struct store_chunk_lookup {
     size_t capacity, count;
-    store_chunk_lookup_slot *slots; /* Tail storage in the same allocation. */
+    atomic_size_t recent_slot;
 } store_chunk_lookup;
+
+static store_chunk_lookup_slot *store_chunk_lookup_slots(store_chunk_lookup *index) {
+    return (store_chunk_lookup_slot *)(void *)(index + 1);
+}
 
 static size_t store_chunk_lookup_base_bytes(const mc_world_store *store) {
     return sizeof(*store) + (store->source == NULL ? 0 : sizeof(*store->source));
@@ -32,7 +37,7 @@ static size_t store_chunk_lookup_limit(const mc_world_store *store) {
 }
 
 static size_t store_chunk_lookup_bytes(const store_chunk_lookup *index) {
-    return index == NULL ? 0 : sizeof(*index) + index->capacity * sizeof(*index->slots);
+    return index == NULL ? 0 : sizeof(*index) + index->capacity * sizeof(store_chunk_lookup_slot);
 }
 
 static size_t store_chunk_lookup_hash(uintptr_t key, size_t mask) {
@@ -59,29 +64,41 @@ static void store_chunk_lookup_disable(mc_world_store *store) {
 
 static bool store_chunk_lookup_insert(store_chunk_lookup *index, uintptr_t key,
                                       store_chunk *entry) {
-    size_t slot = store_chunk_lookup_hash(key, index->capacity - 1u);
+    store_chunk_lookup_slot *slots = store_chunk_lookup_slots(index);
+    const size_t mask = index->capacity - 1u;
+    size_t slot = store_chunk_lookup_hash(key, mask);
     for (size_t i = 0; i < index->capacity; ++i) {
-        if (index->slots[slot].entry == NULL) {
-            index->slots[slot] = (store_chunk_lookup_slot){key, entry};
+        if (slots[slot].entry == NULL) {
+            slots[slot] = (store_chunk_lookup_slot){key, entry};
             ++index->count;
             return true;
         }
-        if (index->slots[slot].state_key == key)
+        if (slots[slot].state_key == key)
             return false; /* A private invariant failure falls back to the list. */
-        slot = (slot + 1u) & (index->capacity - 1u);
+        slot = (slot + 1u) & mask;
     }
     return false;
 }
 
-static store_chunk *store_chunk_lookup_find(const store_chunk_lookup *index, uintptr_t key) {
-    size_t slot = store_chunk_lookup_hash(key, index->capacity - 1u);
+static store_chunk *store_chunk_lookup_find(store_chunk_lookup *index, uintptr_t key) {
+    const store_chunk_lookup_slot *slots = store_chunk_lookup_slots(index);
+    /* Cache an ordinal, so deletion and reinsertion can move entries without
+     * leaving a borrowed node alive in the hint. Check the slot's current key.
+     * Independent readers may replace this hint while the index is stable. */
+    const size_t recent = atomic_load_explicit(&index->recent_slot, memory_order_relaxed);
+    if (slots[recent].state_key == key)
+        return slots[recent].entry;
+    const size_t mask = index->capacity - 1u;
+    size_t slot = store_chunk_lookup_hash(key, mask);
     for (size_t i = 0; i < index->capacity; ++i) {
-        const store_chunk_lookup_slot *value = &index->slots[slot];
+        const store_chunk_lookup_slot *value = &slots[slot];
         if (value->entry == NULL)
             return NULL;
-        if (value->state_key == key)
+        if (value->state_key == key) {
+            atomic_store_explicit(&index->recent_slot, slot, memory_order_relaxed);
             return value->entry;
-        slot = (slot + 1u) & (index->capacity - 1u);
+        }
+        slot = (slot + 1u) & mask;
     }
     return NULL;
 }
@@ -127,7 +144,7 @@ static void store_chunk_lookup_publish(mc_world_store *store, store_chunk *entry
         store_chunk_lookup_disable(store);
         return;
     }
-    next->slots = (store_chunk_lookup_slot *)(void *)(next + 1);
+    atomic_init(&next->recent_slot, 0);
     const size_t peak = old_bytes + bytes;
     if (peak > store->chunk_lookup_peak_bytes)
         store->chunk_lookup_peak_bytes = peak;
@@ -153,28 +170,28 @@ static void store_chunk_lookup_erase(mc_world_store *store, uintptr_t key) {
     store_chunk_lookup *index = store->chunk_lookup;
     if (index == NULL)
         return;
+    store_chunk_lookup_slot *slots = store_chunk_lookup_slots(index);
     const size_t mask = index->capacity - 1u;
     size_t slot = store_chunk_lookup_hash(key, mask);
     size_t i = 0;
-    while (i < index->capacity && index->slots[slot].entry != NULL &&
-           index->slots[slot].state_key != key) {
+    while (i < index->capacity && slots[slot].entry != NULL && slots[slot].state_key != key) {
         slot = (slot + 1u) & mask;
         ++i;
     }
-    if (i == index->capacity || index->slots[slot].entry == NULL) {
+    if (i == index->capacity || slots[slot].entry == NULL) {
         store_chunk_lookup_disable(store);
         return;
     }
-    index->slots[slot] = (store_chunk_lookup_slot){0};
+    slots[slot] = (store_chunk_lookup_slot){0};
     --index->count;
     /* Reinsert only the following probe cluster. There is always an empty
      * slot because publication maintains at most one-half occupancy. Neither
      * allocation nor a Chunk getter/destructor/callback runs during erase. */
     slot = (slot + 1u) & mask;
     size_t moved = 0;
-    while (moved < index->capacity && index->slots[slot].entry != NULL) {
-        const store_chunk_lookup_slot saved = index->slots[slot];
-        index->slots[slot] = (store_chunk_lookup_slot){0};
+    while (moved < index->capacity && slots[slot].entry != NULL) {
+        const store_chunk_lookup_slot saved = slots[slot];
+        slots[slot] = (store_chunk_lookup_slot){0};
         --index->count;
         if (!store_chunk_lookup_insert(index, saved.state_key, saved.entry)) {
             store_chunk_lookup_disable(store);

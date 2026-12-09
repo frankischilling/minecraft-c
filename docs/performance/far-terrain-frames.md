@@ -638,6 +638,52 @@ same-binary control measured 50.60 FPS and
 47.26 ms p99. Host CPU load and generated Chunk counts varied.
 [Verified frame, startup and drain results](../../tests/benchmarks/verified_chunk_frame_links_windows.json)
 
+## Recent Chunk Store lookups
+
+Repeated Store reads can reuse the last successful index slot after checking
+its live Chunk identity. The hint uses the existing index header space on
+x64. Insertions and removals can move slots, so a mismatched key uses the
+ordinary hash probe. The Store list still owns the Chunks and defines their
+enumeration order.
+
+Ten Windows Release pairs reused the same authored lighting fixtures.
+The untouched-light drain kept all 37,924 GETs and its median fell from
+1.488 to 1.428 ms, with seven faster pairs. The changed-light drain kept
+43,465 GETs, the same light arrays and all 1,536 callbacks in order. Median
+thread cycles fell from 7.718 to 7.389 million, with all ten pairs using
+fewer cycles. Same-binary controls moved by less than 0.5% at the paired
+median in both workloads.
+
+The fixed 289-position startup grid matched 801 drain calls, 3,395 checks
+and four Chunk snapshots in every run. Three instrumented pairs timed
+only the grid's Block queries and light drains. Median elapsed time inside
+the queries fell from 8.67 to 8.50 seconds, and time inside the drains
+fell from 19.53 to 19.00 seconds. Both phases used fewer thread cycles in
+all three pairs. Across four separate uninstrumented pairs, the median
+for the whole startup probe, including validation and snapshot I/O, rose
+from 27.84 to 28.59 seconds.
+
+Four Windows Far-view pairs ran the authored scene with live terrain
+generation. Each process ran at 854 by 480 on an RTX 3060 and warmed up
+for two seconds. The baseline and trial added 138–145 and 141–149 resident
+Chunks, respectively. One trial advanced 201 World ticks. The other
+seven intervals advanced 200.
+
+| Median of per-run results | Before | Trial | Improved pairs |
+| --- | ---: | ---: | ---: |
+| FPS | 62.25 | 63.00 | 4 of 4 |
+| Frame interval p95 | 23.139 ms | 23.343 ms | 2 of 4 |
+| Frame interval p99 | 27.427 ms | 28.405 ms | 1 of 4 |
+| Longest frame interval | 34.516 ms | 34.499 ms | 2 of 4 |
+| Source tick batch p99 | 14.316 ms | 13.894 ms | 3 of 4 |
+
+The fixed-work runs establish lower CPU cost in the measured lighting
+phase. The different amounts of terrain work leave the effect on frame
+latency at equal work unresolved. Seven focused Windows Release checks
+and five WSL GCC ASan/UBSan checks passed, including Store retirement,
+Block queries and light propagation.
+[Measurements and build hashes](../../tests/benchmarks/chunk_store_recent_slot_windows.json)
+
 ## Settled Far-view frames and idle maintenance
 
 The settled benchmark now requires the same resident Chunk keys at both

@@ -5986,8 +5986,8 @@
       "sha256": "7c5aeb17d8bf1a246f83bb57ac43dab3e5d65604585cd3ad541ddcad78038a7f"
     },
     "src/world/storage/chunk_lookup.inc": {
-      "bytes": 8386,
-      "sha256": "3c9ccc786bc359a4937a7b9ba7397f1c6b0d17aa907300f6ef712a8aaf2d45c3"
+      "bytes": 9140,
+      "sha256": "c45537375b650aebe797cdac6550c6d83ed704723334fdf62a043d6a50776ce3"
     },
     "src/world/storage/chunk_lookup_internal.h": {
       "bytes": 922,
