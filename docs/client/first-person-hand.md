@@ -6,8 +6,9 @@ ModelRenderer, NW and Display. A loaded dry World frame can return from
 [GuiIngame](gui-ingame.md), returning the focused loaded frame. The next unpaused
 tick enters the [Mob spawn prefix](../entity/mob-construction.md). The reached
 [Dirt held-block path](mining.md) now uses the real inventory-Block geometry.
-Remaining Item overrides, wet/fire overlays and interactive gameplay retain
-their separate requirements.
+The underwater overlay and [air meter](gui-ingame.md#source-drawing) also
+return through the normal frame path. Fire and inside-block overlays still
+stop at their reached draw calls.
 
 ## Source order
 
@@ -33,11 +34,27 @@ the downloaded skin or its fallback texture. RenderManager resolves the real
 Player Class and caches its inherited DS renderer. The same DS Biped receives
 the source pose stores before its right arm draws.
 
-The ordinary dry `ra.b(F)V` body disables alpha testing, evaluates actual
-burning, suffocation and water predicates, then restores alpha testing. Reached
-fire, inside-block and water drawing remain explicit dependencies. A nonempty
-ordinary Block uses the genuine Stack, source transforms, atlas and six-face CV
-inventory body. Unsupported Item/render families keep their reached draw child.
+The `ra.b(F)V` body disables alpha testing before evaluating burning,
+suffocation and water. When the camera is underwater, it binds
+`/misc/water.png` and calls `ra.c(F)V`. That helper uses the Player's
+interpolated brightness at half alpha and draws one NW quad. The texture scrolls
+with the Player's current yaw and pitch. After the quad, the helper restores the
+matrix and white color and disables blending. The caller re-enables alpha
+testing on return.
+
+The authored graphics test checks both the first texture lookup and the cached
+lookup. It compares the first NW vertex and UV, texture identity, matrix balance
+and final draw state.
+
+A Windows run of the normal generated-world loop held W for 15 seconds. The
+Player entered water, and the loop returned 377 World draws and 283 World ticks
+over the full route. The production shutdown path completed after the input
+was released. This route checks sustained play and shutdown. The original
+focus history and authored graphics comparisons run in separate fixtures.
+
+A nonempty ordinary Block uses the genuine Stack, source transforms, atlas and
+six-face CV inventory body. Unsupported Item and render families keep their
+reached draw child.
 
 ## Held Item leaves and extrusion
 

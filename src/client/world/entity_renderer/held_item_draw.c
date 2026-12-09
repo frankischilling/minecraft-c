@@ -9,6 +9,7 @@
 #include "../../render/manager/internal.h"
 #include "../../render_engine/image_download.h"
 #include "../../render_engine/lighting.h"
+#include "../../render_engine/nw.h"
 #include "../../render_engine/texture_lookup.h"
 #include "block/registry/runtime_internal.h"
 #include "entity/render/internal.h"
@@ -587,6 +588,123 @@ static bool hand(mc_client_held_item_draw_call *c) {
     return true;
 }
 
+static bool water_failure(mc_client_held_item_draw_call *c, const char *operation, unsigned int pc,
+                          bool native) {
+    c->failure.child = (mc_client_graphics_site){"ra", "c", "(F)V", (int32_t)pc};
+    return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, operation, 397, native);
+}
+
+static bool water_gl(mc_client_held_item_draw_call *c, bool result, unsigned int pc) {
+    return gl(c, result, pc) || water_failure(c, c->failure.display.operation, pc, true);
+}
+
+static mc_entity *water_player(mc_client_held_item_draw_call *c, int32_t pc) {
+    mc_entity *p = fresh_player(c, 397, 397);
+    if (p == NULL)
+        c->failure.child = (mc_client_graphics_site){"ra", "c", "(F)V", pc};
+    return p;
+}
+
+static bool water_overlay(mc_client_held_item_draw_call *c) {
+    client_application *a = app(c, 379);
+    if (a == NULL)
+        return false;
+    mc_client_render_engine *engine = a->render_engine;
+    if (engine == NULL)
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL,
+                    "water overlay null texture lookup receiver", 384, false);
+    if (mc_client_render_engine_retain(engine) != MC_CLIENT_RENDER_ENGINE_OK)
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, "water overlay Engine occurrence",
+                    384, true);
+    c->engine = engine;
+    static const uint16_t key[] = {'/', 'm', 'i', 's', 'c', '/', 'w', 'a',
+                                   't', 'e', 'r', '.', 'p', 'n', 'g'};
+    const bool foreign = mc_client_texture_lookup_pending(engine);
+    mc_client_texture texture;
+    const mc_client_texture_lookup_status looked = mc_client_render_engine_texture(
+        engine, device(c), NULL, (mc_texture_pack_text){key, sizeof(key) / sizeof(key[0]), false},
+        &texture, &c->download.lookup);
+    c->lookup_owned = !foreign && mc_client_texture_lookup_pending(engine);
+    if (looked != MC_CLIENT_LOOKUP_OK) {
+        c->failure.texture = &c->download.lookup;
+        c->failure.child = c->download.lookup.site;
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, c->download.lookup.operation, 384,
+                    c->download.lookup.native_policy);
+    }
+    mc_client_display *d = device(c);
+    if (!gl(c, mc_client_display_source_bind_id(d, texture, &c->failure.display), 392))
+        return false;
+
+    const mc_client_graphics_site entry = {"ra", "c", "(F)V", 0};
+    mc_client_tessellator *nw = NULL;
+    mc_client_graphics_error *graphics_error = &c->failure.graphics;
+    if (!mc_client_nw_active_use(graphics(c), entry, &nw, graphics_error))
+        return water_failure(c, graphics_error->operation, 0, true);
+    mc_entity *p = water_player(c, 12);
+    if (p == NULL)
+        return false;
+    c->item_brightness = malloc(sizeof(*c->item_brightness));
+    if (c->item_brightness == NULL)
+        return water_failure(c, "water overlay brightness diagnostic allocation", 12, true);
+    c->failure.item_brightness = c->item_brightness;
+    if (!mc_entity_render_brightness(p, c->math, c->state.partial, &c->state.brightness,
+                                     c->item_brightness)) {
+        const bool null_child =
+            c->item_brightness->source_exception && c->item_brightness->exception_class != NULL &&
+            strcmp(c->item_brightness->exception_class, "java/lang/NullPointerException") == 0;
+        (void)water_failure(c, c->item_brightness->operation, 12,
+                            c->item_brightness->native_policy);
+        if (null_child)
+            c->failure.status = MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL;
+        return false;
+    }
+    c->state.brightness_returned = true;
+    mc_client_display_error *display_error = &c->failure.display;
+    const float light = c->state.brightness;
+    if (!water_gl(c, mc_client_display_source_color(d, light, light, light, .5f, display_error),
+                  21) ||
+        !water_gl(c, mc_client_display_source_blend_enable(d, true, display_error), 27) ||
+        !water_gl(c, mc_client_display_source_blend_function(d, 770, 771, display_error), 36))
+        return false;
+    if (!push(c, 39))
+        return water_failure(c, display_error->operation, 39, true);
+
+    mc_entity *heading = water_player(c, 71);
+    if (heading == NULL)
+        return false;
+    if (!strict_fp()) {
+        c->failure.child = (mc_client_graphics_site){"ra", "c", "(F)V", 77};
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_UNSUPPORTED_FP, "water overlay floating controls",
+                    397, true);
+    }
+    const float u = at_fdiv(at_fneg(heading->base.yaw), 64.0f);
+    mc_entity *pitch = water_player(c, 87);
+    if (pitch == NULL)
+        return false;
+    const float v = at_fdiv(pitch->base.aT, 64.0f);
+    if (!mc_client_nw_begin_quads(nw, graphics_error))
+        return water_failure(c, graphics_error->operation, 96, graphics_error->native_policy);
+    static const unsigned int vertex_sites[] = {121, 145, 168, 192};
+    for (size_t i = 0; i < 4; ++i) {
+        const bool left = i == 0 || i == 3, bottom = i < 2;
+        if (!mc_client_nw_vertex_uv(nw, left ? -1.0 : 1.0, bottom ? -1.0 : 1.0, -0.5,
+                                    at_widen(at_fadd(left ? 4.0f : 0.0f, u)),
+                                    at_widen(at_fadd(bottom ? 4.0f : 0.0f, v)), graphics_error))
+            return water_failure(c, graphics_error->operation, vertex_sites[i],
+                                 graphics_error->native_policy);
+        ++c->state.vertices;
+    }
+    if (!mc_client_nw_draw(nw, d, graphics_error))
+        return water_failure(c, graphics_error->operation, 196, graphics_error->native_policy);
+    if (!pop(c, 199))
+        return water_failure(c, display_error->operation, 199, true);
+    if (!water_gl(c, mc_client_display_source_color(d, 1, 1, 1, 1, display_error), 206) ||
+        !water_gl(c, mc_client_display_source_blend_enable(d, false, display_error), 212))
+        return false;
+    c->state.water_returned = true;
+    return true;
+}
+
 static bool overlays(mc_client_held_item_draw_call *c) {
     if (!gl(c, mc_client_display_source_alpha_test(device(c), false, &c->failure.display), 3))
         return false;
@@ -650,9 +768,8 @@ static bool overlays(mc_client_held_item_draw_call *c) {
         return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, "actual Player material immersion",
                     369, true);
     c->state.water_read = true;
-    if (c->state.water)
-        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_DEPENDENCY,
-                    "actual water texture lookup and RA.c overlay", 384, true);
+    if (c->state.water && !water_overlay(c))
+        return false;
     if (!gl(c, mc_client_display_source_alpha_test(device(c), true, &c->failure.display), 403))
         return false;
     c->state.alpha_restored = true;
@@ -729,7 +846,7 @@ bool mc_client_held_item_draw_inspect(const mc_client_held_item_draw_call *c,
     if (c == NULL || out == NULL)
         return false;
     *out = c->state;
-    if (!c->state.block_item && !c->state.flat_item) {
+    if (!c->state.overlays && !c->state.block_item && !c->state.flat_item) {
         out->faces = c->model.faces;
         out->vertices = c->model.vertices;
     }

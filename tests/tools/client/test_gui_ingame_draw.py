@@ -45,6 +45,11 @@ def authored_assets(root):
     def icons(x, y):
         if x < 16 and y < 16:
             return (255, 255, 255, 255) if x in (7, 8) or y in (7, 8) else (0, 0, 0, 0)
+        if 18 <= y < 27:
+            if 16 <= x < 25:
+                return (0, 128, 240, 255)
+            if 25 <= x < 34:
+                return (224, 128, 0, 255)
         heart = ("000000000", "011011000", "111111100", "111111100", "011111000",
                  "001110000", "000100000", "000000000", "000000000")
         if y < 9:
@@ -174,7 +179,8 @@ def main():
         if light_rows != expected["light_rows"]:
             raise AssertionError("HUD in-height bounds/World light observations differ")
         controls = [line for line in result.stdout.splitlines() if line.startswith("HUD_CONTROL ")]
-        if controls != ["HUD_CONTROL blend_numeric_pairs",
+        if controls != ["HUD_CONTROL underwater_air_counts_and_pixels",
+                        "HUD_CONTROL blend_numeric_pairs",
                         "HUD_CONTROL sleep_timer_fade_source_arithmetic_and_pixels",
                         "HUD_CONTROL projection_null_settings_before_gl", "HUD_CONTROL null_app",
                         "HUD_CONTROL foreign_lookup_preserved", "HUD_CONTROL debug_text_dependency_after_hud",
@@ -223,7 +229,7 @@ def main():
                       sleep_rotation={"directions": 4, "source_rotations_per_direction": 3,
                                       "matrix_absolute_tolerance": 1e-6,
                                       "scope": "protected DS child after actual GS sleep; genuine fresh Manager owner and Display; no original GL comparison or loaded-night qualification"},
-                      scope="real App/Display320x240 startup, GAME World/LocalPlayer and OS controller; prepared finite source fields; 26 original UQ returns with actual Random seed, matrices/state and final heart NW payloads; GUI integer dimensions differ from exact QQ doubles used for projection; same CURRENT_COLOR query before passive matrices/state; native authored hotbar/crosshair/hearts pixels and screenshot; two actual NW solid quads validate blend factors0/769 and775/769 on nonblack clear RGB within one raw RGB8 unit, with no readback normalization; 12 actual above-height SN brightness fallback vignette profiles and two successful in-height World light vignette profiles; pending ownership/foreign lookup and reached failed source effects preserved; debug text and nonempty item draws remain explicit dependencies; null OpenAL playback has no capture device; no full frame, audio or original pixel equality")
+                      scope="real App/Display320x240 startup, GAME World/LocalPlayer and OS controller; prepared finite source fields; 26 original UQ returns with actual Random seed, matrices/state and final heart NW payloads; GUI integer dimensions differ from exact QQ doubles used for projection; same CURRENT_COLOR query before passive matrices/state; native authored hotbar/crosshair/hearts pixels and screenshot; six submerged air-level controls verify full and popping bubble counts and pixels; two actual NW solid quads validate blend factors0/769 and775/769 on nonblack clear RGB within one raw RGB8 unit, with no readback normalization; 12 actual above-height SN brightness fallback vignette profiles and two successful in-height World light vignette profiles; pending ownership/foreign lookup and reached failed source effects preserved; debug text and nonempty item draws remain explicit dependencies; null OpenAL playback has no capture device; no full frame, audio or original pixel equality")
         print(result.stdout.splitlines()[-1])
         if result.stderr:
             print(result.stderr, end="")

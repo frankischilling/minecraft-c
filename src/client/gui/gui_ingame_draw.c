@@ -493,6 +493,31 @@ static bool armor(mc_client_gui_ingame_draw_call *c, mc_inventory_player *inv) {
                 c->failure.armor.operation, 470, c->failure.armor.native_policy);
 }
 
+static bool air_bubbles(mc_client_gui_ingame_draw_call *c, int32_t center) {
+    mc_entity *p = player(c, 797, 800);
+    if (p == NULL || !fp(c, 814))
+        return false;
+    const int32_t full = mc_java_double_to_i32(
+        ceil(at_div(at_mul((double)mc_java_i32_sub(p->base.bz, 2), 10.0), 300.0)));
+    p = player(c, 824, 827);
+    if (p == NULL)
+        return false;
+    const int32_t total =
+        mc_java_double_to_i32(ceil(at_div(at_mul((double)p->base.bz, 10.0), 300.0)));
+    const int32_t y = mc_java_i32_sub(c->state.resolution.height, 41);
+    for (int32_t i = 0; i < total; ++i) {
+        const bool popping = i >= full;
+        const int32_t x = mc_java_i32_add(mc_java_i32_sub(center, 91), mc_java_i32_mul(i, 8));
+        if (!rect(c, x, y, popping ? 25 : 16, 18, 9, 9, popping ? 934u : 898u))
+            return false;
+        if (popping)
+            ++c->state.popping_air_bubbles;
+        else
+            ++c->state.full_air_bubbles;
+    }
+    return true;
+}
+
 static bool stats(mc_client_gui_ingame_draw_call *c) {
     mc_entity *p = player(c, 372, 375);
     if (p == NULL)
@@ -590,9 +615,8 @@ static bool stats(mc_client_gui_ingame_draw_call *c) {
     if (mc_entity_inside_material(p, water, &c->state.water, &c->failure.material) != MC_ENTITY_OK)
         return fail(c, MC_CLIENT_GUI_INGAME_DRAW_CHILD_FAILED, "actual HUD material immersion", 787,
                     true);
-    if (c->state.water)
-        return fail(c, MC_CLIENT_GUI_INGAME_DRAW_DEPENDENCY,
-                    "actual HUD air-bubble arithmetic and draws", 814, true);
+    if (c->state.water && !air_bubbles(c, center))
+        return false;
     c->state.stats_returned = true;
     return true;
 }

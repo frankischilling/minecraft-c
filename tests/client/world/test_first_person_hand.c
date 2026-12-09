@@ -636,21 +636,17 @@ static int hand_failure_controls(client_application *app, hand_world *world,
     CHECK(world->chunks[0]->data != NULL && world->chunks[0]->data->blocks != NULL);
     uint8_t *block = &world->chunks[0]->data->blocks[8u * 2048u + 8u * 128u + 64u];
     CHECK(*block == 0);
-    for (unsigned int failure = 0; failure < 3; ++failure) {
-        /* Explicit source inputs: actual fire counter, solid stone, still water. */
+    for (unsigned int failure = 0; failure < 2; ++failure) {
+        /* Explicit source inputs: actual fire counter and solid stone. */
         world->player->base.bv = failure == 0 ? 1 : 0;
-        *block = failure == 1 ? 1u : failure == 2 ? 9u : 0u;
+        *block = failure == 1 ? 1u : 0u;
         CHECK(mc_client_display_source_alpha_test(app->display, true, NULL));
         CHECK(mc_client_held_item_draw_begin(owner, math, .375f, true, &call, &error) ==
               MC_CLIENT_HELD_ITEM_DRAW_DEPENDENCY);
         CHECK(mc_client_held_item_draw_inspect(call, &state) && !state.returned &&
               state.alpha_disabled && !state.alpha_restored &&
-              state.source_pc == (failure == 0   ? 28u
-                                  : failure == 1 ? 67u
-                                                 : 384u) &&
-              (failure == 0   ? state.burning
-               : failure == 1 ? state.suffocating
-                              : state.water));
+              state.source_pc == (failure == 0 ? 28u : 67u) &&
+              (failure == 0 ? state.burning : state.suffocating));
         CHECK(mc_client_held_item_draw_retire(&call, &error) == MC_CLIENT_HELD_ITEM_DRAW_OK);
         mc_client_source_draw_state draw;
         CHECK(mc_client_display_source_draw_inspect(app->display, &draw) && !draw.alpha_test);
@@ -659,6 +655,52 @@ static int hand_failure_controls(client_application *app, hand_world *world,
               depth == 1 && projection_depth == 1);
     }
     world->player->base.bv = 0;
+    puts("HAND_CONTROL overlay_dependencies_preserve_alpha");
+    *block = 9;
+    const float old_yaw = world->player->base.yaw, old_pitch = world->player->base.aT;
+    world->player->base.yaw = 64.f;
+    world->player->base.aT = 32.f;
+    static const uint16_t water_key[] = {'/', 'm', 'i', 's', 'c', '/', 'w', 'a',
+                                         't', 'e', 'r', '.', 'p', 'n', 'g'};
+    const mc_texture_pack_text water = {water_key, sizeof(water_key) / sizeof(water_key[0]), false};
+    bool cached;
+    mc_client_texture first;
+    CHECK(mc_client_render_engine_cached_texture(app->render_engine, water, &cached, &first) &&
+          !cached);
+    for (size_t i = 0; i < 2; ++i) {
+        CHECK(mc_client_held_item_draw_begin(owner, math, .375f, true, &call, &error) ==
+              MC_CLIENT_HELD_ITEM_DRAW_OK);
+        CHECK(mc_client_held_item_draw_inspect(call, &state));
+        CHECK(state.returned && state.water_read && state.water && state.water_returned &&
+              state.alpha_restored && state.brightness_returned && state.vertices == 4 &&
+              state.matrix_pushes == 1 && state.matrix_pops == 1 && state.source_pc == 406);
+        mc_client_source_draw_state draw;
+        CHECK(mc_client_display_source_draw_inspect(app->display, &draw) && draw.alpha_test &&
+              draw.blend_known && !draw.requested_blend_enabled &&
+              draw.requested_blend_source == 770 && draw.requested_blend_destination == 771 &&
+              draw.color[0] == 1.f && draw.color[1] == 1.f && draw.color[2] == 1.f &&
+              draw.color[3] == 1.f);
+        mc_client_nw_state nw;
+        CHECK(mc_client_nw_inspect(owner->context.services->graphics, &nw) && nw.fields.g != NULL &&
+              !nw.fields.w && (uint32_t)nw.fields.g[0] == hand_bits(-1.f) &&
+              (uint32_t)nw.fields.g[1] == hand_bits(-1.f) &&
+              (uint32_t)nw.fields.g[2] == hand_bits(-.5f) &&
+              (uint32_t)nw.fields.g[3] == hand_bits(3.f) &&
+              (uint32_t)nw.fields.g[4] == hand_bits(4.5f));
+        mc_client_texture current;
+        CHECK(
+            mc_client_render_engine_cached_texture(app->render_engine, water, &cached, &current) &&
+            cached);
+        if (i == 0)
+            first = current;
+        else
+            CHECK(current == first);
+        CHECK(mc_client_held_item_draw_retire(&call, &error) == MC_CLIENT_HELD_ITEM_DRAW_OK &&
+              call == NULL && !mc_client_texture_lookup_pending(app->render_engine));
+    }
+    world->player->base.yaw = old_yaw;
+    world->player->base.aT = old_pitch;
+    puts("HAND_CONTROL water_overlay_cold_warm");
     *block = 0;
     CHECK(mc_client_display_source_alpha_test(app->display, true, NULL));
     memset(&error, 0xa5, sizeof(error));
@@ -674,7 +716,6 @@ static int hand_failure_controls(client_application *app, hand_world *world,
           call == NULL && error.status == MC_CLIENT_HELD_ITEM_DRAW_ARGUMENT &&
           error.site.pc == -1 && error.child.pc == -1 && error.native_policy &&
           error.operation != NULL && error.texture == NULL && error.item_geometry == NULL);
-    puts("HAND_CONTROL overlay_dependencies_preserve_alpha");
     return 0;
 }
 

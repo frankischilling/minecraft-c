@@ -393,6 +393,52 @@ static int hud_pixels(fixture *runtime, client_application *app, mc_entity *play
     return 0;
 }
 
+static int hud_air_bubbles(fixture *runtime, client_application *app, hud_world *world,
+                           mc_math_classes *math) {
+    mc_entity *p = world->player;
+    uint8_t *block = &world->chunks[0]->data->blocks[(8u << 11u) | (8u << 7u) | 64u];
+    const uint8_t saved_block = *block;
+    const int32_t saved_air = p->base.bz;
+    *block = 9;
+    CHECK(mc_entity_set_position(p, 8.5, 64.5, 8.5) == MC_ENTITY_OK);
+    CHECK(hud_prepare(app, p, 0, 0, false) == 0);
+
+    static const struct {
+        int32_t air;
+        unsigned int full, popping;
+    } cases[] = {{300, 10, 0}, {271, 9, 1}, {270, 9, 0}, {2, 0, 1}, {0, 0, 0}, {-20, 0, 0}};
+
+    for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
+        p->base.bz = cases[i].air;
+        CHECK(hud_reset(runtime, app) == 0);
+        mc_client_gui_ingame_draw_call *call = NULL;
+        CHECK(mc_client_gui_ingame_draw_begin(app->v, runtime->graphics, math, app->display, .375f,
+                                              false, 17, 23, &call,
+                                              NULL) == MC_CLIENT_GUI_INGAME_DRAW_OK);
+        mc_client_gui_ingame_draw_state state;
+        CHECK(mc_client_gui_ingame_draw_inspect(call, &state) && state.returned &&
+              state.stats_returned && state.water && state.full_air_bubbles == cases[i].full &&
+              state.popping_air_bubbles == cases[i].popping);
+        mc_client_capture frame = {0};
+        CHECK(mc_client_display_capture_rgba(app->display, &frame, NULL) && frame.width == 320 &&
+              frame.height == 240);
+        for (unsigned int bubble = 0; bubble < 10; ++bubble) {
+            const uint8_t *pixel = frame.pixels + 203u * frame.stride + (73u + bubble * 8u) * 4u;
+            const bool full = bubble < cases[i].full;
+            const bool popping = !full && bubble < cases[i].full + cases[i].popping;
+            CHECK(pixel[0] == (popping ? 224 : 0) && pixel[1] == (full || popping ? 128 : 0) &&
+                  pixel[2] == (full ? 240 : 0));
+        }
+        mc_client_capture_free(&frame);
+        CHECK(mc_client_gui_ingame_draw_retire(&call, NULL) == MC_CLIENT_GUI_INGAME_DRAW_OK);
+    }
+    *block = saved_block;
+    p->base.bz = saved_air;
+    CHECK(mc_entity_set_position(p, 8.5, 200.5, 8.5) == MC_ENTITY_OK);
+    puts("HUD_CONTROL underwater_air_counts_and_pixels");
+    return 0;
+}
+
 static int hud_failures(fixture *runtime, client_application *app, mc_entity *player,
                         mc_math_classes *math) {
     CHECK(hud_prepare(app, player, 0, 0, false) == 0 && hud_reset(runtime, app) == 0);
@@ -1034,6 +1080,7 @@ static int hud_device(const char *resources, const char *assets, const char *dir
     app->controller = controller;
     CHECK(hud_profiles(&runtime, app, &world, math) == 0);
     CHECK(hud_pixels(&runtime, app, world.player, math, screenshot) == 0);
+    CHECK(hud_air_bubbles(&runtime, app, &world, math) == 0);
     CHECK(hud_blend_pixels(&runtime, app) == 0);
     hud_enabled_fn enabled = (hud_enabled_fn)SDL_GL_GetProcAddress("glIsEnabled");
     CHECK(enabled != NULL &&

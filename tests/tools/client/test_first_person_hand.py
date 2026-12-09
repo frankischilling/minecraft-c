@@ -85,6 +85,10 @@ def main():
     skin.parent.mkdir(parents=True, exist_ok=True)
     skin.write_bytes(module("hand_authored_skin", png_helper).authored_png(
         64, 32, lambda x, y: (191, 73, 229, 255)))
+    water = assets / "jar/misc/water.png"
+    water.parent.mkdir(parents=True, exist_ok=True)
+    water.write_bytes(module("hand_authored_water", png_helper).authored_png(
+        16, 16, lambda x, y: (4 * x, 4 * y, 191, 255)))
     world_helper = Path(__file__).with_name("test_picking.py")
     world_module = module("hand_authored_world", world_helper)
     for phase in ("outer", "arm"):
@@ -157,7 +161,8 @@ def main():
         pixels = [line.split() for line in outputs["outer"].splitlines() if line.startswith("HAND_PIXELS ")]
         controls = [line for line in outputs["outer"].splitlines() if line.startswith("HAND_CONTROL ")]
         if controls != ["HAND_CONTROL foreign_lookup_preserved",
-                        "HAND_CONTROL overlay_dependencies_preserve_alpha"]:
+                        "HAND_CONTROL overlay_dependencies_preserve_alpha",
+                        "HAND_CONTROL water_overlay_cold_warm"]:
             raise AssertionError("hand pending/failure ownership controls missing")
         if len(pixels) != 1 or len(pixels[0]) != 5 or not screenshot.is_file():
             raise AssertionError("actual arm pixel observation or screenshot missing")
@@ -174,7 +179,7 @@ def main():
                                      "prepared_yaw_pitch_current_previous": [0.0, 0.0, 0.0, 0.0]},
                       screenshot={"path": str(screenshot), "sha256": digest(screenshot)},
                       matrix_absolute_tolerance=2e-6, matrix_maximum_absolute_error=maximum,
-                      scope="two genuine App/PX startup and GAME World/Player processes with prepared fields and authored skin; 64 exact original outer outcomes/stack/mode and 32 matrix components within explicit tolerance; four exact full RA state rows; separate genuine DS arm compile/reuse, 16 exact flag poses and six selected batch hashes excluding reserved word7; original intermediate per-face pool cursors are reference-only, native final cursor is compared; CURRENT_COLOR query precedes passive matrices/state like the original; native purple arm pixels and screenshot; pending RA blocks mutation and foreign lookup survives retirement; fire/stone/water overlays reach explicit dependency and preserve alpha disable; null OpenAL playback has no capture device; no complete-frame, audio, ready-download-image upload or original hand-pixel equality")
+                      scope="two genuine App/PX startup and GAME World/Player processes with prepared fields and authored skin; 64 exact original outer outcomes/stack/mode and 32 matrix components within explicit tolerance; four exact full RA state rows; separate genuine DS arm compile/reuse, 16 exact flag poses and six selected batch hashes excluding reserved word7; original intermediate per-face pool cursors are reference-only, native final cursor is compared; CURRENT_COLOR query precedes passive matrices/state like the original; native purple arm pixels and screenshot; pending RA blocks mutation and foreign lookup survives retirement; fire and stone reach explicit dependencies and preserve disabled alpha; cold and cached water draws verify UV, texture identity and restored draw state; null OpenAL playback has no capture device; no complete-frame, audio, ready-download-image upload or original hand-pixel equality")
         print(f"64 original hand matrix profiles, maximum error {maximum}; {out / 'run.json'}")
     finally:
         report["input_after_sha256"] = {str(p.resolve()): digest(p) for p in inputs}

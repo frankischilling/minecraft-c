@@ -56,13 +56,21 @@ through NW. Low health consumes ten real bounded Random calls for vertical
 jitter. Hurt blinking uses actual Player counters and prior health; each draw
 reseeds the same UQ Random with the wrapped `h * 312871` integer.
 
+When the Player's eyes are underwater, the HUD reads the current air supply.
+For air value `a`, the original draws `ceil((a - 2) * 10 / 300)` full bubbles
+up to the total of `ceil(a * 10 / 300)`. Any remaining bubble uses the popping
+sprite. Both sprites use the same inherited rectangle draw as the hearts.
+The authored graphics test checks counts and rendered pixels at 300, 271, 270,
+2, 0 and -20 air ticks.
+
 The default path then enables standard lighting, visits nine genuine Inventory
 slots, disables lighting/rescale-normal and runs the remaining
 sleep/debug/record/chat predicates. Empty chat returns at 2101. Collected Dirt
 uses the actual six-face Block icon body described in the [mining contract](mining.md).
-Remaining Item overrides, pumpkin/portal/water overlays, sleep fading, debug text, record messages
-and nonempty chat keep their explicit missing descendants. The armor arithmetic
-is implemented, but populated armor is outside the current reference selection.
+Remaining Item overrides, the portal overlay, debug text, record messages
+and parts of nonempty chat still have unfinished draw paths. The armor
+arithmetic is implemented. The current reference selection uses empty armor
+slots.
 
 Source effects survive failed draws. Pending UQ calls reject overlapping tick,
 clear, construction and retirement work. Cleanup releases only owned lookups

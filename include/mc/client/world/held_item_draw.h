@@ -53,7 +53,7 @@ typedef struct mc_client_held_item_draw_state {
     bool lighting_enabled, brightness_returned, color_set, empty_hand;
     bool swing_returned, rescale_enabled, skin_arguments_read;
     bool alpha_disabled, burning_read, burning, suffocating_read, suffocating;
-    bool water_read, water, alpha_restored;
+    bool water_read, water, water_returned, alpha_restored;
     bool skin_returned, renderer_returned, pose_returned, arm_returned;
     bool block_item, item_color_returned, item_rotate_returned, block_inventory_returned;
     bool flat_item, item_icon_returned, item_geometry_returned;

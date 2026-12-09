@@ -75,6 +75,7 @@ typedef struct mc_client_gui_ingame_draw_state {
     bool sleep_overlay_entered, sleep_overlay_returned;
     unsigned int source_pc, gl_calls, textured_quads, vertices;
     unsigned int heart_backgrounds, heart_foregrounds, armor_icons, empty_slots;
+    unsigned int full_air_bubbles, popping_air_bubbles;
     unsigned int item_slots, item_overlays, animated_slots, item_faces;
     unsigned int pumpkin_pc, pumpkin_vertices;
     unsigned int chat_entries, chat_backgrounds, chat_draws;
