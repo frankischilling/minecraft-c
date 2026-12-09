@@ -258,6 +258,28 @@ static int light_benchmark(source_save_fixture *s) {
                after.hits - before.hits, after_count);
         VERIFY(drain_to_empty(world, e) == 0);
     }
+    /* The held World can return height from a recent GET. A missing height
+     * backing still fails at the height read, with no change to the output. */
+    VERIFY(mc_world_runtime_get_detailed(world, 0, 0, &center, NULL) == MC_CHUNK_ACQUIRE_OK &&
+           center == o.chunk->state);
+    mc_chunk_provider_cache_observation sky_before, sky_after;
+    VERIFY(mc_chunk_provider_cache_observe(world->fields.v, &sky_before) && sky_before.owned);
+    bool exposed = false;
+    VERIFY(mc_world_runtime_sky_exposed(world, 8, 80, 8, &exposed, e) == MC_WORLD_STORAGE_OK &&
+           exposed);
+    VERIFY(mc_chunk_provider_cache_observe(world->fields.v, &sky_after) &&
+           sky_after.hits - sky_before.hits == 1 &&
+           sky_after.generic_gets == sky_before.generic_gets);
+    uint8_t *height = o.chunk->h;
+    o.chunk->h = NULL;
+    exposed = true;
+    const mc_world_storage_status height_status =
+        mc_world_runtime_sky_exposed(world, 8, 80, 8, &exposed, e);
+    o.chunk->h = height;
+    VERIFY(height_status == MC_WORLD_STORAGE_UNSUPPORTED_STATE && exposed &&
+           e->sky_bytecode == 83 && e->chunk_bytecode == 10 && e->provider_bytecode == 0 &&
+           e->acquisition.status == MC_CHUNK_ACQUIRE_OK && e->acquisition.batch.index == SIZE_MAX &&
+           world->active_calls == 0 && world->local_leases == 0);
     /* Exercise both axes before the callback below exports the owned cache.
      * A short X-edge plane fails at +Z and a short Z-edge plane fails at +X. */
     const mc_world_light_type *block = NULL;

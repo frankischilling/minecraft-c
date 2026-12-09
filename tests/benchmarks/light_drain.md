@@ -37,7 +37,9 @@ observe a completed value15 store before removing its nullable Nibble, and to
 export the live provider and force subsequent generic reads. A later native
 work-budget failure must retain a canonical successful query child. The runner
 also checks shortened light planes at X and Z edges of owned Chunks,
-including negative world coordinates. The X-edge cases stop at the +Z read.
+including negative world coordinates. It checks sky exposure on a recent
+Chunk and the diagnostic for missing height data. The X-edge cases stop
+at the +Z read.
 The Z-edge cases stop at the +X read. The runner requires matching operation,
 failure and value receipts across all processes and unchanged authored files
 before reporting PASS.

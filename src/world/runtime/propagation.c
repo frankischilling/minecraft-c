@@ -152,6 +152,29 @@ static bool block_get(mc_world_runtime *world, int32_t x, int32_t y, int32_t z, 
     return storage_failed(frame, cause);
 }
 
+static bool acquire_object(mc_world_runtime *world, light_chunk *out,
+                           mc_world_light_operation_error *frame, bool lease) {
+    mc_world_storage_error cause = {0};
+    capture_acquisition_success(frame);
+    frame->provider_bytecode = 0;
+    if (out->state == NULL)
+        return failed(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                      "World propagation Chunk receiver");
+    if (out->state->blank)
+        return true;
+    out->store = world->fields.w;
+    const mc_world_storage_status status =
+        lease ? mc_world_store_lease_chunk_object(out->store, out->state, &out->object, &cause)
+              : mc_world_store_borrow_chunk_object(out->store, out->state, &out->object, &cause);
+    if (status != MC_WORLD_STORAGE_OK)
+        return storage_failed(frame, cause);
+    if (out->object == NULL)
+        return failed(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                      "World propagation concrete Chunk");
+    out->leased = lease;
+    return true;
+}
+
 /* Capture the actual separate getter result and protect a normal Chunk across
  * reached Registry initialization/callback reentry. Do not preflight payloads. */
 static bool acquire(mc_world_runtime *world, int32_t chunk_x, int32_t chunk_z, light_chunk *out,
@@ -167,7 +190,6 @@ static bool acquire(mc_world_runtime *world, int32_t chunk_x, int32_t chunk_z, l
         &provider->pending != world->acquisition.pending || provider->store != world->options.store)
         return failed(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
                       "World propagation replacement provider binding");
-    mc_world_storage_error cause = {0};
     mc_world_runtime_acquisition_error detail;
     mc_chunk_acquire_status status =
         mc_world_runtime_get_failure(world, chunk_x, chunk_z, &out->state, &detail);
@@ -181,22 +203,7 @@ static bool acquire(mc_world_runtime *world, int32_t chunk_x, int32_t chunk_z, l
                           : MC_WORLD_STORAGE_UNSUPPORTED_STATE,
                       "World propagation getter acquisition");
     }
-    capture_acquisition_success(frame);
-    frame->provider_bytecode = 0;
-    if (out->state == NULL)
-        return failed(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                      "World propagation Chunk receiver");
-    if (out->state->blank)
-        return true;
-    out->store = world->fields.w;
-    if (mc_world_store_lease_chunk_object(out->store, out->state, &out->object, &cause) !=
-        MC_WORLD_STORAGE_OK)
-        return storage_failed(frame, cause);
-    if (out->object == NULL)
-        return failed(frame, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                      "World propagation concrete Chunk");
-    out->leased = true;
-    return true;
+    return acquire_object(world, out, frame, true);
 }
 
 static bool contains(mc_world_runtime *world, int32_t chunk_x, int32_t chunk_z, bool *out,
@@ -237,18 +244,27 @@ static bool sky_exposed(mc_world_runtime *world, int32_t x, int32_t y, int32_t z
         *out = true;
         return true;
     }
-    bool present;
-    frame->sky_bytecode = 48;
-    if (!contains(world, mc_java_i32_shr(x, 4), mc_java_i32_shr(z, 4), &present, frame))
-        return false;
-    if (!present) {
-        *out = false;
-        frame->sky_bytecode = 0;
-        return true;
-    }
+    const int32_t chunk_x = mc_java_i32_shr(x, 4), chunk_z = mc_java_i32_shr(z, 4);
     light_chunk chunk = {0};
-    frame->sky_bytecode = 63;
-    bool ok = acquire(world, mc_java_i32_shr(x, 4), mc_java_i32_shr(z, 4), &chunk, frame);
+    bool ok;
+    if (mc_chunk_provider_cache_recent_get(world, chunk_x, chunk_z, &chunk.state)) {
+        /* The recent entry proves presence and GET. Only the height read
+         * follows the Store borrow, with no callback or provider work. */
+        frame->sky_bytecode = 63;
+        ok = acquire_object(world, &chunk, frame, false);
+    } else {
+        bool present;
+        frame->sky_bytecode = 48;
+        if (!contains(world, chunk_x, chunk_z, &present, frame))
+            return false;
+        if (!present) {
+            *out = false;
+            frame->sky_bytecode = 0;
+            return true;
+        }
+        frame->sky_bytecode = 63;
+        ok = acquire(world, chunk_x, chunk_z, &chunk, frame);
+    }
     bool value = false;
     if (ok && !chunk.state->blank) {
         frame->sky_bytecode = 83;

@@ -302,6 +302,26 @@ and the two comparison p95 values ranged from 1.02 to 1.23 ms. These
 comparisons measure drain time.
 [Light-drain workloads](../../tests/benchmarks/light_drain.md)
 
+### Sky exposure on a recent Chunk
+
+A recent provider entry can establish presence and complete the GET for
+sky exposure in one call. The Store borrow lasts through the height read.
+Other sky queries keep the separate presence and acquisition calls.
+Setters still hold their Chunks across callbacks. The native control
+checks the GET count and the failure at the height read when the backing
+is missing.
+
+Ten Windows Release pairs reduced the median 499-region unchanged drain
+from 0.796 to 0.657 ms. The paired median fell 17.2% and all ten pairs
+were faster. The same-executable paired median moved 0.09%. Every drain
+matched 37,924 GETs, the remaining region and the light planes.
+
+Twelve further pairs compared the mixed X/Z changed-light workload.
+The median went from 2.416 to 2.239 ms and the paired median fell 7.6%.
+All twelve pairs were faster. Each run matched 42,620 GETs, 1,536 ordered
+callbacks, light-plane hashes, Random state and ownership.
+[Light-drain workloads](../../tests/benchmarks/light_drain.md)
+
 ## Opaque terrain vertex cache
 
 After ten seconds of warmup, the two slowest frames in a 64 MiB probe run
