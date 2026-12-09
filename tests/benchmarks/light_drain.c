@@ -182,7 +182,7 @@ static int drain_to_empty(mc_world_runtime *world, mc_world_light_operation_erro
     return 0;
 }
 
-static int light_benchmark(source_save_fixture *s) {
+static int light_benchmark(source_save_fixture *s, bool block_samples) {
     mc_world_runtime *world = s->game.worlds[0];
     mc_world_light_operation_error *e = calloc(1, sizeof(*e));
     VERIFY(e != NULL);
@@ -208,6 +208,11 @@ static int light_benchmark(source_save_fixture *s) {
     const mc_world_access_callbacks callbacks = {.cell = observe_cell};
     VERIFY(mc_world_access_create(&callbacks, &o, &access, NULL) == MC_WORLD_STORAGE_OK &&
            mc_world_runtime_add_world_access(world, access, NULL) == MC_WORLD_STORAGE_OK);
+    const mc_world_light_type *sample_type = sky;
+    if (block_samples)
+        VERIFY(mc_world_runtime_light_type_get(world->classes, MC_LIGHT_BLOCK, &sample_type,
+                                               NULL) == MC_WORLD_STORAGE_OK);
+    const size_t expected_gets = block_samples ? 33932u : 37924u;
     printf("LIGHT_CPU_CONTEXT query-error-bytes=%zu light-error-bytes=%zu regions=500 "
            "voxel-volume=8 original-region-budget=499 samples=7\n",
            sizeof(mc_world_query_error), sizeof(*e));
@@ -216,8 +221,8 @@ static int light_benchmark(source_save_fixture *s) {
             const int32_t x = 2 + (i / 80) % 6, y = 20 + i % 80, z = 2 + i / 480;
             const mc_light_bounds bounds = {x, y, z, x + 1, y + 1, z + 1};
             mc_light_submit_result submitted;
-            VERIFY(mc_world_runtime_light_submit(world, sky, &bounds, false, &submitted, NULL) ==
-                   MC_WORLD_STORAGE_OK);
+            VERIFY(mc_world_runtime_light_submit(world, sample_type, &bounds, false, &submitted,
+                                                 NULL) == MC_WORLD_STORAGE_OK);
         }
         size_t before_count, after_count;
         const uint64_t before_queue = queue_hash(world, sky, &before_count);
@@ -255,7 +260,7 @@ static int light_benchmark(source_save_fixture *s) {
                e->query.bytecode == 0 && e->query.provider_bytecode == 0 &&
                e->query.chunk_bytecode == 0 && e->query.registry.initializer_pc == -1 &&
                mc_chunk_provider_cache_observe(world->fields.v, &after) && after.owned &&
-               after.raw_exports == 0 && after.hits - before.hits == 37924 &&
+               after.raw_exports == 0 && after.hits - before.hits == expected_gets &&
                after.generic_gets == before.generic_gets && after.misses == before.misses &&
                after.rebuilds == before.rebuilds && after.map_count == before.map_count &&
                after.insertion_count == before.insertion_count);
@@ -477,10 +482,10 @@ static int light_benchmark(source_save_fixture *s) {
 }
 
 int main(int argc, char **argv) {
-    VERIFY(argc == 2);
+    VERIFY(argc == 2 || (argc == 3 && strcmp(argv[2], "block") == 0));
     source_save_fixture *s = calloc(1, sizeof(*s));
     VERIFY(s != NULL && ss_setup(s, argv[1]) == 0 && bench_open(s) == 0);
-    VERIFY(light_benchmark(s) == 0 && bench_stop(s) == 0 && ss_finish(s) == 0);
+    VERIFY(light_benchmark(s, argc == 3) == 0 && bench_stop(s) == 0 && ss_finish(s) == 0);
     printf("LIGHT_CPU_FINISH checks=%u cleanup=1 genuine-source-world=1\n", checks);
     free(s);
     return 0;

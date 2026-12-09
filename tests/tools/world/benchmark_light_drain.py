@@ -108,6 +108,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--executable', action='append', required=True, metavar='LABEL=PATH')
     parser.add_argument('--rounds', type=int, default=3)
+    parser.add_argument('--light', choices=('sky', 'block'), default='sky')
     parser.add_argument('--artifacts', type=Path, required=True)
     args = parser.parse_args()
     require(1 <= args.rounds <= 10, 'finite rounds')
@@ -130,13 +131,14 @@ def main():
     before = {str(path): digest(path) for path in sorted(set(inputs))}
     args.artifacts.mkdir(parents=True, exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix='light-drain-', dir=args.artifacts.resolve()))
+    expected_gets = 33932 if args.light == 'block' else 37924
     report = {'status': 'FAIL', 'scope': __doc__, 'inputs_before': before, 'profiles': [],
               'rounds': args.rounds, 'host': {'platform': platform.platform(),
                   'machine': platform.machine(),
                   'processor': os.environ.get('PROCESSOR_IDENTIFIER', platform.processor())},
-              'workload': {'chunks': 9, 'regions_submitted': 500, 'region_volume': 8,
+              'workload': {'light': args.light, 'chunks': 9, 'regions_submitted': 500, 'region_volume': 8,
                            'source_region_budget': 499, 'voxels_per_sample': 3992,
-                           'GET_hits_per_sample': 37924, 'samples_per_process': 7},
+                           'GET_hits_per_sample': expected_gets, 'samples_per_process': 7},
               'limits': ['Fixed CPU work over authored source Chunks; not a scene FPS comparison.',
                          'QPC/monotonic clock helper overhead is common to all profiles.',
                          'Assertions, hashes, output and submitted work are outside timing.',
@@ -151,6 +153,8 @@ def main():
                 folder = output / f'{round_index}-{label}'
                 authored = author(folder, saving)
                 command = [str(executables[label]), str(folder)]
+                if args.light == 'block':
+                    command.append('block')
                 profile = {'label': label, 'round': round_index, 'command': command,
                            'returncode': None, 'authored_inputs': authored}
                 report['profiles'].append(profile)
@@ -176,7 +180,7 @@ def main():
                         receipts[-1].startswith('LIGHT_CPU_FINISH ') and
                         fields(receipts[-1])['cleanup'] == '1', 'complete checked native receipts')
                 require([row['sample'] for row in rows] == [str(i) for i in range(7)] and
-                        all(row['gets'] == '37924' and row['remaining'] == '1' and
+                        all(int(row['gets']) == expected_gets and row['remaining'] == '1' and
                             int(row['ticks']) > 0 and int(row['frequency']) > 0 for row in rows),
                         'same source work counters and valid finite clock')
                 semantic = {'receipts': receipts, 'rows': [{key: value for key, value in row.items()

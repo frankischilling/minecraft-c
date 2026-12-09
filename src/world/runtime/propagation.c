@@ -461,7 +461,7 @@ static bool saved_z_edge_max(mc_world_runtime *world, const mc_world_light_type 
 
 static inline bool saved_neighbor_max(mc_world_runtime *world, const mc_world_light_type *type,
                                       int32_t x, int32_t y, int32_t z,
-                                      const mc_world_chunk_nibble *sky_plane, int32_t *target,
+                                      const mc_world_chunk_nibble *center_plane, int32_t *target,
                                       mc_world_light_operation_error *frame) {
     const uint32_t local_x = (uint32_t)x & 15u;
     const uint32_t local_z = (uint32_t)z & 15u;
@@ -471,8 +471,8 @@ static inline bool saved_neighbor_max(mc_world_runtime *world, const mc_world_li
     mc_saved_light_view view = {0};
     frame->region_bytecode = 375;
     if (interior_yz && local_x - 1u < 14u) {
-        if (sky_plane != NULL &&
-            saved_neighbors_inside_chunk(world, sky_plane, cell, 0, 6, target)) {
+        if (center_plane != NULL &&
+            saved_neighbors_inside_chunk(world, center_plane, cell, 0, 6, target)) {
             frame->region_bytecode = 465;
             return true;
         }
@@ -760,7 +760,10 @@ static bool propagate(mc_world_runtime *world, mc_world_light_region *region, si
                 }
                 if (opacity == 0)
                     opacity = 1;
-                const mc_world_chunk_nibble *sky_plane = NULL;
+                /* A surviving view has ready Light statics and an idle,
+                 * ready Block Registry. Sky height and emission cannot
+                 * call out before the same-Chunk neighbor reads. */
+                const mc_world_chunk_nibble *center_plane = view.object != NULL ? view.plane : NULL;
                 int32_t intrinsic = 0;
                 const mc_world_light_type *selected;
                 frame->region_bytecode = 300;
@@ -770,10 +773,7 @@ static bool propagate(mc_world_runtime *world, mc_world_light_region *region, si
                     frame->region_bytecode = 313;
                     bool exposed;
                     if (view.object != NULL) {
-                        /* The saved-light read proved the same Chunk. The
-                         * Block and opacity reads kept that borrow current. */
                         mc_chunk_provider_cache_count_repeated_gets(world->fields.v, 1);
-                        sky_plane = view.plane;
                         if (!read_sky_height(view.object, x, y, z, &exposed, frame))
                             return false;
                     } else if (!sky_exposed(world, x, y, z, &exposed, frame, NULL))
@@ -789,7 +789,7 @@ static bool propagate(mc_world_runtime *world, mc_world_light_region *region, si
                 }
                 int32_t target = 0;
                 if (opacity < 15 || intrinsic != 0) {
-                    if (!saved_neighbor_max(world, type, x, y, z, sky_plane, &target, frame))
+                    if (!saved_neighbor_max(world, type, x, y, z, center_plane, &target, frame))
                         return false;
                     target = mc_java_i32_sub(target, opacity);
                     if (target < 0)

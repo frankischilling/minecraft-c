@@ -7410,8 +7410,8 @@
       "sha256": "56428341423641dcf4457b17e125b34f629080008d9e7587acfff7a269191ced"
     },
     "tests/benchmarks/light_drain.c": {
-      "bytes": 25924,
-      "sha256": "e412ba8ec7b72ae367d4f9adfbc3a29cb6e2bd3670c642b7636dcc61a85011a9"
+      "bytes": 26359,
+      "sha256": "b73e54112e8ee0d95c7b92deb3b73218016ad916c8824692272dd20cd1944d1b"
     },
     "tests/client/gameplay/test_sand_harvest.c": {
       "bytes": 22043,
@@ -7486,8 +7486,8 @@
       "sha256": "4802ed1f2f7c763537392188b01f9be03fc709ec8faac433f277275383e50401"
     },
     "tests/tools/world/benchmark_light_drain.py": {
-      "bytes": 11502,
-      "sha256": "8ac6cbf898380f6b4d3c6325fc322efde94e6ec981980f87a79fc131760a2709"
+      "bytes": 11766,
+      "sha256": "15c37dfbd3bbc89ef07e164c5bb8e59342e24b093f2334bac960fbdc09336ea3"
     },
     "cmake/client_inventory_geometry.cmake": {
       "bytes": 1908,
