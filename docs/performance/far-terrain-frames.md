@@ -872,6 +872,24 @@ The p99 of frames without a World tick rose from 5.45 to 6.03 ms.
 This single pair leaves the overall frame-rate effect unresolved.
 [Frame and scheduler measurements](../../tests/benchmarks/random_sample_batches_windows.json)
 
+### Chunk acquisition diagnostics during random Block ticks
+
+The first successful getter in a random Block tick initializes the
+canonical acquisition diagnostic. Later getters retain it on success
+and still publish the full diagnostic on failure. The getter order,
+Chunk holds and samples per tick follow the same paths.
+
+Eight alternating Windows Release pairs per workload recorded 112 ticks
+per build. Every timed tick read 28,880 positions across 361 saved Chunks.
+Both executables passed 89,842 checks across all 15 native controls.
+
+| Workload | Median before / after | p95 before / after |
+| --- | --- | --- |
+| Air with ambient cooldown | 0.973 / 0.831 ms | 1.174 / 1.005 ms |
+| Stone with ambient checks | 0.918 / 0.837 ms | 1.051 / 1.032 ms |
+
+[Workloads and comparison command](../../tests/benchmarks/world_random_tick.md)
+
 ## World material lookups
 
 The material query still reads the Block through the current Chunk provider

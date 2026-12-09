@@ -111,7 +111,8 @@ the update site and the failing chunk compile site to stderr. The chunk row
 includes the render pass, block ID and world coordinates. If block rendering
 failed, the observer also reports its source site and any selected child
 method. The runner error and raw stderr preserve these rows alongside the
-original frontier.
+original frontier. Windows focus failures also show the native focus
+receipt, including the foreground process when Windows supplies it.
 
 On a nonzero exit or timeout, `run.json` keeps any complete, unique
 measurement, traversal and cleanup receipts under `interrupted_interval`.

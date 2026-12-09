@@ -428,6 +428,17 @@ class FrameObservations(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, r'exited with status 7\.\nSee stderr\.txt'):
             FRAMES.check_observer_exit(7, b'Failed before entering warmup')
 
+    def test_native_focus_failure_explains_missing_measurement(self):
+        focus = ('WORLD_NATIVE_FOCUS stage=native-focus-timeout foreground-stable=1 '
+                 'foreground-process="OpenWith.exe" sdl-keyboard=0')
+        stdout = b''
+        stderr = ('An optional texture is missing.\r\n' + focus + '\r\n').encode()
+        report = {'status': 'FAIL'}
+        with self.assertRaises(RuntimeError) as failure:
+            FRAMES.observer_stdout(report, subprocess.CompletedProcess([], 1, stdout, stderr))
+        self.assertEqual(str(failure.exception).splitlines()[1:], [focus])
+        self.assertEqual(report, {'status': 'FAIL', 'returncode': 1})
+
     def test_nonzero_exit_retains_partial_traversal_separately(self):
         stdout = (b'PERF_RESULT qpc-hz=1000 start=100 end=28150 frames=1477 '
                   b'world-ticks=561 healthy=0\n'

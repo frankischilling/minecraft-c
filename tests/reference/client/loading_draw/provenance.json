@@ -2982,8 +2982,8 @@
       "sha256": "15395405778cc97237d080ffca69f8ffe73712f62fe6b402e9af43f90e8e9c5c"
     },
     "src/storage/nbt/nbt.c": {
-      "bytes": 47806,
-      "sha256": "2c2886bc4c6c7f2e1a3753eaa4fa23ac5bd65e91c56289f5d3c32392c3e84725"
+      "bytes": 48878,
+      "sha256": "d0d3b1232e2c1b79238e87f767de6c19005d6827718483f0c0d4473017b3cb18"
     },
     "src/storage/nbt/overlay.c": {
       "bytes": 4834,
@@ -4810,8 +4810,8 @@
       "sha256": "577c1af42cd4643086e9e289ced6fd8a3618f14533845a0e79ba1caecb66a08c"
     },
     "tests/storage/nbt/test_nbt.c": {
-      "bytes": 52621,
-      "sha256": "8cafbab631da2cc8a67d8e083c81a3c398d40a104ea1a9611d84a165c5a9b1fa"
+      "bytes": 53739,
+      "sha256": "758d19b091a15f5436cf0e159ada80983232f3fcb89951c8cac8b5aefdebde00"
     },
     "tests/storage/nbt/test_overlay.c": {
       "bytes": 24776,
@@ -7382,8 +7382,8 @@
       "sha256": "95a24a00bb4793f293899c51bdb32bfa1716939bcab7e3890609adfdb3e8041c"
     },
     "src/world/runtime/world_tick_random.c": {
-      "bytes": 55307,
-      "sha256": "8643a6bc18c02f8c1c313ae1615bd0a10239d62a336d4c105edce33fdacc82f6"
+      "bytes": 55694,
+      "sha256": "4d70e75230dac3f17e7994787ea57bfae1f6a2fb78371b70de88ab071acebb89"
     },
     "src/world/runtime/world_tick_random_internal.h": {
       "bytes": 562,
@@ -9494,8 +9494,8 @@
       "sha256": "abe058556ab94f300a2e88927fdfdff515c8f2203468850840e99a1f6d58c09a"
     },
     "scripts/benchmarks/client_frames_run.py": {
-      "bytes": 43286,
-      "sha256": "7238fc3c20125f6b677c1b10ca505233fb844bce95fc6e3109bcd163ad096670"
+      "bytes": 43345,
+      "sha256": "7f6a992bda1e12cfeb515dd781ed603bca81102d8129d129f8aa264279a309d5"
     },
     "src/client/runtime/bootstrap_terminal_internal.h": {
       "bytes": 2975,
@@ -9970,8 +9970,8 @@
       "sha256": "89f07324e2ec1f0222000df3e3c7680a8d541571fe3db001bd2f0ea3bd0ea069"
     },
     "tests/tools/benchmarks/test_client_frames_run.py": {
-      "bytes": 49021,
-      "sha256": "d009486dffb249f78841a88d3cfa0f6930e5f0c565083bad9ca36710eac00980"
+      "bytes": 49684,
+      "sha256": "6fe2d399ce0d76a049ad0f8666f1b1da76a7f0ba151a903649c7c6dbc168d78d"
     },
     "cmake/client_ladder_world.cmake": {
       "bytes": 1473,

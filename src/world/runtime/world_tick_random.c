@@ -522,8 +522,14 @@ static bool acquire(mc_world_random_tick_call *c) {
         return fail(c, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
                     "World random tick actual ChunkProvider binding", true, NULL);
     mc_chunk_state *chunk = NULL;
-    const mc_chunk_acquire_status status = mc_world_runtime_get_detailed(
-        w, c->state.chunk_x, c->state.chunk_z, &chunk, &c->acquisition);
+    /* A completed Chunk leaves the canonical acquisition receipt in place.
+     * Later getters still publish the full diagnostic when they fail. */
+    const mc_chunk_acquire_status status =
+        c->state.chunks_returned == 0
+            ? mc_world_runtime_get_detailed(w, c->state.chunk_x, c->state.chunk_z, &chunk,
+                                            &c->acquisition)
+            : mc_world_runtime_get_failure(w, c->state.chunk_x, c->state.chunk_z, &chunk,
+                                           &c->acquisition);
     if (status != MC_CHUNK_ACQUIRE_OK) {
         mc_world_storage_error cause = c->acquisition.cause;
         if (cause.status == MC_WORLD_STORAGE_OK)

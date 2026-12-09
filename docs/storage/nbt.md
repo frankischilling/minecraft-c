@@ -146,3 +146,19 @@ counts. Failure controls matched across 8,192 allocation limits for each
 input mode, as well as truncated-stream cases covering the published
 tags, arrays and read positions.
 [Per-pair measurements](../../tests/benchmarks/nbt_arena_windows.json)
+
+### Compound name validation
+
+Validation reuses a small stack buffer for compound name indexes. Each
+compound keeps its own entries while its children are checked. Siblings
+reuse released slots, and larger indexes use the heap arena. Every index
+still pays the same allocation charge. A native test checks sibling reuse,
+the exact budget boundary and a duplicate name reached after a nested
+compound.
+
+Ten alternating Windows Release pairs each measured 57,600 validations
+per sample over 300 retained Chunk records. Median sample time moved from
+22.83 to 18.74 ms. The paired median fell 18.2%, with ten faster pairs.
+A separate Region replay over the same records moved from 35.94 to
+35.65 ms at the median. The paired median fell 0.65%, with seven faster
+pairs. All Region bytes outside the timestamp sectors matched.

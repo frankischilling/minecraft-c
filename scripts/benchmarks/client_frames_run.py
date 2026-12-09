@@ -544,7 +544,8 @@ def check_observer_exit(returncode, stderr):
     if returncode == 0:
         return
     frontier = [line for line in stderr.decode('utf-8', errors='replace').splitlines()
-                if line.startswith(('PERF_FRONTIER ', 'PERF_FRONTIER_DETAIL ', 'PERF_TRAVERSAL_STOP '))]
+                if line.startswith(('PERF_FRONTIER ', 'PERF_FRONTIER_DETAIL ', 'PERF_TRAVERSAL_STOP ',
+                                    'WORLD_NATIVE_FOCUS '))]
     detail = '\n'.join(frontier) or 'See stderr.txt for native observer output.'
     raise RuntimeError(f'Native observer exited with status {returncode}.\n{detail}')
 

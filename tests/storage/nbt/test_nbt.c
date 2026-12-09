@@ -791,6 +791,28 @@ static int test_writer_validation_and_capacity(void) {
     return 0;
 }
 
+static int test_compound_index_reuse(void) {
+    static const uint16_t a[] = {'a'}, b[] = {'b'};
+    const mc_nbt_tag first = {.type = MC_NBT_BYTE, .name = {a, 1}};
+    const mc_nbt_tag second = {.type = MC_NBT_BYTE, .name = {b, 1}};
+    const mc_nbt_tag *values[] = {&first, &second};
+    const mc_nbt_tag left = {
+        .type = MC_NBT_COMPOUND, .name = {a, 1}, .value.compound = {values, 2}};
+    mc_nbt_tag right = left;
+    right.name = (mc_nbt_string){b, 1};
+    const mc_nbt_tag *children[] = {&left, &right};
+    const mc_nbt_tag root = {.type = MC_NBT_COMPOUND, .value.compound = {children, 2}};
+    mc_nbt_limits limits = mc_nbt_default_limits();
+    limits.max_allocation_bytes = 3 * (sizeof(mc_nbt_tag) + 4 * sizeof(const mc_nbt_tag *));
+    size_t measured = 0;
+    CHECK(mc_nbt_measure(&root, &limits, &measured, NULL) == MC_NBT_OK && measured == 34);
+    --limits.max_allocation_bytes;
+    CHECK(expect_write_failure(&root, &limits, MC_NBT_LIMIT) == 0);
+    right.name = left.name;
+    CHECK(expect_write_failure(&root, NULL, MC_NBT_INVALID_TREE) == 0);
+    return 0;
+}
+
 static const uint8_t shared_array_fixture[] = {
     10, 0, 0,   7, 0, 1, 'a', 0, 0, 0, 3,   1, 2, 3, 7, 0, 1, 'b', 0, 0, 0, 0, 7,
     0,  1, 'c', 0, 0, 0, 0,   9, 0, 1, 'l', 7, 0, 0, 0, 1, 0, 0,   0, 1, 4, 0};
@@ -1095,9 +1117,9 @@ int main(void) {
     if (test_signed_scalars() || test_float_bits() || test_text_and_names() ||
         test_text_boundaries() || test_arrays_and_lists() || test_compounds_and_ownership() ||
         test_root_modes_and_arguments() || test_malformed_and_truncated() || test_limits() ||
-        test_depth() || test_writer_validation_and_capacity() || test_shared_array_construction() ||
-        test_shared_document_arrays() || test_shared_array_document_budget() ||
-        test_mixed_array_sizes() || test_bounded_mutations())
+        test_depth() || test_writer_validation_and_capacity() || test_compound_index_reuse() ||
+        test_shared_array_construction() || test_shared_document_arrays() ||
+        test_shared_array_document_budget() || test_mixed_array_sizes() || test_bounded_mutations())
         return 1;
     printf("NBT: %u checks passed\n", checks);
     return 0;

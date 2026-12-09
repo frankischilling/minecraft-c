@@ -37,7 +37,7 @@ _Static_assert(_Alignof(nbt_allocation) == _Alignof(mc_nbt_tag),
 _Static_assert(sizeof(nbt_allocation) < sizeof(mc_nbt_tag),
                "block header fits the existing per-request charge");
 
-enum { NBT_BLOCK_BYTES = 2048, NBT_POOLED_BYTES = 512 };
+enum { NBT_BLOCK_BYTES = 2048, NBT_POOLED_BYTES = 512, NBT_VALIDATION_INDEX_SLOTS = 64 };
 
 typedef struct nbt_arena {
     nbt_allocation *allocations;
@@ -87,6 +87,8 @@ typedef struct nbt_validator {
     size_t tags;
     mc_nbt_limits limits;
     nbt_arena scratch;
+    const mc_nbt_tag **small_indexes;
+    size_t small_index_used;
     const mc_nbt_tag *ancestors[NBT_MAX_DEPTH];
     mc_nbt_error error;
 } nbt_validator;
@@ -154,6 +156,16 @@ static void nbt_arena_free(nbt_arena *arena) {
     arena->allocations = NULL;
 }
 
+static bool nbt_arena_charge(const nbt_arena *arena, size_t bytes, size_t *charged) {
+    /* Preserve the established budget, including the old per-request header. */
+    const size_t header_charge = sizeof(mc_nbt_tag);
+    const size_t available = arena->limit - arena->bytes;
+    if (available < header_charge || bytes > available - header_charge)
+        return false;
+    *charged = arena->bytes + header_charge + bytes;
+    return true;
+}
+
 static void *nbt_arena_allocate(nbt_arena *arena, size_t count, size_t size,
                                 mc_nbt_status *status) {
     if (size != 0 && count > SIZE_MAX / size) {
@@ -161,14 +173,11 @@ static void *nbt_arena_allocate(nbt_arena *arena, size_t count, size_t size,
         return NULL;
     }
     const size_t bytes = count * size;
-    /* Preserve the established budget, including the old per-request header. */
-    const size_t header_charge = sizeof(mc_nbt_tag);
-    const size_t available = arena->limit - arena->bytes;
-    if (available < header_charge || bytes > available - header_charge) {
+    size_t charged;
+    if (!nbt_arena_charge(arena, bytes, &charged)) {
         *status = MC_NBT_LIMIT;
         return NULL;
     }
-    const size_t charged = arena->bytes + header_charge + bytes;
     const size_t physical_bytes = bytes == 0 ? 1 : bytes;
     const bool pooled = physical_bytes <= NBT_POOLED_BYTES;
     nbt_allocation *first = arena->allocations;
@@ -1041,14 +1050,23 @@ static bool nbt_measure_compound(nbt_validator *validator, const mc_nbt_tag *tag
     }
     const mc_nbt_tag **index = NULL;
     size_t capacity = 0;
+    const size_t saved_index_used = validator->small_index_used;
     if (count > 1) {
         if (count > SIZE_MAX / 2 || !nbt_grow_capacity(0, count * 2, &capacity)) {
             return nbt_validator_fail(validator, MC_NBT_LIMIT);
         }
-        mc_nbt_status status = MC_NBT_OK;
-        index = nbt_arena_allocate(&validator->scratch, capacity, sizeof(*index), &status);
-        if (index == NULL) {
-            return nbt_validator_fail(validator, status);
+        if (capacity <= NBT_VALIDATION_INDEX_SLOTS - saved_index_used) {
+            const size_t bytes = capacity * sizeof(*index);
+            if (!nbt_arena_charge(&validator->scratch, bytes, &validator->scratch.bytes))
+                return nbt_validator_fail(validator, MC_NBT_LIMIT);
+            index = validator->small_indexes + saved_index_used;
+            validator->small_index_used += capacity;
+            memset(index, 0, bytes);
+        } else {
+            mc_nbt_status status = MC_NBT_OK;
+            index = nbt_arena_allocate(&validator->scratch, capacity, sizeof(*index), &status);
+            if (index == NULL)
+                return nbt_validator_fail(validator, status);
         }
     }
     for (size_t i = 0; i < count; ++i) {
@@ -1074,6 +1092,8 @@ static bool nbt_measure_compound(nbt_validator *validator, const mc_nbt_tag *tag
             return false;
         }
     }
+    /* A sibling can reuse the slots. Its logical charge is still cumulative. */
+    validator->small_index_used = saved_index_used;
     return nbt_measure_add(validator, 1);
 }
 
@@ -1147,6 +1167,8 @@ mc_nbt_status mc_nbt_measure(const mc_nbt_tag *root, const mc_nbt_limits *reques
         return MC_NBT_INVALID_ARGUMENT;
     }
     nbt_validator validator = {0};
+    const mc_nbt_tag *small_indexes[NBT_VALIDATION_INDEX_SLOTS];
+    validator.small_indexes = small_indexes;
     validator.limits = limits;
     validator.scratch.limit = limits.max_allocation_bytes;
     bool valid = nbt_measure_tag(&validator, root, true, 1);

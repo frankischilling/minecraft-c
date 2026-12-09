@@ -782,6 +782,19 @@ same observer source and frozen dependency libraries. Both runs advanced
 3,486 groups per tick at the median, before and after. The comparisons
 cover one settled scene.
 
+### Two bound-one draws during spawning
+
+A trial combined the two Random state updates in each vertical trial
+coordinate. Both draws return zero. The native controls matched the next
+draw, Gaussian cache and complete spawning receipts, including
+publication and constructor state.
+
+Eight pairs moved the resident spawning median from 0.659 to 0.648 ms.
+The paired median fell 1.34%, with seven faster pairs. The paired median
+for the publication workload rose 0.75%. Repeating the baseline binary
+in both slots varied by 2.20% and 0.76% at the median absolute difference
+in those workloads. The trial was reverted.
+
 ### Weighted spawn selection and client tick setup
 
 Weighted spawn selection borrows the current list storage for one pick.
