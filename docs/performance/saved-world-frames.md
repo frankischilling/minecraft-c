@@ -58,3 +58,79 @@ The software-rendered scene measures visible loading stalls and provides
 a settled control. Physical-GPU, Far-view, and moving-player frame
 performance remain separate.
 [Per-process results](../../tests/benchmarks/saved_world_frames_wsl.json)
+
+## Where Display.update spends its time
+
+With ordinary terrain replay on llvmpipe, most of Display.update's elapsed
+time comes from queued rendering. Six alternating triplets ran the same
+854×480 Tiny scene with frame timing alone, internal stage clocks, and the
+same stage clocks with a diagnostic `glFinish` immediately before the swap.
+Five triplets supplied 180 frames per process with no Chunk loads or
+generation. The sixth included one new load and stays in the results. All
+runs passed save and reload readback. The stage clocks read elapsed and
+client-thread CPU time. Rows inside Display.update overlap their parents.
+
+| Median of per-run frame medians | Elapsed | Client-thread CPU | Elapsed with diagnostic finish |
+| --- | ---: | ---: | ---: |
+| Display.update | 5.866 ms | 0.135 ms | 5.884 ms |
+| SDL_GL_SwapWindow | 5.730 ms | 0.083 ms | 0.331 ms |
+| glFinish | — | — | 5.435 ms |
+| Event pump including retention | 0.009 ms | 0.010 ms | 0.009 ms |
+| Mouse, Keyboard and Controller polls | 0.132 ms | 0.039 ms | 0.133 ms |
+| Client render body | 3.423 ms | 3.332 ms | 3.540 ms |
+
+Explicitly finishing the draw queue moved about 5.4 ms of waiting out of
+swap. Median settled rates were 90.41 FPS with frame timing alone, 90.00
+with stage clocks, and 89.72 with the diagnostic finish. Only the observer
+called `glFinish`. These results locate the wait in this software-rendered
+scene. The physical-GPU path was outside the capture.
+[Per-process stage measurements](../../tests/benchmarks/display_update_wsl.json)
+
+## SDL retention with unread events
+
+A retained record can reach a native window listener only if it is a window
+event or a global Quit. The transport skips the dispatch scan when the
+queue contains only records that have already completed dispatch or cannot
+reach a listener. A partial transfer or listener failure leaves dispatch
+pending. The next successful transfer completes the retained work even if
+SDL supplied no new events.
+
+Six alternating GCC Release pairs used SDL's dummy video backend with a
+single allowed CPU. Each process timed nine samples of 2,500 retention
+calls and verified the original queued order and eventual release. The
+motion cases include pushing and consuming one motion record per iteration
+behind the same retained queue. Values are medians of the per-process
+median client-thread CPU time per call.
+
+| Unread records | SDL arrivals per call | Before | After |
+| --- | --- | ---: | ---: |
+| 0 | None | 31.0 ns | 30.6 ns |
+| 0 | One motion | 118 ns | 118 ns |
+| 128 | None | 204 ns | 30 ns |
+| 128 | One motion | 412 ns | 237 ns |
+| 2,048 | None | 7.88 µs | 0.029 µs |
+| 2,048 | One motion | 18.60 µs | 9.91 µs |
+
+Motion consumption still visits earlier records to preserve the first
+matching occurrence. This change removes the extra dispatch pass. The
+Frame/Canvas test checks listener failure, port replacement, and retry
+after an unsupported SDL head interrupted a transfer. The profiling
+scene above spent about 0.9 µs per frame retaining events, before this
+optimization.
+[Per-process event timings](../../tests/benchmarks/display_update_wsl.json)
+
+## Fragment shader trial
+
+The trial used front tint for unlit or one-sided materials and skipped
+the secondary-color input when it was unused. Sixty-two successful native
+raster cases matched byte for byte. Both binaries reached the same
+array-normal assertion, which still expected the older Mesa profile.
+The test now checks retained direct normals on the recognized Mesa 26.2.4
+device.
+
+Four of six timed triplets had no new Chunk loads in any variant. Both
+builds included the event transport change. The shader trial ran at
+89.04 FPS with a 13.98 ms frame-interval p99. The baseline measured
+90.62 FPS and 13.33 ms, and its unchanged repeat measured 89.56 FPS and
+13.40 ms. The trial was reverted.
+[Shader timing rows and native comparison counts](../../tests/benchmarks/display_update_wsl.json)

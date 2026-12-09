@@ -2606,8 +2606,8 @@
       "sha256": "77c0f538d95556faab313934d57e5d81ec75cc34898c009037435fb798ef2f12"
     },
     "src/client/display/events.c": {
-      "bytes": 30621,
-      "sha256": "ee2ae45491488c62cc507d7f8be51a0d4e9f60fe3befca0ef02a6b00aebde080"
+      "bytes": 31027,
+      "sha256": "df6b7062f0105e4520f3b328241ee74ce8e7345be64cb24834c4ea4c7f356118"
     },
     "src/client/display/events.h": {
       "bytes": 5347,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939146,
-      "sha256": "e29b59f73f154e823e84f12d71eba697ae51b3bee824fa5afaf56f8a7c6e5b42"
+      "sha256": "9bd06c85963aca7845b28336e9d1356d31feed2b8e3b34a92a75c89baaebfac3"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "ec0df6af49a8a28a47e404491cac619807d0a7e29b800e414260d5b7e2b9f78c"
+      "sha256": "bd55af7a1691fadab716ff9cc6b488b8c3e322406a8ce1dba9293deddd3c86cb"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935971,
-      "sha256": "8b0ce399b1733f7b121d946f6f54369e0df32631b2818c97e617034f6fa417c6"
+      "sha256": "8f16fa57ca10e192cbf445c8e3c82bd234414bb4cd7d3806ae45f1c35c19a990"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -12302,8 +12302,8 @@
       "sha256": "05f7af6fbdfdc4efc3d15462bd08b960b6cb42b5e01e6cec11b6cce1090a5548"
     },
     "tests/client/display/test_lighting_raster.c": {
-      "bytes": 83108,
-      "sha256": "be89e4d85ba9ba59b6057e1c73f2b2cbe9bfd52d82e30b5d059a09f1c312d04a"
+      "bytes": 83330,
+      "sha256": "37f0a5e3cb69d0fc6e8c2ad66d94e0c72879ae2dcc9f877be4ee6243246e9e9c"
     },
     "tests/client/render_engine/test_nw_normals.c": {
       "bytes": 16016,
@@ -14802,8 +14802,8 @@
       "sha256": "e4d6e44cb073c510e547374925bc918e46487ac98d83718e86c7016fab91bb05"
     },
     "tests/client/window/test_frame_canvas.c": {
-      "bytes": 10267,
-      "sha256": "e25962ebff4f7b52659a1485218cedb2f5bd60d655c8171ed1f5a886f4d136c7"
+      "bytes": 11333,
+      "sha256": "c90da83be8fa28e65b8c8abfb3afe8142c7ba8e5fc2f7a653814d5f0e738a3b0"
     },
     "tests/client/window/test_standalone_canvas.c": {
       "bytes": 48018,

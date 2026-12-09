@@ -55,7 +55,7 @@ struct event_owner {
     mc_client_event_record *head, *tail;
     size_t port_count, records, bytes, tickets, max_bytes;
     uint64_t generation, port_sequence;
-    bool active;
+    bool active, dispatch_needed;
 };
 
 /* SDL's event queue is itself process-wide. This one native owner is confined
@@ -464,6 +464,8 @@ static mc_client_events_status transfer_pending(event_owner *o, mc_client_events
         r->owner = o;
         r->event = peek;
         r->dispatch_next = o->port_sequence;
+        r->native_dispatched = peek.type != SDL_EVENT_QUIT && (peek.type < SDL_EVENT_WINDOW_FIRST ||
+                                                               peek.type > SDL_EVENT_WINDOW_LAST);
         r->bytes = sizeof(*r);
         o->bytes += r->bytes;
         r->window = event_window(&peek);
@@ -486,6 +488,7 @@ static mc_client_events_status transfer_pending(event_owner *o, mc_client_events
         else
             o->tail->next = r;
         o->tail = r;
+        o->dispatch_needed |= !r->native_dispatched;
         ++o->records;
         for (mc_client_event_port *v = o->ports; v != NULL; v = v->next)
             if (peek.type == SDL_EVENT_QUIT)
@@ -513,7 +516,7 @@ static mc_client_events_status transfer_pending(event_owner *o, mc_client_events
      * layout may SDL_FilterEvents superseded resize messages; it must never
      * erase a not-yet-copied head of this transfer batch. New native events
      * stay in SDL until the next bounded transfer. */
-    if (status == MC_CLIENT_EVENTS_OK) {
+    if (status == MC_CLIENT_EVENTS_OK && o->dispatch_needed) {
         mc_client_event_record **slot = &o->head, *previous = NULL;
         while (*slot != NULL) {
             mc_client_event_record *r = *slot;
@@ -556,6 +559,8 @@ static mc_client_events_status transfer_pending(event_owner *o, mc_client_events
                 slot = &r->next;
             }
         }
+        /* A failed transfer or listener keeps dispatch pending for retry. */
+        o->dispatch_needed = false;
     }
     return status;
 }

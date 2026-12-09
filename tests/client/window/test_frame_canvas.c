@@ -101,6 +101,25 @@ static int retained_dispatch_retry(void) {
                                 &error) == MC_CLIENT_EVENTS_OK &&
           record != NULL);
     mc_client_event_release(&record);
+
+    /* A partial transfer keeps the copied prefix waiting for dispatch. */
+    SDL_Event unsupported = {0};
+    unsupported.type = SDL_RegisterEvents(1);
+    CHECK(unsupported.type != 0);
+    unsupported.user.data1 = &unsupported;
+    CHECK(SDL_PushEvent(&quit) && SDL_PushEvent(&unsupported));
+    CHECK(mc_client_events_retain_pending(successful, &error) ==
+              MC_CLIENT_EVENTS_UNSUPPORTED_PAYLOAD &&
+          error.pending_type == unsupported.type && error.records_transferred == 1);
+    CHECK(success.quit_calls == 3 && failure.quit_calls == 4 && late.quit_calls == 2);
+    SDL_FlushEvent(unsupported.type);
+    CHECK(mc_client_events_retain_pending(successful, &error) == MC_CLIENT_EVENTS_OK &&
+          error.records_transferred == 0);
+    CHECK(success.quit_calls == 4 && failure.quit_calls == 5 && late.quit_calls == 3);
+    CHECK(mc_client_events_take(successful, SDL_EVENT_QUIT, SDL_EVENT_QUIT, false, &record,
+                                &error) == MC_CLIENT_EVENTS_OK &&
+          record != NULL);
+    mc_client_event_release(&record);
     CHECK(mc_client_events_retire(&failed, &error) == MC_CLIENT_EVENTS_OK);
     CHECK(mc_client_events_retire(&successful, &error) == MC_CLIENT_EVENTS_OK);
     CHECK(mc_client_events_retire(&attached_later, &error) == MC_CLIENT_EVENTS_OK);
