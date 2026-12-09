@@ -26,13 +26,44 @@ static inline uint32_t mc_adler_sum_pairs(__m128i values) {
     return (uint32_t)_mm_cvtsi128_si32(_mm_add_epi64(values, _mm_srli_si128(values, 8)));
 }
 
+static inline size_t mc_adler_zero_prefix(const unsigned char *input, size_t count) {
+    const __m128i zero = _mm_setzero_si128();
+    size_t seen = 0;
+    for (; count - seen >= 64; seen += 64) {
+        __m128i a, b, c, d;
+        memcpy(&a, input + seen, sizeof(a));
+        memcpy(&b, input + seen + 16, sizeof(b));
+        memcpy(&c, input + seen + 32, sizeof(c));
+        memcpy(&d, input + seen + 48, sizeof(d));
+        const __m128i bytes = _mm_or_si128(_mm_or_si128(a, b), _mm_or_si128(c, d));
+        if (_mm_movemask_epi8(_mm_cmpeq_epi8(bytes, zero)) != 65535)
+            break;
+    }
+    return seen;
+}
+
 static inline uint32_t mc_zlib_adler_x64(uint32_t s1, uint32_t s2, const unsigned char *input,
                                          size_t length) {
     const __m128i zero = _mm_setzero_si128();
     const __m128i weights_low = _mm_setr_epi16(16, 15, 14, 13, 12, 11, 10, 9);
     const __m128i weights_high = _mm_setr_epi16(8, 7, 6, 5, 4, 3, 2, 1);
     while (length >= 16) {
-        const size_t count = length < MC_ADLER_BLOCK ? length & ~(size_t)15 : MC_ADLER_BLOCK;
+        size_t count = length < MC_ADLER_BLOCK ? length & ~(size_t)15 : MC_ADLER_BLOCK;
+        if (count >= 128 && input[0] == 0 && input[63] == 0) {
+            const uint32_t same = (uint32_t)mc_adler_zero_prefix(input, count);
+            if (same != 0) {
+                /* A zero byte leaves s1 unchanged and contributes it once to s2.
+                 * The original block bound still applies before reduction. */
+                s2 += s1 * same;
+                input += same;
+                length -= same;
+                count -= same;
+                if (count == 0) {
+                    s2 %= MC_ADLER_BASE;
+                    continue;
+                }
+            }
+        }
         const unsigned char *end = input + count;
         __m128i sums = zero, prefixes = zero, columns_low = zero, columns_high = zero;
         do {

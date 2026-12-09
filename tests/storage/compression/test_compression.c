@@ -583,11 +583,18 @@ static int test_native_constant_prefix(void) {
 }
 
 static int test_zlib_checksum(void) {
-    static const size_t lengths[] = {63, 64, 65, 2047, 2048, 2049, 8193};
+    static const size_t lengths[] = {63,  64,  65,   127,  128,  129, 191,
+                                     192, 193, 2047, 2048, 2049, 8193};
     uint8_t bytes[8193 + 16];
-    for (unsigned int pattern = 0; pattern < 2; ++pattern) {
-        for (size_t i = 0; i < sizeof(bytes); ++i)
-            bytes[i] = pattern == 0 ? 255 : (uint8_t)(i * 113u + i / 7u);
+    for (unsigned int pattern = 0; pattern < 4; ++pattern) {
+        memset(bytes, pattern == 0 ? 255 : 0, sizeof(bytes));
+        if (pattern == 1) {
+            for (size_t i = 0; i < sizeof(bytes); ++i)
+                bytes[i] = (uint8_t)(i * 113u + i / 7u);
+        } else if (pattern == 3) {
+            for (size_t i = 151; i < sizeof(bytes); i += 193)
+                bytes[i] = 255;
+        }
         for (size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); ++i) {
             const uint8_t *input = bytes + i + 1;
             const size_t length = lengths[i];

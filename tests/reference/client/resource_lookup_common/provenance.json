@@ -834,8 +834,8 @@
       "sha256": "fec928d0b9356bbf3a14aceba78491510bfda0e727353cd4763cb2b501500405"
     },
     "docs/storage/compression.md": {
-      "bytes": 14619,
-      "sha256": "900909f782c19111344cc5d0e44321b82ce9da3c084d640df2dc4e6db38feeed"
+      "bytes": 15753,
+      "sha256": "fba73040515a0fed10bbf4f569079c769774e1c50f56926f801b51eaa18c9085"
     },
     "docs/storage/level.md": {
       "bytes": 3382,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "6e4b6485345e8000b70c34fa56d01fa2ea49f266ac9ad96b18daf67dc0129c9f"
+      "sha256": "dca4f2aa467ea08c2f28347661529a1456691874edbec79249e7f311d1253346"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -8342,8 +8342,8 @@
       "sha256": "103689984a9b64e4049c594944360e4206c6c2598c6ea9e45a50b586dd4cccc2"
     },
     "tests/storage/compression/test_compression.c": {
-      "bytes": 31277,
-      "sha256": "1b164395f75d42b77ff66f8d57b54cfc45f3b1766ce53d8fe396c58b37442adc"
+      "bytes": 31566,
+      "sha256": "3fd4c3fd2ce1b88ca52fea51eb5eb402fc1849ba9d091fc9f3f9a5d8982c0c86"
     },
     "tests/storage/level/level_probe.c": {
       "bytes": 5259,

@@ -262,3 +262,27 @@ compressed streams. An independent decoder reproduced every input.
 Another 14,257 checksum controls compared the implementation with stock
 zlib, including unaligned spans, noncanonical seeds, and split updates.
 [Per-pair measurements](../../tests/benchmarks/zlib_adler_windows.json)
+
+### Zero runs in Adler-32
+
+The checksum recognizes consecutive 64-byte zero groups within its
+existing 2 KiB block. Each zero contributes the current first sum to the
+second sum, so the verified prefix uses one multiply and add. The rest of
+the block keeps the existing weighted sum. Tests compare the stored
+checksum with a scalar calculation for unaligned inputs, all-zero inputs,
+and zero runs interrupted near group and block boundaries.
+
+Eight alternating pinned Release pairs encoded and decoded the same 300
+Chunk records. The periodic input serves as a separate control. All
+compressed streams matched byte for byte, and an independent decoder
+reproduced the input records.
+
+| Build | Median decode before / after | Median paired decode reduction |
+| --- | ---: | ---: |
+| Windows x64 MSVC | 15.421 / 15.061 ms | 1.8% |
+| WSL x64 GCC | 13.153 / 12.801 ms | 2.4% |
+
+Windows encode cycles fell 1.1% at the paired median. The WSL encode
+comparison and the Windows native Region rewrite stayed within their
+repeat-run variation. The Region images matched outside the timestamp
+sectors. The reported decode times cover the codec.
