@@ -5066,8 +5066,8 @@
       "sha256": "83dcab52704f6387fdb89785cad96bf527672aa5eb62be5b5e489136f3596413"
     },
     "src/world/runtime/propagation.c": {
-      "bytes": 37108,
-      "sha256": "4cf745c0152a47a5ffe2ee13b410664dba8cf8732417411e7d634a91813a5892"
+      "bytes": 38224,
+      "sha256": "980275f5d905f74fd42de0d93cfe7dbcf6699986e2f9f15d7d5535959b81619e"
     },
     "src/world/runtime/queries.c": {
       "bytes": 33784,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939146,
-      "sha256": "fef33b78f075434b39aca321c18b986c6379538c57d64da7589d618a4e5c3519"
+      "sha256": "207f0f7608605b305ef79e79993374d5742716002b687118ffda115eabc130a0"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "a12cb251e93c5c99af5fa7a7fc93794415d8c34267de086286bc0fa297d4838f"
+      "sha256": "467655adaa3d628085678524555cfab5f90ac34836c0068fe1be1b810c5e1642"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935971,
-      "sha256": "4d4ca1eef75d654f3c5f040b0d9ea71506cdee7272b6b5396e0d66e2cd34b156"
+      "sha256": "4860a8b43959d3c572531573caad7feec25ac4fd37abf562f696bffdde37a99f"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -9530,8 +9530,8 @@
       "sha256": "b3442e77a1d20998349b0540217b31b2f6aa597c74fbed5c778937dcb3427fca"
     },
     "tests/world/test_propagation.c": {
-      "bytes": 33245,
-      "sha256": "d02b3e470dd13683ee8126637d1bd3d0fdaa678021700f47942fabf1809b76ef"
+      "bytes": 33893,
+      "sha256": "e1ecc9910e734539e77b0f8b6ba641e2f6d3b7aa7f8e202b46ac03e6baa56fe3"
     },
     "cmake/client_application_services.cmake": {
       "bytes": 174,
@@ -17586,16 +17586,16 @@
       "sha256": "e0ddd35abcc84a5d980d0ae37f804cf6b971262b221c541637237004c44a3b61"
     },
     "src/world/runtime/saved_light_internal.h": {
-      "bytes": 1623,
-      "sha256": "17627afbdfbaef97b327640a511219e8d187b00dba75cb63c7ce0b90bd6f78e3"
+      "bytes": 1642,
+      "sha256": "850cfd0ac465f73534088ee98c708f4b8eff35cf34d5edc9ca470ddda3f04619"
     },
     "tests/benchmarks/light_drain.c": {
-      "bytes": 17112,
-      "sha256": "b2f38a629b0f616655c6418230be0154312d54919dc1773c8c9a10fdf1dab9d5"
+      "bytes": 19145,
+      "sha256": "aa677a95289787a9886aad6c0abbb01074e8f1138819a978ba60b0e6e49c8a22"
     },
     "tests/benchmarks/light_drain.md": {
-      "bytes": 4071,
-      "sha256": "71fb4ac6deaab3464bedf89d5e56273958c265c66aa1d121b45af8a4481b08ac"
+      "bytes": 4271,
+      "sha256": "18db6cb6a2a5f20b20c8196722efe24f6172b368f46c2d6abc396818142c5851"
     },
     "tests/benchmarks/light_drain_windows.json": {
       "bytes": 34762,

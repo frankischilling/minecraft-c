@@ -36,8 +36,11 @@ cache counters. Additional untimed controls use actual setter callbacks to
 observe a completed value15 store before removing its nullable Nibble, and to
 export the live provider and force subsequent generic reads. A later native
 work-budget failure must retain a canonical successful query child. The runner
-requires matching operation/failure/value receipts across all processes and
-unchanged authored files before reporting PASS.
+also checks shortened light planes at the positive-X side of two owned
+Chunks, including a negative world coordinate. The drain must stop at
+the +Z read after crossing the X boundary. The runner requires matching
+operation, failure and value receipts across all processes and unchanged
+authored files before reporting PASS.
 
 [The retained Windows record](light_drain_windows.json) contains the actual
 42 raw samples for the promoted shared-core implementation over the frozen

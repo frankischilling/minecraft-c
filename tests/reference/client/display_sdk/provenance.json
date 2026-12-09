@@ -7406,12 +7406,12 @@
       "sha256": "e0ddd35abcc84a5d980d0ae37f804cf6b971262b221c541637237004c44a3b61"
     },
     "src/world/runtime/saved_light_internal.h": {
-      "bytes": 1623,
-      "sha256": "17627afbdfbaef97b327640a511219e8d187b00dba75cb63c7ce0b90bd6f78e3"
+      "bytes": 1642,
+      "sha256": "850cfd0ac465f73534088ee98c708f4b8eff35cf34d5edc9ca470ddda3f04619"
     },
     "tests/benchmarks/light_drain.c": {
-      "bytes": 17112,
-      "sha256": "b2f38a629b0f616655c6418230be0154312d54919dc1773c8c9a10fdf1dab9d5"
+      "bytes": 19145,
+      "sha256": "aa677a95289787a9886aad6c0abbb01074e8f1138819a978ba60b0e6e49c8a22"
     },
     "tests/client/gameplay/test_sand_harvest.c": {
       "bytes": 22043,

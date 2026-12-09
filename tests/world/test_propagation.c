@@ -416,28 +416,43 @@ int main(int argc, char **argv) {
               list.count == 0);
     }
 
-    /* A short plane admits the center and -X, then refuses +X in the same Chunk. */
-    mc_chunk_state *resident = NULL;
-    CHECK(mc_world_runtime_get_detailed(world, 0, 0, &resident, NULL) == MC_CHUNK_ACQUIRE_OK);
-    mc_world_chunk *interior = mc_world_store_chunk_object(world->fields.w, resident);
-    CHECK(interior != NULL && interior->g != NULL);
-    CHECK(mc_world_runtime_light_submit(world, block, &point, false, &submitted, NULL) ==
-              MC_WORLD_STORAGE_OK &&
-          submitted == MC_LIGHT_SUBMIT_APPENDED);
-    const size_t full_length = interior->g->length;
-    const size_t positive_x_index = ((2u << 11u) | (1u << 7u) | 110u) >> 1u;
-    CHECK(full_length > positive_x_index);
-    interior->g->length = positive_x_index;
-    more = true;
-    const mc_world_storage_status interior_refused =
-        mc_world_runtime_light_drain(world, SIZE_MAX, &more, &light);
-    interior->g->length = full_length;
-    CHECK(interior_refused == MC_WORLD_STORAGE_UNSUPPORTED_STATE && more &&
-          light.drain_bytecode == 82 && light.region_bytecode == 393 &&
-          light.query.bytecode == 105 && light.query.chunk_bytecode == 34);
-    CHECK(world->fields.M == 0 &&
-          mc_world_runtime_light_list_get(world, &list, NULL) == MC_WORLD_STORAGE_OK &&
-          list.count == 0);
+    /* A shortened plane must fail at the reached read. At the positive X
+     * edge, the earlier reads include the next Chunk before the missing +Z. */
+    static const struct {
+        int32_t x, chunk_x;
+        size_t missing_byte;
+        unsigned int pc;
+    } short_planes[] = {
+        {1, 0, ((2u << 11u) | (1u << 7u) | 110u) >> 1u, 393},
+        {15, 0, ((15u << 11u) | (2u << 7u) | 110u) >> 1u, 465},
+        {-1, -1, ((15u << 11u) | (2u << 7u) | 110u) >> 1u, 465},
+    };
+
+    for (size_t i = 0; i < sizeof(short_planes) / sizeof(short_planes[0]); ++i) {
+        const int32_t x = short_planes[i].x;
+        const mc_light_bounds bounded = {x, 110, 1, x, 110, 1};
+        mc_chunk_state *resident = NULL;
+        CHECK(mc_world_runtime_get_detailed(world, short_planes[i].chunk_x, 0, &resident, NULL) ==
+              MC_CHUNK_ACQUIRE_OK);
+        mc_world_chunk *object = mc_world_store_chunk_object(world->fields.w, resident);
+        CHECK(object != NULL && object->g != NULL);
+        CHECK(mc_world_runtime_light_submit(world, block, &bounded, false, &submitted, NULL) ==
+                  MC_WORLD_STORAGE_OK &&
+              submitted == MC_LIGHT_SUBMIT_APPENDED);
+        const size_t full_length = object->g->length;
+        CHECK(full_length > short_planes[i].missing_byte);
+        object->g->length = short_planes[i].missing_byte;
+        more = true;
+        const mc_world_storage_status refused =
+            mc_world_runtime_light_drain(world, SIZE_MAX, &more, &light);
+        object->g->length = full_length;
+        CHECK(refused == MC_WORLD_STORAGE_UNSUPPORTED_STATE && more && light.drain_bytecode == 82 &&
+              light.region_bytecode == short_planes[i].pc && light.query.bytecode == 105 &&
+              light.query.chunk_bytecode == 34);
+        CHECK(world->fields.M == 0 &&
+              mc_world_runtime_light_list_get(world, &list, NULL) == MC_WORLD_STORAGE_OK &&
+              list.count == 0);
+    }
 
     /* A successful static capture can still reach a null array at iaload. */
     int32_t **arrays[] = {&registry->blocks.q, &registry->blocks.s};

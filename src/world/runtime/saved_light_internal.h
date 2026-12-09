@@ -16,10 +16,10 @@ mc_world_storage_status mc_world_runtime_saved_light_canonical(mc_world_runtime 
                                                                int32_t *out,
                                                                mc_world_query_error *error);
 
-/* Same query. On a callback-free recent hit this can also set *same_cell for
- * the immediate same-coordinate Block read. Initialize it to NULL. The caller
- * holds its World call across the pair and uses the borrow before any other
- * provider operation or callback. */
+/* Same query. A callback-free recent hit can also return the resolved Chunk
+ * for an immediate Block read or consecutive light reads in that Chunk.
+ * Initialize *same_cell to NULL. The caller holds its World call and uses the
+ * borrow before any other provider operation or callback. */
 mc_world_storage_status
 mc_world_runtime_saved_light_for_block(mc_world_runtime *world, const mc_world_light_type *type,
                                        int32_t x, int32_t y, int32_t z, int32_t *out,

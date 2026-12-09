@@ -258,6 +258,44 @@ static int light_benchmark(source_save_fixture *s) {
                after.hits - before.hits, after_count);
         VERIFY(drain_to_empty(world, e) == 0);
     }
+    /* Exercise the owned cache before the callback below exports it. At the
+     * positive X edge, the missing +Z byte follows a read in the next Chunk. */
+    const mc_world_light_type *block = NULL;
+    VERIFY(mc_world_runtime_light_type_get(world->classes, MC_LIGHT_BLOCK, &block, NULL) ==
+           MC_WORLD_STORAGE_OK);
+
+    static const struct {
+        int32_t x, chunk_x;
+    } x_edges[] = {{15, 0}, {-1, -1}};
+
+    for (size_t i = 0; i < sizeof(x_edges) / sizeof(x_edges[0]); ++i) {
+        const int32_t x = x_edges[i].x;
+        const mc_light_bounds point = {x, 80, 1, x, 80, 1};
+        mc_chunk_state *resident = NULL;
+        VERIFY(mc_world_runtime_get_detailed(world, x_edges[i].chunk_x, 0, &resident, NULL) ==
+               MC_CHUNK_ACQUIRE_OK);
+        mc_world_chunk *object = mc_world_store_chunk_object(s->game.stores[0], resident);
+        VERIFY(object != NULL && object->g != NULL);
+        mc_chunk_provider_cache_observation cache;
+        VERIFY(mc_chunk_provider_cache_observe(world->fields.v, &cache) && cache.owned &&
+               cache.raw_exports == 0);
+        mc_light_submit_result added;
+        VERIFY(mc_world_runtime_light_submit(world, block, &point, false, &added, NULL) ==
+                   MC_WORLD_STORAGE_OK &&
+               added == MC_LIGHT_SUBMIT_APPENDED);
+        const size_t full_length = object->g->length;
+        const size_t missing_byte = ((15u << 11u) | (2u << 7u) | 80u) >> 1u;
+        VERIFY(full_length > missing_byte);
+        object->g->length = missing_byte;
+        bool more = true;
+        const mc_world_storage_status status =
+            mc_world_runtime_light_drain(world, SIZE_MAX, &more, e);
+        object->g->length = full_length;
+        VERIFY(status == MC_WORLD_STORAGE_UNSUPPORTED_STATE && more && e->drain_bytecode == 82 &&
+               e->region_bytecode == 465 && e->query.bytecode == 105 &&
+               e->query.chunk_bytecode == 34 && world->fields.M == 0 && world->active_calls == 0 &&
+               world->local_leases == 0);
+    }
     /* Later saved-light failure after seven successful reads in the SAME
      * outer frame: the actual listener observes the completed store, then
      * changes the real Source Nibble reference before the next query. */

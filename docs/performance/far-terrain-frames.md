@@ -249,6 +249,29 @@ A Windows focus timeout stopped both builds before their live Far intervals.
 The fixed-work timings cover the drain only.
 [Light-drain workload](../../tests/benchmarks/light_drain.md)
 
+### Saved-light reads at X boundaries
+
+Cells touching an X face still read the adjacent Chunk in the original
+six-neighbor order. Afterward, a fresh resident read can supply the
+remaining neighbors from the current Chunk's full light plane. The fallback
+handles shortened planes, other boundaries, and exported providers. The
+controls shorten the plane at positive and negative X boundaries and
+check that the drain stops at the reached +Z read. Removing the full-plane
+check fails the owned-cache control.
+
+Twelve alternating Windows Release pairs updated light along x=15 and x=16.
+The median of per-process medians fell from 2.651 to 2.439 ms. The paired
+median fell by 7.9% in elapsed time and thread cycles, with all twelve
+pairs faster. The same-executable repeat varied by 0.06% at the paired
+median. Each drain recorded the same 43,465 GETs, 1,536 ordered cell callbacks,
+and light-plane hashes. The native checks also matched Random state, ownership
+and authored input files.
+
+A separate 499-region drain with unchanged light retained all 37,924 GETs.
+Its median moved from 0.812 to 0.805 ms, with a same-executable repeat of
+0.814 ms. These timings cover the fixed drains.
+[Light-drain workload](../../tests/benchmarks/light_drain.md)
+
 ## Opaque terrain vertex cache
 
 After ten seconds of warmup, the two slowest frames in a 64 MiB probe run
@@ -446,6 +469,12 @@ native tree layout took 0.3–0.6 µs. Region encoding took about 1.25 ms per
 save. A second probe measured 1.48–1.80 ms in the combined World session check,
 metadata output, and auxiliary save phase. These fixed fixtures cover the
 same save methods as the Far traversal and use fewer Chunks.
+
+Another 64 saves isolated the metadata file operations. The two level.dat
+renames together took about 0.9–1.0 ms, and the existing backup's deletion
+added about 0.21 ms on rewrite. GZIP output took 0.14–0.18 ms. The
+World session check took 0.06–0.07 ms and each measured inner Chunk session
+check took about 0.055 ms.
 [Windows path preparation measurements](../world/save-handler.md#windows-native-path-preparation)
 
 ## Surface draws and base terrain cursor
