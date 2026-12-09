@@ -3742,8 +3742,8 @@
       "sha256": "824c48dbde72bcadc57d58edde03c32944be2a010a680258d20fa65f06f7ed3a"
     },
     "src/client/render/blocks/render.c": {
-      "bytes": 9425,
-      "sha256": "35ad16ef7a251d60207c8b88f7cb68c2aa522f6bd12e8d704f303c97bf1cea39"
+      "bytes": 9584,
+      "sha256": "15eab7c017c43ff8aa853300ec2bb506fdaa33fd02a52b294b8a3faba3fe7963"
     },
     "src/client/startup/application_queries.c": {
       "bytes": 4332,

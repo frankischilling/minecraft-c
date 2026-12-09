@@ -17,6 +17,54 @@ The scene used a seed-123 save with a 17×17 square of saved Chunks, Far render 
 
 The measurement packet records the sources, compiler flags and captured work counters. [Reproduction and checks](../../tests/benchmarks/far_frame_attribution/README.md)
 
+## Section compilation during generated-terrain frames
+
+Two Windows MSVC Release captures at `dad7ccc2` used the same Far-distance
+seed-123 save, 854×480 viewport, imported textures and two seconds of warmup.
+They advanced 200 World ticks each. The instrumented frame interval p99 was
+28.18 and 29.21 ms. The two runs timed the sections of each draw separately.
+
+| Observed work | First capture | Second capture |
+| --- | ---: | ---: |
+| Longest frame | 38.55 ms | 34.96 ms |
+| Section compilation in that frame | 11.19 ms | 16.14 ms |
+| Chunk acquisition inside that compilation | 0.02 ms | 12.77 ms |
+| Block render passes inside that compilation | 11.15 ms | 3.34 ms |
+
+Another zero-tick frame spent 16.16 ms acquiring Chunks and 7.22 ms in the
+Block render passes. These spans include their child operations. In
+particular, acquiring a Chunk can generate and populate terrain before the
+section compiler sees it. The timed CPU-side swap took under 1 ms in the
+sixteen slowest sampled frames, eight from each run.
+
+For the white tint used by most standard blocks, the renderer can use the
+exact result of `255 / 255` for all three channels. Tinted blocks still use
+the original channel divisions. A ready EntityRenderer class also skips
+the repeated active-use call. Both paths still read the anaglyph state and
+use the existing flat or ambient-occlusion renderer.
+
+Six alternating fixed-work pairs each compiled the same 10×16×10 filled
+Stone section with flat lighting. Each process measured eight samples of
+100 compiles after a 100-compile warmup. The packed vertex hash, 5,040
+vertices, seven commands, one draw and World binding count matched. The
+median of process medians fell from 0.865 to 0.860 ms, with four pairs
+faster. The Chunk compile, flat-lighting and ambient-occlusion tests passed.
+
+Four uninstrumented pairs also ran the generated Far scene on an i9-10900F
+with an RTX 3060 and driver 581.42. All intervals qualified and returned
+200 or 201 World ticks. Natural terrain work varied across runs.
+
+| Median of per-run results | Before | After |
+| --- | ---: | ---: |
+| FPS | 61.61 | 61.65 |
+| Frame interval p95 | 23.70 ms | 22.95 ms |
+| Frame interval p99 | 29.33 ms | 28.21 ms |
+| Longest frame | 35.95 ms | 41.34 ms |
+
+Frame interval p99 fell in three pairs. The fixed-work change was small,
+and this cohort does not establish an overall FPS gain.
+[Saved-world benchmark](../../tests/benchmarks/client_frames.md#saved-world-client-frames)
+
 ## World tick attribution after the generation changes
 
 Two ten-second Far-view captures at `c90e1544` recorded 414 and 443 frames

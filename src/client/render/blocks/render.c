@@ -10,10 +10,15 @@ bool mc_cv_standard(mc_cv_context *c, const mc_block *b, int32_t x, int32_t y, i
     int32_t color;
     if (!mc_cv_block_color(c, b, x, y, z, 9, &color) || !mc_cv_fp(c, 26))
         return false;
-    float red = at_fdiv((float)(((uint32_t)color >> 16u) & 255u), 255);
-    float green = at_fdiv((float)(((uint32_t)color >> 8u) & 255u), 255);
-    float blue = at_fdiv((float)((uint32_t)color & 255u), 255);
-    if (mc_client_entity_renderer_class_active_use(c->models, NULL) != MC_CLIENT_ENTITY_RENDERER_OK)
+    const uint32_t rgb = (uint32_t)color & UINT32_C(0xffffff);
+    float red = 1.0f, green = 1.0f, blue = 1.0f;
+    if (rgb != UINT32_C(0xffffff)) {
+        red = at_fdiv((float)(rgb >> 16u), 255);
+        green = at_fdiv((float)((rgb >> 8u) & 255u), 255);
+        blue = at_fdiv((float)(rgb & 255u), 255);
+    }
+    if ((c->models == NULL || !c->models->px_ready) &&
+        mc_client_entity_renderer_class_active_use(c->models, NULL) != MC_CLIENT_ENTITY_RENDERER_OK)
         return mc_cv_fail(c, MC_CLIENT_RENDER_GLOBAL_INVALID_PHASE,
                           "actual PX defining class active use", 56, true);
     if (c->models->px_a) {
