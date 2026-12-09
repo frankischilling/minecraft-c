@@ -539,8 +539,9 @@ static int test_native_repeat_links(void) {
 #ifdef MC_ZLIB_MATCH_X64
     enum { window = 512 };
 
-    static const unsigned int starts[] = {1, 7, 8, 505, 511, 512, 32767, 32768, 65020};
-    static const unsigned int counts[] = {1, 7, 8, 9, 14, 15, 16, 254};
+    static const unsigned int starts[] = {1, 7, 8, 505, 508, 510, 511, 512, 32767, 32768, 65020};
+    static const unsigned int counts[] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,
+                                          10, 11, 12, 13, 14, 15, 16, 17, 254};
     for (size_t a = 0; a < sizeof(starts) / sizeof(starts[0]); ++a) {
         for (size_t b = 0; b < sizeof(counts) / sizeof(counts[0]); ++b) {
             unsigned short expected[window], actual[window];

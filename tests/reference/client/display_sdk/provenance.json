@@ -10358,8 +10358,8 @@
       "sha256": "da36394538accf15f3c8043418bf2e946cdc7b5c324624a9865822ce1850b17d"
     },
     "src/storage/compression/zlib_match_x64.h": {
-      "bytes": 4540,
-      "sha256": "8360228f33ec249377c96de7cecd4ed12f5702bfe6f92ebcc7f7e9ab26daadd2"
+      "bytes": 4866,
+      "sha256": "05f5a5ea21107fd135fc29a736baeeb0251fa0be5f931fbcd0dbc4e35210e300"
     },
     "cmake/client_arrow_pig.cmake": {
       "bytes": 2280,

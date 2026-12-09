@@ -48,6 +48,13 @@ static inline void mc_zlib_repeat_range_x64(unsigned short *out, unsigned first,
         memcpy(out + i, &previous, sizeof(previous));
         previous = _mm_add_epi16(previous, stride);
     }
+    if (i < count && count >= 8) {
+        /* Repeat the preceding lanes with the same links to stay inside the range. */
+        const unsigned tail = count - 8;
+        const __m128i last = _mm_add_epi16(_mm_set1_epi16((short)(first + tail)), offsets);
+        memcpy(out + tail, &last, sizeof(last));
+        return;
+    }
     for (; i < count; ++i)
         out[i] = (unsigned short)(first + i);
 }

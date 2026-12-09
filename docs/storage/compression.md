@@ -210,6 +210,29 @@ streams against upstream zlib. The extra controls include constant runs
 starting at different positions within a repeated pattern.
 [Per-pair measurements](../../tests/benchmarks/zlib_internal_runs_windows.json)
 
+#### Final links in a constant run
+
+On x86-64, a partial final group of previous-position links uses an
+overlapping eight-entry store within the same contiguous range. The
+overlap writes the same link values. The split at the ring boundary
+still separates the two ranges, and ranges shorter than eight entries
+use scalar stores. The native test compares the entire ring with scalar
+insertion across all tail lengths and several wrap positions.
+
+Eight alternating Windows Release pairs replayed 300 Chunk records
+from the authored Far traversal. Median paired encode time fell 3.2%,
+with all eight pairs faster. Thread cycles fell 2.9%, with seven pairs
+faster. On 128 synthetic periodic records median elapsed time rose 0.4%,
+in line with the repeat of the baseline. All output streams matched byte
+for byte and an independent decoder reproduced the inputs.
+
+Across two eight-pair rounds through the Region writer, median paired
+elapsed time fell 0.7%, with 11 pairs faster. The replay wrote the same
+300 records and measured 11 rewrites per process after the initial write
+and first rewrite. Region images matched outside the wall-clock timestamp
+table. The reader independently checked all 300 stored records.
+[Codec, Region and traversal measurements](../../tests/benchmarks/traversal_autosave_windows.json)
+
 ## Adler-32 checksums
 
 The pinned x86-64 zlib build uses SSE2 to update Adler-32 for spans of at

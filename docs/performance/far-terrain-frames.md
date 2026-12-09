@@ -377,6 +377,44 @@ save time across the five events. World metadata took 3.6–4.2 ms per save.
 The [compression comparison](../storage/compression.md#hash-chain-filtering-and-sliding)
 uses Chunk records from that run and also verifies the full save output.
 
+### Autosaves during Far traversal
+
+Two instrumented Windows Release runs on the 25-second water crossing
+with the 160 MiB vertex cache recorded 12 autosaves each. Every autosave
+wrote 24 Chunks and compressed about 1.89 MiB of raw Chunk data. The table
+covers all 24 saves. Chunk writes include Region compression and commit,
+so those rows overlap.
+
+| Phase | Median | Range |
+| --- | ---: | ---: |
+| Autosave | 13.33 ms | 11.88–14.69 ms |
+| Chunk writes | 11.11 ms | 9.39–12.45 ms |
+| Deflate calls | 6.66 ms | 5.09–7.57 ms |
+| Metadata, session check and auxiliary save | 1.98 ms | 1.92–2.40 ms |
+| Region commit | 0.32 ms | 0.30–0.44 ms |
+| Region NBT validation | 0.026 ms | 0.024–0.031 ms |
+
+The two scoped runs generated 312 and 314 Chunks. The ordinary observers
+qualified on the same route. Timer overhead is included in the phase
+figures, particularly within the many short deflate calls.
+
+A trial compared 64 bytes at a time in the SSE2 deflate matcher. The
+isolated codec used 3.0% fewer cycles on 300 saved Chunk records. After
+rebuilding, the Region replay's paired median elapsed time fell 0.6%,
+with five of eight pairs faster. In three profiled traversal pairs, the
+median of the process autosave medians rose from 13.42 to 13.59 ms.
+The trial produced identical compressed bytes and was dropped.
+
+The final-link change improved the fixed codec and Region replays.
+In two profiled traversal pairs, the median of the process autosave
+medians was 13.44 ms at both settings. Ordinary traversal FPS moved in
+opposite directions across the two pairs. The median fell from 59.28
+to 56.51 FPS and median frame p99 rose from 31.02 to 31.95 ms. The runs
+added 299–311 Chunks. These comparisons leave the effect on live frame
+times unresolved.
+[Final links in a constant run](../storage/compression.md#final-links-in-a-constant-run)
+[Frame and autosave samples](../../tests/benchmarks/traversal_autosave_windows.json)
+
 ## Surface draws and base terrain cursor
 
 The surface passes use the shared inline Random helper for their fixed
