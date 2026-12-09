@@ -21190,8 +21190,8 @@
       "sha256": "c139f7e3ef971d333fd08805edbdc162a294ac1a17652febd922ee691baf76a3"
     },
     "docs/performance/chunk-rendering.md": {
-      "bytes": 79734,
-      "sha256": "b9a3ea617b4bad38feb3d37b7f55753671991d7f32b995f89bdf68b5175fa375"
+      "bytes": 81386,
+      "sha256": "c291f77061da9ef8915e982564cbb0aa20f8516df957dfce266652f7536df8d5"
     },
     "tests/benchmarks/chunk_cache_render_windows.json": {
       "bytes": 2023922,

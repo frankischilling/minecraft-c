@@ -482,6 +482,35 @@ capture was invalidated by a fixture edit. The timing and draw counts
 above use the frozen-input repeat.
 [Windows measurements and build hashes](../../tests/benchmarks/warm_terrain_draw_grouping_windows.json)
 
+### Terrain replay cache trials
+
+Two independent trials kept the same grouped draw order. The first reused the
+grouped shader's uniform values when their bits matched the previous upload.
+The second remembered the command shape for each retained list definition.
+The Release device and CPU controls passed with each trial.
+
+On Windows with an RTX 3060, `mc_benchmark_terrain_frames` ran 12 alternating
+baseline and trial pairs per scene. Each process checked submission counts,
+renderer order, timed work and the final two framebuffer hashes. Those checks
+matched across every pair. The table gives the median of the paired changes
+in each process's median frame time and p99. The textured scene measured 32
+frames per process, so its p99 is the maximum. The other scenes measured 160.
+Negative values indicate shorter times.
+
+| Scene | Uniform reuse median / p99 | List shape reuse median / p99 |
+| --- | ---: | ---: |
+| Far, stationary | −0.20% / +1.29% | −1.53% / +3.74% |
+| Far, vertical movement | −0.69% / −5.34% | +1.01% / +5.21% |
+| Far, alternating color | +0.11% / −2.58% | +0.49% / −1.27% |
+| Wide grid, textured, vertical movement | −0.53% / −5.67% | +0.36% / +5.44% |
+
+Both trials were reverted after the mixed results. A fresh 20-second authored
+Far run on the restored renderer crossed water and completed all 400 World
+ticks at 58.89 FPS with a 31.10 ms p99 frame interval. A separate 60-second
+attempt stopped at the Spider attack path after 584 ticks. Its report kept
+the water exit at tick 245 and successful cleanup.
+[Frame observer diagnostics](../../tests/benchmarks/client_frames.md#generated-terrain-traversal)
+
 ## Cached lighting and Tessellator counters
 
 Two Windows Far traces after a two-second warmup recorded 7,005 render-thread
