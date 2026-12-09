@@ -346,11 +346,19 @@ general-grid and scalar samplers where each Y step enters a new cell.
 
 ## Reusing operands at Perlin corners
 
-The general-grid sampler prepares the three coordinate fractions and
-their shifted values once when it reaches a new masked Y cell. Each
+The MSVC general-grid sampler prepares the three coordinate fractions
+and their shifted values once when it reaches a new masked Y cell. Each
 corner selects its signed operands from those six values. When the
 next Y sample stays in the same cell, it uses the same cached corner
 interpolations as before.
+
+The initial portable trial also matched scalar results and exception
+flags on GCC 15.2. Its density sampling time rose 6.9% and its numerical
+Chunk generation time rose 1.9% across eight Linux Release pairs. GCC
+and Clang retain the existing per-corner operand selection. The GCC
+follow-up changed both medians by less than 0.1% and matched the
+floating-point results again. The compiler guard left the MSVC
+instructions unchanged.
 
 Eight alternating Windows Release pairs shared the benchmark objects
 and archives. The instances produced the same output and had the same

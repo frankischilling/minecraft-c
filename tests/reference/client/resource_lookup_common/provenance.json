@@ -4642,8 +4642,8 @@
       "sha256": "eaa7978484086e6d6470a10e4b0fff4ba135ed19cdf81b5d820fc5b6ad3cb606"
     },
     "src/world/noise/noise.c": {
-      "bytes": 15700,
-      "sha256": "3681b9674bbc5e3942909883f6b59234afc554f2ef851939c9930caa57f42e15"
+      "bytes": 17490,
+      "sha256": "41306f4b24074667b7bb966727993c87499b209db6d208e2ade2f2629d503851"
     },
     "src/world/noise/simplex.c": {
       "bytes": 10424,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "e4e932680dbe76099292d7d618609891c4c1757d057cc0d90d4df55e51937a33"
+      "sha256": "35edf2e4651a7651d8fd1d97c6cf45f25ccdeb085796f2295daf89f15706ad50"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,

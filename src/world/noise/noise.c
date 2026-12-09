@@ -183,6 +183,7 @@ static double signed_gradient_operand(double value, unsigned int sign) {
     return value;
 }
 
+#if defined(_MSC_VER) && !defined(__clang__)
 /* Each byte selects two entries from {x, y, z, x-1, y-1, z-1}.
  * A row fixes the corner's three coordinates. Its columns preserve the
  * gradient order, including the X second operand at directions 12 and 14. */
@@ -208,6 +209,17 @@ static double noise_gradient_grid(uint16_t hash, unsigned int corner, const doub
     return signed_gradient_operand(axes[indices & 15u], direction & 1u) +
            signed_gradient_operand(axes[indices >> 4u], (direction >> 1) & 1u);
 }
+#else
+static double noise_gradient_grid(uint16_t hash, double x, double y, double z) {
+    const unsigned int direction = (unsigned int)hash & 15u;
+    const double axes[3] = {x, y, z};
+    const double first = axes[direction >> 3];
+    const double second = axes[gradient_second_axis[direction]];
+    /* Each sign selects the corresponding binary64 operand before addition. */
+    return signed_gradient_operand(first, direction & 1u) +
+           signed_gradient_operand(second, (direction >> 1) & 1u);
+}
+#endif
 
 static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid *grid,
                               double reciprocal, double *output) {
@@ -246,6 +258,7 @@ static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid 
                     size_t right = (size_t)permutation[ax.cell + 1] + ay.cell;
                     size_t right_lower = (size_t)permutation[right] + az.cell;
                     size_t right_upper = (size_t)permutation[right + 1] + az.cell;
+#if defined(_MSC_VER) && !defined(__clang__)
                     const double fx = ax.fraction, fy = ay.fraction, fz = az.fraction;
                     const double axes[6] = {fx, fy, fz, fx - 1.0, fy - 1.0, fz - 1.0};
                     lower_left =
@@ -260,6 +273,25 @@ static void noise_add_general(const mc_noise_perlin *noise, const mc_noise_grid 
                     upper_right = noise_lerp(
                         ax.fade, noise_gradient_grid(permutation[left_upper + 1], 6u, axes),
                         noise_gradient_grid(permutation[right_upper + 1], 7u, axes));
+#else
+                    double fx = ax.fraction;
+                    double fy = ay.fraction;
+                    double fz = az.fraction;
+                    lower_left = noise_lerp(
+                        ax.fade, noise_gradient_grid(permutation[left_lower], fx, fy, fz),
+                        noise_gradient_grid(permutation[right_lower], fx - 1.0, fy, fz));
+                    lower_right = noise_lerp(
+                        ax.fade, noise_gradient_grid(permutation[left_upper], fx, fy - 1.0, fz),
+                        noise_gradient_grid(permutation[right_upper], fx - 1.0, fy - 1.0, fz));
+                    upper_left = noise_lerp(
+                        ax.fade, noise_gradient_grid(permutation[left_lower + 1], fx, fy, fz - 1.0),
+                        noise_gradient_grid(permutation[right_lower + 1], fx - 1.0, fy, fz - 1.0));
+                    upper_right = noise_lerp(
+                        ax.fade,
+                        noise_gradient_grid(permutation[left_upper + 1], fx, fy - 1.0, fz - 1.0),
+                        noise_gradient_grid(permutation[right_upper + 1], fx - 1.0, fy - 1.0,
+                                            fz - 1.0));
+#endif
                 }
                 /* The cached gradients retain the earlier Y fraction while
                  * its masked cell is unchanged. Only this fade is current. */
