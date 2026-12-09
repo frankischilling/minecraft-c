@@ -114,11 +114,12 @@ and explicitly reports the five unsupported rows. Use
 supported-device run that requires all 35 rows. See the
 [replay contract](../tests/reference/client/render_global_submit/README.md).
 
-Linux CI uses ccache for C and C++ compilation, with separate GCC and Clang
-caches capped at 512 MB each. A successful build saves its cache before tests,
-so a later test failure does not discard compilation work. Cache statistics
-are printed for each build. Tests still execute from the newly built targets;
-dependency-download and CTest scheduling caches remain separate.
+Linux CI keeps a 512 MB ccache for each compiler and test shard. A shard
+restores its own previous archive first and falls back to the older shared
+compiler archive when available. The workflow reports statistics and saves
+the cache after testing whenever the build succeeded and the job still needs
+to publish its archive. Dependency downloads and CTest scheduling have
+separate caches.
 
 Linux CI removes the hosted image's unused Android and .NET SDKs while configuring
 the native build. Both operations finish before build or dependency-archive

@@ -5807,9 +5807,10 @@ equivalent dash spelling, which the cache parser accepts as an option. An
 isolated native MSVC check preserves atomic and strict floating behavior and
 restores the identical object bytes on a cache hit.
 
-The job reports cache statistics and stops the cache server after the test
-shard. Shard 1 saves the compiler cache after a successful build and cache
-shutdown.
+Each shard restores its own previous compiler cache, with the older shared
+archive available as a fallback. The job reports cache statistics and stops
+the cache server after testing. A shard saves its archive after a successful
+build and cache shutdown when the commit's cache needs to be published.
 
 ## Vertex lighting and normal qualification
 
