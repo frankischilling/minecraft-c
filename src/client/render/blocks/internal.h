@@ -235,6 +235,7 @@ bool mc_cv_bed_texture_metadata(mc_cv_context *, const mc_block *, int32_t side,
 bool mc_cv_crossed_plant(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t, bool *);
 bool mc_cv_crossed_plant_geometry(mc_cv_context *, const mc_block *, int32_t, double, double,
                                   double);
+bool mc_cv_fire(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t, bool *);
 bool mc_cv_fluid(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t, bool *);
 bool mc_cv_ladder(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t, bool *);
 bool mc_cv_crops(mc_cv_context *, const mc_block *, int32_t, int32_t, int32_t, bool *);

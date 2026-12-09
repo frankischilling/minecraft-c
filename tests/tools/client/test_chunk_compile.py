@@ -1,5 +1,6 @@
 """Check actual DK lists/reuse and Block words from unchanged original captures."""
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -160,6 +161,13 @@ def main():
     crops = crops_reference_cases(1)
     reference = out / 'block-original-inputs-and-words.txt'
     write_block_reference(reference, fluids + ladders + crops, marker='BLOCK_DK_V3')
+    fire_bytes = (HERE.parents[1] / "reference/client/fire_world/geometry.txt").read_bytes()
+    if hashlib.sha256(fire_bytes).hexdigest() != "f7e270ab09d09be85d5ca03bf5d68dae53aa53ced2892820805a5c89f4d2e0e0":
+        raise RuntimeError("Pinned original Fire geometry differs")
+    fire = fire_bytes.decode("ascii")
+    block_cases = reference.read_text(encoding="ascii")
+    reference.write_text(f"FIRE_GEOMETRY_V1 {len(fire.splitlines())}\n{fire}{block_cases}",
+                         encoding="ascii", newline="\n")
     result = subprocess.run([str(executable), str(out / "resources"), str(out / "world"), str(reference)],
                             env=os.environ.copy(), capture_output=True, text=True, timeout=100)
     (out / "native.stdout").write_text(result.stdout, encoding="utf-8", newline="\n")
@@ -217,7 +225,12 @@ def main():
             else:
                 torch_expected.append(f"DK_TORCH stage={stage} block=50 metadata={metadata} cv-return=114 pass=0 vertices=66 "
                                       "torch-vertices=30 exact-position-uv-color=1 dirty=0 pass0-empty=0 pass1-empty=1")
+    fire_receipts = [line for line in result.stdout.splitlines()
+                     if line.startswith(("FIRE_GEOMETRY ", "DK_FIRE "))]
+    expected_fire = ["DK_FIRE vertices=48 active-words=1 pass=0 cv-return=130",
+                     "FIRE_GEOMETRY cases=14 exact-packed-words=1"]
     if (result.returncode or result.stderr or actual != expected or cactus != cactus_expected or
+            fire_receipts != expected_fire or
             torches != torch_expected or fluid_rows != fluid_expected or ladder_rows != ladder_expected
             or crops_rows != crops_expected
             or not result.stdout.splitlines()

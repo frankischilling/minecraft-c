@@ -5950,8 +5950,8 @@
       "sha256": "62b53690c06abc8f6bcfb7806850c01858089f738043817fbe41eb181548db68"
     },
     "cmake/client_render_global_world.cmake": {
-      "bytes": 1745,
-      "sha256": "8805bc05cf32b0e5ed0f93e3e5f44f82edccb237a56d7f3f10b623f81ba8e6d9"
+      "bytes": 1785,
+      "sha256": "eb9f33d79c0512533c9839efaedaa3b90e8e8505c6957cebb2e6d618bc38f4ad"
     },
     "cmake/entity_appearance.cmake": {
       "bytes": 544,
@@ -6702,8 +6702,8 @@
       "sha256": "02849c3435858f58a4f1cbda6768d0820b30acb5f265f85c79c6ffe10995acf5"
     },
     "tests/client/world/test_chunk_compile.c": {
-      "bytes": 60551,
-      "sha256": "3a165648af4cbd4b5ecb1d0b19c87be2ad66e1670c8bd50307a5b13d824bd0a8"
+      "bytes": 68460,
+      "sha256": "da8ec1f295c121178188082d7e0b920360e2f1d234e911f2a7df8427430263fb"
     },
     "tests/client/world/test_render_global_update.c": {
       "bytes": 59449,
@@ -6762,12 +6762,12 @@
       "sha256": "4eb109dad24b3d7d43e397a91eea5c4f0d6417fb386c0bf84d254e2687187d84"
     },
     "src/client/render/blocks/internal.h": {
-      "bytes": 14226,
-      "sha256": "824c48dbde72bcadc57d58edde03c32944be2a010a680258d20fa65f06f7ed3a"
+      "bytes": 14313,
+      "sha256": "952ba0991f54495bda3b5d1a741d5d885234804155fac633107e76362db79fa5"
     },
     "src/client/render/blocks/render.c": {
-      "bytes": 9584,
-      "sha256": "15eab7c017c43ff8aa853300ec2bb506fdaa33fd02a52b294b8a3faba3fe7963"
+      "bytes": 9803,
+      "sha256": "c1977fbb3b78b6b2cd655a586251c3a4826810f186655ce14ba18affd1b2e80c"
     },
     "src/client/startup/application_queries.c": {
       "bytes": 4332,
@@ -7266,8 +7266,8 @@
       "sha256": "20bbe5ac87db5f53a6686daf5eab8f72850da5b5548320106862ad97679b3e4a"
     },
     "tests/client/world/test_first_person_hand.c": {
-      "bytes": 50078,
-      "sha256": "2a675e5b0ba4b22d74c4a9e3338e59e241a3cecedbb59239bed66f023f39d105"
+      "bytes": 50547,
+      "sha256": "e74cb827d5d7dc26a7472170a939c5656c58b172ef67b4e06043307012ba6738"
     },
     "cmake/client_gui_ingame_draw.cmake": {
       "bytes": 1477,

@@ -494,8 +494,8 @@
       "sha256": "743689a573ab229b843dca24d5390ad58557334d5e0bbbb530ef4e8da9b4b766"
     },
     "docs/parity.md": {
-      "bytes": 265338,
-      "sha256": "43b07e37dc38e0970524bed895b213f88496c6b8bd7a73ddad2fc9cb922fb368"
+      "bytes": 265905,
+      "sha256": "32362be53b440e1d5f87f8995519af7b8de98a898118757d8e41db2c83735a33"
     },
     "docs/reference/binaries.md": {
       "bytes": 8482,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939145,
-      "sha256": "68b50281c15c5d8dc909501797c0f19a052b91f7cebf57d98d1e0de824ad4cac"
+      "sha256": "2f9472e9e94308724c295f74bb8914624b0147282a1031baa55277f196b3588d"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069714,
-      "sha256": "48975e5c728d2b4953d42cdbcbd614a05f1a9e5d23c06db525bf8361b0e2d719"
+      "sha256": "e6254d74ce12fe97562fcb1762d8a68a3d400c16839028f532f5b005f0788873"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935970,
-      "sha256": "b99e4129c05099e4834e65e7378b8ebeb65ebfd1e9ca36a764f3ceb6536b67fa"
+      "sha256": "cbebada475cbd5d3e831bf3359a20e99ac303d6209cf5c9fb15d8ffe3a6f1576"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -10178,8 +10178,8 @@
       "sha256": "62b53690c06abc8f6bcfb7806850c01858089f738043817fbe41eb181548db68"
     },
     "cmake/client_render_global_world.cmake": {
-      "bytes": 1745,
-      "sha256": "8805bc05cf32b0e5ed0f93e3e5f44f82edccb237a56d7f3f10b623f81ba8e6d9"
+      "bytes": 1785,
+      "sha256": "eb9f33d79c0512533c9839efaedaa3b90e8e8505c6957cebb2e6d618bc38f4ad"
     },
     "cmake/entity_appearance.cmake": {
       "bytes": 544,
@@ -11590,8 +11590,8 @@
       "sha256": "02849c3435858f58a4f1cbda6768d0820b30acb5f265f85c79c6ffe10995acf5"
     },
     "tests/client/world/test_chunk_compile.c": {
-      "bytes": 60551,
-      "sha256": "3a165648af4cbd4b5ecb1d0b19c87be2ad66e1670c8bd50307a5b13d824bd0a8"
+      "bytes": 68460,
+      "sha256": "da8ec1f295c121178188082d7e0b920360e2f1d234e911f2a7df8427430263fb"
     },
     "tests/client/world/test_render_global_update.c": {
       "bytes": 59449,
@@ -11774,8 +11774,8 @@
       "sha256": "4763489bd5b0ec9f19ec48daf4fdae1d60e418b6256caf0561d35fa5f4a3f14b"
     },
     "tests/tools/client/test_chunk_compile.py": {
-      "bytes": 13188,
-      "sha256": "bc483821438273156c66f5a61af166819f0564e9f9843a5bb419b8c59800f780"
+      "bytes": 14056,
+      "sha256": "fca806351032d8010a98e22978fe018d1825a45d4d870808eb1ba3c4076dd798"
     },
     "tests/reference/client/sky_changed/README.md": {
       "bytes": 1060,
@@ -11830,12 +11830,12 @@
       "sha256": "4eb109dad24b3d7d43e397a91eea5c4f0d6417fb386c0bf84d254e2687187d84"
     },
     "src/client/render/blocks/internal.h": {
-      "bytes": 14226,
-      "sha256": "824c48dbde72bcadc57d58edde03c32944be2a010a680258d20fa65f06f7ed3a"
+      "bytes": 14313,
+      "sha256": "952ba0991f54495bda3b5d1a741d5d885234804155fac633107e76362db79fa5"
     },
     "src/client/render/blocks/render.c": {
-      "bytes": 9584,
-      "sha256": "15eab7c017c43ff8aa853300ec2bb506fdaa33fd02a52b294b8a3faba3fe7963"
+      "bytes": 9803,
+      "sha256": "c1977fbb3b78b6b2cd655a586251c3a4826810f186655ce14ba18affd1b2e80c"
     },
     "src/client/startup/application_queries.c": {
       "bytes": 4332,
@@ -13110,8 +13110,8 @@
       "sha256": "20bbe5ac87db5f53a6686daf5eab8f72850da5b5548320106862ad97679b3e4a"
     },
     "tests/client/world/test_first_person_hand.c": {
-      "bytes": 50078,
-      "sha256": "2a675e5b0ba4b22d74c4a9e3338e59e241a3cecedbb59239bed66f023f39d105"
+      "bytes": 50547,
+      "sha256": "e74cb827d5d7dc26a7472170a939c5656c58b172ef67b4e06043307012ba6738"
     },
     "tests/reference/client/clouds/README.md": {
       "bytes": 4902,

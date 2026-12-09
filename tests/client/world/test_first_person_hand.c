@@ -661,6 +661,10 @@ static int hand_failure_controls(client_application *app, hand_world *world,
           state.burning_returned && !state.suffocating && !state.water && state.alpha_restored &&
           state.vertices == 8 && state.matrix_pushes == 2 && state.matrix_pops == 2 &&
           state.source_pc == 406);
+    float current_color[4];
+    /* The original CURRENT_COLOR query commits staged attributes on Mesa. */
+    CHECK(mc_client_display_source_current_attribute(app->display, GL_CURRENT_COLOR, current_color,
+                                                     4, NULL));
     mc_client_source_draw_state fire_draw;
     CHECK(mc_client_display_source_draw_inspect(app->display, &fire_draw) && fire_draw.alpha_test &&
           fire_draw.blend_known && !fire_draw.requested_blend_enabled &&
@@ -694,9 +698,9 @@ static int hand_failure_controls(client_application *app, hand_world *world,
     uint8_t *north = &world->chunks[0]->data->blocks[8u * 2048u + 7u * 128u + 64u];
     CHECK(*northwest == 0 && *north == 0);
     for (unsigned int i = 0; i < 2; ++i) {
-        *block = i == 0 ? 1u : 0u;
-        *northwest = i == 0 ? 0u : 1u;
-        *north = i == 0 ? 0u : 4u;
+        *block = (uint8_t)(i == 0 ? 1 : 0);
+        *northwest = (uint8_t)(i == 0 ? 0 : 1);
+        *north = (uint8_t)(i == 0 ? 0 : 4);
         const double horizontal = i == 0 ? 8.5 : 8.1;
         CHECK(mc_entity_set_position(world->player, horizontal, 64.5, horizontal) == MC_ENTITY_OK);
         CHECK(mc_client_held_item_draw_begin(owner, math, .375f, true, &call, &error) ==
@@ -738,6 +742,8 @@ static int hand_failure_controls(client_application *app, hand_world *world,
         CHECK(state.returned && state.water_read && state.water && state.water_returned &&
               state.alpha_restored && state.brightness_returned && state.vertices == 4 &&
               state.matrix_pushes == 1 && state.matrix_pops == 1 && state.source_pc == 406);
+        CHECK(mc_client_display_source_current_attribute(app->display, GL_CURRENT_COLOR,
+                                                         current_color, 4, NULL));
         mc_client_source_draw_state draw;
         CHECK(mc_client_display_source_draw_inspect(app->display, &draw) && draw.alpha_test &&
               draw.blend_known && !draw.requested_blend_enabled &&

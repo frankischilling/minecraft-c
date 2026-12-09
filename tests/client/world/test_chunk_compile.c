@@ -853,6 +853,157 @@ static bool ready_registry_failures(picking_fixture *f, mc_client_display *displ
     return true;
 }
 
+static bool fire_compile_case(picking_fixture *f, mc_client_render_global *owner,
+                              mc_client_source_dk *dk, int32_t list_id, int32_t x, int32_t y,
+                              int32_t z, const uint32_t *expected, int32_t vertices) {
+    const mc_client_source_dk_fields saved = dk->fields;
+    dk->fields.c = dk->fields.l = dk->fields.q = x;
+    dk->fields.d = dk->fields.m = dk->fields.r = y;
+    dk->fields.e = dk->fields.n = dk->fields.s = z;
+    dk->fields.f = dk->fields.g = dk->fields.h = 1;
+    mc_source_dk_dirty(dk);
+    mc_client_render_global_error error;
+    mc_client_render_global_update_call *call = NULL;
+    mc_client_render_global_update_state update;
+    CHECK(mc_render_global_pointer_append(owner, owner->fields.m, dk,
+                                          (mc_client_graphics_site){"n", "a", "()V", 571},
+                                          &error) &&
+          mc_client_render_global_update_begin(owner, f->actors[0], false, &call, &error) ==
+              MC_CLIENT_RENDER_GLOBAL_OK &&
+          mc_client_render_global_update_inspect(call, &update) && update.returned &&
+          update.completed_compiles == 1 && update.compilation != NULL &&
+          update.compilation->render_blocks != NULL &&
+          update.compilation->render_blocks->source_pc == 130 && dk->fields.p != NULL &&
+          !dk->fields.p[0] && dk->fields.p[1] && !dk->fields.u);
+    mc_client_source_batch_view batch;
+    CHECK(mc_client_display_list_batch(owner->display, list_id, 0, &batch) && batch.mode == 4 &&
+          batch.arrays == 7 && batch.vertices == vertices &&
+          batch.byte_count == (size_t)vertices * 32u);
+    for (size_t i = 0; i < (size_t)vertices * 8u; ++i) {
+        if (i % 8u >= 6u)
+            continue;
+        uint32_t word;
+        memcpy(&word, batch.bytes + i * sizeof(word), sizeof(word));
+        CHECK(word == expected[i]);
+    }
+    CHECK(mc_client_render_global_update_retire(&call, &error) == MC_CLIENT_RENDER_GLOBAL_OK);
+
+    dk->fields.c = saved.c;
+    dk->fields.d = saved.d;
+    dk->fields.e = saved.e;
+    dk->fields.f = saved.f;
+    dk->fields.g = saved.g;
+    dk->fields.h = saved.h;
+    dk->fields.l = saved.l;
+    dk->fields.m = saved.m;
+    dk->fields.n = saved.n;
+    dk->fields.q = saved.q;
+    dk->fields.r = saved.r;
+    dk->fields.s = saved.s;
+    printf("DK_FIRE vertices=%" PRId32 " active-words=1 pass=0 cv-return=130\n", vertices);
+    return true;
+}
+
+static bool fire_geometry_controls(picking_fixture *f, mc_client_render_global *owner,
+                                   mc_client_source_dk *dk, int32_t list_id, FILE *input) {
+    char label[32];
+    size_t cases;
+    CHECK(fscanf(input, "%31s %zu", label, &cases) == 2 && strcmp(label, "FIRE_GEOMETRY_V1") == 0 &&
+          cases == 14);
+    mc_client_chunk_cache *cache = NULL;
+    const mc_block *fire = NULL;
+    mc_client_render_engine_classes *graphics = NULL;
+    mc_client_tessellator *nw;
+    mc_client_graphics_error nw_error;
+    CHECK(mc_client_chunk_cache_create(f->base.world, 0, 0, 0, 15, 127, 15, &cache, NULL) ==
+              MC_CLIENT_CHUNK_CACHE_OK &&
+          mc_registry_block_get(f->base.registry, 51, &fire, NULL) == MC_REGISTRY_OK &&
+          fire != NULL &&
+          mc_client_render_engine_classes_create(NULL, &graphics) == MC_CLIENT_RENDER_ENGINE_OK &&
+          mc_client_nw_active_use(graphics, (mc_client_graphics_site){"cv", "f", "(Luu;III)Z", 0},
+                                  &nw, &nw_error) &&
+          mc_client_nw_begin_quads(nw, &nw_error));
+
+    struct fire_saved_data {
+        uint8_t blocks[MC_CHUNK_BLOCKS], sky[MC_CHUNK_NIBBLE_BYTES], light[MC_CHUNK_NIBBLE_BYTES];
+        mc_cv_context context;
+    } *work = calloc(1, sizeof(*work));
+
+    CHECK(work != NULL);
+    mc_chunk_data *data = f->chunks[0]->data;
+    memcpy(work->blocks, data->blocks, sizeof(work->blocks));
+    memcpy(work->sky, data->skylight, sizeof(work->sky));
+    memcpy(work->light, data->block_light, sizeof(work->light));
+    const int32_t sky_before = f->base.world->fields.f;
+    f->base.world->fields.f = 3;
+    static const int32_t offsets[][3] = {{-1, 0, 0}, {1, 0, 0}, {0, 0, -1}, {0, 0, 1}, {0, 1, 0}};
+    for (size_t i = 0; i < cases; ++i) {
+        int32_t x, y, z, below, mask, texture, light, vertices;
+        CHECK(fscanf(input,
+                     "%31s %" SCNd32 " %" SCNd32 " %" SCNd32 " %" SCNd32 " %" SCNd32 " %" SCNd32
+                     " %" SCNd32 " %" SCNd32,
+                     label, &x, &y, &z, &below, &mask, &texture, &light, &vertices) == 9 &&
+              strcmp(label, "FIRE_GEOMETRY") == 0 && x > 0 && x < 15 && y > 0 && y < 127 && z > 0 &&
+              z < 15 && below >= 0 && below < 256 && mask >= 0 && mask < 32 && texture >= -1 &&
+              texture <= 255 && light >= 0 && light <= 15 && vertices >= 0 && vertices <= 60 &&
+              vertices % 6 == 0);
+        uint32_t expected[60 * 8];
+        for (size_t j = 0; j < (size_t)vertices * 8u; ++j)
+            CHECK(fscanf(input, "%" SCNx32, &expected[j]) == 1);
+
+        memset(data->blocks, 0, MC_CHUNK_BLOCKS);
+        memset(data->skylight, 0, MC_CHUNK_NIBBLE_BYTES);
+        memset(data->block_light, 0, MC_CHUNK_NIBBLE_BYTES);
+        const size_t center = (size_t)x * 2048u + (size_t)z * 128u + (size_t)y;
+        data->blocks[center] = 51;
+        data->blocks[center - 1] = (uint8_t)below;
+        for (size_t side = 0; side < sizeof(offsets) / sizeof(*offsets); ++side)
+            if (((unsigned int)mask & (1u << side)) != 0) {
+                const size_t at = (size_t)(x + offsets[side][0]) * 2048u +
+                                  (size_t)(z + offsets[side][2]) * 128u +
+                                  (size_t)(y + offsets[side][1]);
+                data->blocks[at] = 5;
+            }
+        CHECK(mc_chunk_nibbles_set(data->block_light, MC_CHUNK_NIBBLE_BYTES, x, y, z, light));
+        mc_client_render_blocks fields = {0};
+        mc_client_render_blocks_construct_fields(&fields, cache, true);
+        fields.d = texture;
+        mc_cv_context *context = &work->context;
+        memset(context, 0, sizeof(*context));
+        context->fields = &fields;
+        context->cache = cache;
+        context->registry = f->base.registry;
+        context->graphics = graphics;
+        mc_client_nw_state before, after;
+        bool emitted = false;
+        CHECK(mc_client_nw_translation(nw, -x, -y, -z, &nw_error) &&
+              mc_client_nw_inspect(graphics, &before) &&
+              mc_cv_render(context, fire, x, y, z, &emitted) && emitted && context->returned &&
+              context->source_pc == 130 && !context->failed && fields.d == texture &&
+              mc_client_nw_inspect(graphics, &after) && after.fields.w &&
+              after.fields.o - before.fields.o == vertices * 8);
+        for (size_t j = 0; j < (size_t)vertices * 8u; ++j) {
+            const uint32_t actual = (uint32_t)after.fields.g[(size_t)before.fields.o + j];
+            if (actual != expected[j])
+                fprintf(stderr,
+                        "Fire case %zu word %zu: actual %08" PRIx32 ", expected %08" PRIx32 "\n", i,
+                        j, actual, expected[j]);
+            CHECK(actual == expected[j]);
+        }
+        if (i == 0)
+            CHECK(fire_compile_case(f, owner, dk, list_id, x, y, z, expected, vertices));
+    }
+    memcpy(data->blocks, work->blocks, sizeof(work->blocks));
+    memcpy(data->skylight, work->sky, sizeof(work->sky));
+    memcpy(data->block_light, work->light, sizeof(work->light));
+    f->base.world->fields.f = sky_before;
+    free(work);
+    CHECK(mc_client_render_engine_classes_release(graphics) == MC_CLIENT_RENDER_ENGINE_OK &&
+          mc_client_chunk_cache_retire(&cache, NULL) == MC_CLIENT_CHUNK_CACHE_OK);
+    printf("FIRE_GEOMETRY cases=%zu exact-packed-words=1\n", cases);
+    return true;
+}
+
 static bool compile_controls(picking_fixture *f, FILE *block_input) {
     mc_client_render_global *n = NULL;
     mc_client_render_global_error error;
@@ -968,16 +1119,17 @@ static bool compile_controls(picking_fixture *f, FILE *block_input) {
     CHECK(f->base.world->persistent_bindings == bindings);
     CHECK(cactus_compile_controls(f, n, dk, base));
     CHECK(torch_compile_controls(f, n, dk, base));
+    CHECK(fire_geometry_controls(f, n, dk, base, block_input));
     CHECK(block_compile_controls(f, n, dk, base, block_input));
     CHECK(ready_registry_failures(f, n->display));
     /* A remaining family still retains a real failed compile prefix. Native
      * cleanup preserves both the earlier list and the unfinished definition. */
-    const mc_block *fire = NULL;
-    mc_block_render_description fire_description;
-    CHECK(mc_registry_block_get(f->base.registry, 51, &fire, NULL) == MC_REGISTRY_OK &&
-          fire != NULL && mc_block_render_describe(fire, &fire_description) == MC_REGISTRY_OK &&
-          fire_description.type == 3 && fire_description.pass == 0);
-    f->chunks[0]->data->blocks[index] = 51;
+    const mc_block *rail = NULL;
+    mc_block_render_description rail_description;
+    CHECK(mc_registry_block_get(f->base.registry, 66, &rail, NULL) == MC_REGISTRY_OK &&
+          rail != NULL && mc_block_render_describe(rail, &rail_description) == MC_REGISTRY_OK &&
+          rail_description.type == 9 && rail_description.pass == 0);
+    f->chunks[0]->data->blocks[index] = 66;
     dk->fields.u = true;
     CHECK(mc_render_global_pointer_append(n, n->fields.m, dk,
                                           (mc_client_graphics_site){"n", "a", "()V", 571}, &error));
@@ -986,12 +1138,12 @@ static bool compile_controls(picking_fixture *f, FILE *block_input) {
     CHECK(mc_client_render_global_update_inspect(call, &state) && !state.returned &&
           state.source_pc == 442 && state.compile_attempts == 1 && state.completed_compiles == 0 &&
           state.compilation != NULL && state.compilation->source_pc == 464 &&
-          state.compilation->block_id == 51 && state.compilation->list_open &&
+          state.compilation->block_id == 66 && state.compilation->list_open &&
           state.compilation->matrix_pushed && state.compilation->tessellator_started &&
           state.compilation->renderer.c == state.compilation->cache && n->fields.m->count == 1 &&
           n->fields.m->entries[0] == NULL && dk->fields.u &&
           state.compilation->render_blocks != NULL && state.compilation->render_blocks->failed &&
-          state.compilation->render_blocks->failure.source_pc == 127);
+          state.compilation->render_blocks->failure.source_pc == 197);
     CHECK(mc_client_display_list_inspect(n->display, base, &list) && list.building &&
           list.pending_commands == 5 && list.pending_bytes != 0);
     CHECK(mc_client_render_global_update_retire(&call, &error) == MC_CLIENT_RENDER_GLOBAL_OK);

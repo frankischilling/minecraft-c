@@ -99,6 +99,12 @@ static bool render_block(mc_cv_context *c, const mc_block *block, int32_t x, int
             return false;
         mc_cv_pop(c);
         return_pc = 114;
+    } else if (type == 3) {
+        mc_cv_pc(c, 127);
+        if (!mc_cv_push(c, "f", "(Luu;III)Z") || !mc_cv_fire(c, block, x, y, z, &rendered))
+            return false;
+        mc_cv_pop(c);
+        return_pc = 130;
     } else if (type == 4) {
         mc_cv_pc(c, 45);
         if (!mc_cv_push(c, "k", "(Luu;III)Z") || !mc_cv_fluid(c, block, x, y, z, &rendered))
