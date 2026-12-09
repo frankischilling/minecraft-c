@@ -6264,6 +6264,24 @@ raw-byte source pins stable. GL3 fog setup, sky/terrain drawing, concrete Mobs,
 ordinary full World ticks, native Canvas, extended play and server work remain
 unfinished or unqualified.
 
+## World-tick fixture Region writes
+
+The authored `world.tick` fixture assembles its 361 Chunks per World in
+four Region images. It writes each image once and clears the fixture's
+read cache before the runtime loads the Chunks. The fixture keeps record
+order, raw timestamps and compressed Chunk payloads.
+
+Across eight alternating Windows MSVC Release pairs, the complete
+test runner's elapsed median fell from 3.56 s to 0.76 s. The paired
+median reduction was 77.0%. All 28 Region files and the scheduler output
+matched across every pair, apart from the fixture's assertion count.
+
+A held destination reproduced Win32 error 5 at `replace.move.win32`.
+The Windows Region interop test now checks the replacement refusal,
+preservation of the old disk and cache contents, and success after the
+handle closes. Ordinary client Region saves use the separate
+[RandomAccessFile sector-write path](world/region-output.md).
+
 ## Source frame, pause and World scheduler qualification
 
 This preceding checkpoint retains its original validation scope and frontiers.

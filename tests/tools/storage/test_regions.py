@@ -475,6 +475,8 @@ def check_replace_and_collision_cleanup(executable, directory):
         require(session.write(0, 0, b"replacement")["growth"] == 0, "later write can reuse unchanged cached image")
         require(slot(path.read_bytes())[0] == b"replacement" and preexisting.read_bytes() == b"preexisting; never owned by write",
                 "successful retry preserves unrelated existing temporary file")
+    if os.name == "nt":
+        check_held_target_replacement(executable, directory)
     root = directory / "collisions"
     with Session(executable) as session:
         session.root(root)
@@ -490,6 +492,47 @@ def check_replace_and_collision_cleanup(executable, directory):
         require(session.write(0, 0, b"retry")["growth"] == 12288, "failed write does not consume pending header growth")
         require(all(name.read_bytes() == raw for name, raw in files.items()) and
                 set(path.parent.glob("*.tmp")) == set(files), "successful retry removes only its own temporary file")
+
+
+def check_held_target_replacement(executable, directory):
+    from ctypes import WinDLL, c_void_p, get_last_error, wintypes
+
+    kernel = WinDLL("kernel32", use_last_error=True)
+    open_file = kernel.CreateFileW
+    open_file.argtypes = [
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+        wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
+    ]
+    open_file.restype = wintypes.HANDLE
+    close_handle = kernel.CloseHandle
+    close_handle.argtypes = [wintypes.HANDLE]
+    close_handle.restype = wintypes.BOOL
+    generic_read, open_existing = 0x80000000, 3
+    share_read_write = 0x3
+    access_denied, sharing_violation = 5, 32
+    root = directory / "held-target"
+    original = region_image([(0, 2, zlib.compress(b"original"), 123)])
+    path = put_region(root, original)
+    with Session(executable) as session:
+        session.root(root)
+        session.read(0, 0, expected=b"original")
+        retained = session.request("USAGE")["usage"]
+        handle = open_file(str(path), generic_read, share_read_write, None, open_existing, 0, None)
+        require(handle != c_void_p(-1).value, "open held target: " + str(get_last_error()))
+        try:
+            row = session.write(0, 0, b"replacement", status=IO_ERROR)
+            require(row["error"]["operation"] == "replace.move.win32" and
+                    row["error"]["system_error"] in (access_denied, sharing_violation),
+                    "held regular target reaches Windows replacement refusal")
+            require(path.read_bytes() == original and not list(path.parent.glob("*.tmp")) and
+                    session.request("USAGE")["usage"] == retained,
+                    "refusal preserves disk and cache and cleans the owned temporary")
+            session.read(0, 0, expected=b"original")
+        finally:
+            require(close_handle(handle), "close held target: " + str(get_last_error()))
+        require(session.write(0, 0, b"replacement")["growth"] == 0,
+                "retry reuses the original allocation")
+        require(slot(path.read_bytes())[0] == b"replacement", "retry publishes the new bytes")
 
 
 class TransportTests(unittest.TestCase):

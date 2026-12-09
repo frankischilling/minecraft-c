@@ -10,17 +10,19 @@
 #include "mc/entity/mob/construction.h"
 #include "mc/entity/mob/spawning.h"
 #include "mc/entity/player/player.h"
+#include "mc/storage/region/writer.h"
 #include "mc/world/runtime/random_tick.h"
 #include "mc/world/runtime/world_tick.h"
 #include <inttypes.h>
 
 static mc_math_classes *tick_math;
 
-static bool spawn_chunk(fixture *f, size_t slot, int32_t cx, int32_t cz, bool flat,
+static bool spawn_chunk(mc_region_writer *writer, int32_t cx, int32_t cz, bool flat,
                         uint8_t block_light) {
     bool ok = false;
     fixture_record *r = calloc(1, sizeof(*r));
     uint8_t *encoded = NULL;
+    mc_compression_buffer compressed = {0};
     size_t length = 0, written = 0;
     const char *const names[] = {
         "xPos",       "zPos",      "LastUpdate",       "Blocks",   "Data",        "SkyLight",
@@ -70,22 +72,70 @@ static bool spawn_chunk(fixture *f, size_t slot, int32_t cx, int32_t cz, bool fl
     CHECK(encoded != NULL &&
           mc_nbt_write(&r->root, NULL, encoded, length, &written, NULL) == MC_NBT_OK &&
           written == length);
-    uint32_t growth;
-    CHECK(mc_world_regions_write(f->regions, mc_world_store_root(f->stores[slot]), cx, cz, encoded,
-                                 length, fixture_timestamp, &growth, NULL) == MC_WORLD_STORAGE_OK);
+    CHECK(mc_compression_encode(MC_COMPRESSION_ZLIB, encoded, length, NULL, &compressed) ==
+              MC_COMPRESSION_OK &&
+          mc_region_writer_write_zlib(writer, (int32_t)((uint32_t)cx & 31u),
+                                      (int32_t)((uint32_t)cz & 31u), compressed.data,
+                                      compressed.length, fixture_timestamp) == MC_REGION_WRITER_OK);
     ok = true;
 cleanup:
+    mc_compression_buffer_free(&compressed);
     free(encoded);
     free(r);
     return ok;
 }
 
+static bool spawn_region(const char *directory, int32_t rx, int32_t rz, uint8_t light) {
+    bool ok = false;
+    char basename[32], *path = NULL;
+    mc_ws_file_bytes previous = {0};
+    mc_region_writer *writer = NULL;
+    const int written =
+        snprintf(basename, sizeof(basename), "r.%" PRId32 ".%" PRId32 ".mcr", rx, rz);
+    CHECK(written > 0 && (size_t)written < sizeof(basename) &&
+          mc_ws_path_join(directory, basename, &path, NULL) == MC_WORLD_STORAGE_OK);
+    const mc_region_writer_limits limits = mc_region_writer_default_limits();
+    const mc_world_storage_status read =
+        mc_ws_read_file(path, limits.max_image_bytes, &previous, NULL);
+    CHECK(read == MC_WORLD_STORAGE_MISSING || read == MC_WORLD_STORAGE_OK);
+    const bool fresh = read == MC_WORLD_STORAGE_MISSING;
+    const mc_region_writer_status opened =
+        fresh ? mc_region_writer_create(&limits, &writer)
+              : mc_region_writer_import(previous.data, previous.length, &limits, &writer);
+    CHECK(opened == MC_REGION_WRITER_OK);
+    mc_ws_free_file_bytes(&previous);
+    const int32_t last_x = rx < 0 ? -1 : 8, last_z = rz < 0 ? -1 : 11;
+    for (int32_t x = rx < 0 ? -10 : 0; x <= last_x; ++x)
+        for (int32_t z = rz < 0 ? -7 : 0; z <= last_z; ++z)
+            if (!spawn_chunk(writer, x, z, x == -3 && z == -3, light))
+                goto cleanup;
+    const mc_region_writer_bytes image = mc_region_writer_get_bytes(writer);
+    /* These files belong to the private World-tick fixture. Publish each
+     * complete Region once, then let the runtime cache read it normally. */
+    CHECK(mc_ws_write_file(path, image.data, image.length, fresh, NULL) == MC_WORLD_STORAGE_OK);
+    ok = true;
+cleanup:
+    mc_ws_free_file_bytes(&previous);
+    mc_region_writer_free(writer);
+    free(path);
+    return ok;
+}
+
 static bool spawn_chunks(fixture *f, size_t slot, uint8_t light) {
-    for (int32_t x = -10; x <= 8; ++x)
-        for (int32_t z = -7; z <= 11; ++z)
-            if (!spawn_chunk(f, slot, x, z, x == -3 && z == -3, light))
-                return false;
-    return true;
+    bool ok = false;
+    char *directory = NULL;
+    CHECK(mc_ws_path_join(mc_world_store_root(f->stores[slot]), "region", &directory, NULL) ==
+              MC_WORLD_STORAGE_OK &&
+          mc_ws_mkdirs(directory, NULL) == MC_WORLD_STORAGE_OK);
+    for (int32_t rx = -1; rx <= 0; ++rx)
+        for (int32_t rz = -1; rz <= 0; ++rz)
+            if (!spawn_region(directory, rx, rz, light))
+                goto cleanup;
+    ok = true;
+cleanup:
+    mc_world_regions_clear(f->regions);
+    free(directory);
+    return ok;
 }
 
 static bool spawn_pick_cases(fixture *f) {
