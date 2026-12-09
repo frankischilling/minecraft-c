@@ -233,7 +233,7 @@ static void scalar_matrix_scale(mc_client_modelview *matrix, const double factor
             _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(factors[column])));
         for (size_t row = 0; row < 4; ++row) {
             float *element = &matrix->column_major[column * 4 + row];
-            *element = mc_client_source_product(*element, scale);
+            *element = mc_client_source_matrix_product(*element, scale, true);
         }
     }
 }
@@ -251,6 +251,27 @@ static bool matrix_arithmetic_controls(void) {
     mc_client_source_state state = {0};
     uint32_t rng = 0xda9ba731u;
     bool result = false;
+    mc_client_modelview nan_matrix = {0};
+    const uint32_t nan_input[] = {0xff800621u, 0x7fc00501u, 0x7f800000u, 0x3f800000u};
+    const uint32_t nan_expected[] = {0xffc00621u, 0x7fc00501u, 0x7fc00008u, 0x7fc00008u};
+    const uint64_t nan_factor_bits = UINT64_C(0x7ff8000100000000);
+    double nan_factor;
+    memcpy(nan_matrix.column_major, nan_input, sizeof(nan_input));
+    memcpy(&nan_factor, &nan_factor_bits, sizeof(nan_factor));
+    _mm_setcsr(0x1f80u);
+    source_scale_values(&nan_matrix, nan_factor, 1.0, 1.0);
+    CHECK(memcmp(nan_matrix.column_major, nan_expected, sizeof(nan_expected)) == 0 &&
+          _mm_getcsr() == 0x1f81u);
+
+    nan_matrix = (mc_client_modelview){0};
+    memcpy(nan_matrix.column_major, nan_input, sizeof(nan_input));
+    const uint32_t translate_rhs[] = {0x7fc00008u, 0xffc00011u, 0x7fc00008u, 0x7fc00008u};
+    memcpy(nan_matrix.column_major + 4, translate_rhs, sizeof(translate_rhs));
+    _mm_setcsr(0x1f80u);
+    source_translate_values(&nan_matrix, 1.0f, 1.0f, 1.0f);
+    CHECK(memcmp(nan_matrix.column_major + 12, nan_expected, sizeof(nan_expected)) == 0 &&
+          _mm_getcsr() == 0x1f81u);
+
     for (size_t profile = 0; profile < 256; ++profile) {
         mc_client_modelview original = {0};
         float offsets[3] = {0};
@@ -274,7 +295,7 @@ static bool matrix_arithmetic_controls(void) {
             const unsigned initial = 0x1f80u | sticky;
             _mm_setcsr(initial);
             mc_client_modelview expected = original;
-            mc_client_source_translate(&expected, offsets[0], offsets[1], offsets[2]);
+            mc_client_source_translate_scalar(&expected, offsets[0], offsets[1], offsets[2], true);
             const mc_client_modelview translated = expected;
             const unsigned after_translate = _mm_getcsr();
             scalar_matrix_scale(&expected, factors);

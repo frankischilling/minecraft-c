@@ -405,9 +405,11 @@ reached the same addition, so the trial was rejected.
 
 Display translation and scale evaluate four independent matrix rows in
 parallel with SSE2. Each row keeps its separate rounded products and sums.
-The existing scalar arithmetic handles nonfinite operands and preserves NaN
-payloads. Matrix stacks, current attributes, FP admission, draw order and
-native error checks follow the same paths.
+Scalar arithmetic handles nonfinite operands. When both operands are NaNs,
+the scalar fallback keeps the left payload and quiets it. The arithmetic
+still raises its normal exception flags. GCC 15.2 Release exposed different
+payloads when it chose different multiply and add operand orders. Matrix
+stacks, current attributes, FP admission and draw order follow the same paths.
 
 The settled Far scene replays 230 terrain draws and model-view uploads per
 frame, all with cached vertices. Each section executes three translations and

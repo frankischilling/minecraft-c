@@ -63,6 +63,15 @@ cmake --build build-release --target minecraft-client
 
 Use the Linux filesystem for source and build trees when validating under WSL.
 For configuration stalls, see [WSL configure search paths](#wsl-configure-search-paths).
+The World selection fixture requires the `en_US.UTF-8` locale. On a minimal
+installation with the locale source files, CTest can use a private locale
+directory.
+
+```sh
+mkdir -p build-release/locales
+localedef -i en_US -f UTF-8 "$PWD/build-release/locales/en_US.UTF-8"
+LOCPATH="$PWD/build-release/locales" ctest --test-dir build-release --output-on-failure
+```
 
 Source-binding tests perform many small file operations; mounted Windows sources
 can exceed their existing deadlines. See [recorded test scope](testing.md).

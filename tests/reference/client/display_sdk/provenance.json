@@ -806,8 +806,8 @@
       "sha256": "e315606c07ca4c43a9128f246251c58d8c7a65c7333b55596ee01a6f76ff00ff"
     },
     "src/client/display/matrix_source.h": {
-      "bytes": 1122,
-      "sha256": "eff14e139a5599e2a8eba6609d79d29525469f30c6e3d7c795ea8792f5baa78a"
+      "bytes": 2675,
+      "sha256": "444678f18f97541b1e63ba6362f9d521428bfc86f68e791e98c8f3654421f1ba"
     },
     "src/client/display/occlusion.h": {
       "bytes": 5564,
@@ -946,8 +946,8 @@
       "sha256": "6e61fbe4492e5d349b9c74a437d1c33451828d48ac04f409fe70db21cb958ebc"
     },
     "src/client/display/source_surface.inc": {
-      "bytes": 79883,
-      "sha256": "f753559627b13f1177d47478c5862a73eb4c1ac699b177f00a17353228f087b6"
+      "bytes": 79891,
+      "sha256": "48d670b5f76c79d5b05a5cda7b85cc68b21097e3a0d2a176483ac42646eaa740"
     },
     "src/client/display/source_terrain_lists.inc": {
       "bytes": 22239,
@@ -2798,8 +2798,8 @@
       "sha256": "69d76d736a61b230563bc49763252114699cc20fe2f89e7835cc1656d11c69b4"
     },
     "tests/client/display/test_source_lists.c": {
-      "bytes": 90665,
-      "sha256": "94c0fc2b43134ecdcd977bc102976d67af393aaede8fa4bc7ff2293c6ade96f3"
+      "bytes": 91831,
+      "sha256": "9ca7eb1c80b0ed3d9350a804e459970860a7959a9a6f8e21f7e1ac0677c92c19"
     },
     "tests/client/render_engine/test_image_buffer.c": {
       "bytes": 17961,

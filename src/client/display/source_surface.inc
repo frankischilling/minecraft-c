@@ -272,7 +272,7 @@ static void source_translate_values(mc_client_modelview *matrix, float x, float 
         const __m128 xyz = _mm_add_ps(xy, pz);
         _mm_storeu_ps(columns + 12, _mm_add_ps(xyz, d));
     } else {
-        mc_client_source_translate(matrix, x, y, z);
+        mc_client_source_translate_scalar(matrix, x, y, z, true);
     }
 }
 
@@ -336,7 +336,7 @@ static void source_scale_values(mc_client_modelview *matrix, double x, double y,
         for (size_t col = 0; col < 3; ++col)
             for (size_t row = 0; row < 4; ++row)
                 columns[col * 4 + row] =
-                    mc_client_source_product(columns[col * 4 + row], scale[col]);
+                    mc_client_source_matrix_product(columns[col * 4 + row], scale[col], true);
     }
 }
 
@@ -1291,7 +1291,7 @@ bool mc_client_display_source_alpha_function(mc_client_display *display, int32_t
     display->source.alpha_function_set = true;
     const uint32_t magnitude = bits & UINT32_C(0x7fffffff);
     display->source.alpha_reference = (bits & UINT32_C(0x80000000)) != 0 && magnitude != 0 ? 0.0f
-                                      : magnitude > UINT32_C(0x3f800000)                   ? 1.0f
+                                      : magnitude > UINT32_C(0x3f800000) ? 1.0f
                                                                          : reference;
     return source_leave(display, true, error);
 }

@@ -214,8 +214,8 @@
       "sha256": "1a54745a759c41a57a2453f44296f6cc9793698f281e83afd9a9893bdbe7ae1d"
     },
     "docs/building.md": {
-      "bytes": 25511,
-      "sha256": "6832d77a503c43c38f223389f6a4a1a67f65cdadd9fe2a935747cd4ddaf8793e"
+      "bytes": 25871,
+      "sha256": "b205caf86cff422a048be16fe87a8e767c1e74c67ad5b77137593194e0b91e72"
     },
     "docs/client/achievement-notice.md": {
       "bytes": 12218,
@@ -2622,8 +2622,8 @@
       "sha256": "e315606c07ca4c43a9128f246251c58d8c7a65c7333b55596ee01a6f76ff00ff"
     },
     "src/client/display/matrix_source.h": {
-      "bytes": 1122,
-      "sha256": "eff14e139a5599e2a8eba6609d79d29525469f30c6e3d7c795ea8792f5baa78a"
+      "bytes": 2675,
+      "sha256": "444678f18f97541b1e63ba6362f9d521428bfc86f68e791e98c8f3654421f1ba"
     },
     "src/client/display/occlusion.h": {
       "bytes": 5564,
@@ -2762,8 +2762,8 @@
       "sha256": "6e61fbe4492e5d349b9c74a437d1c33451828d48ac04f409fe70db21cb958ebc"
     },
     "src/client/display/source_surface.inc": {
-      "bytes": 79883,
-      "sha256": "f753559627b13f1177d47478c5862a73eb4c1ac699b177f00a17353228f087b6"
+      "bytes": 79891,
+      "sha256": "48d670b5f76c79d5b05a5cda7b85cc68b21097e3a0d2a176483ac42646eaa740"
     },
     "src/client/display/source_terrain_lists.inc": {
       "bytes": 22239,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939146,
-      "sha256": "da24a895a939b8177b1db8b2e0fc155742a246edfc79d0e9ee241549701fd52a"
+      "sha256": "d335f109f3efcf97f4e885fddd42f2e7466b6dcb6ec3af078c93810d3d3f6efa"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "a7fb02f8b9d41117425b3897cccf5e3801cd4e19301d4ad76c64969830baa934"
+      "sha256": "d02ac5ea9ddb6dcf5dc7bde3828798e439d3bd4c18c80b43c499de4a7c382f1c"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935971,
-      "sha256": "f9a08f993c22d18c4f93067c880fc770ccec97e23c2ac992f195956836b67c12"
+      "sha256": "f6d41e57dfc12c253ebbba3145a5ecc1e51865b3311fbe8a2f1bf2c30ba321dc"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -10286,8 +10286,8 @@
       "sha256": "619946b5733bc9ba5dc95f880e115a07e05d6592fc4840e1501fc1458bec5396"
     },
     "tests/client/display/test_source_lists.c": {
-      "bytes": 90665,
-      "sha256": "94c0fc2b43134ecdcd977bc102976d67af393aaede8fa4bc7ff2293c6ade96f3"
+      "bytes": 91831,
+      "sha256": "9ca7eb1c80b0ed3d9350a804e459970860a7959a9a6f8e21f7e1ac0677c92c19"
     },
     "tests/client/render_engine/test_image_buffer.c": {
       "bytes": 17961,
@@ -21190,8 +21190,8 @@
       "sha256": "c139f7e3ef971d333fd08805edbdc162a294ac1a17652febd922ee691baf76a3"
     },
     "docs/performance/chunk-rendering.md": {
-      "bytes": 81386,
-      "sha256": "c291f77061da9ef8915e982564cbb0aa20f8516df957dfce266652f7536df8d5"
+      "bytes": 81569,
+      "sha256": "0102aa126029c4eb214025cda00239924096908c0b74f9a6a36ca77a3878af5a"
     },
     "tests/benchmarks/chunk_cache_render_windows.json": {
       "bytes": 2023922,
