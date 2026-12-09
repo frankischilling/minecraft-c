@@ -10,7 +10,7 @@
 #include "../render/item_overlay.h"
 #include "../render/model_graph_internal.h"
 #include "../render_engine/lighting.h"
-#include "../render_engine/nw.h"
+#include "../render_engine/nw_internal.h"
 #include "../render_engine/texture_lookup.h"
 #include "bitmap_font.h"
 #include "gui_ingame_chat_internal.h"
@@ -274,6 +274,8 @@ static bool rect(mc_client_gui_ingame_draw_call *c, int32_t x, int32_t y, int32_
         return false;
     if (!mc_client_nw_begin_quads(c->nw, &c->failure.graphics))
         goto graphics_failed;
+    const bool append_quad = mc_client_nw_quad_uv_can_append(c->nw, c->graphics);
+    mc_client_nw_uv_vertex quad[4];
     for (size_t i = 0; i < 4; ++i) {
         if (!fp(c, pc))
             return false;
@@ -281,13 +283,18 @@ static bool rect(mc_client_gui_ingame_draw_call *c, int32_t x, int32_t y, int32_
         const int32_t dy = mc_java_i32_add(y, i < 2 ? height : 0);
         const int32_t du = mc_java_i32_add(u, i == 1 || i == 2 ? width : 0);
         const int32_t dv = mc_java_i32_add(v, i < 2 ? height : 0);
-        if (!mc_client_nw_vertex_uv(
-                c->nw, (double)dx, (double)dy, at_widen(c->state.owner->fields.k),
-                at_widen(at_fmul((float)du, 0.00390625f)),
-                at_widen(at_fmul((float)dv, 0.00390625f)), &c->failure.graphics))
+        const mc_client_nw_uv_vertex vertex = {
+            (double)dx, (double)dy, at_widen(c->state.owner->fields.k),
+            at_widen(at_fmul((float)du, 0.00390625f)), at_widen(at_fmul((float)dv, 0.00390625f))};
+        if (append_quad)
+            quad[i] = vertex;
+        else if (!mc_client_nw_vertex_uv(c->nw, vertex.x, vertex.y, vertex.z, vertex.u, vertex.v,
+                                         &c->failure.graphics))
             goto graphics_failed;
         ++c->state.vertices;
     }
+    if (append_quad)
+        mc_client_nw_quad_uv_append(c->nw, quad, &c->failure.graphics, NULL);
     if (!mc_client_nw_draw(c->nw, c->display, &c->failure.graphics))
         goto graphics_failed;
     ++c->state.textured_quads;

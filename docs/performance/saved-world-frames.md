@@ -134,3 +134,41 @@ builds included the event transport change. The shader trial ran at
 90.62 FPS and 13.33 ms, and its unchanged repeat measured 89.56 FPS and
 13.40 ms. The trial was reverted.
 [Shader timing rows and native comparison counts](../../tests/benchmarks/display_update_wsl.json)
+
+## HUD rectangle preparation and vignette timing
+
+Two reversed process groups measured one diagnostic finish at different
+points in the HUD. Elapsed wait rose from 3.25–3.31 ms after projection to
+5.32–5.43 ms after the vignette. It stayed near 5.4 ms through the later
+HUD draws. The depth-clear call itself returned in about 2 µs on the
+client thread. The finish waits include earlier queued work and change
+when llvmpipe submits it, so the values are cumulative.
+
+The HUD now uses the existing bounded Tessellator quad writer when the
+current renderer holds a compatible scene. It stages the same four
+position and UV records, including the original integer wrapping and
+binary32 texture coordinates. The same draw follows each rectangle.
+The individual vertex calls remain available when the scene check
+fails.
+
+Six alternating triplets prepared 23 rectangles and issued 24 native HUD
+draws per frame, including the vignette. All 4,140 rectangles in each
+measured candidate run reached the bounded writer. The median of the
+per-run rectangle preparation times fell from 6.7 to 3.7 µs per frame.
+The unchanged repeat measured 6.6 µs. These timings cover CPU vertex
+preparation before the native draw. Native draw counts, loaded World
+and save receipts matched. In three triplets all variants completed the
+180-frame interval without new Chunk loads. The paired FPS differences
+changed sign and overlapped the spread of the repeat runs. Three
+triplets acquired one additional Chunk in a variant and remain in the
+results.
+
+The dedicated 320×240 HUD fixture produced identical default and sleep
+overlay PNGs. Its state rows, packed Tessellator data, and blend
+observations also matched across the two builds.
+
+A separate fragment-shader trial took a short branch when lighting and
+fog were both disabled. The two settled triplets ran at 85.93 FPS with
+the trial, 88.29 FPS with the baseline and 88.33 FPS with the unchanged
+repeat. Both settled pairs slowed down. The trial was dropped.
+[HUD cutoff and per-process rectangle timings](../../tests/benchmarks/hud_replay_wsl.json)

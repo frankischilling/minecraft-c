@@ -4730,8 +4730,8 @@
       "sha256": "4cf5059682f3138e73aacf42cda68f2de1a9fc2b55caa888e158c56e2bf21e1a"
     },
     "src/client/gui/gui_ingame_draw.c": {
-      "bytes": 48888,
-      "sha256": "e68b6aa26d81fdb2a9149140a4e93b67197f28e6e49b868bded265d4bfae9a49"
+      "bytes": 49289,
+      "sha256": "69106ce3c39907a8afaddc30d63fe44880e1a4875d86034ba7bd5ea3c2b12184"
     },
     "src/client/world/entity_renderer/overlay_setup.c": {
       "bytes": 4906,
