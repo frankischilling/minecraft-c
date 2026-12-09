@@ -1262,8 +1262,8 @@
       "sha256": "6e61fbe4492e5d349b9c74a437d1c33451828d48ac04f409fe70db21cb958ebc"
     },
     "src/client/display/source_surface.inc": {
-      "bytes": 79909,
-      "sha256": "52b59f76c28836e89cf6256e3321640cf7686776c221f513b7847cc9af74ce99"
+      "bytes": 80220,
+      "sha256": "4e1ccb2798a10084cc7b8289d05b8b59a8ad911169b19f08648dac5de73ce0ae"
     },
     "src/client/display/source_terrain_lists.inc": {
       "bytes": 22239,

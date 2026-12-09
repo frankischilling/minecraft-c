@@ -484,6 +484,58 @@ capture was invalidated by a fixture edit. The timing and draw counts
 above use the frozen-input repeat.
 [Windows measurements and build hashes](../../tests/benchmarks/warm_terrain_draw_grouping_windows.json)
 
+### Terrain replay on llvmpipe
+
+Display uses ordinary terrain-list replay for Mesa llvmpipe. A trace of
+the saved-world client recorded a 182 ms opaque terrain stall during play.
+The pending mouse event reached the input loop after its 200 ms age
+limit. Follow-up captures placed clocks directly around the OpenGL calls.
+Grouping becomes eligible once the section buffers are resident, so the
+grouped shader can see its first draw several frames after a World opens.
+
+Eight alternating triplets ran the authored saved-world scene at 854×480
+and Tiny view distance under Xvfb. Each used the same GCC Release build
+with the bulk-copy zlib decoder. An instrumented Display variant declined
+grouping on llvmpipe, and the repeat ran the grouped executable again.
+Each initial load and reload acquired 289 saved Chunks with no generation.
+Circuit, Player and both save readbacks matched across the timed variants.
+
+| Median of per-process measurements | Grouped | Ordinary | Grouped repeat |
+| --- | ---: | ---: | ---: |
+| First grouped driver draw | 152.20 ms | — | 152.54 ms |
+| Cold first World frame | 354.41 ms | 353.38 ms | 351.37 ms |
+| First World frame after reload | 57.32 ms | 59.27 ms | 57.01 ms |
+| Interval p99 over 120 warmup frames | 17.46 ms | 16.50 ms | 17.20 ms |
+| Settled frame rate | 84.45 FPS | 89.67 FPS | 86.10 FPS |
+| Settled frame interval p99 | 14.16 ms | 13.39 ms | 13.87 ms |
+
+The first grouped draw took 150.15–158.39 ms for three draw
+ranges across the eight runs. These first calls landed in the first Save
+and Quit phase. Linking the grouped program took another 8.57 ms at the
+median, and allocating its buffers took 5.49 ms. Ordinary replay reached
+none of those calls. The settled rows use seven triplets that each supplied
+180 frames without new Chunk loads or generation. Ordinary replay was
+faster in all seven, with a 5.94% median paired reduction in interval p99.
+The fourth triplet admitted additional Chunks and still supplied load and
+warmup measurements. The reload frame took about 2 ms longer at the
+median in this cohort.
+
+Three textured synthetic cases with 98 visible sections per pass also
+qualify for grouping. Four triplets per case checked renderer work and
+framebuffer hashes. Ordinary replay's median frame times were 1.147,
+1.393 and 3.695 ms for stationary, vertical motion and dense vertical
+motion. Grouped replay took 1.168, 1.466 and 4.173 ms. Each process timed
+32 frames. The stationary p99, which is the slowest of 32 frames, rose
+from 1.324 to 1.362 ms.
+
+The Display test compares bytes, graphics state and MXCSR with ordinary
+replay through the public terrain entry point. It also drives grouping
+directly on llvmpipe to cover the shared implementation. Six runs of the
+unmodified Iron Door fixture on the fixed runtime passed the SDK mouse
+press, scheduled release, two saves and Player reload. The RTX 3060
+measurements above predate this change.
+[Per-process measurements and gameplay checks](../../tests/benchmarks/llvmpipe_terrain_replay.json)
+
 ### Terrain replay cache trials
 
 Two independent trials kept the same grouped draw order. The first reused the

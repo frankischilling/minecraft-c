@@ -1,7 +1,15 @@
 static bool terrain_device_call(mc_client_display *display, bool grouped, const int32_t *ids,
                                 size_t count, mc_client_display_error *error) {
-    return grouped ? mc_client_display_terrain_lists_call(display, ids, count, error)
-                   : mc_client_display_lists_call(display, ids, count, error);
+    if (!grouped)
+        return mc_client_display_lists_call(display, ids, count, error);
+    if (source_attribute_profile_for(display) != SOURCE_ATTRIBUTE_PROFILE_MESA_LLVMPIPE)
+        return mc_client_display_terrain_lists_call(display, ids, count, error);
+    /* Exercise the shared grouping implementation on the software device too. */
+    if (!source_enter(display, "source glCallLists", error))
+        return false;
+    const bool ok = source_lists_execute(display, ids, count, "source glCallLists",
+                                         SOURCE_REPLAY_TERRAIN, error);
+    return source_leave(display, ok, error);
 }
 
 enum { TERRAIN_DEVICE_LISTS = 12, TERRAIN_DEVICE_VERTICES = 6 };
@@ -176,6 +184,19 @@ static bool terrain_list_device_controls(mc_client_display *display,
     CHECK(mc_client_display_capture_rgba(display, &ordinary, error) && color_pixels(&ordinary, 0) &&
           color_pixels(&ordinary, 1) && color_pixels(&ordinary, 2));
 
+    if (source_attribute_profile_for(display) == SOURCE_ATTRIBUTE_PROFILE_MESA_LLVMPIPE) {
+        CHECK(display->terrain_lists == NULL);
+        CHECK(mc_client_display_loading_clear_color_depth(display, error));
+        _mm_setcsr(ordinary_csr);
+        CHECK(mc_client_display_terrain_lists_call(display, ids, TERRAIN_DEVICE_LISTS, error));
+        terrain_device_read(display, &observed);
+        CHECK(display->terrain_lists == NULL && terrain_device_same_state(&expected, &observed) &&
+              _mm_getcsr() == ordinary_csr);
+        CHECK(mc_client_display_capture_rgba(display, &grouped, error) &&
+              terrain_device_same_pixels(&ordinary, &grouped));
+        mc_client_capture_free(&grouped);
+    }
+
     grouped_path = true;
     const uint64_t first_batches = terrain_device_batches(display);
     CHECK(mc_client_display_loading_clear_color_depth(display, error));
@@ -248,7 +269,7 @@ static bool terrain_list_device_controls(mc_client_display *display,
           color_pixels(&ordinary, -1) && !terrain_device_same_pixels(&ordinary, &original));
     const uint64_t textured_batches = terrain_device_batches(display);
     CHECK(mc_client_display_loading_clear_color_depth(display, error));
-    CHECK(mc_client_display_terrain_lists_call(display, ids, TERRAIN_DEVICE_LISTS, error));
+    CHECK(terrain_device_call(display, grouped_path, ids, TERRAIN_DEVICE_LISTS, error));
     terrain_device_read(display, &observed);
     CHECK(terrain_device_batches(display) == textured_batches + 1 &&
           terrain_device_same_state(&expected, &observed));

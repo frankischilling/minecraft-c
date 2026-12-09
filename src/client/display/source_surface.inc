@@ -1532,6 +1532,11 @@ static bool source_lists_call(mc_client_display *display, const int32_t *ids, si
                     "null input span", 0);
     if (!source_enter(display, "source glCallLists", error))
         return false;
+    /* The grouped program's first draw can stall llvmpipe well into play.
+     * The existing source program replays the same lists in order. */
+    if (mode == SOURCE_REPLAY_TERRAIN &&
+        display->source.attribute_profile == SOURCE_ATTRIBUTE_PROFILE_MESA_LLVMPIPE)
+        mode = SOURCE_REPLAY_ORDINARY;
     const bool ok = source_lists_execute(display, ids, count, "source glCallLists", mode, error);
     return source_leave(display, ok, error);
 }
