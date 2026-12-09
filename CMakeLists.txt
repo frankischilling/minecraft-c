@@ -137,6 +137,7 @@ FetchContent_Declare(mc_zlib
 FetchContent_MakeAvailable(mc_zlib)
 include(cmake/zlib_native_match.cmake)
 include(cmake/zlib_native_adler.cmake)
+include(cmake/zlib_native_inflate_copy.cmake)
 target_link_libraries(zlibstatic PRIVATE mc_sanitizers)
 
 if(MC_BUILD_CLIENT)

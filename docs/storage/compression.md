@@ -286,3 +286,37 @@ Windows encode cycles fell 1.1% at the paired median. The WSL encode
 comparison and the Windows native Region rewrite stayed within their
 repeat-run variation. The Region images matched outside the timestamp
 sectors. The reported decode times cover the codec.
+
+## Copies in the inflate fast path
+
+The pinned zlib fast decoder fills a distance-one match with its preceding
+byte. It copies a disjoint match directly when the length is at most the
+distance. Both operations require at least 16 bytes and a source in the
+current output buffer. Short matches, other overlapping matches and
+matches from the sliding window retain zlib's byte loop. CMake builds the
+change from a verified copy of `inffast.c`.
+
+Twelve alternating Release pairs loaded each of the three authored
+[289-Chunk worlds](../world/storage.md#block-id-normalization) on a
+Core i9-10900F. Both builds included the Block ID normalization change.
+All five Chunk planes, cache counts, retirement and input files apart
+from the session lock matched. Every paired load was faster. The table
+shows median elapsed milliseconds and median paired reductions.
+
+| Saved Chunks | Windows MSVC | Reduction | WSL GCC | Reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Empty | 51.92 → 30.34 ms | 41.0% | 50.16 → 28.17 ms | 43.4% |
+| Layered | 45.01 → 33.39 ms | 25.9% | 40.57 → 30.99 ms | 23.4% |
+| Mixed IDs | 44.93 → 32.81 ms | 26.4% | 40.50 → 30.61 ms | 24.2% |
+
+Eight Windows codec pairs reduced median decode from 15.18 to 6.48 ms
+for 300 saved Chunk records and from 3.88 to 3.19 ms for the periodic
+control. The paired reductions were 57.2% and 16.5%. Incompressible
+input and periods of two through four bytes stayed within repeat
+variation. Compressed bytes matched, and an independent decoder
+reproduced every record in all four corpora. The compression test
+also decodes a fixed block with repeated and disjoint matches on both
+sides of the fast-path cutoff and checks the output limit.
+
+The load measurements use cached files and include storage, parsing and
+ChunkProvider admission. Frame time and FPS still need measurement.

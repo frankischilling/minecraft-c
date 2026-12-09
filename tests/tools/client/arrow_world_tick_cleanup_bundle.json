@@ -66,8 +66,8 @@
       "sha256": "80d866a4df85af27011535b381728a1cae45bfbd24da103b2b453d5ed5056042"
     },
     "CMakeLists.txt": {
-      "bytes": 353497,
-      "sha256": "a2094df78b7d7f6c55c40b2a3babbd50892ff312683e12bf6e2e376fe12607e4"
+      "bytes": 353543,
+      "sha256": "db1d29cfcc804f162b17b1b01edd5bfdd1600d2b6b8365bd1d2d55946eb367d2"
     },
     "cmake/tests/arrow_world_tick_cleanup.cmake": {
       "bytes": 2272,

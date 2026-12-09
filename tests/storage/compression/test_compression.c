@@ -121,6 +121,37 @@ static int test_fixed_fixtures(void) {
     return 0;
 }
 
+static int test_inflate_match_copies(void) {
+    /* Hand-authored fixed Huffman block with distance-one lengths 15, 16,
+     * 17 and 258, disjoint matches, and an overlapping distance-two match.
+     * Python zlib independently decoded the complete expected payload. */
+    static const char hex[] =
+        "7801fb8c06d0010618050c8c4ccc2cac6cec1c9c5cdc3cbc7cfc028242c222a262e2129252d232b272"
+        "f20a8a4aca2aaa6aea1a9a5ada3aba7afa068646c626a666e6169656d636b676f668fad18dc3309e52"
+        "fb1a1a09c092a2c4cc9cd422dd94c49244003d8549ec";
+    static const size_t runs[] = {64, 15, 16, 17, 64};
+    static const char tail[] = "trailer-data";
+    uint8_t bytes[sizeof(hex) / 2], expected[528];
+    const size_t length = decode_hex(hex, bytes);
+    memset(expected, 0xf3, 307);
+    size_t offset = 307;
+    for (size_t run = 0; run < sizeof(runs) / sizeof(runs[0]); ++run) {
+        for (size_t i = 0; i < runs[run]; ++i)
+            expected[offset++] = (uint8_t)i;
+    }
+    for (size_t i = 0; i < 33; ++i)
+        expected[offset++] = (uint8_t)(0x80u + (i & 1u));
+    CHECK(offset + sizeof(tail) - 1 == sizeof(expected));
+    memcpy(expected + offset, tail, sizeof(tail) - 1);
+    CHECK(expect_decoded(MC_COMPRESSION_ZLIB, bytes, length, expected, sizeof(expected), length,
+                         NULL) == 0);
+    mc_compression_limits limits = mc_compression_default_limits();
+    limits.max_output_bytes = sizeof(expected) - 1;
+    CHECK(expect_decode_failure(MC_COMPRESSION_ZLIB, bytes, length, &limits,
+                                MC_COMPRESSION_LIMIT) == 0);
+    return 0;
+}
+
 static int test_large_roundtrip_and_ownership(void) {
     const size_t length = 262161;
     uint8_t *expected = malloc(length);
@@ -623,11 +654,12 @@ static int test_zlib_checksum(void) {
 }
 
 int main(void) {
-    if (test_fixed_fixtures() || test_large_roundtrip_and_ownership() ||
-        test_concatenation_and_trailing() || test_malformed_and_truncated() || test_byte_limits() ||
-        test_allocation_limits() || test_invalid_arguments() || test_allocation_growth() ||
-        test_bounded_mutations() || test_native_match_prefix() || test_native_repeat_links() ||
-        test_native_constant_prefix() || test_zlib_checksum())
+    if (test_fixed_fixtures() || test_inflate_match_copies() ||
+        test_large_roundtrip_and_ownership() || test_concatenation_and_trailing() ||
+        test_malformed_and_truncated() || test_byte_limits() || test_allocation_limits() ||
+        test_invalid_arguments() || test_allocation_growth() || test_bounded_mutations() ||
+        test_native_match_prefix() || test_native_repeat_links() || test_native_constant_prefix() ||
+        test_zlib_checksum())
         return 1;
     printf("Compression: %u checks passed\n", checks);
     return 0;
