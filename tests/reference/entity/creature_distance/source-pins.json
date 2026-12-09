@@ -1,0 +1,18 @@
+{
+  "client_jar_sha256": "af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c",
+  "classes": {
+    "sn": "b53107a5bdd5ff92637582aaed4fd49366443a11cba96cef0a6ad719e197b7be",
+    "in": "8693f3179fb0ff1df382e1d3388d23ab688ad3e26415454655da88f10b054f63",
+    "ii": "ab344d121ef7f2adfb4e7625020bb924d8a7f80a8eebe61d37909916f51b7e7a",
+    "gz": "1754401116a87cd6237ccf135a4703affee9087d44a856fcd66f099801795088",
+    "uz": "f4f599ccdf29e99b838c73d4803f527e1b1a9e3eab16377480d9d4faca6ac0f3",
+    "wh": "6dd471fc291c3860b6d1d082be1bfdcacb9fcba26d5212f50877c8a6b1038839",
+    "ls": "b70fbb1499cd1b37ef27dd5dec7637c7338439ef03fe13012dca93fb2326d078"
+  },
+  "libraries": {
+    "org/lwjgl/lwjgl/lwjgl/2.9.0/lwjgl-2.9.0.jar": "c5fb453896fb511a7f949090795c79773f6d6c92e4d13d1f3100f4b2e331471a",
+    "org/lwjgl/lwjgl/lwjgl_util/2.9.0/lwjgl_util-2.9.0.jar": "474c2ca620f4147c72db9fa582993688d3c9bca5aed9d9e937ec4fa89b3c2fad",
+    "net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar": "79b5a4f5829e1a49a415711f7fb8eb5b9ad22defa72929fda2da96ec30d3f018",
+    "net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar": "c3334ff39cf0ab3b54925619101054c90098b7c733b1e7834c7b75e4c41e84a5"
+  }
+}

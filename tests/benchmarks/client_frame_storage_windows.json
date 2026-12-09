@@ -1,0 +1,2226 @@
+{
+  "baseline_commit": "1957b306409ca5665b7991189a965398a85f1fc2",
+  "platform": "Windows x86-64, Intel Core i9-10900F, strict MSVC 19.51 Release",
+  "method": {
+    "groups": 6,
+    "arms": [
+      "baseline",
+      "candidate",
+      "baseline repeat"
+    ],
+    "binding": "Pinned Windows thread and matching compiler options and libraries",
+    "storage": "8192 frame admissions with a missing Display and checked retirements per sample, 2 warmups and 6 timed samples per process",
+    "arm": "8192 real empty-hand pose calls to the NULL model-draw namespace refusal per sample, 2 warmups and 8 timed samples per process",
+    "timing_scope": "Thread cycles include the enclosing control checks and omit completed rendering. Frame observer is a separate build."
+  },
+  "source_sha256": {
+    "world_frame.c": "e918fcf71dbc5c7012cf65bf8ca097c3854a1b73df63ccb862f1c6754246a198",
+    "world_frame_after_particles.inc": "e198513e2c9590ce96b081739b3c7dd00cbe078abaeb6f933fe820cca2aeeb9b",
+    "held_item_draw.c": "f37b41bd6ab1d8fa87cfc0a831f330cdcc3469476c12cdfe6cd82c38de1f736c"
+  },
+  "world_frame": {
+    "build": {
+      "arms": {
+        "baseline": {
+          "executable_sha256": "01d17d32b14c7d56d651205eb0db2d228a2dcf4814b8d7745bbd0d3cc64c7fcb",
+          "object_sha256": "2e4f61d573f25bed9dc8dea4576c6a5a02bf55108714f71cc87bdf2e2673d785",
+          "source_sha256": "8302dd70fae3d48b2466f5154500e89558c83b733d24c9bacfba1b25ab2a7f56",
+          "response_sha256": "7577775e5629b3a45cf0ea43a704d23305e50a842a8d69ebfcf05e45de02e132",
+          "map_owners": {
+            "mc_client_entity_renderer_world_frame_begin": "storage.obj",
+            "mc_client_entity_renderer_world_frame_retire": "storage.obj",
+            "main": "storage.obj"
+          }
+        },
+        "candidate": {
+          "executable_sha256": "160ba4c64150c8ecdf4bcac8bc5c5148468df56f0b44c9a1ef26c646cd7b22d8",
+          "object_sha256": "dbb5914d4bc068efc10a6fd826d0d5a669ca0838c7f6c6b903fd0a1f0707fb8c",
+          "source_sha256": "e918fcf71dbc5c7012cf65bf8ca097c3854a1b73df63ccb862f1c6754246a198",
+          "response_sha256": "99213e5fc17f1773b3c76b7301ae2a463c4567659d9c13040631b1e44f402310",
+          "map_owners": {
+            "mc_client_entity_renderer_world_frame_begin": "storage.obj",
+            "mc_client_entity_renderer_world_frame_retire": "storage.obj",
+            "main": "storage.obj"
+          }
+        }
+      },
+      "probe": "596e93c611dad7d61c47ad887df8048504a929f67ccbc4773994ba27ef69e67b",
+      "archives": {
+        "mc_client_runtime.lib": "f00fdb5623eca6b49e3351eec9e031fa66750dd8eb94bcafb6a79bed9e941d75",
+        "mc_client_saves.lib": "d232e321cdfad45048fdf6b662ae1cf11fbc245b1bbef274acd9790ea4dfcb29",
+        "mc_client_source_screen_drawing.lib": "96cfac96d947696a57fc385bf91a8db78a9b0ca93dd12d7fa1b140f209554c53",
+        "mc_client_gui_main_menu.lib": "d657c55ecbf7322301e6b70d2b365dbb3d1ef6573899a1193fbbbef52fe62939",
+        "mc_client_assets.lib": "f04c1ae2052bc3d14319c185168bd5c20aa160166a1fdab9fda2b518d79e6551",
+        "mc_client_source_screen_events.lib": "780f8b3603a96e883f602e97589edf8c46631e834a35fb1f2bf7d97c88d5bee0",
+        "mc_client_screen_transitions.lib": "4a2cf06237e015073be3f21224b75a238e62ca62533083b2686ea75b01f40c59",
+        "mc_client_world_load.lib": "97f6fa5840ebe7244c542e7298415d31608fc38464b9a185598b91769c9823db",
+        "mc_client_application_startup.lib": "202d3c972cff0a8f8bff3137379faf422480a7b8b699886f2ddb3c15ee0cc650",
+        "mc_client_application_constructor.lib": "c326e34e667d10cdf1474cac19623bb313ce278d1296828e660c08c1d9e90685",
+        "mc_client_timer_construction.lib": "11e4491e94195c759a32ff78e9158f618090619946217e5b38bf66ba856d0347",
+        "mc_client_timer.lib": "4af03454f7cb0e425c4cf841f876feb1bb9e876ffbd82e699585b2e44e206b81",
+        "mc_client_directory_inputs.lib": "541af348b5bad7abbec37f06d3d994efe9f88d8ef96520245e7592c9635cfc56",
+        "mc_client_render_manager_hands.lib": "9911a07205d0a47efd533df4af28bc4046af726ba389cbcd1bb091b93a4f0da2",
+        "mc_client_gl_diagnostics.lib": "9528751ea2f8293ef151adb9e81354c7d944e535f9acbed30dfa91945771f174",
+        "mc_client_entity_renderer.lib": "fc6b21f2f3f4700186096a64756d0807008e46023d076ff9402a7ba4e92a9c20",
+        "mc_client_render_global.lib": "c9afb57849cc49c9ccb50e5fa078edef2cd7d8a357fdf81dc5751f0bb2e85bdd",
+        "mc_client_tile_renderer_draw.lib": "6448d35b2fe42ea9f4b8fae931872789ce9c872d7cbd90bd919d3ee1bb8144bb",
+        "mc_client_particles_draw.lib": "d13a577955a65e957d7fa17fabfef0714c56bb0c8dcd4954089f045f59c614cf",
+        "mc_client_cx.lib": "3e0eef89a2ffdab788a65f2b4d4e24691a22aa02c868b5c56a0e2cc57820bf88",
+        "mc_client_render_manager_cpu.lib": "382528b720ce519e26fda8fdc03e280ae72bc98e241d406cf477441de9f46f32",
+        "mc_client_source_screens.lib": "443faeb867ad34cb34f6b85edc067d50d043478c963c3045d854e7ca9d3b4806",
+        "mc_client_startup_input.lib": "db47e15484c6d2e5ea90139a77649a5f91ee7962e16a84cced5ebc5c30d1efd8",
+        "mc_platform_date_format.lib": "c37cb406c5643036ebc11b81379b85f4f25d5bbcb4f5c7d0756adcdfa1b18565",
+        "mc_client_resource_download.lib": "271a0f1140be6b8e54ee7d7869603a15199debed6ab910f7a35f6334ff6b69bc",
+        "mc_client_application_owner.lib": "bfb1db170098c0a1235407d1e4e31f177f0abd48d2fedef83199eb605f4a6f06",
+        "mc_client_cx_cpu.lib": "e7e2f6f70bb2de1930467649d0607a69b2bd6c73d7f1a1e0b90343b57aaeb683",
+        "mc_client_screen_classes.lib": "fe1afa27c8f731d0b62a5760311cf19fe9bcc355a3ed9090a5a821c9ba5f0e2c",
+        "mc_java_xml_documents.lib": "12d7a0bcc332adab1c25412df3088f3e89b9ee7c017453d0aeb1215078400d71",
+        "_deps\\mc_resource_expat-build\\libexpatMD.lib": "91b8ec52aadd948808249e8664ddd6a0422de73fd92921a843e62b201ac73a14",
+        "mc_client_singleplayer_controller.lib": "1dc7e59ee032d2b2ff855889c4124023dd073e419f345cf36945d209c86a4545",
+        "mc_item_use.lib": "62efb5b51aabf2bf905085ea49adaffe94f20bd25c9f9337b00aa33c17c43f43",
+        "mc_client_texture_effects.lib": "781817535f32f3d5a98ed8e1f96239789a2ba2179dbbb39f4541f33f25ce8f6e",
+        "mc_sound_backend.lib": "3091ef6ff4f12ceeb267098b1ea368935d3913affee540a4c6b81c98757e4c25",
+        "mc_sound_decoder.lib": "c5a31f13dcbd107dba928fe46e06486641f35987578a97ce66e02176c9c86b35",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbisfile.lib": "9c420373d5fca59c2847268ec26ff7446d439b34d1b5a11ec63f592b0cad2406",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbis.lib": "05a4c534067890de23a8a7716f28bfa0f424d712567a09e6de6c50bfec448425",
+        "_deps\\mc_ogg-build\\build\\ogg.lib": "0f4c75a23d627c9d1eca3f6d8cdc05a5942d9c561540f5af6b4fa0a0dd292217",
+        "mc_sound_wav.lib": "b0583a3bfc247154d928fab2360cc19347ba77bf5c9505b793e03fdb0020a180",
+        "_deps\\mc_openal-build\\build\\OpenAL32.lib": "d8dfef5a0679fdcfabcd171d2cb3317e879ee3fd97b4febb239abbafd6f539dd",
+        "mc_client_tile_renderer_cpu.lib": "796e144f046699e4d03e14d3a253628ad6071a940aa339d677fe486e22a821ec",
+        "mc_client_source_resources.lib": "ee27f848fbe1b1285f91794735d674ca4942eec4d4bb5c9789ea0338d597cbe5",
+        "mc_client_gui_ingame.lib": "cbef70254d0b14bca6b22b0b2cd936c0815c856f9ec924483093eb9628d89d9b",
+        "mc_client_gui.lib": "4a5fd60ee2a370232d184d3d8a3b3fda498a827546d9af8e86e7a703f4ef84f5",
+        "mc_client_image_downloads.lib": "09a231f64cfccd90d5b28a742f7407044cd9b1edebea11fd6a0ed31f78439e2e",
+        "mc_client_render_textures.lib": "fe5db4e796ca1b245d0d29ee03deedee0c60a1ea09a3f473140933047cfd13e5",
+        "mc_client_display.lib": "c9e04a5bcad5bcd255197ae8aba71d0541d50b5866258a42c932096789d72f8d",
+        "mc_image.lib": "682e9217b715fcae38ad782b296981c34c5c8231c1efbf3e8cbec940ac81077a",
+        "_deps\\mc_libpng-build\\libpng16_static.lib": "003ff47af0f1827176e45f5cbdf96953489bd010f8dfb0c175897e569abe3805",
+        "mc_client_sdk_runtime.lib": "4701733d2b47358f3ce5dcee12f958f1303368808c5be1b383d5dbb720f4901a",
+        "mc_client_canvas.lib": "071783ca4fb2f2e528e35d5b3c982ac6ca7f7a49308421640d1bb60a6409b281",
+        "mc_client_event_transport.lib": "dfc62de7a45c3b18a44c7a8f71ef09a8650229c366173034d6b53ff21217303a",
+        "_deps\\mc_sdl3-build\\SDL3-static.lib": "1970b9d3beb7d7222b604a5aad2d7fd0d7880d35fe5a80637fcbf86a2a209c0f",
+        "mc_client_sdk_queue.lib": "2760056965d6073d476ef4278286228e30dc195a1bbb30ffcff80e6312ff3c97",
+        "mc_client_sdk_icons.lib": "b9c70faea4fc97ffaf6803f0ef181ced026c8ca752d04c03ee9b61d5a242c48e",
+        "mc_client_texture_packs.lib": "56af6ece52d4ce3719a868f84e8b91bf037e16a64294099aa37ffc525c47be77",
+        "mc_client_image_io.lib": "08c7b6c4c7551a587f62f6e2b4cf005eb29b5bb85e4f3b799c1404d726ab18e7",
+        "mc_resources.lib": "619d9cad05d54b52d70b5d1757f46bbca65b27a3caeb720b921c313f5ba8f79e",
+        "mc_client_render_engine.lib": "9692300f63da76cfcd32c47b52cce111afe2c2cfe15f8fca28cf7708cbd4f97b",
+        "mc_client_default_font.lib": "fe4a72f8568439bfb4cf2d4fc54b1fce127a9fff776012e30d0180bbfe52c0b8",
+        "_deps\\mc_freetype-build\\freetype.lib": "bfd568a94529ecb240b7bbcfe3f3347aa1b9a7f86b84555e32113fcb00356a97",
+        "mc_simulation.lib": "f8669338db8a74c8071292802d160c2ab72107c1a2e3d820a964904ea85b2c07",
+        "mc_math_classes.lib": "204cefba6825ce0688945fe47fe958fa04337726a7eb1774dec25bd8ad3158b3",
+        "mc_client_notice.lib": "e480676a4ef2f160b2cf57d19e8c38d05b349ed5e180ad132eb3ac028397e4be",
+        "mc_inventory.lib": "bbfbe4751dd5bcc94603e7cb50c4a4a2d20c13b3bcf1d944dd4552464a1671ba",
+        "mc_registry.lib": "304bfc5a74f5b111c3d4bdcebcc0b54036e5ea100b1aef1c50b9cb623469602b",
+        "mc_block.lib": "6d695f9a97e2a3419a2bde898b99d6bc6205926432efc2b52cb3910a8bd3e12a",
+        "mc_client_game_directory.lib": "3d53220582387e79be89e0ae3ecde651e7d19973b93ddd877b256049c060f8b0",
+        "mc_client_directory_native.lib": "af8caff257b6a59116e994ed49f3c65c29c806cfa870e34953ef692ea7096c3b",
+        "mc_world_saved_data.lib": "9a5d436fd2aa3dadd3b6fbe25d9585c940d531286cc7a2a330af2104f486e859",
+        "mc_persistence.lib": "f6874f56cce566f661e16b36b1b05ccbb38dd542c71cc2d6178710d61303bef8",
+        "mc_gzip_input.lib": "e64110c871fa5e1a0d50e0edc6497b4933f3d6ab7a9482be009eaa3c3aa56a92",
+        "mc_world.lib": "8c91f28c8f8bb2a5761a584ac02b71c78c6e9aa7242a52f4d631932d374cf7b7",
+        "mc_entity_classes.lib": "402f368429d3a6161a7b3402998433e9f2a37c578b5ca115938becfa08166324",
+        "mc_compressed_output.lib": "b1cc913c984f2a3fe250ca1db7e20d26d8e1fabbf418119b7c7b0c2d1c674baf",
+        "mc_item.lib": "c2736d2c628ac15e902606075be6dd098f0447d493c78d8ba6a444a8a557f795",
+        "mc_movement_input.lib": "e3dc6f906227127ac5b9df86fd17b05fd1a56f443bf9e372a4d2b154bdec7520",
+        "mc_game_settings.lib": "1d07d47d5ad161d534c9bebb212f0988fc5cfdec345168f5dd067d8a8bd00e9f",
+        "mc_client_sound_pool.lib": "d93df5005330576d96f40c0d7d8a525c0692f00fb03de25373ff89306fc53f21",
+        "mc_client_sound_files.lib": "54eccf3e28dcc3fe879c7f0a0bfa6eefff5fa6985876fcf9c6cd895320c7f910",
+        "mc_java_file_writers.lib": "fd06f9e131120b4edc381692155d1844c263faa049dfadb219f8a99358e48eb7",
+        "mc_java_outputs.lib": "14e7e9109b604526285e5bdc59c0a4bef58611e6f8ceda2f026d9f465ca68c2b",
+        "mc_java_http_inputs.lib": "f38fa7c0e719362218204d9b1e7f88887bbb76d356937bf647652a2b07bcb066",
+        "mc_java_file_urls.lib": "3c32055e72829eac16e71bf8e7a31fcfff6a54f2b759a8aeefb95e040d6213f2",
+        "mc_java_files.lib": "c4730b37eaafb16b18a6cb90db798b2486ac1afcdbc4ee4c9200d3be3a64ca6a",
+        "mc_world_info.lib": "02a4c4a4012a8e432f77383dacfc41648c69503c54d92866ae3f4e0d3b258a29",
+        "mc_storage.lib": "fb780b235e9341a17cde230abdfd3f1105d6dcb8d43ce7ee9de46a2518adf137",
+        "_deps\\mc_zlib-build\\zs.lib": "7a3ff70356b47572a31b7b2c88c3fac4ee5e9e2f5334d3635134f09af0893c9e",
+        "mc_core.lib": "a12b190ba49c7c162d038409476d511e69868a5f207d9473aa773ac54a5c1cc0",
+        "mc_platform_time.lib": "02868880bb854fcedd76ed35d101b8d60aecb7eee1524e33f1d7d3b6ef5d4515",
+        "mc_platform_text.lib": "3e8c24987fc1ffcb92d74a5638f05fd9725bf89f5df46d0a174c464e12b3175a",
+        "mc_platform_files.lib": "c7af6eb339eababe7c22f1a730690d410835b586f6f5fd7a3abb013826c0cdfe",
+        "_deps\\mc_resource_curl-build\\lib\\libcurl.lib": "586b6876773caf2e79514f4291be7fe23ebc8f1063685595050b5ec9e3ba8d61"
+      }
+    },
+    "summary": {
+      "candidate": {
+        "median_cycles": 44354.44790649414,
+        "baseline_median": 71274.15188598633,
+        "paired_reduction_percent": 36.98614797440902,
+        "pairs": [
+          39.47792334882468,
+          32.877894713134125,
+          41.35109642068061,
+          34.49437259999337,
+          39.99258674335231,
+          31.939386710114636
+        ]
+      },
+      "control": {
+        "median_cycles": 67676.75024414062,
+        "baseline_median": 71274.15188598633,
+        "paired_reduction_percent": 6.628133238014028,
+        "pairs": [
+          8.06033809056893,
+          -1.7587120323837357,
+          18.90996710850379,
+          6.708180429297695,
+          6.548086046730361,
+          0.9321238713619895
+        ]
+      }
+    },
+    "processes": [
+      {
+        "pair": 0,
+        "label": "baseline",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          592625335,
+          536399318,
+          582048820,
+          572863731,
+          564329895,
+          572995840,
+          547049979,
+          506970013
+        ],
+        "qpc": [
+          2667082,
+          1915299,
+          2080079,
+          2048494,
+          2014333,
+          2043573,
+          1952164,
+          1810774
+        ],
+        "median_cycles": 69408.79064941406
+      },
+      {
+        "pair": 0,
+        "label": "candidate",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407368,
+        "cycles": [
+          348054808,
+          355584950,
+          337166472,
+          330821435,
+          355379902,
+          349907394,
+          338345804,
+          408477075
+        ],
+        "qpc": [
+          1246816,
+          1269012,
+          1202038,
+          1182006,
+          1280448,
+          1247683,
+          1207346,
+          1457008
+        ],
+        "median_cycles": 42007.64147949219
+      },
+      {
+        "pair": 0,
+        "label": "control",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          553990818,
+          619584221,
+          575992564,
+          516139553,
+          632023675,
+          515134409,
+          491870517,
+          529392422
+        ],
+        "qpc": [
+          1985798,
+          3129437,
+          2463052,
+          1841241,
+          2253989,
+          1838359,
+          1754385,
+          1888420
+        ],
+        "median_cycles": 63814.207458496094
+      },
+      {
+        "pair": 1,
+        "label": "candidate",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407368,
+        "cycles": [
+          402397034,
+          368337391,
+          342144919,
+          355918515,
+          380091998,
+          367260058,
+          421832191,
+          358123842
+        ],
+        "qpc": [
+          1472430,
+          1330528,
+          1222845,
+          1271206,
+          1356662,
+          1312798,
+          1505629,
+          1277786
+        ],
+        "median_cycles": 44273.919677734375
+      },
+      {
+        "pair": 1,
+        "label": "control",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          548528926,
+          502855478,
+          545191088,
+          608937591,
+          559495050,
+          554508200,
+          519178991,
+          516396148
+        ],
+        "qpc": [
+          1962512,
+          1794550,
+          1945003,
+          2171832,
+          1995873,
+          1977529,
+          1851422,
+          1845383
+        ],
+        "median_cycles": 67120.31787109375
+      },
+      {
+        "pair": 1,
+        "label": "baseline",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          512269823,
+          624833683,
+          574709433,
+          505956342,
+          492429944,
+          505983577,
+          594746879,
+          585791008
+        ],
+        "qpc": [
+          1834929,
+          2230093,
+          2050576,
+          1804859,
+          1756285,
+          1805443,
+          2122922,
+          2088856
+        ],
+        "median_cycles": 65960.26672363281
+      },
+      {
+        "pair": 2,
+        "label": "control",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          512116574,
+          509580867,
+          492536870,
+          603873824,
+          496276418,
+          494442156,
+          568181207,
+          493434337
+        ],
+        "qpc": [
+          1833303,
+          1818995,
+          1758613,
+          2153541,
+          1773668,
+          1785509,
+          2031002,
+          1759842
+        ],
+        "median_cycles": 60468.66296386719
+      },
+      {
+        "pair": 2,
+        "label": "baseline",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          508358276,
+          598550059,
+          657104532,
+          643042684,
+          595512616,
+          557990438,
+          626238737,
+          527687804
+        ],
+        "qpc": [
+          1819486,
+          2159733,
+          2379564,
+          2304981,
+          2178602,
+          2016398,
+          2248464,
+          1883249
+        ],
+        "median_cycles": 74569.7847290039
+      },
+      {
+        "pair": 2,
+        "label": "candidate",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407368,
+        "cycles": [
+          372238957,
+          370212971,
+          382696626,
+          349316828,
+          419417035,
+          360151088,
+          356392685,
+          353519512
+        ],
+        "qpc": [
+          1332158,
+          1326682,
+          1375173,
+          1246176,
+          1496172,
+          1285896,
+          1280540,
+          1261836
+        ],
+        "median_cycles": 43734.36114501953
+      },
+      {
+        "pair": 3,
+        "label": "control",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          553630512,
+          531973537,
+          562669941,
+          547948619,
+          584857153,
+          555262523,
+          579346165,
+          521033694
+        ],
+        "qpc": [
+          1982226,
+          1898858,
+          2007979,
+          1956066,
+          2085937,
+          2075651,
+          2067132,
+          1859847
+        ],
+        "median_cycles": 68233.1826171875
+      },
+      {
+        "pair": 3,
+        "label": "candidate",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407368,
+        "cycles": [
+          363064194,
+          340878040,
+          390970414,
+          393995168,
+          337451640,
+          334547856,
+          397561773,
+          395261516
+        ],
+        "qpc": [
+          1303973,
+          1215581,
+          1408255,
+          1405136,
+          1288476,
+          1193218,
+          1420151,
+          1410324
+        ],
+        "median_cycles": 47910.49694824219
+      },
+      {
+        "pair": 3,
+        "label": "baseline",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          595721598,
+          545222375,
+          564011476,
+          600250973,
+          598066810,
+          640924559,
+          573071179,
+          604655334
+        ],
+        "qpc": [
+          2130566,
+          1945501,
+          2282982,
+          2284331,
+          2134951,
+          2286124,
+          2050659,
+          2158034
+        ],
+        "median_cycles": 73139.5131225586
+      },
+      {
+        "pair": 4,
+        "label": "baseline",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          547424687,
+          546593553,
+          614253462,
+          554555812,
+          533959672,
+          675548469,
+          598967721,
+          618241589
+        ],
+        "qpc": [
+          1960060,
+          1949916,
+          2197394,
+          1979336,
+          1906886,
+          2412961,
+          2138714,
+          2214906
+        ],
+        "median_cycles": 74049.14447021484
+      },
+      {
+        "pair": 4,
+        "label": "control",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          589902705,
+          539284606,
+          572321241,
+          561457175,
+          517979477,
+          642800366,
+          599591244,
+          529421431
+        ],
+        "qpc": [
+          2110479,
+          1927756,
+          2045337,
+          2003551,
+          1848642,
+          2293281,
+          2139842,
+          1890271
+        ],
+        "median_cycles": 69200.3427734375
+      },
+      {
+        "pair": 4,
+        "label": "candidate",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407368,
+        "cycles": [
+          382371358,
+          421236869,
+          363361300,
+          394904542,
+          359057966,
+          384971567,
+          364661349,
+          350868590
+        ],
+        "qpc": [
+          1369887,
+          1505595,
+          1297308,
+          1409014,
+          1282265,
+          1379751,
+          1302651,
+          1252691
+        ],
+        "median_cycles": 44434.976135253906
+      },
+      {
+        "pair": 5,
+        "label": "candidate",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407368,
+        "cycles": [
+          381945679,
+          373027187,
+          380484523,
+          387745035,
+          364773816,
+          365592002,
+          402223956,
+          390747305
+        ],
+        "qpc": [
+          1371034,
+          1331254,
+          1359628,
+          1383135,
+          1302760,
+          1304756,
+          1435798,
+          1398034
+        ],
+        "median_cycles": 46889.01110839844
+      },
+      {
+        "pair": 5,
+        "label": "baseline",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          606778531,
+          564123985,
+          662873882,
+          543826359,
+          584401053,
+          548925795,
+          579817425,
+          548743909
+        ],
+        "qpc": [
+          2172882,
+          2017396,
+          2367615,
+          1941139,
+          2085092,
+          1964204,
+          2068393,
+          1957992
+        ],
+        "median_cycles": 68893.01879882812
+      },
+      {
+        "pair": 5,
+        "label": "control",
+        "cpu": 19,
+        "size": 472344,
+        "selection": 32488,
+        "offset": 407336,
+        "cycles": [
+          602688712,
+          528260162,
+          554806170,
+          563415765,
+          532777088,
+          597452597,
+          547228766,
+          637078312
+        ],
+        "qpc": [
+          2156408,
+          1887019,
+          1979135,
+          2011705,
+          1902085,
+          2130995,
+          1951852,
+          2272436
+        ],
+        "median_cycles": 68250.85052490234
+      }
+    ]
+  },
+  "empty_hand": {
+    "build": {
+      "arms": {
+        "baseline": {
+          "executable_sha256": "332ddd365d3852ece98eed9d98afacafd5b9fe67bdcae5c293ae6d72e1d074cb",
+          "object_sha256": "c3d11d5d3c686c0cfe3855ec93b47b0dbe491a83ee8887507051f8876a4a9265",
+          "source_sha256": "11f063427b08c92569da80f9df35bbb1426c8e0b7ac32c4ebe3581b901a005cb",
+          "response_sha256": "ee6bda57caa8a452abf885b784bacebe30e6fc5256b05608cf9e40db7062811a",
+          "map_owners": {
+            "entity_renderer_ds_arm_draw": "hand.obj",
+            "main": "hand.obj"
+          }
+        },
+        "candidate": {
+          "executable_sha256": "a6fc273132d1a775eba246034ed7722d550028eea2604c085102da657ada6e30",
+          "object_sha256": "cb040acd7328a1451b867bfa88c84be70e42d86f690989694e17bd55db3abae4",
+          "source_sha256": "f37b41bd6ab1d8fa87cfc0a831f330cdcc3469476c12cdfe6cd82c38de1f736c",
+          "response_sha256": "7da732a3ad3365adddd46551bee19a96ec40310cc68ad6e6476fcc60cd461906",
+          "map_owners": {
+            "entity_renderer_ds_arm_draw": "hand.obj",
+            "main": "hand.obj"
+          }
+        }
+      },
+      "probe": "f6291c07d4844bc3294670bc83a460d9bd784ee344160a64f5156f09f053597c",
+      "archives": {
+        "mc_client_runtime.lib": "f00fdb5623eca6b49e3351eec9e031fa66750dd8eb94bcafb6a79bed9e941d75",
+        "mc_client_saves.lib": "d232e321cdfad45048fdf6b662ae1cf11fbc245b1bbef274acd9790ea4dfcb29",
+        "mc_client_source_screen_drawing.lib": "96cfac96d947696a57fc385bf91a8db78a9b0ca93dd12d7fa1b140f209554c53",
+        "mc_client_gui_main_menu.lib": "d657c55ecbf7322301e6b70d2b365dbb3d1ef6573899a1193fbbbef52fe62939",
+        "mc_client_assets.lib": "f04c1ae2052bc3d14319c185168bd5c20aa160166a1fdab9fda2b518d79e6551",
+        "mc_client_source_screen_events.lib": "780f8b3603a96e883f602e97589edf8c46631e834a35fb1f2bf7d97c88d5bee0",
+        "mc_client_screen_transitions.lib": "4a2cf06237e015073be3f21224b75a238e62ca62533083b2686ea75b01f40c59",
+        "mc_client_world_load.lib": "97f6fa5840ebe7244c542e7298415d31608fc38464b9a185598b91769c9823db",
+        "mc_client_application_startup.lib": "202d3c972cff0a8f8bff3137379faf422480a7b8b699886f2ddb3c15ee0cc650",
+        "mc_client_application_constructor.lib": "c326e34e667d10cdf1474cac19623bb313ce278d1296828e660c08c1d9e90685",
+        "mc_client_timer_construction.lib": "11e4491e94195c759a32ff78e9158f618090619946217e5b38bf66ba856d0347",
+        "mc_client_timer.lib": "4af03454f7cb0e425c4cf841f876feb1bb9e876ffbd82e699585b2e44e206b81",
+        "mc_client_directory_inputs.lib": "541af348b5bad7abbec37f06d3d994efe9f88d8ef96520245e7592c9635cfc56",
+        "mc_client_render_manager_hands.lib": "9911a07205d0a47efd533df4af28bc4046af726ba389cbcd1bb091b93a4f0da2",
+        "mc_client_gl_diagnostics.lib": "9528751ea2f8293ef151adb9e81354c7d944e535f9acbed30dfa91945771f174",
+        "mc_client_entity_renderer.lib": "fc6b21f2f3f4700186096a64756d0807008e46023d076ff9402a7ba4e92a9c20",
+        "mc_client_render_global.lib": "c9afb57849cc49c9ccb50e5fa078edef2cd7d8a357fdf81dc5751f0bb2e85bdd",
+        "mc_client_tile_renderer_draw.lib": "6448d35b2fe42ea9f4b8fae931872789ce9c872d7cbd90bd919d3ee1bb8144bb",
+        "mc_client_particles_draw.lib": "d13a577955a65e957d7fa17fabfef0714c56bb0c8dcd4954089f045f59c614cf",
+        "mc_client_cx.lib": "3e0eef89a2ffdab788a65f2b4d4e24691a22aa02c868b5c56a0e2cc57820bf88",
+        "mc_client_render_manager_cpu.lib": "382528b720ce519e26fda8fdc03e280ae72bc98e241d406cf477441de9f46f32",
+        "mc_client_source_screens.lib": "443faeb867ad34cb34f6b85edc067d50d043478c963c3045d854e7ca9d3b4806",
+        "mc_client_startup_input.lib": "db47e15484c6d2e5ea90139a77649a5f91ee7962e16a84cced5ebc5c30d1efd8",
+        "mc_platform_date_format.lib": "c37cb406c5643036ebc11b81379b85f4f25d5bbcb4f5c7d0756adcdfa1b18565",
+        "mc_client_resource_download.lib": "271a0f1140be6b8e54ee7d7869603a15199debed6ab910f7a35f6334ff6b69bc",
+        "mc_client_application_owner.lib": "bfb1db170098c0a1235407d1e4e31f177f0abd48d2fedef83199eb605f4a6f06",
+        "mc_client_cx_cpu.lib": "e7e2f6f70bb2de1930467649d0607a69b2bd6c73d7f1a1e0b90343b57aaeb683",
+        "mc_client_screen_classes.lib": "fe1afa27c8f731d0b62a5760311cf19fe9bcc355a3ed9090a5a821c9ba5f0e2c",
+        "mc_java_xml_documents.lib": "12d7a0bcc332adab1c25412df3088f3e89b9ee7c017453d0aeb1215078400d71",
+        "_deps\\mc_resource_expat-build\\libexpatMD.lib": "91b8ec52aadd948808249e8664ddd6a0422de73fd92921a843e62b201ac73a14",
+        "mc_client_singleplayer_controller.lib": "1dc7e59ee032d2b2ff855889c4124023dd073e419f345cf36945d209c86a4545",
+        "mc_item_use.lib": "62efb5b51aabf2bf905085ea49adaffe94f20bd25c9f9337b00aa33c17c43f43",
+        "mc_client_texture_effects.lib": "781817535f32f3d5a98ed8e1f96239789a2ba2179dbbb39f4541f33f25ce8f6e",
+        "mc_sound_backend.lib": "3091ef6ff4f12ceeb267098b1ea368935d3913affee540a4c6b81c98757e4c25",
+        "mc_sound_decoder.lib": "c5a31f13dcbd107dba928fe46e06486641f35987578a97ce66e02176c9c86b35",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbisfile.lib": "9c420373d5fca59c2847268ec26ff7446d439b34d1b5a11ec63f592b0cad2406",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbis.lib": "05a4c534067890de23a8a7716f28bfa0f424d712567a09e6de6c50bfec448425",
+        "_deps\\mc_ogg-build\\build\\ogg.lib": "0f4c75a23d627c9d1eca3f6d8cdc05a5942d9c561540f5af6b4fa0a0dd292217",
+        "mc_sound_wav.lib": "b0583a3bfc247154d928fab2360cc19347ba77bf5c9505b793e03fdb0020a180",
+        "_deps\\mc_openal-build\\build\\OpenAL32.lib": "d8dfef5a0679fdcfabcd171d2cb3317e879ee3fd97b4febb239abbafd6f539dd",
+        "mc_client_tile_renderer_cpu.lib": "796e144f046699e4d03e14d3a253628ad6071a940aa339d677fe486e22a821ec",
+        "mc_client_source_resources.lib": "ee27f848fbe1b1285f91794735d674ca4942eec4d4bb5c9789ea0338d597cbe5",
+        "mc_client_gui_ingame.lib": "cbef70254d0b14bca6b22b0b2cd936c0815c856f9ec924483093eb9628d89d9b",
+        "mc_client_gui.lib": "4a5fd60ee2a370232d184d3d8a3b3fda498a827546d9af8e86e7a703f4ef84f5",
+        "mc_client_image_downloads.lib": "09a231f64cfccd90d5b28a742f7407044cd9b1edebea11fd6a0ed31f78439e2e",
+        "mc_client_render_textures.lib": "fe5db4e796ca1b245d0d29ee03deedee0c60a1ea09a3f473140933047cfd13e5",
+        "mc_client_display.lib": "c9e04a5bcad5bcd255197ae8aba71d0541d50b5866258a42c932096789d72f8d",
+        "mc_image.lib": "682e9217b715fcae38ad782b296981c34c5c8231c1efbf3e8cbec940ac81077a",
+        "_deps\\mc_libpng-build\\libpng16_static.lib": "003ff47af0f1827176e45f5cbdf96953489bd010f8dfb0c175897e569abe3805",
+        "mc_client_sdk_runtime.lib": "4701733d2b47358f3ce5dcee12f958f1303368808c5be1b383d5dbb720f4901a",
+        "mc_client_canvas.lib": "071783ca4fb2f2e528e35d5b3c982ac6ca7f7a49308421640d1bb60a6409b281",
+        "mc_client_event_transport.lib": "dfc62de7a45c3b18a44c7a8f71ef09a8650229c366173034d6b53ff21217303a",
+        "_deps\\mc_sdl3-build\\SDL3-static.lib": "1970b9d3beb7d7222b604a5aad2d7fd0d7880d35fe5a80637fcbf86a2a209c0f",
+        "mc_client_sdk_queue.lib": "2760056965d6073d476ef4278286228e30dc195a1bbb30ffcff80e6312ff3c97",
+        "mc_client_sdk_icons.lib": "b9c70faea4fc97ffaf6803f0ef181ced026c8ca752d04c03ee9b61d5a242c48e",
+        "mc_client_texture_packs.lib": "56af6ece52d4ce3719a868f84e8b91bf037e16a64294099aa37ffc525c47be77",
+        "mc_client_image_io.lib": "08c7b6c4c7551a587f62f6e2b4cf005eb29b5bb85e4f3b799c1404d726ab18e7",
+        "mc_resources.lib": "619d9cad05d54b52d70b5d1757f46bbca65b27a3caeb720b921c313f5ba8f79e",
+        "mc_client_render_engine.lib": "9692300f63da76cfcd32c47b52cce111afe2c2cfe15f8fca28cf7708cbd4f97b",
+        "mc_client_default_font.lib": "fe4a72f8568439bfb4cf2d4fc54b1fce127a9fff776012e30d0180bbfe52c0b8",
+        "_deps\\mc_freetype-build\\freetype.lib": "bfd568a94529ecb240b7bbcfe3f3347aa1b9a7f86b84555e32113fcb00356a97",
+        "mc_simulation.lib": "f8669338db8a74c8071292802d160c2ab72107c1a2e3d820a964904ea85b2c07",
+        "mc_math_classes.lib": "204cefba6825ce0688945fe47fe958fa04337726a7eb1774dec25bd8ad3158b3",
+        "mc_client_notice.lib": "e480676a4ef2f160b2cf57d19e8c38d05b349ed5e180ad132eb3ac028397e4be",
+        "mc_inventory.lib": "bbfbe4751dd5bcc94603e7cb50c4a4a2d20c13b3bcf1d944dd4552464a1671ba",
+        "mc_registry.lib": "304bfc5a74f5b111c3d4bdcebcc0b54036e5ea100b1aef1c50b9cb623469602b",
+        "mc_block.lib": "6d695f9a97e2a3419a2bde898b99d6bc6205926432efc2b52cb3910a8bd3e12a",
+        "mc_client_game_directory.lib": "3d53220582387e79be89e0ae3ecde651e7d19973b93ddd877b256049c060f8b0",
+        "mc_client_directory_native.lib": "af8caff257b6a59116e994ed49f3c65c29c806cfa870e34953ef692ea7096c3b",
+        "mc_world_saved_data.lib": "9a5d436fd2aa3dadd3b6fbe25d9585c940d531286cc7a2a330af2104f486e859",
+        "mc_persistence.lib": "f6874f56cce566f661e16b36b1b05ccbb38dd542c71cc2d6178710d61303bef8",
+        "mc_gzip_input.lib": "e64110c871fa5e1a0d50e0edc6497b4933f3d6ab7a9482be009eaa3c3aa56a92",
+        "mc_world.lib": "8c91f28c8f8bb2a5761a584ac02b71c78c6e9aa7242a52f4d631932d374cf7b7",
+        "mc_entity_classes.lib": "402f368429d3a6161a7b3402998433e9f2a37c578b5ca115938becfa08166324",
+        "mc_compressed_output.lib": "b1cc913c984f2a3fe250ca1db7e20d26d8e1fabbf418119b7c7b0c2d1c674baf",
+        "mc_item.lib": "c2736d2c628ac15e902606075be6dd098f0447d493c78d8ba6a444a8a557f795",
+        "mc_movement_input.lib": "e3dc6f906227127ac5b9df86fd17b05fd1a56f443bf9e372a4d2b154bdec7520",
+        "mc_game_settings.lib": "1d07d47d5ad161d534c9bebb212f0988fc5cfdec345168f5dd067d8a8bd00e9f",
+        "mc_client_sound_pool.lib": "d93df5005330576d96f40c0d7d8a525c0692f00fb03de25373ff89306fc53f21",
+        "mc_client_sound_files.lib": "54eccf3e28dcc3fe879c7f0a0bfa6eefff5fa6985876fcf9c6cd895320c7f910",
+        "mc_java_file_writers.lib": "fd06f9e131120b4edc381692155d1844c263faa049dfadb219f8a99358e48eb7",
+        "mc_java_outputs.lib": "14e7e9109b604526285e5bdc59c0a4bef58611e6f8ceda2f026d9f465ca68c2b",
+        "mc_java_http_inputs.lib": "f38fa7c0e719362218204d9b1e7f88887bbb76d356937bf647652a2b07bcb066",
+        "mc_java_file_urls.lib": "3c32055e72829eac16e71bf8e7a31fcfff6a54f2b759a8aeefb95e040d6213f2",
+        "mc_java_files.lib": "c4730b37eaafb16b18a6cb90db798b2486ac1afcdbc4ee4c9200d3be3a64ca6a",
+        "mc_world_info.lib": "02a4c4a4012a8e432f77383dacfc41648c69503c54d92866ae3f4e0d3b258a29",
+        "mc_storage.lib": "fb780b235e9341a17cde230abdfd3f1105d6dcb8d43ce7ee9de46a2518adf137",
+        "_deps\\mc_zlib-build\\zs.lib": "7a3ff70356b47572a31b7b2c88c3fac4ee5e9e2f5334d3635134f09af0893c9e",
+        "mc_core.lib": "a12b190ba49c7c162d038409476d511e69868a5f207d9473aa773ac54a5c1cc0",
+        "mc_platform_time.lib": "02868880bb854fcedd76ed35d101b8d60aecb7eee1524e33f1d7d3b6ef5d4515",
+        "mc_platform_text.lib": "3e8c24987fc1ffcb92d74a5638f05fd9725bf89f5df46d0a174c464e12b3175a",
+        "mc_platform_files.lib": "c7af6eb339eababe7c22f1a730690d410835b586f6f5fd7a3abb013826c0cdfe",
+        "_deps\\mc_resource_curl-build\\lib\\libcurl.lib": "586b6876773caf2e79514f4291be7fe23ebc8f1063685595050b5ec9e3ba8d61"
+      }
+    },
+    "summary": {
+      "candidate": {
+        "median_cycles": 417.6583251953125,
+        "baseline_median": 22859.758422851562,
+        "paired_reduction_percent": 98.0980992999997,
+        "pairs": [
+          98.15024108866591,
+          98.18874440567696,
+          98.0459575113335,
+          97.96167452141145,
+          98.22916024960047,
+          96.86812221331166
+        ]
+      },
+      "control": {
+        "median_cycles": 22566.853607177734,
+        "baseline_median": 22859.758422851562,
+        "paired_reduction_percent": 1.7007127688266621,
+        "pairs": [
+          2.728361445566363,
+          0.8316758535845348,
+          -14.010564924793956,
+          0.5750153867776109,
+          2.5697496840687895,
+          5.349044386841772
+        ]
+      }
+    },
+    "observed_states": {
+      "poses": [
+        [
+          11250703393243917689,
+          8096
+        ],
+        [
+          9973129144584937941,
+          8096
+        ],
+        [
+          14827479709334253765,
+          8096
+        ],
+        [
+          3190399635074629129,
+          8096
+        ],
+        [
+          7449143212553806977,
+          8096
+        ],
+        [
+          9778112965346854504,
+          8096
+        ],
+        [
+          10833440093938480176,
+          8096
+        ],
+        [
+          6859367346569051097,
+          8096
+        ],
+        [
+          5564027209766156345,
+          8096
+        ],
+        [
+          5564027209766156345,
+          8096
+        ],
+        [
+          5564027209766156345,
+          8096
+        ],
+        [
+          5564027209766156345,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ]
+      ],
+      "receipts": [
+        "HAND_CONTROLS missing_model=1 missing_part=1 null_math=1 first_math_limit=1 latched_math_limit=1 invalid_fp=1 mutable_flag_poses=16 zero_success_math=1 active_restored=1",
+        "HAND_CLOCK wall_frequency=10000000 thread_unit=cycles",
+        "HAND_STORAGE old_call_bytes=280376 iterations=8192 samples=8 warmups=2"
+      ],
+      "sample_states": [
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ],
+        [
+          9754808925159382265,
+          8096
+        ]
+      ]
+    },
+    "processes": [
+      {
+        "pair": 0,
+        "label": "baseline",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 258996038,
+            "qpc": 1140409,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 201730914,
+            "qpc": 725331,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 182030177,
+            "qpc": 649471,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 186111953,
+            "qpc": 663729,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 170841732,
+            "qpc": 610135,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 169210634,
+            "qpc": 603854,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 230065255,
+            "qpc": 820095,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 202720436,
+            "qpc": 722721,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 166100611,
+            "qpc": 592474,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 174130075,
+            "qpc": 621222,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 21738.296630859375
+      },
+      {
+        "pair": 0,
+        "label": "candidate",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 3289182,
+            "qpc": 11740,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3273908,
+            "qpc": 11838,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3244579,
+            "qpc": 11567,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3208880,
+            "qpc": 11433,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3440855,
+            "qpc": 12264,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3246992,
+            "qpc": 11578,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3306961,
+            "qpc": 11785,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3477928,
+            "qpc": 12398,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3281145,
+            "qpc": 11696,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3394964,
+            "qpc": 12099,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 402.1060791015625
+      },
+      {
+        "pair": 0,
+        "label": "control",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 186971212,
+            "qpc": 670727,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 169920632,
+            "qpc": 611405,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 175259231,
+            "qpc": 625310,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 174367339,
+            "qpc": 621972,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 167961426,
+            "qpc": 599021,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 193105347,
+            "qpc": 688661,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 208374149,
+            "qpc": 743162,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 168647227,
+            "qpc": 601280,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 172075574,
+            "qpc": 614434,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 170916751,
+            "qpc": 609506,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 21145.197326660156
+      },
+      {
+        "pair": 1,
+        "label": "candidate",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 3575620,
+            "qpc": 12778,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3237747,
+            "qpc": 11543,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3486298,
+            "qpc": 12426,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3441259,
+            "qpc": 12273,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3427323,
+            "qpc": 12216,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3234285,
+            "qpc": 11531,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5076699,
+            "qpc": 18103,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 4310398,
+            "qpc": 15363,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3338934,
+            "qpc": 11937,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3442507,
+            "qpc": 12272,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 420.1517333984375
+      },
+      {
+        "pair": 1,
+        "label": "control",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 182958355,
+            "qpc": 656978,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 181496197,
+            "qpc": 648821,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 189110271,
+            "qpc": 674562,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 175598943,
+            "qpc": 626471,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 172040100,
+            "qpc": 613797,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 189630933,
+            "qpc": 676217,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 190253748,
+            "qpc": 679396,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 232236562,
+            "qpc": 828631,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 187783824,
+            "qpc": 669631,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 171866210,
+            "qpc": 613219,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 23003.789978027344
+      },
+      {
+        "pair": 1,
+        "label": "baseline",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 175628807,
+            "qpc": 632052,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 173877706,
+            "qpc": 621447,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 167412766,
+            "qpc": 597083,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 171062462,
+            "qpc": 610308,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 253140248,
+            "qpc": 902827,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 192339168,
+            "qpc": 687328,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 190788868,
+            "qpc": 681994,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 189266052,
+            "qpc": 675544,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 237525674,
+            "qpc": 847280,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 168084224,
+            "qpc": 599992,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 23196.71142578125
+      },
+      {
+        "pair": 2,
+        "label": "control",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 246481717,
+            "qpc": 884585,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 214543661,
+            "qpc": 766491,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 173268784,
+            "qpc": 618371,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 255374612,
+            "qpc": 910580,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 218026258,
+            "qpc": 777552,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 178405439,
+            "qpc": 636627,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 226065159,
+            "qpc": 806928,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 188599986,
+            "qpc": 672800,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 208273130,
+            "qpc": 742458,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 179958576,
+            "qpc": 643698,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 24223.212646484375
+      },
+      {
+        "pair": 2,
+        "label": "baseline",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 175048064,
+            "qpc": 627878,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 177406846,
+            "qpc": 635177,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 222706751,
+            "qpc": 794700,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 218529882,
+            "qpc": 779299,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 174124404,
+            "qpc": 621230,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 173826712,
+            "qpc": 620182,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 178540137,
+            "qpc": 637006,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 173977648,
+            "qpc": 621066,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 165711170,
+            "qpc": 591144,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 166754871,
+            "qpc": 594649,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 21246.463134765625
+      },
+      {
+        "pair": 2,
+        "label": "candidate",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 3319564,
+            "qpc": 12024,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3522106,
+            "qpc": 12549,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3492674,
+            "qpc": 12446,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3423865,
+            "qpc": 12200,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3254271,
+            "qpc": 11598,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3253023,
+            "qpc": 11591,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3424314,
+            "qpc": 12203,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3873577,
+            "qpc": 13809,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3244800,
+            "qpc": 11564,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3378197,
+            "qpc": 12043,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 415.1649169921875
+      },
+      {
+        "pair": 3,
+        "label": "control",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 233998443,
+            "qpc": 838940,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 172851644,
+            "qpc": 619614,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 179038086,
+            "qpc": 638600,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 185800593,
+            "qpc": 662552,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 241170625,
+            "qpc": 860682,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 183670896,
+            "qpc": 655501,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 169165660,
+            "qpc": 603671,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 185229515,
+            "qpc": 660915,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 209962004,
+            "qpc": 749068,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 199843181,
+            "qpc": 714084,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 22645.880615234375
+      },
+      {
+        "pair": 3,
+        "label": "candidate",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 3522799,
+            "qpc": 12582,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3631152,
+            "qpc": 12953,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3967749,
+            "qpc": 14139,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 4127358,
+            "qpc": 14876,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5324298,
+            "qpc": 18982,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3683886,
+            "qpc": 13130,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3307972,
+            "qpc": 11788,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3259868,
+            "qpc": 11614,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3922654,
+            "qpc": 13987,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3253712,
+            "qpc": 11593,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 464.266357421875
+      },
+      {
+        "pair": 3,
+        "label": "baseline",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 183707677,
+            "qpc": 662183,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 178546413,
+            "qpc": 638127,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 278378790,
+            "qpc": 1000487,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 282102684,
+            "qpc": 1034841,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 196342946,
+            "qpc": 700392,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 179039213,
+            "qpc": 638535,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 187154550,
+            "qpc": 669238,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 186021377,
+            "qpc": 664153,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 177996775,
+            "qpc": 634766,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 178507680,
+            "qpc": 636952,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 22776.851013183594
+      },
+      {
+        "pair": 4,
+        "label": "baseline",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 192485404,
+            "qpc": 691328,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 203785218,
+            "qpc": 728481,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 179460620,
+            "qpc": 640183,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 176507069,
+            "qpc": 629987,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 198697652,
+            "qpc": 708735,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 218186019,
+            "qpc": 778047,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 254041777,
+            "qpc": 905956,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 171577623,
+            "qpc": 612013,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 209529208,
+            "qpc": 747199,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 178588654,
+            "qpc": 637198,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 23080.94921875
+      },
+      {
+        "pair": 4,
+        "label": "control",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 181168111,
+            "qpc": 651181,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 171160965,
+            "qpc": 612813,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 177352474,
+            "qpc": 632434,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 184194759,
+            "qpc": 659268,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 177533305,
+            "qpc": 633404,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 243220192,
+            "qpc": 867384,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 192214213,
+            "qpc": 686821,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 184245792,
+            "qpc": 657566,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 175600070,
+            "qpc": 626617,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 249373149,
+            "qpc": 889777,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 22487.826599121094
+      },
+      {
+        "pair": 4,
+        "label": "candidate",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 3369563,
+            "qpc": 12035,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3313829,
+            "qpc": 11809,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3403572,
+            "qpc": 12133,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3391560,
+            "qpc": 12087,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3715132,
+            "qpc": 13253,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3609230,
+            "qpc": 12865,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3213560,
+            "qpc": 11451,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3204672,
+            "qpc": 11417,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3305017,
+            "qpc": 11775,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 3261234,
+            "qpc": 11778,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 408.72662353515625
+      },
+      {
+        "pair": 5,
+        "label": "candidate",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 5880620,
+            "qpc": 20985,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5933622,
+            "qpc": 21151,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5899556,
+            "qpc": 21034,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5872942,
+            "qpc": 20933,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5864304,
+            "qpc": 21102,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5858963,
+            "qpc": 20877,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5964362,
+            "qpc": 21253,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5960779,
+            "qpc": 21243,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5936572,
+            "qpc": 21156,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 5865212,
+            "qpc": 20902,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 718.5362548828125
+      },
+      {
+        "pair": 5,
+        "label": "baseline",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 175539545,
+            "qpc": 631930,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 221403287,
+            "qpc": 793316,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 201981780,
+            "qpc": 721432,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 183177581,
+            "qpc": 656665,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 191670287,
+            "qpc": 686939,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 173388024,
+            "qpc": 618597,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 198716650,
+            "qpc": 710707,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 170584697,
+            "qpc": 608513,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 184222350,
+            "qpc": 660972,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 203114394,
+            "qpc": 724507,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 22942.66583251953
+      },
+      {
+        "pair": 5,
+        "label": "control",
+        "cpu": 19,
+        "samples": [
+          {
+            "cycles": 181980449,
+            "qpc": 652499,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 172947777,
+            "qpc": 618852,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 179917929,
+            "qpc": 644370,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 194148772,
+            "qpc": 812809,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 178686582,
+            "qpc": 638448,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 175347092,
+            "qpc": 625721,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 192939835,
+            "qpc": 688485,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 177099391,
+            "qpc": 631950,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 176404833,
+            "qpc": 629514,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          },
+          {
+            "cycles": 173421984,
+            "qpc": 643056,
+            "hash": 9754808925159382265,
+            "csr": 8096
+          }
+        ],
+        "median_cycles": 21715.45245361328
+      }
+    ]
+  },
+  "unmodified_frame_observer_build": {
+    "executable_sha256": "8edaef6c0ea3ca275dba6d627ff8b3038a7e49bab9b853bda8b880bd57035d2e",
+    "baseline_executable_sha256": "02e8864f6004e74449630c530564634770bf1308f2125d7093149ba496351d0e",
+    "response_sha256": "9b2f4a653a75cd2d5c870f340df4ceefdebd750671025d8fbfcb5461cd83ae14",
+    "baseline_archive_sha256": "fc6b21f2f3f4700186096a64756d0807008e46023d076ff9402a7ba4e92a9c20",
+    "candidate_archive_sha256": "66fcbe04ea6298ba419778d2c0045960d55e151c809d396d63898ff85ddfe288",
+    "same_libraries": 92,
+    "bindings": {
+      "mc_client_entity_renderer_world_frame_begin": "mc_client_entity_renderer:world_frame.c.obj",
+      "mc_client_held_item_draw_begin": "mc_client_entity_renderer:held_item_draw.c.obj"
+    },
+    "recompiled_archives": {
+      "mc_client_entity_renderer.lib": {
+        "before": 54,
+        "after": 54,
+        "replaced": 2
+      }
+    }
+  },
+  "validation": {
+    "windows_ctest": [
+      "client.source_world_frame",
+      "client.first_person_hand"
+    ],
+    "windows_ctest_log_sha256": "c586a07345760793c9e83177894b83d43e8d40413b96c7c7bde04a7222de353e",
+    "wsl_asan_ubsan_ctest": [
+      "client.source_world_frame",
+      "client.first_person_hand"
+    ],
+    "wsl_asan_ubsan_ctest_log_sha256": "e9fe5c410f4756f49dd4e2c63baf6409a1488bcf9681e83417e8231f12f20e4d",
+    "windows_native_graphics_profiles": {
+      "dirt": "dc7ece61f00cce8cc2b0488e3e7984c5152bde1cd93fed6f7bddf928f39fd912",
+      "snow": "6f02e375eb589b616a8eb0a6d2ff6f27479b9ca806b1bb0c2759452b5a9060b9",
+      "dirt-rounded": "1c08c44d41cf647de8562624d84fdc412fa9205d43a9c0845518925cdd1c70c3",
+      "snow-rounded": "506f18bc19f8ee17a13d226ba78c03af071dcccf9827838e3199de787736758f",
+      "no_hit_load": "571ffd611253c1379e5921a358390a4418c437f6cd3b1547525c06280e6e298a"
+    }
+  }
+}

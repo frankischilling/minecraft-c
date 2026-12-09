@@ -1,0 +1,777 @@
+{
+  "baseline_revision": "946b05f1592b60ce904d5080180b702fc2bf7082",
+  "host": "Core i9-10900F, WSL2 Linux, GCC Release, six allowed logical CPUs",
+  "device": ["Mesa", "llvmpipe (LLVM 22.1.2, 256 bits)", "4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1"],
+  "scene": "authored saved World under Xvfb, 854x480, Tiny, swap interval zero, two llvmpipe workers",
+  "work": {
+    "chunk_loads_before_each_first_world_frame": 289,
+    "warmup_frames": 120,
+    "timed_frames": 180
+  },
+  "finish_cutoffs": {
+    "note": "One glFinish at the named cutoff per frame. Each process used one fixed cutoff. Waits include queued earlier work.",
+    "columns": ["cumulative_finish_wall_p50_ms", "cumulative_finish_wall_p99_ms", "gl_swap_wall_p50_ms", "fps", "new_chunk_loads"],
+    "runs": [
+      {
+        "world": [3.300401, 3.663772, 2.88245, 86.30186, 0],
+        "projection": [3.250201, 3.602554, 2.73065, 88.28237, 0],
+        "vignette": [5.319, 5.876822, 0.68495, 87.35339, 0],
+        "crosshair": [5.45955, 6.406767, 0.53485, 87.62783, 0],
+        "stats": [5.401701, 5.918387, 0.32765, 90.33526, 0],
+        "slots": [5.5145, 6.724311, 0.3318, 88.36155, 0],
+        "hud": [5.483099, 5.883066, 0.3265, 89.46506, 0]
+      },
+      {
+        "hud": [5.41785, 6.000505, 0.3372, 87.59884, 0],
+        "slots": [5.43145, 6.232834, 0.33925, 89.04932, 0],
+        "stats": [5.5256, 6.445268, 0.34025, 88.01293, 0],
+        "crosshair": [5.38505, 6.353381, 0.5447, 87.27975, 0],
+        "vignette": [5.42785, 6.123698, 0.6999, 86.92422, 0],
+        "projection": [3.30875, 4.068109, 2.74425, 87.19767, 0],
+        "world": [3.24215, 3.652946, 2.8771, 86.88063, 0]
+      }
+    ]
+  },
+  "quad_writer": {
+    "variant_labels": {
+      "stock": "baseline",
+      "quad": "bounded rectangle writer",
+      "repeat": "unchanged baseline repeat"
+    },
+    "triplets": [
+      {
+        "settled": true,
+        "runs": {
+          "stock": {
+            "fps": 88.97069,
+            "interval_p99_ms": 14.228171,
+            "rectangle_prep_wall_median_us": 6.8999999999999995,
+            "rectangle_prep_cpu_median_us": 11.4,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 36.2,
+            "native_vertex_upload_wall_median_us": 3.8,
+            "native_clear_wall_median_us": 1.8,
+            "swap_wall_median_ms": 5.81075,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "466e91ced3379a1c8dd7e38e696d75058b97afabf270e5a130b8ad32e5412e02"
+            }
+          },
+          "quad": {
+            "fps": 89.79599,
+            "interval_p99_ms": 13.328789,
+            "rectangle_prep_wall_median_us": 3.7,
+            "rectangle_prep_cpu_median_us": 8.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 36.3,
+            "native_vertex_upload_wall_median_us": 3.9,
+            "native_clear_wall_median_us": 1.8,
+            "swap_wall_median_ms": 5.78555,
+            "new_chunk_loads": 0,
+            "world_ticks": 40,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "466e91ced3379a1c8dd7e38e696d75058b97afabf270e5a130b8ad32e5412e02"
+            }
+          },
+          "repeat": {
+            "fps": 88.82764,
+            "interval_p99_ms": 13.387424,
+            "rectangle_prep_wall_median_us": 6.6,
+            "rectangle_prep_cpu_median_us": 11.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 38.05,
+            "native_vertex_upload_wall_median_us": 4.3,
+            "native_clear_wall_median_us": 1.8,
+            "swap_wall_median_ms": 5.73835,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "1c0d0f799d4f2b876327ea6053b28ed9d9f9429022684c2c3bdcafdf9644c7b9"
+            }
+          }
+        }
+      },
+      {
+        "settled": true,
+        "runs": {
+          "repeat": {
+            "fps": 88.68945,
+            "interval_p99_ms": 13.825232,
+            "rectangle_prep_wall_median_us": 6.8999999999999995,
+            "rectangle_prep_cpu_median_us": 11.299999999999999,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 38.1,
+            "native_vertex_upload_wall_median_us": 3.9,
+            "native_clear_wall_median_us": 1.9,
+            "swap_wall_median_ms": 5.779049,
+            "new_chunk_loads": 0,
+            "world_ticks": 40,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "87b6da2235bfbf759d643137bb473f6648088d2f19eb53d899bbdb26bafb8514"
+            }
+          },
+          "quad": {
+            "fps": 90.1372,
+            "interval_p99_ms": 13.582997,
+            "rectangle_prep_wall_median_us": 3.5,
+            "rectangle_prep_cpu_median_us": 8.0,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 38.1,
+            "native_vertex_upload_wall_median_us": 4.1000000000000005,
+            "native_clear_wall_median_us": 1.9,
+            "swap_wall_median_ms": 5.7107,
+            "new_chunk_loads": 0,
+            "world_ticks": 40,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "466e91ced3379a1c8dd7e38e696d75058b97afabf270e5a130b8ad32e5412e02"
+            }
+          },
+          "stock": {
+            "fps": 91.19441,
+            "interval_p99_ms": 13.217298,
+            "rectangle_prep_wall_median_us": 6.4,
+            "rectangle_prep_cpu_median_us": 10.9,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 37.8,
+            "native_vertex_upload_wall_median_us": 3.7,
+            "native_clear_wall_median_us": 1.7,
+            "swap_wall_median_ms": 5.72495,
+            "new_chunk_loads": 0,
+            "world_ticks": 40,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "27fddc73e60af6320dfabf005270e0e9f28f1aa8a993a2aefd09f2f02b5416c7"
+            }
+          }
+        }
+      },
+      {
+        "settled": true,
+        "runs": {
+          "stock": {
+            "fps": 88.51126,
+            "interval_p99_ms": 13.814378,
+            "rectangle_prep_wall_median_us": 6.4,
+            "rectangle_prep_cpu_median_us": 10.9,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 36.55,
+            "native_vertex_upload_wall_median_us": 4.0,
+            "native_clear_wall_median_us": 1.8,
+            "swap_wall_median_ms": 5.82965,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "1781d697998b98ac7434345e850efa6fae13fdee796f4290e5a8087689e13d81"
+            }
+          },
+          "quad": {
+            "fps": 89.0756,
+            "interval_p99_ms": 13.205072,
+            "rectangle_prep_wall_median_us": 3.7,
+            "rectangle_prep_cpu_median_us": 8.3,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 37.400000000000006,
+            "native_vertex_upload_wall_median_us": 4.2,
+            "native_clear_wall_median_us": 1.7,
+            "swap_wall_median_ms": 5.7721,
+            "new_chunk_loads": 0,
+            "world_ticks": 40,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "27fddc73e60af6320dfabf005270e0e9f28f1aa8a993a2aefd09f2f02b5416c7"
+            }
+          },
+          "repeat": {
+            "fps": 86.13151,
+            "interval_p99_ms": 14.821926,
+            "rectangle_prep_wall_median_us": 6.6,
+            "rectangle_prep_cpu_median_us": 11.0,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 38.4,
+            "native_vertex_upload_wall_median_us": 3.8,
+            "native_clear_wall_median_us": 1.7,
+            "swap_wall_median_ms": 5.90705,
+            "new_chunk_loads": 0,
+            "world_ticks": 42,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "9d66057741279480d054f793242c78053f43217ad542f5c44353e396f74c1993"
+            }
+          }
+        }
+      },
+      {
+        "settled": false,
+        "runs": {
+          "repeat": {
+            "fps": 88.89031,
+            "interval_p99_ms": 13.432424,
+            "rectangle_prep_wall_median_us": 6.7,
+            "rectangle_prep_cpu_median_us": 11.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 37.3,
+            "native_vertex_upload_wall_median_us": 4.1000000000000005,
+            "native_clear_wall_median_us": 1.6,
+            "swap_wall_median_ms": 5.839799,
+            "new_chunk_loads": 1,
+            "world_ticks": 41,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "9f3731c48197f5f0f88ce9ff76f59d5665b0e8628a15e86093ec6682884c1170"
+            }
+          },
+          "quad": {
+            "fps": 88.12217,
+            "interval_p99_ms": 13.933872,
+            "rectangle_prep_wall_median_us": 3.7,
+            "rectangle_prep_cpu_median_us": 8.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 37.3,
+            "native_vertex_upload_wall_median_us": 3.9,
+            "native_clear_wall_median_us": 1.8,
+            "swap_wall_median_ms": 5.8963,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "9f3731c48197f5f0f88ce9ff76f59d5665b0e8628a15e86093ec6682884c1170"
+            }
+          },
+          "stock": {
+            "fps": 88.98762,
+            "interval_p99_ms": 13.47283,
+            "rectangle_prep_wall_median_us": 7.3,
+            "rectangle_prep_cpu_median_us": 11.799999999999999,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 37.6,
+            "native_vertex_upload_wall_median_us": 4.25,
+            "native_clear_wall_median_us": 1.8,
+            "swap_wall_median_ms": 5.82865,
+            "new_chunk_loads": 0,
+            "world_ticks": 40,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "3b1a15b58b7e0b0f3e40b1029a97933ab21a671e9dd0b692427198dde04aefc0"
+            }
+          }
+        }
+      },
+      {
+        "settled": false,
+        "runs": {
+          "stock": {
+            "fps": 89.10341,
+            "interval_p99_ms": 13.373498,
+            "rectangle_prep_wall_median_us": 6.8,
+            "rectangle_prep_cpu_median_us": 11.299999999999999,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 38.4,
+            "native_vertex_upload_wall_median_us": 3.9,
+            "native_clear_wall_median_us": 1.6,
+            "swap_wall_median_ms": 5.836901,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "9f3731c48197f5f0f88ce9ff76f59d5665b0e8628a15e86093ec6682884c1170"
+            }
+          },
+          "quad": {
+            "fps": 87.61225,
+            "interval_p99_ms": 13.883995,
+            "rectangle_prep_wall_median_us": 3.9,
+            "rectangle_prep_cpu_median_us": 8.3,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 38.0,
+            "native_vertex_upload_wall_median_us": 4.1000000000000005,
+            "native_clear_wall_median_us": 1.9,
+            "swap_wall_median_ms": 5.828651,
+            "new_chunk_loads": 1,
+            "world_ticks": 41,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "cb5ae20b7bef4819f10bd604724e74251bf1af12fb0bd5b11e49861af13d7f0c"
+            }
+          },
+          "repeat": {
+            "fps": 87.86025,
+            "interval_p99_ms": 13.807948,
+            "rectangle_prep_wall_median_us": 6.6,
+            "rectangle_prep_cpu_median_us": 11.0,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 37.85,
+            "native_vertex_upload_wall_median_us": 4.0,
+            "native_clear_wall_median_us": 1.8,
+            "swap_wall_median_ms": 5.80475,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "46a2fc87976a20de335ed71cd77cad3182892c54019a485ddb88f00532c9f491"
+            }
+          }
+        }
+      },
+      {
+        "settled": false,
+        "runs": {
+          "repeat": {
+            "fps": 87.11838,
+            "interval_p99_ms": 14.299323,
+            "rectangle_prep_wall_median_us": 6.6,
+            "rectangle_prep_cpu_median_us": 11.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 37.400000000000006,
+            "native_vertex_upload_wall_median_us": 4.4,
+            "native_clear_wall_median_us": 1.8,
+            "swap_wall_median_ms": 5.847551,
+            "new_chunk_loads": 1,
+            "world_ticks": 41,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "9f3731c48197f5f0f88ce9ff76f59d5665b0e8628a15e86093ec6682884c1170"
+            }
+          },
+          "quad": {
+            "fps": 88.71041,
+            "interval_p99_ms": 13.560344,
+            "rectangle_prep_wall_median_us": 3.7,
+            "rectangle_prep_cpu_median_us": 8.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 38.699999999999996,
+            "native_vertex_upload_wall_median_us": 4.0,
+            "native_clear_wall_median_us": 1.7,
+            "swap_wall_median_ms": 5.852301,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "079c87fc5dedb627b780d53cb2fa88962c939969c907ee08c6d3677d30b808ea"
+            }
+          },
+          "stock": {
+            "fps": 88.60094,
+            "interval_p99_ms": 13.413008,
+            "rectangle_prep_wall_median_us": 6.6,
+            "rectangle_prep_cpu_median_us": 11.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 0,
+            "native_draw_calls_wall_median_us": 37.650000000000006,
+            "native_vertex_upload_wall_median_us": 5.05,
+            "native_clear_wall_median_us": 1.6,
+            "swap_wall_median_ms": 5.8098,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "af5a79c6c7ab21dd0d10e6dae58bc952300ed38aeae68957502e46ab3e0e831e",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "3b1a15b58b7e0b0f3e40b1029a97933ab21a671e9dd0b692427198dde04aefc0"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fragment_trial": {
+    "variant_labels": {
+      "stock": "baseline",
+      "quad": "unlit, fogless fragment branch",
+      "repeat": "unchanged baseline repeat"
+    },
+    "triplets": [
+      {
+        "settled": true,
+        "runs": {
+          "stock": {
+            "fps": 88.49601,
+            "interval_p99_ms": 13.57412,
+            "rectangle_prep_wall_median_us": 3.7,
+            "rectangle_prep_cpu_median_us": 8.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 39.199999999999996,
+            "native_vertex_upload_wall_median_us": 3.9,
+            "native_clear_wall_median_us": 1.8,
+            "swap_wall_median_ms": 5.848,
+            "new_chunk_loads": 0,
+            "world_ticks": 40,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "46a2fc87976a20de335ed71cd77cad3182892c54019a485ddb88f00532c9f491"
+            }
+          },
+          "quad": {
+            "fps": 87.31189,
+            "interval_p99_ms": 13.7806,
+            "rectangle_prep_wall_median_us": 3.7,
+            "rectangle_prep_cpu_median_us": 8.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 38.5,
+            "native_vertex_upload_wall_median_us": 4.4,
+            "native_clear_wall_median_us": 1.6,
+            "swap_wall_median_ms": 6.0415,
+            "new_chunk_loads": 0,
+            "world_ticks": 42,
+            "binary_sha256": "e5ccde6f687b24d25988118d1e263dcc35ebc993a6df862f48d339d996d8ecc0",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "b5b7da9ab6dd00ea0f7eafac477d94c05743fcde80804840a55ec59bbe96c93c"
+            }
+          },
+          "repeat": {
+            "fps": 88.66928,
+            "interval_p99_ms": 13.556568,
+            "rectangle_prep_wall_median_us": 3.8,
+            "rectangle_prep_cpu_median_us": 8.3,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 38.5,
+            "native_vertex_upload_wall_median_us": 3.8,
+            "native_clear_wall_median_us": 1.7,
+            "swap_wall_median_ms": 5.86275,
+            "new_chunk_loads": 0,
+            "world_ticks": 40,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "87b6da2235bfbf759d643137bb473f6648088d2f19eb53d899bbdb26bafb8514"
+            }
+          }
+        }
+      },
+      {
+        "settled": false,
+        "runs": {
+          "repeat": {
+            "fps": 87.3125,
+            "interval_p99_ms": 13.949914,
+            "rectangle_prep_wall_median_us": 3.8,
+            "rectangle_prep_cpu_median_us": 8.3,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 38.65,
+            "native_vertex_upload_wall_median_us": 4.2,
+            "native_clear_wall_median_us": 1.7,
+            "swap_wall_median_ms": 5.8659,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "46a2fc87976a20de335ed71cd77cad3182892c54019a485ddb88f00532c9f491"
+            }
+          },
+          "quad": {
+            "fps": 86.57917,
+            "interval_p99_ms": 13.7118,
+            "rectangle_prep_wall_median_us": 3.9,
+            "rectangle_prep_cpu_median_us": 8.4,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 40.0,
+            "native_vertex_upload_wall_median_us": 4.0,
+            "native_clear_wall_median_us": 1.6,
+            "swap_wall_median_ms": 6.02635,
+            "new_chunk_loads": 1,
+            "world_ticks": 42,
+            "binary_sha256": "e5ccde6f687b24d25988118d1e263dcc35ebc993a6df862f48d339d996d8ecc0",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "02e156b3cb92cb240eebf9169465cf8c6933e26ea2ab07917a2c8226baf88481"
+            }
+          },
+          "stock": {
+            "fps": 88.42193,
+            "interval_p99_ms": 13.619308,
+            "rectangle_prep_wall_median_us": 3.8,
+            "rectangle_prep_cpu_median_us": 8.200000000000001,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 38.6,
+            "native_vertex_upload_wall_median_us": 3.8,
+            "native_clear_wall_median_us": 1.6,
+            "swap_wall_median_ms": 5.82965,
+            "new_chunk_loads": 0,
+            "world_ticks": 40,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "cb5ae20b7bef4819f10bd604724e74251bf1af12fb0bd5b11e49861af13d7f0c"
+            }
+          }
+        }
+      },
+      {
+        "settled": false,
+        "runs": {
+          "stock": {
+            "fps": 85.05047,
+            "interval_p99_ms": 14.541702,
+            "rectangle_prep_wall_median_us": 4.1000000000000005,
+            "rectangle_prep_cpu_median_us": 8.6,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 40.95,
+            "native_vertex_upload_wall_median_us": 4.3,
+            "native_clear_wall_median_us": 2.0,
+            "swap_wall_median_ms": 5.9731,
+            "new_chunk_loads": 0,
+            "world_ticks": 43,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "f8dc7456103f4bb42a730e53ce12bf1f1af4465a0cce7be6748363d2e1e767f4"
+            }
+          },
+          "quad": {
+            "fps": 86.73456,
+            "interval_p99_ms": 13.899424,
+            "rectangle_prep_wall_median_us": 3.8,
+            "rectangle_prep_cpu_median_us": 8.5,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 39.4,
+            "native_vertex_upload_wall_median_us": 4.0,
+            "native_clear_wall_median_us": 1.8,
+            "swap_wall_median_ms": 6.04775,
+            "new_chunk_loads": 0,
+            "world_ticks": 42,
+            "binary_sha256": "e5ccde6f687b24d25988118d1e263dcc35ebc993a6df862f48d339d996d8ecc0",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "80b27eeeacc095ebd08ddbb6c1c4438e2163ae0325c365ce7a493c5cb49545eb"
+            }
+          },
+          "repeat": {
+            "fps": 89.71969,
+            "interval_p99_ms": 13.44057,
+            "rectangle_prep_wall_median_us": 3.6,
+            "rectangle_prep_cpu_median_us": 8.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 37.35,
+            "native_vertex_upload_wall_median_us": 4.1000000000000005,
+            "native_clear_wall_median_us": 1.7,
+            "swap_wall_median_ms": 5.8107,
+            "new_chunk_loads": 1,
+            "world_ticks": 40,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "3b1a15b58b7e0b0f3e40b1029a97933ab21a671e9dd0b692427198dde04aefc0"
+            }
+          }
+        }
+      },
+      {
+        "settled": true,
+        "runs": {
+          "repeat": {
+            "fps": 87.98146,
+            "interval_p99_ms": 13.431252,
+            "rectangle_prep_wall_median_us": 3.8,
+            "rectangle_prep_cpu_median_us": 8.3,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 39.199999999999996,
+            "native_vertex_upload_wall_median_us": 4.1000000000000005,
+            "native_clear_wall_median_us": 1.9,
+            "swap_wall_median_ms": 5.84195,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "6196d2cbabbbf562284bffe840e46c56eb953f61b045f02e4c401e6d8eb3ef9c"
+            }
+          },
+          "quad": {
+            "fps": 84.55301,
+            "interval_p99_ms": 14.58914,
+            "rectangle_prep_wall_median_us": 3.9,
+            "rectangle_prep_cpu_median_us": 8.5,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 39.6,
+            "native_vertex_upload_wall_median_us": 4.0,
+            "native_clear_wall_median_us": 1.9,
+            "swap_wall_median_ms": 6.06925,
+            "new_chunk_loads": 0,
+            "world_ticks": 43,
+            "binary_sha256": "e5ccde6f687b24d25988118d1e263dcc35ebc993a6df862f48d339d996d8ecc0",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "cbee563ed3f7de404b86a28ede110e384f46c74fcdeed0272ceb9996d4ce51e3"
+            }
+          },
+          "stock": {
+            "fps": 88.08757,
+            "interval_p99_ms": 13.603996,
+            "rectangle_prep_wall_median_us": 3.8,
+            "rectangle_prep_cpu_median_us": 8.4,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 38.150000000000006,
+            "native_vertex_upload_wall_median_us": 4.2,
+            "native_clear_wall_median_us": 1.7,
+            "swap_wall_median_ms": 5.9077,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "3b1a15b58b7e0b0f3e40b1029a97933ab21a671e9dd0b692427198dde04aefc0"
+            }
+          }
+        }
+      },
+      {
+        "settled": false,
+        "runs": {
+          "stock": {
+            "fps": 89.7423,
+            "interval_p99_ms": 13.528426,
+            "rectangle_prep_wall_median_us": 3.75,
+            "rectangle_prep_cpu_median_us": 8.200000000000001,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 36.65,
+            "native_vertex_upload_wall_median_us": 3.95,
+            "native_clear_wall_median_us": 1.6,
+            "swap_wall_median_ms": 5.79935,
+            "new_chunk_loads": 0,
+            "world_ticks": 40,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "87b6da2235bfbf759d643137bb473f6648088d2f19eb53d899bbdb26bafb8514"
+            }
+          },
+          "quad": {
+            "fps": 86.29146,
+            "interval_p99_ms": 15.059756,
+            "rectangle_prep_wall_median_us": 3.6,
+            "rectangle_prep_cpu_median_us": 8.1,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 37.85,
+            "native_vertex_upload_wall_median_us": 4.1000000000000005,
+            "native_clear_wall_median_us": 1.7,
+            "swap_wall_median_ms": 6.02355,
+            "new_chunk_loads": 2,
+            "world_ticks": 42,
+            "binary_sha256": "e5ccde6f687b24d25988118d1e263dcc35ebc993a6df862f48d339d996d8ecc0",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "7eedd627e755973628bec1362a3bca0fb6f623a7f5b8d0b9b93f32505782b971"
+            }
+          },
+          "repeat": {
+            "fps": 88.68147,
+            "interval_p99_ms": 13.870591,
+            "rectangle_prep_wall_median_us": 4.2,
+            "rectangle_prep_cpu_median_us": 8.8,
+            "native_draws": 4320,
+            "prepared_rectangles": 4140,
+            "borrowed_quad_writes": 4140,
+            "native_draw_calls_wall_median_us": 39.4,
+            "native_vertex_upload_wall_median_us": 4.25,
+            "native_clear_wall_median_us": 1.7,
+            "swap_wall_median_ms": 5.79325,
+            "new_chunk_loads": 0,
+            "world_ticks": 41,
+            "binary_sha256": "77cfd9acf93e2a3b895fd8dfd123461f891af61f91079a1cde9fc2d3d2268af2",
+            "captured_frame_sha256": {
+              "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+              "iron-pulse-reloaded.png": "cb5ae20b7bef4819f10bd604724e74251bf1af12fb0bd5b11e49861af13d7f0c"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "fixed_hud_device_comparison": {
+    "same_state_geometry_and_blend": true,
+    "differences": [],
+    "frame_sha256": {
+      "hud": ["71319218f145b560a8205953277d91272fb54da617ccf046a58e889279c81699", "71319218f145b560a8205953277d91272fb54da617ccf046a58e889279c81699"],
+      "sleep": ["4b10136e2eba088d473961a079a16454eb3550678f12d34f24a770f9b9de0b67", "4b10136e2eba088d473961a079a16454eb3550678f12d34f24a770f9b9de0b67"]
+    },
+    "native_equal": true
+  }
+}

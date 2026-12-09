@@ -20,6 +20,31 @@ non-shortest two-/three-byte forms. Four-byte UTF-8 sequences and standalone or
 malformed continuation bytes fail. Reencoding decoded data is canonical, so
 accepted noncanonical byte sequences need not retain their original bytes.
 
+## Buffered string reads and writes
+
+The buffered reader validates each modified UTF-8 string and counts its
+UTF-16 units before allocating. It then decodes into the private arena with
+the same checked unit reader. The buffered writer measures the tree once,
+emits each string, and fills in its two-byte length prefix. The GZIP and
+region writers still measure each string before sizing their stream buffers.
+They reuse the measured encoder and check the returned byte count.
+
+Six alternating Windows MSVC Release pairs per case timed a fixed number of
+buffered reads or writes. Each process ran one warmup and seven samples.
+Reads included document allocation and retirement. Writes reused the same
+parsed tree. The old and new outputs had identical lengths and hashes.
+
+| Payload | Read before / after | Write before / after |
+| --- | ---: | ---: |
+| 64 short mixed-width strings | 16.46 / 13.17 µs | 8.78 / 5.21 µs |
+| One 64,000-byte mixed-width string | 218.26 / 156.06 µs | 143.37 / 72.47 µs |
+| Authored Redstone Torch chunk | 6.55 / 6.29 µs | 2.70 / 2.68 µs |
+
+Each cell is the median of the six process medians. The chunk sample used
+the first present record in the zero-state Redstone Torch fixture. It mostly
+contains byte arrays. The measurements cover raw NBT in memory. They exclude
+compression, disk I/O and frame timing.
+
 ## API and bounds
 
 Length functions report the required element count. Conversion functions take a

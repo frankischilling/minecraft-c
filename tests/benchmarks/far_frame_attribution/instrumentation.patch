@@ -1,0 +1,678 @@
+--- a/src/client/runtime/menu_loop.c
++++ b/src/client/runtime/menu_loop.c
+@@ -59,6 +59,33 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <threads.h>
++
++
++#include "frame_probe.h"
++
++static mc_client_sdk_update_status private_probe_mc_client_sdk_display_update(mc_client_sdk_update *owner, mc_client_sdk_update_error *error) {
++    mc_probe_enter(MC_PROBE_SWAP);
++    const mc_client_sdk_update_status value = mc_client_sdk_display_update(owner,error);
++    mc_probe_leave(MC_PROBE_SWAP);
++    return value;
++}
++#define mc_client_sdk_display_update private_probe_mc_client_sdk_display_update
++
++static mc_client_world_frame_status private_probe_mc_client_entity_renderer_world_frame_begin(mc_client_source_px *owner, mc_math_classes *math, float partial, int64_t deadline, mc_client_world_frame_call **out, mc_client_world_frame_error *error) {
++    mc_probe_enter(MC_PROBE_WORLD_DRAW);
++    const mc_client_world_frame_status value = mc_client_entity_renderer_world_frame_begin(owner,math,partial,deadline,out,error);
++    mc_probe_leave(MC_PROBE_WORLD_DRAW);
++    return value;
++}
++#define mc_client_entity_renderer_world_frame_begin private_probe_mc_client_entity_renderer_world_frame_begin
++
++static bool private_probe_mc_client_world_tick_run(client_application *app, mc_math_classes *math, mc_client_world_tick *out) {
++    mc_probe_enter(MC_PROBE_WORLD_TICK);
++    const bool value = mc_client_world_tick_run(app,math,out);
++    mc_probe_leave(MC_PROBE_WORLD_TICK);
++    return value;
++}
++#define mc_client_world_tick_run private_probe_mc_client_world_tick_run
+ 
+ struct mc_client_menu_loop {
+     mc_client_bootstrap *bootstrap; /* Actual creator, borrowed through checked retirement. */
+--- a/src/client/world/render_global_access.c
++++ b/src/client/world/render_global_access.c
+@@ -1,3 +1,4 @@
++#include "frame_probe.h"
+ #include "render_global_access.h"
+ 
+ #include "../../block/registry/runtime_internal.h"
+@@ -375,6 +376,7 @@
+ static mc_world_storage_status cell(void *context, mc_world_runtime *world, int32_t x, int32_t y,
+                                     int32_t z, mc_world_storage_error *error,
+                                     mc_world_access_failure *failure) {
++    mc_probe_add(MC_PROBE_CELL_CALLBACKS,1);
+     (void)world;
+     mc_render_global_access *access = context;
+     access_call *call = call_begin_kind(access, "(III)V", error, failure, true);
+@@ -389,6 +391,7 @@
+                                      int32_t z0, int32_t x1, int32_t y1, int32_t z1,
+                                      mc_world_storage_error *error,
+                                      mc_world_access_failure *failure) {
++    mc_probe_add(MC_PROBE_RANGE_CALLBACKS,1);
+     (void)world;
+     mc_render_global_access *access = context;
+     access_call *call = call_begin_kind(access, "(IIIIII)V", error, failure, true);
+@@ -430,6 +433,7 @@
+ static mc_world_storage_status sky_changed(void *context, mc_world_runtime *world,
+                                            mc_world_storage_error *error,
+                                            mc_world_access_failure *failure) {
++    mc_probe_add(MC_PROBE_SKY_CALLBACKS,1);
+     (void)world; /* Actual n.e() has no World argument or World field read. */
+     mc_render_global_access *access = context;
+     access_call *call = call_begin(access, "()V", error, failure);
+--- a/src/client/world/render_global_update.c
++++ b/src/client/world/render_global_update.c
+@@ -1,3 +1,4 @@
++#include "frame_probe.h"
+ #include "mc/client/world/render_global_update.h"
+ 
+ #include "../../entity/entity_internal.h"
+@@ -276,7 +277,7 @@
+ }
+ 
+ mc_client_render_global_status
+-mc_client_render_global_update_begin(mc_client_render_global *n, mc_entity *camera,
++private_body_mc_client_render_global_update_begin(mc_client_render_global *n, mc_entity *camera,
+                                      bool visible_only, mc_client_render_global_update_call **out,
+                                      mc_client_render_global_error *error) {
+     mc_client_render_global_error local = {0};
+@@ -386,3 +387,10 @@
+     *slot = NULL;
+     return MC_CLIENT_RENDER_GLOBAL_OK;
+ }
++
++mc_client_render_global_status mc_client_render_global_update_begin(mc_client_render_global *n, mc_entity *camera, bool visible_only, mc_client_render_global_update_call **out, mc_client_render_global_error *error) {
++    mc_probe_enter(MC_PROBE_UPDATE);
++    const mc_client_render_global_status value = private_body_mc_client_render_global_update_begin(n, camera, visible_only, out, error);
++    mc_probe_leave(MC_PROBE_UPDATE);
++    return value;
++}
+--- a/src/client/world/source_chunk_compile.c
++++ b/src/client/world/source_chunk_compile.c
+@@ -1,3 +1,4 @@
++#include "frame_probe.h"
+ #include "source_chunk_compile_internal.h"
+ 
+ #include "../../block/registry/registry_internal.h"
+@@ -23,6 +24,25 @@
+ #include <limits.h>
+ #include <stdlib.h>
+ #include <string.h>
++
++
++#include "frame_probe.h"
++
++static bool private_probe_mc_client_nw_draw(mc_client_tessellator *owner, mc_client_display *display, mc_client_graphics_error *error) {
++    mc_probe_enter(MC_PROBE_NW_DRAW);
++    const bool value = mc_client_nw_draw(owner,display,error);
++    mc_probe_leave(MC_PROBE_NW_DRAW);
++    return value;
++}
++#define mc_client_nw_draw private_probe_mc_client_nw_draw
++
++static bool private_probe_mc_client_display_lists_end(mc_client_display *display, mc_client_display_error *error) {
++    mc_probe_enter(MC_PROBE_LIST_END);
++    const bool value = mc_client_display_lists_end(display,error);
++    mc_probe_leave(MC_PROBE_LIST_END);
++    return value;
++}
++#define mc_client_display_lists_end private_probe_mc_client_display_lists_end
+ 
+ struct mc_source_dk_compile {
+     mc_client_chunk_compile_state state;
+@@ -770,7 +790,7 @@
+     return finish_lists(c);
+ }
+ 
+-bool mc_source_dk_compile_entered(mc_client_source_dk *dk, mc_source_dk_compile **out,
++bool private_body_mc_source_dk_compile_entered(mc_client_source_dk *dk, mc_source_dk_compile **out,
+                                   mc_client_render_global_error *error) {
+     if (dk == NULL || out == NULL || *out != NULL || !dk->owner->active) {
+         mc_render_global_source_fail(error, MC_CLIENT_RENDER_GLOBAL_INVALID_ARGUMENT,
+@@ -945,3 +965,12 @@
+     *slot = NULL;
+     return MC_CLIENT_RENDER_GLOBAL_OK;
+ }
++
++bool mc_source_dk_compile_entered(mc_client_source_dk *dk, mc_source_dk_compile **out, mc_client_render_global_error *error) {
++    mc_probe_enter(MC_PROBE_COMPILE);
++    const bool dirty = dk != NULL && dk->fields.u;
++    const bool value = private_body_mc_source_dk_compile_entered(dk, out, error);
++    if (dirty && value) mc_probe_add(MC_PROBE_COMPILES_OK, 1);
++    mc_probe_leave(MC_PROBE_COMPILE);
++    return value;
++}
+--- a/src/world/runtime/chunk_cache.c
++++ b/src/world/runtime/chunk_cache.c
+@@ -1,3 +1,4 @@
++#include "frame_probe.h"
+ #include "block_normal_internal.h"
+ #include "chunk_cache_internal.h"
+ 
+@@ -247,7 +248,7 @@
+     return copy_error(error, &c->failure);
+ }
+ 
+-mc_client_chunk_cache_status mc_client_chunk_cache_create(mc_world_runtime *world, int32_t x0,
++mc_client_chunk_cache_status private_body_mc_client_chunk_cache_create(mc_world_runtime *world, int32_t x0,
+                                                           int32_t y0, int32_t z0, int32_t x1,
+                                                           int32_t y1, int32_t z1,
+                                                           mc_client_chunk_cache **out,
+@@ -1156,3 +1157,10 @@
+                                                            mc_client_chunk_cache_error *error) {
+     return manager_value(c, out, error, false);
+ }
++
++mc_client_chunk_cache_status mc_client_chunk_cache_create(mc_world_runtime *world, int32_t x0, int32_t y0, int32_t z0, int32_t x1, int32_t y1, int32_t z1, mc_client_chunk_cache **out, mc_client_chunk_cache_error *error) {
++    mc_probe_enter(MC_PROBE_CACHE);
++    const mc_client_chunk_cache_status value = private_body_mc_client_chunk_cache_create(world, x0, y0, z0, x1, y1, z1, out, error);
++    mc_probe_leave(MC_PROBE_CACHE);
++    return value;
++}
+--- a/src/world/runtime/propagation.c
++++ b/src/world/runtime/propagation.c
+@@ -1,3 +1,4 @@
++#include "frame_probe.h"
+ #include "mc/world/runtime/propagation.h"
+ 
+ #include "../../block/registry/runtime_internal.h"
+@@ -718,7 +719,7 @@
+     return true;
+ }
+ 
+-mc_world_storage_status mc_world_runtime_light_drain(mc_world_runtime *world, size_t max_steps,
++mc_world_storage_status private_body_mc_world_runtime_light_drain(mc_world_runtime *world, size_t max_steps,
+                                                      bool *out,
+                                                      mc_world_light_operation_error *error) {
+     mc_world_light_operation_error frame;
+@@ -760,6 +761,10 @@
+             break;
+         }
+         mc_world_light_region *region = receiver->items[index];
++        if (region != NULL) {
++            const mc_light_bounds *b = &region->fields.bounds;
++            mc_probe_light_region(b->min_x,b->min_y,b->min_z,b->max_x,b->max_y,b->max_z);
++        }
+         --receiver->count;
+         receiver->items[receiver->count] = NULL;
+         frame.drain_bytecode = 82;
+@@ -782,3 +787,15 @@
+         *out = value;
+     return finish(world, &frame, error);
+ }
++
++mc_world_storage_status mc_world_runtime_light_drain(mc_world_runtime *world, size_t max_steps,
++                                                     bool *out, mc_world_light_operation_error *error) {
++    mc_probe_enter(MC_PROBE_LIGHT);
++    if (world != NULL && world->fields.C != NULL)
++        mc_probe_add(MC_PROBE_LIGHT_QUEUE_BEFORE, world->fields.C->count);
++    const mc_world_storage_status value = private_body_mc_world_runtime_light_drain(world,max_steps,out,error);
++    if (world != NULL && world->fields.C != NULL)
++        mc_probe_add(MC_PROBE_LIGHT_QUEUE_AFTER, world->fields.C->count);
++    mc_probe_leave(MC_PROBE_LIGHT);
++    return value;
++}
+--- a/src/world/runtime/runtime.c
++++ b/src/world/runtime/runtime.c
+@@ -33,6 +33,27 @@
+     mc_world_runtime_execution_code code;
+     mc_world_runtime_execution_result *result;
+ } mc_runtime_execution_context;
++
++
++#include "frame_probe.h"
++
++static mc_world_storage_status private_probe_mc_chunk_provider_generate_game(mc_chunk_provider *provider, int32_t x, int32_t z, mc_chunk_state **out, mc_world_generation_error *error) {
++    mc_probe_enter(MC_PROBE_GENERATE);
++    const mc_world_storage_status value = mc_chunk_provider_generate_game(provider,x,z,out,error);
++    mc_probe_generation(x,z,value == MC_WORLD_STORAGE_OK,false);
++    mc_probe_leave(MC_PROBE_GENERATE);
++    return value;
++}
++#define mc_chunk_provider_generate_game private_probe_mc_chunk_provider_generate_game
++
++static mc_world_storage_status private_probe_mc_chunk_provider_populate_game(mc_chunk_provider *provider, int32_t x, int32_t z, mc_world_overworld_population_error *error) {
++    mc_probe_enter(MC_PROBE_POPULATE);
++    const mc_world_storage_status value = mc_chunk_provider_populate_game(provider,x,z,error);
++    mc_probe_generation(x,z,value == MC_WORLD_STORAGE_OK,true);
++    mc_probe_leave(MC_PROBE_POPULATE);
++    return value;
++}
++#define mc_chunk_provider_populate_game private_probe_mc_chunk_provider_populate_game
+ 
+ static mc_world_storage_status runtime_error(mc_world_storage_error *error,
+                                              mc_world_storage_status status,
+--- a/tests/benchmarks/client_frames.c
++++ b/tests/benchmarks/client_frames.c
+@@ -7,9 +7,10 @@
+ #undef MC_WORKBENCH_AUTO_CLOSE_FIXTURE_MAIN
+ #include "client/display/sdk_update.h"
+ #include <windows.h>
++#include "frame_probe.h"
+ 
+ enum {
+-    PERF_ROWS = 200000,
++    PERF_ROWS = 20000,
+     PERF_FPS_ROWS = 64,
+     PERF_FPS_UNITS = 96,
+     PERF_DEFAULT_WARMUP_SECONDS = 2,
+@@ -18,6 +19,7 @@
+ 
+ typedef struct perf_row {
+     int64_t begin, end, run137, run203, run387, render_clock;
++    mc_probe_row probe;
+     uint64_t frame, ticks, world_ticks, draws, flags;
+     uintptr_t foreground;
+     DWORD foreground_pid;
+@@ -276,6 +278,8 @@
+     for (size_t i = 0; i < PERF_ROWS * sizeof(*rows); i += 4096)
+         ((volatile unsigned char *)rows)[i] = 0;
+     const int64_t hz = frequency.QuadPart;
++    uint64_t probe_hz;
++    CHECK(mc_probe_init(&probe_hz) && probe_hz == (uint64_t)hz);
+     SDL_Window *window = mc_client_display_window(f->app->display);
+     size_t count = 0, fps_count = 0;
+     uint64_t warm_frames = 0;
+@@ -318,11 +322,13 @@
+             healthy = false;
+             break;
+         }
++        mc_probe_frame_begin();
+         r->returned = mc_client_menu_loop_frame(f->loop);
+         if (!perf_qpc(&r->end)) {
+             healthy = false;
+             break;
+         }
++        mc_probe_frame_end(&r->probe);
+         end = r->end;
+         mc_client_menu_loop_state state;
+         if (!mc_client_menu_loop_inspect(f->loop, &state)) {
+@@ -406,6 +412,13 @@
+                 f->state.source_pc, f->state.operation == NULL ? "unknown" : f->state.operation);
+     for (size_t i = 0; i < count; ++i) {
+         const perf_row *r = &rows[i];
++        printf("PROBE_ROW %" PRIu64 ",%u",r->frame,r->probe.flags);
++        for (size_t p = 0; p < MC_PROBE_PHASES; ++p)
++            printf(",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64,
++                   r->probe.ticks[p],r->probe.cycles[p],r->probe.entered[p],r->probe.returned[p]);
++        for (size_t p = 0; p < MC_PROBE_COUNTERS; ++p) printf(",%" PRIu64,r->probe.counters[p]);
++        putchar('\n');
++
+         if (i == 0 || r->foreground != rows[i - 1].foreground)
+             printf("PERF_FOREGROUND frame=%" PRIu64 " hwnd=%" PRIuPTR " pid=%lu own-pid=%lu\n",
+                    r->frame, r->foreground, (unsigned long)r->foreground_pid,
+--- /dev/null
++++ b/tests/benchmarks/frame_attribution_probe/frame_probe.h
+@@ -0,0 +1,62 @@
++#ifndef MC_PRIVATE_FRAME_PROBE_H
++#define MC_PRIVATE_FRAME_PROBE_H
++
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++
++enum mc_probe_phase {
++    MC_PROBE_WORLD_TICK,
++    MC_PROBE_LIGHT,
++    MC_PROBE_SWAP,
++    MC_PROBE_WORLD_DRAW,
++    MC_PROBE_UPDATE,
++    MC_PROBE_COMPILE,
++    MC_PROBE_CACHE,
++    MC_PROBE_GENERATE,
++    MC_PROBE_POPULATE,
++    MC_PROBE_NW_DRAW,
++    MC_PROBE_LIST_END,
++    MC_PROBE_PHASES
++};
++
++enum mc_probe_counter {
++    MC_PROBE_COMPILES_OK,
++    MC_PROBE_LIGHT_QUEUE_BEFORE,
++    MC_PROBE_LIGHT_QUEUE_AFTER,
++    MC_PROBE_LIGHT_POPPED,
++    MC_PROBE_LIGHT_REGION_VOLUME,
++    MC_PROBE_CELL_CALLBACKS,
++    MC_PROBE_RANGE_CALLBACKS,
++    MC_PROBE_SKY_CALLBACKS,
++    MC_PROBE_GENERATE_OK,
++    MC_PROBE_GENERATE_TICK,
++    MC_PROBE_GENERATE_DRAW,
++    MC_PROBE_GENERATE_LIGHT,
++    MC_PROBE_GENERATE_OTHER,
++    MC_PROBE_GENERATE_HASH,
++    MC_PROBE_POPULATE_OK,
++    MC_PROBE_POPULATE_HASH,
++    MC_PROBE_COUNTERS
++};
++
++typedef struct mc_probe_row {
++    uint64_t ticks[MC_PROBE_PHASES], cycles[MC_PROBE_PHASES];
++    uint64_t entered[MC_PROBE_PHASES], returned[MC_PROBE_PHASES];
++    uint64_t counters[MC_PROBE_COUNTERS];
++    uint32_t flags;
++} mc_probe_row;
++
++/* Fixed video-thread storage. Hooks allocate, print and invoke no game API.
++ * Same-phase recursion contributes inclusive time only once, but counts every
++ * entered and returned call. Different phases overlap by the stated hierarchy. */
++bool mc_probe_init(uint64_t *frequency);
++void mc_probe_frame_begin(void);
++void mc_probe_frame_end(mc_probe_row *out);
++void mc_probe_enter(enum mc_probe_phase);
++void mc_probe_leave(enum mc_probe_phase);
++void mc_probe_add(enum mc_probe_counter, uint64_t);
++void mc_probe_generation(int32_t x, int32_t z, bool returned, bool population);
++void mc_probe_light_region(int32_t x0, int32_t y0, int32_t z0, int32_t x1, int32_t y1, int32_t z1);
++
++#endif
+--- /dev/null
++++ b/tests/benchmarks/frame_attribution_probe/frame_probe.c
+@@ -0,0 +1,187 @@
++#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
++#define _POSIX_C_SOURCE 200809L
++#endif
++#include "frame_probe.h"
++
++#include <limits.h>
++#include <string.h>
++
++#if defined(_WIN32)
++#include <windows.h>
++#define MC_PROBE_TLS __declspec(thread)
++#else
++#include <time.h>
++#define MC_PROBE_TLS _Thread_local
++#endif
++
++typedef struct probe_state {
++    mc_probe_row row;
++    uint64_t start[MC_PROBE_PHASES], cycle_start[MC_PROBE_PHASES];
++    unsigned int depth[MC_PROBE_PHASES];
++    bool active;
++} probe_state;
++
++static MC_PROBE_TLS probe_state state;
++
++#ifdef MC_PROBE_TEST
++static uint64_t test_time, test_cycles;
++
++static bool clock_read(uint64_t *time, uint64_t *cycles) {
++    *time = ++test_time;
++    *cycles = ++test_cycles;
++    return true;
++}
++
++bool mc_probe_init(uint64_t *frequency) {
++    *frequency = 1000;
++    return true;
++}
++#elif defined(_WIN32)
++static bool clock_read(uint64_t *time, uint64_t *cycles) {
++    LARGE_INTEGER value;
++    ULONG64 work;
++    if (!QueryPerformanceCounter(&value) || !QueryThreadCycleTime(GetCurrentThread(), &work))
++        return false;
++    *time = (uint64_t)value.QuadPart;
++    *cycles = work;
++    return true;
++}
++
++bool mc_probe_init(uint64_t *frequency) {
++    LARGE_INTEGER value;
++    if (!QueryPerformanceFrequency(&value) || value.QuadPart <= 0)
++        return false;
++    *frequency = (uint64_t)value.QuadPart;
++    return true;
++}
++#else
++static bool clock_read(uint64_t *time, uint64_t *cycles) {
++    struct timespec value;
++    if (clock_gettime(CLOCK_MONOTONIC, &value) != 0)
++        return false;
++    *time = (uint64_t)value.tv_sec * UINT64_C(1000000000) + (uint64_t)value.tv_nsec;
++    *cycles = 0;
++    return true;
++}
++
++bool mc_probe_init(uint64_t *frequency) {
++    *frequency = UINT64_C(1000000000);
++    return true;
++}
++#endif
++
++static void add(uint64_t *value, uint64_t amount) {
++    if (amount > UINT64_MAX - *value) {
++        state.row.flags |= 1u;
++        *value = UINT64_MAX;
++    } else
++        *value += amount;
++}
++
++void mc_probe_frame_begin(void) {
++    const bool already = state.active;
++    memset(&state, 0, sizeof(state));
++    state.active = true;
++    if (already)
++        state.row.flags |= 2u;
++}
++
++void mc_probe_frame_end(mc_probe_row *out) {
++    if (!state.active)
++        state.row.flags |= 4u;
++    for (size_t i = 0; i < MC_PROBE_PHASES; ++i)
++        if (state.depth[i] != 0 || state.row.entered[i] != state.row.returned[i])
++            state.row.flags |= 8u;
++    state.active = false;
++    *out = state.row;
++}
++
++void mc_probe_enter(enum mc_probe_phase phase) {
++    if (!state.active)
++        return;
++    if ((unsigned int)phase >= MC_PROBE_PHASES) {
++        state.row.flags |= 16u;
++        return;
++    }
++    if ((phase == MC_PROBE_UPDATE && state.depth[MC_PROBE_WORLD_DRAW] == 0) ||
++        (phase == MC_PROBE_COMPILE && state.depth[MC_PROBE_UPDATE] == 0) ||
++        (phase == MC_PROBE_CACHE && state.depth[MC_PROBE_COMPILE] == 0) ||
++        ((phase == MC_PROBE_NW_DRAW || phase == MC_PROBE_LIST_END) &&
++         state.depth[MC_PROBE_COMPILE] == 0))
++        state.row.flags |= 2048u;
++    add(&state.row.entered[phase], 1);
++    if (state.depth[phase] == UINT_MAX) {
++        state.row.flags |= 32u;
++        return;
++    }
++    if (state.depth[phase]++ == 0 && !clock_read(&state.start[phase], &state.cycle_start[phase]))
++        state.row.flags |= 64u;
++}
++
++void mc_probe_leave(enum mc_probe_phase phase) {
++    if (!state.active)
++        return;
++    if ((unsigned int)phase >= MC_PROBE_PHASES || state.depth[phase] == 0) {
++        state.row.flags |= 128u;
++        return;
++    }
++    add(&state.row.returned[phase], 1);
++    if (--state.depth[phase] == 0) {
++        uint64_t end, cycles;
++        if (!clock_read(&end, &cycles) || end < state.start[phase] ||
++            cycles < state.cycle_start[phase]) {
++            state.row.flags |= 256u;
++            return;
++        }
++        add(&state.row.ticks[phase], end - state.start[phase]);
++        add(&state.row.cycles[phase], cycles - state.cycle_start[phase]);
++    }
++}
++
++void mc_probe_add(enum mc_probe_counter counter, uint64_t amount) {
++    if (!state.active)
++        return;
++    if ((unsigned int)counter >= MC_PROBE_COUNTERS) {
++        state.row.flags |= 512u;
++        return;
++    }
++    add(&state.row.counters[counter], amount);
++}
++
++void mc_probe_generation(int32_t x, int32_t z, bool returned, bool population) {
++    if (!state.active || !returned)
++        return;
++    const enum mc_probe_counter ok = population ? MC_PROBE_POPULATE_OK : MC_PROBE_GENERATE_OK;
++    const enum mc_probe_counter hash = population ? MC_PROBE_POPULATE_HASH : MC_PROBE_GENERATE_HASH;
++    add(&state.row.counters[ok], 1);
++    state.row.counters[hash] =
++        (state.row.counters[hash] ^ ((uint64_t)(uint32_t)x << 32u) ^ (uint32_t)z) *
++        UINT64_C(1099511628211);
++    if (!population) {
++        const enum mc_probe_counter parent =
++            state.depth[MC_PROBE_WORLD_TICK] != 0   ? MC_PROBE_GENERATE_TICK
++            : state.depth[MC_PROBE_WORLD_DRAW] != 0 ? MC_PROBE_GENERATE_DRAW
++            : state.depth[MC_PROBE_LIGHT] != 0      ? MC_PROBE_GENERATE_LIGHT
++                                                    : MC_PROBE_GENERATE_OTHER;
++        add(&state.row.counters[parent], 1);
++    }
++}
++
++void mc_probe_light_region(int32_t x0, int32_t y0, int32_t z0, int32_t x1, int32_t y1, int32_t z1) {
++    if (!state.active)
++        return;
++    add(&state.row.counters[MC_PROBE_LIGHT_POPPED], 1);
++    if (y0 < 0)
++        y0 = 0;
++    if (y1 > 127)
++        y1 = 127;
++    const int64_t x = (int64_t)x1 - x0 + 1, y = (int64_t)y1 - y0 + 1, z = (int64_t)z1 - z0 + 1;
++    if (x <= 0 || y <= 0 || z <= 0)
++        return;
++    if ((uint64_t)x > UINT64_MAX / (uint64_t)y ||
++        (uint64_t)x * (uint64_t)y > UINT64_MAX / (uint64_t)z)
++        state.row.flags |= 1024u;
++    else
++        add(&state.row.counters[MC_PROBE_LIGHT_REGION_VOLUME],
++            (uint64_t)x * (uint64_t)y * (uint64_t)z);
++}
+--- /dev/null
++++ b/tests/benchmarks/frame_attribution_probe/test_probe.c
+@@ -0,0 +1,52 @@
++#define MC_PROBE_TEST
++#include "frame_probe.c"
++
++#include <assert.h>
++#include <stdio.h>
++
++int main(void) {
++    mc_probe_row row;
++    mc_probe_enter(MC_PROBE_COMPILE); /* Disabled hooks are inert. */
++    mc_probe_frame_begin();
++    mc_probe_enter(MC_PROBE_WORLD_DRAW);
++    mc_probe_enter(MC_PROBE_UPDATE);
++    mc_probe_enter(MC_PROBE_COMPILE);
++    mc_probe_enter(MC_PROBE_CACHE);
++    mc_probe_enter(MC_PROBE_GENERATE);
++    mc_probe_generation(-1, 2, true, false);
++    mc_probe_leave(MC_PROBE_GENERATE);
++    mc_probe_leave(MC_PROBE_CACHE);
++    mc_probe_leave(MC_PROBE_COMPILE);
++    mc_probe_leave(MC_PROBE_UPDATE);
++    mc_probe_leave(MC_PROBE_WORLD_DRAW);
++    mc_probe_enter(MC_PROBE_POPULATE);
++    mc_probe_enter(MC_PROBE_POPULATE);
++    mc_probe_generation(3, -4, true, true);
++    mc_probe_leave(MC_PROBE_POPULATE);
++    mc_probe_leave(MC_PROBE_POPULATE);
++    mc_probe_light_region(-1, -8, -1, 1, 255, 1);
++    mc_probe_frame_end(&row);
++    assert(row.flags == 0 && row.entered[MC_PROBE_POPULATE] == 2 &&
++           row.returned[MC_PROBE_POPULATE] == 2 && row.ticks[MC_PROBE_POPULATE] == 1);
++    assert(row.ticks[MC_PROBE_WORLD_DRAW] == 9 && row.ticks[MC_PROBE_UPDATE] == 7 &&
++           row.ticks[MC_PROBE_COMPILE] == 5 && row.ticks[MC_PROBE_CACHE] == 3 &&
++           row.ticks[MC_PROBE_GENERATE] == 1);
++    assert(row.counters[MC_PROBE_GENERATE_OK] == 1 && row.counters[MC_PROBE_GENERATE_DRAW] == 1 &&
++           row.counters[MC_PROBE_LIGHT_REGION_VOLUME] == 1152);
++    mc_probe_frame_begin();
++    mc_probe_leave(MC_PROBE_COMPILE);
++    mc_probe_frame_end(&row);
++    assert(row.flags != 0);
++    mc_probe_frame_begin();
++    mc_probe_enter(MC_PROBE_COMPILE);
++    mc_probe_frame_end(&row);
++    assert(row.flags != 0);
++    mc_probe_frame_begin();
++    mc_probe_add(MC_PROBE_LIGHT_POPPED, UINT64_MAX);
++    mc_probe_add(MC_PROBE_LIGHT_POPPED, 1);
++    mc_probe_frame_end(&row);
++    assert(row.flags != 0 && row.counters[MC_PROBE_LIGHT_POPPED] == UINT64_MAX);
++    puts("PASS: private probe nesting, exclusive same-phase closure, disabled hooks, parent work "
++         "and refusal controls");
++    return 0;
++}
+--- /dev/null
++++ b/tests/benchmarks/frame_attribution_probe/clock_smoke.c
+@@ -0,0 +1,57 @@
++#include "frame_probe.h"
++
++#include <assert.h>
++#include <stdio.h>
++#if defined(_WIN32)
++#include <emmintrin.h>
++#include <windows.h>
++static DWORD WINAPI worker(void *unused) {
++    (void)unused;
++    mc_probe_enter(MC_PROBE_WORLD_DRAW);
++    mc_probe_leave(MC_PROBE_WORLD_DRAW);
++    return 0;
++}
++#endif
++
++int main(void) {
++    uint64_t frequency;
++    assert(mc_probe_init(&frequency) && frequency != 0);
++#if defined(_WIN32)
++    const unsigned int csr = _mm_getcsr();
++#endif
++    for (size_t i = 0; i < 1000; ++i) {
++        mc_probe_row row;
++        mc_probe_frame_begin();
++        mc_probe_enter(MC_PROBE_WORLD_DRAW);
++        mc_probe_enter(MC_PROBE_UPDATE);
++        mc_probe_enter(MC_PROBE_COMPILE);
++        mc_probe_enter(MC_PROBE_CACHE);
++        mc_probe_enter(MC_PROBE_GENERATE);
++        mc_probe_generation(-1, 2, true, false);
++        mc_probe_leave(MC_PROBE_GENERATE);
++        mc_probe_leave(MC_PROBE_CACHE);
++        mc_probe_leave(MC_PROBE_COMPILE);
++        mc_probe_leave(MC_PROBE_UPDATE);
++#if defined(_WIN32)
++        if (i == 0) {
++            HANDLE thread = CreateThread(NULL, 0, worker, NULL, 0, NULL);
++            assert(thread != NULL && WaitForSingleObject(thread, 5000) == WAIT_OBJECT_0);
++            assert(CloseHandle(thread));
++        }
++#endif
++        mc_probe_leave(MC_PROBE_WORLD_DRAW);
++        mc_probe_frame_end(&row);
++        assert(row.flags == 0 && row.entered[MC_PROBE_WORLD_DRAW] == 1 &&
++               row.returned[MC_PROBE_WORLD_DRAW] == 1 &&
++               row.ticks[MC_PROBE_WORLD_DRAW] >= row.ticks[MC_PROBE_UPDATE] &&
++               row.cycles[MC_PROBE_WORLD_DRAW] >= row.cycles[MC_PROBE_UPDATE] &&
++               row.counters[MC_PROBE_GENERATE_DRAW] == 1);
++    }
++#if defined(_WIN32)
++    assert(_mm_getcsr() == csr);
++#endif
++    printf("PASS: hardware clocks, 1000 closed frames; frequency=%llu phases=%u counters=%u row-bytes=%zu\n",
++           (unsigned long long)frequency, (unsigned int)MC_PROBE_PHASES,
++           (unsigned int)MC_PROBE_COUNTERS, sizeof(mc_probe_row));
++    return 0;
++}

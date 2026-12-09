@@ -1,0 +1,844 @@
+{
+  "baseline_revision": "fa2434056e65deeed33ceac9614faa1dac8585f7",
+  "benchmark_host": "Core i9-10900F, WSL2 Linux, GCC Release, Xvfb, six allowed logical CPUs",
+  "software_device": [
+    "Mesa",
+    "llvmpipe (LLVM 22.1.2, 256 bits)",
+    "4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1"
+  ],
+  "llvmpipe_threads": 2,
+  "saved_world": {
+    "scene": "authored saved World, 854x480, Tiny, swap interval zero",
+    "chunk_loads_before_each_first_world_frame": 289,
+    "warmup_frames": 120,
+    "play_frames": 180,
+    "triplets": [
+      {
+        "settled": true,
+        "processes_in_run_order": {
+          "grouped": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 150.918187,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.524399
+            ],
+            "grouped_allocation_ms": [
+              5.422
+            ],
+            "cold_first_world_frame_ms": 355.192571,
+            "reload_first_world_frame_ms": 57.804096,
+            "warm_return_interval_p99_ms": 16.368664999999996,
+            "play_fps": 83.34405141693075,
+            "play_interval_p99_ms": 15.239109,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 43
+          },
+          "ordinary": {
+            "instrumented_binary_sha256": "9f3dbd3b86629848ac85af85e04a6e5ef07f145fdfc406a86d775145b14ab15b",
+            "first_grouped_draw_ms": null,
+            "first_grouped_draw_phase": null,
+            "first_grouped_draw_ranges": null,
+            "grouped_program_ms": [],
+            "grouped_allocation_ms": [],
+            "cold_first_world_frame_ms": 364.99987,
+            "reload_first_world_frame_ms": 59.968,
+            "warm_return_interval_p99_ms": 16.943807999999994,
+            "play_fps": 90.24523221352658,
+            "play_interval_p99_ms": 13.309676,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 39
+          },
+          "unchanged_repeat": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 150.9595,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.5596
+            ],
+            "grouped_allocation_ms": [
+              5.5074
+            ],
+            "cold_first_world_frame_ms": 350.653301,
+            "reload_first_world_frame_ms": 57.1592,
+            "warm_return_interval_p99_ms": 18.603485999999997,
+            "play_fps": 87.72744163516336,
+            "play_interval_p99_ms": 14.28195678,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 41
+          }
+        }
+      },
+      {
+        "settled": true,
+        "processes_in_run_order": {
+          "unchanged_repeat": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 153.668602,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              9.0007
+            ],
+            "grouped_allocation_ms": [
+              5.4382
+            ],
+            "cold_first_world_frame_ms": 354.636604,
+            "reload_first_world_frame_ms": 58.827901,
+            "warm_return_interval_p99_ms": 16.649583,
+            "play_fps": 85.27883472536621,
+            "play_interval_p99_ms": 14.038448,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 42
+          },
+          "ordinary": {
+            "instrumented_binary_sha256": "9f3dbd3b86629848ac85af85e04a6e5ef07f145fdfc406a86d775145b14ab15b",
+            "first_grouped_draw_ms": null,
+            "first_grouped_draw_phase": null,
+            "first_grouped_draw_ranges": null,
+            "grouped_program_ms": [],
+            "grouped_allocation_ms": [],
+            "cold_first_world_frame_ms": 350.464204,
+            "reload_first_world_frame_ms": 60.759201,
+            "warm_return_interval_p99_ms": 17.463288179999996,
+            "play_fps": 90.34460236542076,
+            "play_interval_p99_ms": 13.780458999999999,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 39
+          },
+          "grouped": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 152.040907,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.6057
+            ],
+            "grouped_allocation_ms": [
+              5.483
+            ],
+            "cold_first_world_frame_ms": 352.969016,
+            "reload_first_world_frame_ms": 58.901102,
+            "warm_return_interval_p99_ms": 18.55423499999999,
+            "play_fps": 86.11210728865895,
+            "play_interval_p99_ms": 13.962425559999998,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 42
+          }
+        }
+      },
+      {
+        "settled": true,
+        "processes_in_run_order": {
+          "grouped": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 150.294722,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.538302
+            ],
+            "grouped_allocation_ms": [
+              5.4936
+            ],
+            "cold_first_world_frame_ms": 353.63465,
+            "reload_first_world_frame_ms": 57.866208,
+            "warm_return_interval_p99_ms": 17.88768,
+            "play_fps": 84.4526381415742,
+            "play_interval_p99_ms": 14.163354,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 42
+          },
+          "ordinary": {
+            "instrumented_binary_sha256": "9f3dbd3b86629848ac85af85e04a6e5ef07f145fdfc406a86d775145b14ab15b",
+            "first_grouped_draw_ms": null,
+            "first_grouped_draw_phase": null,
+            "first_grouped_draw_ranges": null,
+            "grouped_program_ms": [],
+            "grouped_allocation_ms": [],
+            "cold_first_world_frame_ms": 354.52975,
+            "reload_first_world_frame_ms": 59.498091,
+            "warm_return_interval_p99_ms": 16.426137999999998,
+            "play_fps": 88.31185365492624,
+            "play_interval_p99_ms": 13.61578456,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 41
+          },
+          "unchanged_repeat": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 155.103204,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.5561
+            ],
+            "grouped_allocation_ms": [
+              5.5342
+            ],
+            "cold_first_world_frame_ms": 350.670909,
+            "reload_first_world_frame_ms": 56.864702,
+            "warm_return_interval_p99_ms": 16.305269,
+            "play_fps": 87.07529104796305,
+            "play_interval_p99_ms": 13.618644,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 41
+          }
+        }
+      },
+      {
+        "settled": false,
+        "processes_in_run_order": {
+          "unchanged_repeat": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 151.804703,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.5927
+            ],
+            "grouped_allocation_ms": [
+              5.445501
+            ],
+            "cold_first_world_frame_ms": 349.888007,
+            "reload_first_world_frame_ms": 55.711401,
+            "warm_return_interval_p99_ms": 17.242820000000002,
+            "play_fps": 86.56136109684348,
+            "play_interval_p99_ms": 13.71110078,
+            "play_new_chunk_loads": 1,
+            "play_world_ticks": 42
+          },
+          "ordinary": {
+            "instrumented_binary_sha256": "9f3dbd3b86629848ac85af85e04a6e5ef07f145fdfc406a86d775145b14ab15b",
+            "first_grouped_draw_ms": null,
+            "first_grouped_draw_phase": null,
+            "first_grouped_draw_ranges": null,
+            "grouped_program_ms": [],
+            "grouped_allocation_ms": [],
+            "cold_first_world_frame_ms": 368.272185,
+            "reload_first_world_frame_ms": 59.266198,
+            "warm_return_interval_p99_ms": 16.597769,
+            "play_fps": 88.88036449383202,
+            "play_interval_p99_ms": 13.669130999999998,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 41
+          },
+          "grouped": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 152.357767,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.696198
+            ],
+            "grouped_allocation_ms": [
+              5.461298
+            ],
+            "cold_first_world_frame_ms": 350.885723,
+            "reload_first_world_frame_ms": 56.311887,
+            "warm_return_interval_p99_ms": 16.397268819999997,
+            "play_fps": 85.10764498627049,
+            "play_interval_p99_ms": 13.878553,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 42
+          }
+        }
+      },
+      {
+        "settled": true,
+        "processes_in_run_order": {
+          "grouped": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 158.3926,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.5967
+            ],
+            "grouped_allocation_ms": [
+              5.598
+            ],
+            "cold_first_world_frame_ms": 364.256699,
+            "reload_first_world_frame_ms": 56.4977,
+            "warm_return_interval_p99_ms": 17.77512,
+            "play_fps": 82.19206226405247,
+            "play_interval_p99_ms": 15.481598,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 43
+          },
+          "ordinary": {
+            "instrumented_binary_sha256": "9f3dbd3b86629848ac85af85e04a6e5ef07f145fdfc406a86d775145b14ab15b",
+            "first_grouped_draw_ms": null,
+            "first_grouped_draw_phase": null,
+            "first_grouped_draw_ranges": null,
+            "grouped_program_ms": [],
+            "grouped_allocation_ms": [],
+            "cold_first_world_frame_ms": 351.4647,
+            "reload_first_world_frame_ms": 59.2792,
+            "warm_return_interval_p99_ms": 16.191526179999997,
+            "play_fps": 89.73505983814462,
+            "play_interval_p99_ms": 13.233312,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 40
+          },
+          "unchanged_repeat": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 149.351304,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.5816
+            ],
+            "grouped_allocation_ms": [
+              5.4198
+            ],
+            "cold_first_world_frame_ms": 354.646107,
+            "reload_first_world_frame_ms": 56.097401,
+            "warm_return_interval_p99_ms": 16.752747999999997,
+            "play_fps": 86.09954901127976,
+            "play_interval_p99_ms": 13.742758,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 41
+          }
+        }
+      },
+      {
+        "settled": true,
+        "processes_in_run_order": {
+          "unchanged_repeat": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 159.681999,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              9.0485
+            ],
+            "grouped_allocation_ms": [
+              5.8416
+            ],
+            "cold_first_world_frame_ms": 359.304997,
+            "reload_first_world_frame_ms": 59.494,
+            "warm_return_interval_p99_ms": 17.36060318,
+            "play_fps": 86.28630751832257,
+            "play_interval_p99_ms": 13.86813878,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 42
+          },
+          "ordinary": {
+            "instrumented_binary_sha256": "9f3dbd3b86629848ac85af85e04a6e5ef07f145fdfc406a86d775145b14ab15b",
+            "first_grouped_draw_ms": null,
+            "first_grouped_draw_phase": null,
+            "first_grouped_draw_ranges": null,
+            "grouped_program_ms": [],
+            "grouped_allocation_ms": [],
+            "cold_first_world_frame_ms": 357.988513,
+            "reload_first_world_frame_ms": 57.885602,
+            "warm_return_interval_p99_ms": 16.577482,
+            "play_fps": 89.66847140589091,
+            "play_interval_p99_ms": 13.38623478,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 40
+          },
+          "grouped": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 156.909878,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              9.382999
+            ],
+            "grouped_allocation_ms": [
+              5.570799
+            ],
+            "cold_first_world_frame_ms": 357.75665,
+            "reload_first_world_frame_ms": 60.041191,
+            "warm_return_interval_p99_ms": 18.793129,
+            "play_fps": 82.92562183528186,
+            "play_interval_p99_ms": 14.967364,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 43
+          }
+        }
+      },
+      {
+        "settled": true,
+        "processes_in_run_order": {
+          "grouped": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 150.153595,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.399699
+            ],
+            "grouped_allocation_ms": [
+              5.4748
+            ],
+            "cold_first_world_frame_ms": 357.875788,
+            "reload_first_world_frame_ms": 56.566598,
+            "warm_return_interval_p99_ms": 17.15019782,
+            "play_fps": 86.45770019528925,
+            "play_interval_p99_ms": 13.992585,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 41
+          },
+          "ordinary": {
+            "instrumented_binary_sha256": "9f3dbd3b86629848ac85af85e04a6e5ef07f145fdfc406a86d775145b14ab15b",
+            "first_grouped_draw_ms": null,
+            "first_grouped_draw_phase": null,
+            "first_grouped_draw_ranges": null,
+            "grouped_program_ms": [],
+            "grouped_allocation_ms": [],
+            "cold_first_world_frame_ms": 352.230234,
+            "reload_first_world_frame_ms": 58.433505,
+            "warm_return_interval_p99_ms": 15.801143999999999,
+            "play_fps": 89.52933118988774,
+            "play_interval_p99_ms": 13.16106722,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 40
+          },
+          "unchanged_repeat": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 153.271,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.3898
+            ],
+            "grouped_allocation_ms": [
+              5.4413
+            ],
+            "cold_first_world_frame_ms": 350.447201,
+            "reload_first_world_frame_ms": 56.4657,
+            "warm_return_interval_p99_ms": 17.162763999999996,
+            "play_fps": 85.9074956400884,
+            "play_interval_p99_ms": 13.867538000000001,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 42
+          }
+        }
+      },
+      {
+        "settled": true,
+        "processes_in_run_order": {
+          "unchanged_repeat": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 150.112398,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.6318
+            ],
+            "grouped_allocation_ms": [
+              5.2944
+            ],
+            "cold_first_world_frame_ms": 352.078297,
+            "reload_first_world_frame_ms": 57.5023,
+            "warm_return_interval_p99_ms": 17.640752,
+            "play_fps": 85.95674172628863,
+            "play_interval_p99_ms": 14.064093999999999,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 42
+          },
+          "ordinary": {
+            "instrumented_binary_sha256": "9f3dbd3b86629848ac85af85e04a6e5ef07f145fdfc406a86d775145b14ab15b",
+            "first_grouped_draw_ms": null,
+            "first_grouped_draw_phase": null,
+            "first_grouped_draw_ranges": null,
+            "grouped_program_ms": [],
+            "grouped_allocation_ms": [],
+            "cold_first_world_frame_ms": 348.530093,
+            "reload_first_world_frame_ms": 57.505299,
+            "warm_return_interval_p99_ms": 16.005192,
+            "play_fps": 89.29236421938073,
+            "play_interval_p99_ms": 13.73678722,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 40
+          },
+          "grouped": {
+            "instrumented_binary_sha256": "ef510ef50a4df7705a7ed2c3d2392d7a5b52c73f0dc409f5a35824ada86df317",
+            "first_grouped_draw_ms": 152.942799,
+            "first_grouped_draw_phase": "SDK-Save-and-Quit",
+            "first_grouped_draw_ranges": 3,
+            "grouped_program_ms": [
+              8.4446
+            ],
+            "grouped_allocation_ms": [
+              5.5796
+            ],
+            "cold_first_world_frame_ms": 352.855595,
+            "reload_first_world_frame_ms": 56.829299,
+            "warm_return_interval_p99_ms": 16.684818,
+            "play_fps": 86.65196361283014,
+            "play_interval_p99_ms": 13.958884,
+            "play_new_chunk_loads": 0,
+            "play_world_ticks": 41
+          }
+        }
+      }
+    ]
+  },
+  "textured_terrain": {
+    "scene": "authored 33-grid with 98 visible sections per pass, 2178 dirty entries",
+    "shader_disk_cache": "left at driver default; the first grouped shader variant compiled cold",
+    "scenes": {
+      "far-textured-static": {
+        "common_device_and_work_checks": [
+          "DEVICE Mesa | llvmpipe (LLVM 22.1.2, 256 bits) | 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1",
+          "PROOF 8712 2178 15384584674249827688 15384584674249827688 25238 25238 8303290697100876157 15841310121613235848"
+        ],
+        "processes": [
+          {
+            "grouped": {
+              "first_grouped_draw_ms": 124.874498,
+              "median_frame_ms": 1.1655000000000002,
+              "p99_frame_ms": 1.3496,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 1.16305,
+              "p99_frame_ms": 1.4076,
+              "measured_frames": 32
+            },
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 0.7224,
+              "median_frame_ms": 1.1543,
+              "p99_frame_ms": 1.3158,
+              "measured_frames": 32
+            }
+          },
+          {
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 0.6543,
+              "median_frame_ms": 1.17405,
+              "p99_frame_ms": 1.3234,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 1.16185,
+              "p99_frame_ms": 1.3636,
+              "measured_frames": 32
+            },
+            "grouped": {
+              "first_grouped_draw_ms": 0.6269,
+              "median_frame_ms": 1.1592,
+              "p99_frame_ms": 1.3417,
+              "measured_frames": 32
+            }
+          },
+          {
+            "grouped": {
+              "first_grouped_draw_ms": 0.6957,
+              "median_frame_ms": 1.17205,
+              "p99_frame_ms": 1.2481,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 1.03335,
+              "p99_frame_ms": 1.2435,
+              "measured_frames": 32
+            },
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 0.6854,
+              "median_frame_ms": 1.2394500000000002,
+              "p99_frame_ms": 1.5316,
+              "measured_frames": 32
+            }
+          },
+          {
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 0.9476,
+              "median_frame_ms": 1.12955,
+              "p99_frame_ms": 1.3004,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 1.13145,
+              "p99_frame_ms": 1.3602,
+              "measured_frames": 32
+            },
+            "grouped": {
+              "first_grouped_draw_ms": 0.753,
+              "median_frame_ms": 1.17115,
+              "p99_frame_ms": 1.307,
+              "measured_frames": 32
+            }
+          }
+        ]
+      },
+      "far-textured-motion": {
+        "common_device_and_work_checks": [
+          "DEVICE Mesa | llvmpipe (LLVM 22.1.2, 256 bits) | 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1",
+          "PROOF 8712 2178 15384584674249827688 15384584674249827688 25238 25238 2506116099688507257 15841310121613235848"
+        ],
+        "processes": [
+          {
+            "grouped": {
+              "first_grouped_draw_ms": 0.7177,
+              "median_frame_ms": 1.4412500000000001,
+              "p99_frame_ms": 1.5574,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 1.4005999999999998,
+              "p99_frame_ms": 1.6012,
+              "measured_frames": 32
+            },
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 0.696,
+              "median_frame_ms": 1.4674,
+              "p99_frame_ms": 1.7484,
+              "measured_frames": 32
+            }
+          },
+          {
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 0.6471,
+              "median_frame_ms": 1.5391,
+              "p99_frame_ms": 1.8103,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 1.4546999999999999,
+              "p99_frame_ms": 1.7785,
+              "measured_frames": 32
+            },
+            "grouped": {
+              "first_grouped_draw_ms": 0.6429,
+              "median_frame_ms": 1.49005,
+              "p99_frame_ms": 1.6457,
+              "measured_frames": 32
+            }
+          },
+          {
+            "grouped": {
+              "first_grouped_draw_ms": 0.6559,
+              "median_frame_ms": 1.50455,
+              "p99_frame_ms": 1.6543,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 1.3328,
+              "p99_frame_ms": 1.6144,
+              "measured_frames": 32
+            },
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 0.6867,
+              "median_frame_ms": 1.48015,
+              "p99_frame_ms": 1.6425,
+              "measured_frames": 32
+            }
+          },
+          {
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 0.6913,
+              "median_frame_ms": 1.43915,
+              "p99_frame_ms": 1.6011,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 1.38595,
+              "p99_frame_ms": 1.6184,
+              "measured_frames": 32
+            },
+            "grouped": {
+              "first_grouped_draw_ms": 0.6548,
+              "median_frame_ms": 1.42605,
+              "p99_frame_ms": 1.6433,
+              "measured_frames": 32
+            }
+          }
+        ]
+      },
+      "far-textured-dense": {
+        "common_device_and_work_checks": [
+          "DEVICE Mesa | llvmpipe (LLVM 22.1.2, 256 bits) | 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1",
+          "PROOF 8712 2178 10438070939063808903 10438070939063808903 49988 49988 2506116099688507257 15841310121613235848"
+        ],
+        "processes": [
+          {
+            "grouped": {
+              "first_grouped_draw_ms": 0.942,
+              "median_frame_ms": 4.18985,
+              "p99_frame_ms": 4.6072,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 3.5940000000000003,
+              "p99_frame_ms": 3.8707,
+              "measured_frames": 32
+            },
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 0.959499,
+              "median_frame_ms": 4.15555,
+              "p99_frame_ms": 4.6604,
+              "measured_frames": 32
+            }
+          },
+          {
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 1.0407,
+              "median_frame_ms": 4.3391,
+              "p99_frame_ms": 4.7141,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 3.7334500000000004,
+              "p99_frame_ms": 4.3256,
+              "measured_frames": 32
+            },
+            "grouped": {
+              "first_grouped_draw_ms": 1.1643,
+              "median_frame_ms": 4.14825,
+              "p99_frame_ms": 4.5211,
+              "measured_frames": 32
+            }
+          },
+          {
+            "grouped": {
+              "first_grouped_draw_ms": 0.9172,
+              "median_frame_ms": 4.2829999999999995,
+              "p99_frame_ms": 5.0116,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 3.6898999999999997,
+              "p99_frame_ms": 4.0179,
+              "measured_frames": 32
+            },
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 0.9832,
+              "median_frame_ms": 4.27065,
+              "p99_frame_ms": 4.6406,
+              "measured_frames": 32
+            }
+          },
+          {
+            "unchanged_repeat": {
+              "first_grouped_draw_ms": 1.0447,
+              "median_frame_ms": 4.1813,
+              "p99_frame_ms": 4.6339,
+              "measured_frames": 32
+            },
+            "ordinary": {
+              "first_grouped_draw_ms": null,
+              "median_frame_ms": 3.7005,
+              "p99_frame_ms": 3.8095,
+              "measured_frames": 32
+            },
+            "grouped": {
+              "first_grouped_draw_ms": 0.9183,
+              "median_frame_ms": 4.15565,
+              "p99_frame_ms": 5.1822,
+              "measured_frames": 32
+            }
+          }
+        ]
+      }
+    }
+  },
+  "unmodified_gameplay_fixture_on_fixed_runtime": [
+    {
+      "scheduled_release": true,
+      "random_release": false,
+      "reloaded_Player_matches": true,
+      "frame_sha256": {
+        "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+        "iron-pulse-after-press.png": "df3859c00588f565c433b8e892932e134d684557eeca461eb971fe7ffd48f7d3",
+        "iron-pulse-released.png": "d8a5ffd5325b99afaa5b6f6db6212050257f05e1dc22fb4f7306a8d146065158",
+        "iron-pulse-paused.png": "d3e9fa60d92cb9a7c363fbd7fbdecf0fb82b1edca9179c43bafd09202abfd69a",
+        "iron-pulse-title.png": "1506ec302931b08d49bf99dfd24cf34240f8d33b846925e54908ff8373635f4e",
+        "iron-pulse-reloaded.png": "27b589c57a0259674bef49f50e25097904a2002da6c9fc37c640a511f9d7c367",
+        "iron-pulse-reload-paused.png": "1c63569b64651d25f3918c6f5d0ff7c132e6802ccb0f6bbcc1825ef0742bc9f5",
+        "iron-pulse-reload-title.png": "721791991480e2825497714566b94cafe35549a0443c073b0bd4af8069cc25d8"
+      }
+    },
+    {
+      "scheduled_release": true,
+      "random_release": false,
+      "reloaded_Player_matches": true,
+      "frame_sha256": {
+        "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+        "iron-pulse-after-press.png": "27adad40cc54efce559e9eee5293fd94fde01c4e362c9c55f3ada29e627b7dd5",
+        "iron-pulse-released.png": "10f1f85a46696bc6ca9fdd5482abbaf6292bb8f3260aee1c71686e4e3221d1a8",
+        "iron-pulse-paused.png": "2172c2cb50bdda1951e2bd57e06b5ec72cefe86f488a93fe19906d42a8dc8e09",
+        "iron-pulse-title.png": "cd714ad7ef02817bbd5325b8e7e327874f1d29139928dd70ba02090b0a059abd",
+        "iron-pulse-reloaded.png": "1aab9a415a6a882ea941c5db295f091217c53468344d4de5fe53c46e6ead6134",
+        "iron-pulse-reload-paused.png": "525c3191380dde8015e27f089ef76372c62ae321490e874e43ff3f31629bbfce",
+        "iron-pulse-reload-title.png": "b1867a7acfba0550a17a8e6715cd45369c4bcbd30a39a2e553fbc83615866243"
+      }
+    },
+    {
+      "scheduled_release": true,
+      "random_release": false,
+      "reloaded_Player_matches": true,
+      "frame_sha256": {
+        "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+        "iron-pulse-after-press.png": "86ac610d555bea946696d3b475fbf4f1246398d61e0fcf9d2b4108460def7fe5",
+        "iron-pulse-released.png": "431d0fa5238ea60dc74854f95763ea4e4dc17e5eb1652397875bd999ce149e53",
+        "iron-pulse-paused.png": "f6ce27b447dc36846ff43f5b0b65b3b92a07751c34d902016cbe01c6388afc56",
+        "iron-pulse-title.png": "2cb10831c794ef2a5c329ee4c288e5d13e86189c662a208cb59c15aab673ce92",
+        "iron-pulse-reloaded.png": "831dafdbcf1b97d95d9e2be502d31730be25f14023dd41a6936fd1c8564b70bd",
+        "iron-pulse-reload-paused.png": "09787fd2f35c96a493b14023d6c969ea8df391cadb62f4f12d2286c91b067090",
+        "iron-pulse-reload-title.png": "889ee657c1151ece3c57231d9fc5b87a366340f26253b1b48cc429a933ffca3c"
+      }
+    },
+    {
+      "scheduled_release": true,
+      "random_release": false,
+      "reloaded_Player_matches": true,
+      "frame_sha256": {
+        "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+        "iron-pulse-after-press.png": "b08a33faea1b880b83112ed511faf9535c178d17da5c80e0a92e33c2435a6a26",
+        "iron-pulse-released.png": "5488246fa4535d5a48cd253422eeb029400836ac18aa280262b0aabef9449c3d",
+        "iron-pulse-paused.png": "aa5d182b63653ad41f5b8799f8e60e44f6f16dcdb2ca87ea16aa805251f02d03",
+        "iron-pulse-title.png": "43f28e00a92a56371192bcf6cbf5bf1349f35b6894ecb5c2b524cc94583bc64d",
+        "iron-pulse-reloaded.png": "5b8568db0e7619cdf25f2d827a2007f5c6d90d2bab9e8cfc8ba330077ea38153",
+        "iron-pulse-reload-paused.png": "e3af74fd60be4a8a1faa95233548fcc00870cfbf484221a1150fa5346b32b893",
+        "iron-pulse-reload-title.png": "c2fd88745caabc0f1e71cafce002140784343f65b3930df4e8b087d7b68e8a5b"
+      }
+    },
+    {
+      "scheduled_release": true,
+      "random_release": false,
+      "reloaded_Player_matches": true,
+      "frame_sha256": {
+        "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+        "iron-pulse-after-press.png": "292f9fd9d94c9d1c0605daa396caf27eca0ced4d351d7a6da86073228d7a7be2",
+        "iron-pulse-released.png": "cf28254d2719fefc738d740fc0f3c160d72e3129bf9d6086bf6437ec24ce734c",
+        "iron-pulse-paused.png": "d25ec3ca089b044c635de0482a98a7c12d63ca6f8822f3daf9d88617d55da5e0",
+        "iron-pulse-title.png": "d392964acc00ec928c045c8884c2b8c9ef3995deeeb03cdb9c1002dc1c6d2737",
+        "iron-pulse-reloaded.png": "27b589c57a0259674bef49f50e25097904a2002da6c9fc37c640a511f9d7c367",
+        "iron-pulse-reload-paused.png": "78550b548b5c7ac7dc9ec34c4ed7460d1f29540823f9c9a7c725fd38b52a2203",
+        "iron-pulse-reload-title.png": "d514d08bdaeede01f0e23a28e8f14b3435b7fd222a0bc8e615c48cfc1cd1bc72"
+      }
+    },
+    {
+      "scheduled_release": true,
+      "random_release": false,
+      "reloaded_Player_matches": true,
+      "frame_sha256": {
+        "iron-pulse-before.png": "ef4f448736e03c20b008b414de5a843f294b382811d4a8fe34b51c27d7d8ac0a",
+        "iron-pulse-after-press.png": "fb88a629fb405e14715fa3c26f98ff32c1965419e224bd81ece3e448a92fc89e",
+        "iron-pulse-released.png": "ae993a3efd2d6db66bab358fd65c21cbd241c460d4a068e88eb8fc89f4f5e113",
+        "iron-pulse-paused.png": "c95112ca8ec32f7ef28acb4c4327ff2ad6371e6b4df06d2b2fe8d812977990fc",
+        "iron-pulse-title.png": "cd714ad7ef02817bbd5325b8e7e327874f1d29139928dd70ba02090b0a059abd",
+        "iron-pulse-reloaded.png": "730369df2345d506ffc879db463d5181b047ccd7289d56536be8e1133a8163d6",
+        "iron-pulse-reload-paused.png": "2e65d3533571e4e012da5f86627900b3e1885046487725c4dbb9e247b5dfd650",
+        "iron-pulse-reload-title.png": "b1db9cafc4882adc71b59d307a842c9e5ae27131c3fecea0f245ff2c04df46e6"
+      }
+    }
+  ]
+}

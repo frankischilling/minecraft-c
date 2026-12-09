@@ -1,0 +1,856 @@
+{
+  "baseline_commit": "77a334aba30081c5b9d7760566b8cc0194535b41",
+  "scope": "Generated textured geometry on Windows x64. Each process warms up for 12 frames and times 32 frames through glFinish. The first pair primes the driver and is excluded from the summary.",
+  "toolchain": "Windows x64 Release, MSVC 14.51.36231, matching archives and a render thread pinned to one logical CPU",
+  "compiled_archives_sha256": {
+    "_deps\\mc_freetype-build\\freetype.lib": "47be7cab68d3c0b1164aa42099228f3e5b66b9bbcd691795a42d8615fd22503e",
+    "_deps\\mc_libpng-build\\libpng16_static.lib": "863417afad7e3f1a3b100d54467bff9b6bf17da53847e17a37bd3e43bd967788",
+    "_deps\\mc_resource_curl-build\\lib\\libcurl.lib": "ccce3c37927d757167dc510a1c413452d2cff344cd47e689f4ee785af2ae847b",
+    "_deps\\mc_sdl3-build\\SDL3-static.lib": "0c7ca01a41f583050c1925f9a97d4bfcdde6e057891d41573d3c33ca91dd1a5e",
+    "_deps\\mc_zlib-build\\zs.lib": "ccf426f5bdb9491d8e3634464b06c9836e1f5235718046f6ba0d5da1204b247a",
+    "mc_block.lib": "6ae119be301fe09856213dbe323b7b8a18df450ebd1196ef6ad44e7b73cbc756",
+    "mc_client_application_owner.lib": "bb87d8ace8c3cf9808d5faed9e059d8602df3e36434a13dd576a095243ba4be1",
+    "mc_client_canvas.lib": "d22a5ddcff740f734443f3a77c5feeaff709b6ebdfc2f150524140b799eee30a",
+    "mc_client_cx.lib": "14d205529b68e816dfaa4e5101e356f5e6950e43de85e337d84817709be7fa66",
+    "mc_client_cx_cpu.lib": "6a6533e759fd5b58f1be58459771d3d569698a6a1aafb10905af73d6e7bd8231",
+    "mc_client_default_font.lib": "bd5815a0a8e8b6e150ef37b8a0e02ff4d9ced0b3147bd676e53ff021519721f2",
+    "mc_client_directory_native.lib": "078d8e6a5c9b2e5b701e15085c5371b40d1517823bbe640af68b046c0ba1357f",
+    "mc_client_entity_renderer.lib": "d0b2cb809c89b4d298f7c271686e7756c4a9a9c34f1a872612fb67c046ec7c30",
+    "mc_client_event_transport.lib": "bf76351d1a963fa7c3d989812d77fad6c6150a794293a02ea4234985e22ccd4b",
+    "mc_client_game_directory.lib": "fbe72047076831102ced7b59a8929f60c8b1bf9c8e8837d4b8132683e696822e",
+    "mc_client_gui.lib": "826da8a55d54c925b0388d457907d33403ac747d3143f18d80aa92fe88fecc45",
+    "mc_client_gui_ingame.lib": "2e9986a0dc74e0deb6f305de4870bcb430387fefdfdc5795e65953253921b536",
+    "mc_client_image_downloads.lib": "40bfab65fd4e8eb99b79a764a7041c91f1d0fa846bfb6165b1a42e162eb744d1",
+    "mc_client_image_io.lib": "17c15e45da3a64c6c0cf6da2586b567b153778b6c41425832f7de4fed69493eb",
+    "mc_client_notice.lib": "a85c1920d07b6093b35ddb07a8c3b5f8ce3aad19af4c6e03fd8c42bfaee66699",
+    "mc_client_particles_draw.lib": "ccae3cafc3c43588ea6fbcc73e0fe772a367c2dc2f873642aab624c834c19973",
+    "mc_client_render_engine.lib": "236354944a538a302496285f9b062d054f36d00887cff4ac8da21ab250d637e2",
+    "mc_client_render_global.lib": "38766c5e77a6dadd2a66889b0bdb72b5402f9726b393b288c89dd70762ca23e3",
+    "mc_client_render_manager_cpu.lib": "f792ae6becf031068904a058172fe4a4d230ddc68d73de26e3458e5ee78e247b",
+    "mc_client_render_textures.lib": "a66c5e9a60daaf1ee15d71e419187bcd2b74e4a26031d88c2ad9856cf857ede4",
+    "mc_client_screen_classes.lib": "808e4d147a8f70799b6133f7f746e1f56a7135e491b8d07c6c01e5d2911f98cd",
+    "mc_client_sdk_icons.lib": "0abf8fb9a95e7b08f8976a44f465130f7a9feb490022b09984d3c46adc089018",
+    "mc_client_sdk_queue.lib": "be434d3daabfaab51667ed0651688793fe90915c451f83277f66436c08cf195f",
+    "mc_client_sdk_runtime.lib": "d5c36559d357489ff13d5e44e1fdff789c4d36fb4bb2284cfcc9aea0c30e6265",
+    "mc_client_singleplayer_controller.lib": "4fa9d5acf77d8b2e644dfecbe15dd018afda9aa1b996066c0172f159e99e76c2",
+    "mc_client_sound_files.lib": "7beb177ec0ba46339bccf980e08e4dd9a385328421f1dab68454e808af89c7a7",
+    "mc_client_sound_pool.lib": "175e1a7fdcfc629b21d9986c53c36b1ca4fe306114278399f9e3df55f6e349e6",
+    "mc_client_source_resources.lib": "1c6016d07701544c661252996d16c693ebfd76b5716730450426c37e0d136620",
+    "mc_client_texture_packs.lib": "aada0613e00d7e50127d7f140d6cf51b56ff4dfa5e89c51adc215464932f89ff",
+    "mc_client_tile_renderer_cpu.lib": "dbcadf2a2cab2eff1fe8a31f25ce4b60354ce0fa028a37eafab96345c9797682",
+    "mc_client_tile_renderer_draw.lib": "e238d21ce678b6c279f419cfc47d03ea630fef14d257bbcad2400745e703670f",
+    "mc_compressed_output.lib": "66cbc057c4a9beb226118d4bacdc62059f589a8e8580257a24528d271a52c9ef",
+    "mc_core.lib": "633f97e6237443717994b5825d173e69d4bafd6cafa13b9e7763853e2e22e6d0",
+    "mc_entity_classes.lib": "0193975df9cba7d12054e6bfb4413ed1e23b83232ff9b7ae6dedbe2f5861ac3d",
+    "mc_game_settings.lib": "22b8fb4f0d02f60dbbf57b27b37868e4f3489b3c20e6565ffb3fc92d24522014",
+    "mc_gzip_input.lib": "43cb62adc6f5658e963763143730fad3da1de8100a628847d97f39092dd55128",
+    "mc_image.lib": "575d6130d4b123462cad2e33b061ce30c1debf68ed12ff691d32e053e80420f8",
+    "mc_inventory.lib": "5e8f9f053dc537d80b5bb88a6a4d5e18c6f1f43838eadd54385add322b71a10a",
+    "mc_item.lib": "510405d5db8e0aed757e64d5f363360ad41b781a03e305b37a22045d0312fc62",
+    "mc_item_use.lib": "24d8f718f96f2e1fc9847f84756db2ad5e6d32f038276ccd55573a68b298ca23",
+    "mc_java_file_urls.lib": "138772c494fee1d9c4c6ef4a3631fbc01396f61cfd0abf75749c156aa05dc9f1",
+    "mc_java_file_writers.lib": "0b579b9e5dce4d967c1fe5fa8d72f9a7bc9f14579a583d306782beec00f2f7f6",
+    "mc_java_files.lib": "dfea58cc21898522cb19f9ae30d1de9ec26f7f5b81b05350e261e1a69617ff88",
+    "mc_java_http_inputs.lib": "251894c7faf9bdbe4bac220b2e953741eaafe4b0c926b3f503889b6d074d8eb0",
+    "mc_java_outputs.lib": "603d19ce8e9ce8402a1568ffd69a60eb6d9855114d8df1284ec5d7ade04d6b65",
+    "mc_math_classes.lib": "19fe4454aa3c171cc66cb619836e21c258a33706819ba70c540e50a5d32f7884",
+    "mc_movement_input.lib": "e0a628cc781cc590db6be1d8fec4d9fab8a1ba898ad458acaa3419b64ad386ad",
+    "mc_persistence.lib": "b55d18d4a362bf5f35383fc6f3131e87224216efcddaa84562b5cc1d3be451ea",
+    "mc_platform_files.lib": "5071bff3e33f8bf42394e508a2ff627fab6709c0207ddd13431146d4b1ac8d90",
+    "mc_platform_text.lib": "241aa53d1ee9435342ddd0686ec736ac18aa62e2c6ee42865f4d3386b3d69e06",
+    "mc_platform_time.lib": "014678148b7e1c2ed7bb1900c4b836de52c18b011a98349011d2ff6f2a20c7e0",
+    "mc_registry.lib": "d5ce32241f3a589a85e4211841245992726f54b6b2e4ea948dbb63fe7614cda4",
+    "mc_resources.lib": "dfa6296e276df7ef58df27250305cde0cc4254e58ca871900509680063c1489c",
+    "mc_simulation.lib": "fb5219a9b0be949cb7567191a5335f06e5fbc77f5a199da5d0242c49181e2ff2",
+    "mc_storage.lib": "eb34888fa110266aebc17a532f346d035caee183943bdd41b790c2b4b0302c75",
+    "mc_world.lib": "53ca4d91737d88f773c132038ae0f88917fcf3221e28beb1652392b2532569fb",
+    "mc_world_info.lib": "cb66a06993e08c4620ad058f343f817b8aa1303918e2ab4d213e0203c40eead8",
+    "mc_world_saved_data.lib": "6be7e4cc9ba84a1cca7d4a08c9d4da0d9194970e6950bd8ce09836f9e6c111d1"
+  },
+  "program_sha256": {
+    "before": "22fe36cbc9a3b7f1470d6ce7bdcb30df2af9a86950eb0761319e4877964641df",
+    "after": "91e8a1348641b0da17277bf0ad41d581268a355f3bf9cdec1cd53e9bb2a7af7c"
+  },
+  "scenes": {
+    "normal-replay": {
+      "arguments": [
+        "33",
+        "0",
+        "15",
+        "128",
+        "2",
+        "--textured"
+      ],
+      "device": "DEVICE NVIDIA Corporation | NVIDIA GeForce RTX 3060/PCIe/SSE2 | 3.3.0 NVIDIA 581.42",
+      "frame_and_work_receipt": "PROOF 8712 2178 9563491595670064255 9563491595670064255 78336 78336 8303290697100876157 15841310121613235848",
+      "pairs": [
+        {
+          "pair": 0,
+          "warmup": true,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "warm_vertices": 3411720,
+            "timed_vertices": 5572224,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 122821920,
+            "timed_upload_bytes": 200600064,
+            "samples_ms": [
+              12.5251, 10.6556, 17.6173, 18.4518, 11.6811, 15.0849, 9.2545, 10.1473,
+              10.6754, 16.5463, 16.9944, 14.955, 18.0189, 10.3805, 12.4011, 13.7935,
+              13.607, 13.2552, 18.0482, 11.3486, 12.3534, 13.6386, 16.8474, 14.1306,
+              15.6131, 14.0299, 14.1902, 13.512, 15.8041, 12.2781, 14.4191, 18.0711
+            ],
+            "median_ms": 13.9117,
+            "p95_ms": 18.0711
+          },
+          "after": {
+            "warm_vertices": 1499160,
+            "timed_vertices": 0,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 53969760,
+            "timed_upload_bytes": 0,
+            "samples_ms": [
+              7.1465, 13.1792, 9.2146, 3.8193, 6.7109, 4.0699, 4.7306, 9.4003,
+              7.0775, 6.2276, 4.127, 7.0267, 4.1062, 4.4658, 7.5177, 7.5371,
+              9.2304, 4.7364, 6.5283, 4.0623, 6.0684, 5.4929, 4.8607, 7.5918,
+              6.5229, 9.0631, 4.1485, 6.5335, 5.6763, 10.3766, 7.9862, 6.2645
+            ],
+            "median_ms": 6.5256,
+            "p95_ms": 10.3766
+          }
+        },
+        {
+          "pair": 1,
+          "warmup": false,
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "warm_vertices": 1499160,
+            "timed_vertices": 0,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 53969760,
+            "timed_upload_bytes": 0,
+            "samples_ms": [
+              11.1386, 6.9016, 8.0669, 9.2824, 28.9063, 8.0898, 8.3221, 8.327,
+              8.3081, 4.1829, 4.5777, 6.5327, 4.0848, 5.3314, 7.5822, 7.9566,
+              6.3719, 4.562, 6.9777, 4.0546, 5.2932, 6.2499, 5.7254, 8.1013,
+              4.7778, 7.1045, 4.199, 4.4642, 7.6357, 4.9553, 9.7269, 4.4
+            ],
+            "median_ms": 6.71715,
+            "p95_ms": 11.1386
+          },
+          "before": {
+            "warm_vertices": 2921844,
+            "timed_vertices": 4146816,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 105186384,
+            "timed_upload_bytes": 149285376,
+            "samples_ms": [
+              13.2979, 14.371, 11.2455, 16.456, 11.8967, 11.6884, 11.9352, 24.006,
+              11.6957, 16.3958, 13.2027, 15.7281, 22.3947, 11.6309, 10.1261, 12.5556,
+              16.1613, 13.5732, 12.0118, 17.5335, 13.9358, 11.4729, 20.1741, 19.8563,
+              18.7445, 17.9683, 14.5179, 14.237, 15.6163, 11.1773, 10.4123, 28.0785
+            ],
+            "median_ms": 14.086400000000001,
+            "p95_ms": 24.006
+          }
+        },
+        {
+          "pair": 2,
+          "warmup": false,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "warm_vertices": 2957112,
+            "timed_vertices": 4248192,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 106456032,
+            "timed_upload_bytes": 152934912,
+            "samples_ms": [
+              15.3682, 10.9252, 7.3402, 10.9346, 12.4802, 12.9928, 9.4329, 9.2559,
+              12.0136, 14.0747, 11.4241, 11.193, 11.078, 10.9405, 13.5165, 12.0603,
+              13.3892, 9.1117, 9.9767, 16.2832, 15.1747, 10.6777, 21.4533, 15.7325,
+              8.519, 14.0162, 16.1721, 12.4283, 18.2364, 16.1161, 10.0884, 12.9979
+            ],
+            "median_ms": 12.244299999999999,
+            "p95_ms": 18.2364
+          },
+          "after": {
+            "warm_vertices": 1499160,
+            "timed_vertices": 0,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 53969760,
+            "timed_upload_bytes": 0,
+            "samples_ms": [
+              3.6378, 5.5394, 6.3257, 6.2307, 7.779, 3.9975, 6.8747, 5.4347,
+              5.7312, 5.6527, 5.3215, 9.6649, 6.8451, 6.8934, 4.3028, 6.2554,
+              5.2607, 4.6629, 7.8927, 6.0291, 8.1951, 4.2488, 8.1312, 4.909,
+              9.0232, 7.395, 10.4657, 4.9654, 8.1567, 4.4628, 7.4142, 5.8163
+            ],
+            "median_ms": 6.129899999999999,
+            "p95_ms": 9.6649
+          }
+        },
+        {
+          "pair": 3,
+          "warmup": false,
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "warm_vertices": 1499160,
+            "timed_vertices": 0,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 53969760,
+            "timed_upload_bytes": 0,
+            "samples_ms": [
+              3.4191, 9.0178, 5.9406, 6.322, 4.8685, 4.5244, 7.4125, 3.9034,
+              4.735, 8.9218, 5.9261, 7.135, 3.8476, 6.6213, 4.6941, 4.0636,
+              8.6526, 6.0608, 8.5305, 3.9269, 5.2915, 5.3333, 4.5489, 7.5373,
+              4.6315, 9.1918, 6.4491, 6.5272, 6.9973, 5.613, 5.8371, 4.8073
+            ],
+            "median_ms": 5.881600000000001,
+            "p95_ms": 9.0178
+          },
+          "before": {
+            "warm_vertices": 2876304,
+            "timed_vertices": 4012416,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 103546944,
+            "timed_upload_bytes": 144446976,
+            "samples_ms": [
+              10.6079, 12.974, 9.1493, 11.4638, 12.4021, 12.8611, 11.71, 9.511,
+              11.7034, 13.4183, 15.5096, 13.389, 14.9677, 12.0843, 8.9606, 12.639,
+              11.0696, 11.6792, 11.6529, 15.8296, 10.7976, 7.3031, 17.4074, 17.3521,
+              10.8625, 11.808, 15.465, 17.0459, 13.3241, 13.6628, 11.2675, 14.1909
+            ],
+            "median_ms": 12.243200000000002,
+            "p95_ms": 17.3521
+          }
+        },
+        {
+          "pair": 4,
+          "warmup": false,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "warm_vertices": 3288288,
+            "timed_vertices": 5211648,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 118378368,
+            "timed_upload_bytes": 187619328,
+            "samples_ms": [
+              10.3175, 14.6494, 13.0602, 12.1117, 15.2741, 15.5813, 13.4713, 17.3793,
+              10.8378, 12.0712, 16.5951, 14.8471, 11.7465, 14.1233, 14.9869, 13.4999,
+              12.0319, 12.7461, 14.6153, 10.7917, 10.9733, 13.9575, 11.628, 11.4255,
+              16.6035, 12.1971, 13.215, 14.8438, 9.712, 11.1007, 12.1122, 17.7731
+            ],
+            "median_ms": 13.137599999999999,
+            "p95_ms": 17.3793
+          },
+          "after": {
+            "warm_vertices": 1499160,
+            "timed_vertices": 0,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 53969760,
+            "timed_upload_bytes": 0,
+            "samples_ms": [
+              4.5997, 5.4013, 13.0633, 6.5078, 4.088, 6.5331, 5.909, 3.8763,
+              9.5644, 6.257, 7.7899, 4.0404, 5.0504, 6.4878, 4.0785, 6.9158,
+              6.0362, 10.1284, 4.081, 6.3945, 5.7897, 4.9044, 7.7591, 4.5497,
+              7.9284, 6.0289, 6.9029, 4.9301, 4.4137, 7.1062, 4.1742, 9.6054
+            ],
+            "median_ms": 6.0325500000000005,
+            "p95_ms": 10.1284
+          }
+        },
+        {
+          "pair": 5,
+          "warmup": false,
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "warm_vertices": 1499160,
+            "timed_vertices": 0,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 53969760,
+            "timed_upload_bytes": 0,
+            "samples_ms": [
+              5.8012, 9.1291, 5.1013, 6.9688, 4.4048, 6.2591, 8.0262, 12.8482,
+              6.2553, 6.0712, 8.6143, 8.6545, 10.0656, 6.6801, 9.5359, 5.9548,
+              7.5781, 4.3715, 9.1867, 8.2673, 10.1507, 8.6966, 5.1893, 5.7251,
+              8.5524, 14.0658, 8.9005, 4.7668, 4.8691, 7.0497, 5.9822, 37.2666
+            ],
+            "median_ms": 7.3139,
+            "p95_ms": 14.0658
+          },
+          "before": {
+            "warm_vertices": 3230904,
+            "timed_vertices": 5046528,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 116312544,
+            "timed_upload_bytes": 181675008,
+            "samples_ms": [
+              11.4007, 10.8692, 16.5686, 12.4021, 9.3278, 12.0456, 26.4209, 13.1586,
+              14.9329, 15.6854, 13.9496, 16.197, 19.9096, 9.4516, 13.5084, 14.4107,
+              12.4311, 13.2125, 16.3766, 11.9967, 14.3986, 13.9795, 14.2396, 14.9047,
+              15.0892, 12.4107, 12.0311, 11.9654, 15.0099, 10.9413, 10.9381, 16.7126
+            ],
+            "median_ms": 13.729,
+            "p95_ms": 19.9096
+          }
+        },
+        {
+          "pair": 6,
+          "warmup": false,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "warm_vertices": 3179052,
+            "timed_vertices": 4895232,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 114445872,
+            "timed_upload_bytes": 176228352,
+            "samples_ms": [
+              11.6623, 10.2833, 14.2103, 10.3147, 13.5328, 11.5853, 14.3757, 12.45,
+              13.1178, 17.0095, 11.6441, 11.4416, 10.0467, 17.2284, 10.8629, 14.3194,
+              10.3501, 14.8217, 15.4098, 11.2909, 13.824, 13.7963, 13.942, 15.4424,
+              14.1103, 17.6932, 17.0176, 16.8983, 10.7706, 11.9086, 13.4391, 14.7794
+            ],
+            "median_ms": 13.66455,
+            "p95_ms": 17.2284
+          },
+          "after": {
+            "warm_vertices": 1499160,
+            "timed_vertices": 0,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 53969760,
+            "timed_upload_bytes": 0,
+            "samples_ms": [
+              5.4652, 4.2058, 6.4468, 4.0854, 6.8326, 10.1143, 7.6099, 4.4924,
+              4.9202, 7.7187, 4.4302, 8.1197, 6.2075, 6.5213, 4.7755, 4.9397,
+              7.1734, 3.9801, 7.7, 6.8764, 11.1379, 5.9735, 7.7712, 3.8395,
+              7.8827, 5.4856, 9.8219, 4.8623, 6.9608, 4.5587, 4.1652, 7.7678
+            ],
+            "median_ms": 6.32715,
+            "p95_ms": 10.1143
+          }
+        },
+        {
+          "pair": 7,
+          "warmup": false,
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "warm_vertices": 1499160,
+            "timed_vertices": 0,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 53969760,
+            "timed_upload_bytes": 0,
+            "samples_ms": [
+              6.181, 5.1165, 3.7836, 8.7845, 5.6964, 7.4207, 4.0232, 6.1072,
+              6.2377, 4.4048, 7.0283, 4.2763, 10.7902, 4.0023, 5.7048, 5.4896,
+              4.4376, 8.6937, 5.5556, 7.6644, 4.15, 4.7125, 6.8203, 3.8286,
+              5.7967, 7.223, 8.9028, 7.4143, 8.257, 4.8814, 6.2135, 5.1968
+            ],
+            "median_ms": 5.75075,
+            "p95_ms": 8.9028
+          },
+          "before": {
+            "warm_vertices": 3173508,
+            "timed_vertices": 4878720,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 114246288,
+            "timed_upload_bytes": 175633920,
+            "samples_ms": [
+              11.1601, 9.723, 11.0628, 14.222, 13.8799, 11.7584, 9.8363, 15.4256,
+              13.0779, 11.5993, 12.5012, 12.9352, 12.7672, 15.6752, 12.3963, 11.1401,
+              9.6171, 13.4191, 12.247, 13.4604, 12.4428, 15.6046, 15.2499, 13.6915,
+              15.4393, 11.3249, 11.7448, 15.5524, 16.0124, 13.2824, 17.1257, 13.9548
+            ],
+            "median_ms": 13.00655,
+            "p95_ms": 16.0124
+          }
+        },
+        {
+          "pair": 8,
+          "warmup": false,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "warm_vertices": 3014952,
+            "timed_vertices": 4416768,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 108538272,
+            "timed_upload_bytes": 159003648,
+            "samples_ms": [
+              10.224, 10.7608, 13.0448, 12.4852, 9.2834, 9.4122, 16.1142, 17.62,
+              11.5368, 11.711, 12.8477, 14.0587, 12.5382, 16.0014, 10.9705, 9.2673,
+              10.6015, 15.0734, 13.8897, 12.3255, 14.2984, 14.9626, 11.5279, 12.4943,
+              12.6945, 19.2258, 12.1106, 14.9812, 17.6221, 19.7453, 15.2311, 13.6159
+            ],
+            "median_ms": 12.7711,
+            "p95_ms": 19.2258
+          },
+          "after": {
+            "warm_vertices": 1499160,
+            "timed_vertices": 0,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 53969760,
+            "timed_upload_bytes": 0,
+            "samples_ms": [
+              7.8379, 4.4706, 4.4816, 6.7949, 5.4046, 8.1195, 4.5249, 6.1239,
+              6.3042, 4.7446, 8.0554, 5.4323, 10.1656, 11.5768, 4.9348, 12.9703,
+              9.8637, 6.7911, 11.9096, 7.07, 6.813, 6.4399, 10.4801, 11.7165,
+              5.0616, 7.6982, 4.7324, 9.8301, 10.5211, 6.0474, 5.7594, 6.0937
+            ],
+            "median_ms": 6.793,
+            "p95_ms": 11.9096
+          }
+        }
+      ],
+      "summary": {
+        "before": {
+          "median_ms": 13.072075,
+          "p95_ms": 17.807850000000002,
+          "timed_vertices": 4647744.0,
+          "timed_upload_bytes": 167318784.0,
+          "timed_evictions": 0.0
+        },
+        "after": {
+          "median_ms": 6.228524999999999,
+          "p95_ms": 10.12135,
+          "timed_vertices": 0.0,
+          "timed_upload_bytes": 0.0,
+          "timed_evictions": 0.0
+        }
+      }
+    },
+    "forced-uploads": {
+      "arguments": [
+        "33",
+        "2",
+        "10",
+        "128",
+        "64",
+        "--textured"
+      ],
+      "device": "DEVICE NVIDIA Corporation | NVIDIA GeForce RTX 3060/PCIe/SSE2 | 3.3.0 NVIDIA 581.42",
+      "frame_and_work_receipt": "PROOF 8712 2178 3437965561529709477 2164267064518108197 92160 92160 8303290697100876157 15841310121613235848",
+      "pairs": [
+        {
+          "pair": 0,
+          "warmup": true,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              31.0031, 30.4344, 34.1979, 30.7381, 34.5738, 32.4463, 27.9914, 27.9413,
+              35.0034, 26.2744, 30.1186, 37.2541, 29.2646, 26.2256, 31.0356, 27.7176,
+              29.3034, 35.8063, 23.5721, 36.2053, 31.6648, 26.8555, 29.7085, 30.1992,
+              29.007, 31.4912, 32.3531, 33.9034, 41.7722, 30.6263, 29.7536, 30.8385
+            ],
+            "median_ms": 30.6822,
+            "p95_ms": 37.2541
+          },
+          "after": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              25.2171, 35.6221, 29.7871, 22.5296, 30.7842, 24.5937, 25.1805, 30.1616,
+              23.4423, 32.243, 18.9884, 28.865, 29.4487, 32.3507, 23.6382, 38.6911,
+              32.4332, 30.4349, 33.412, 30.6266, 20.4611, 31.5385, 21.5287, 28.3699,
+              29.4037, 21.7457, 26.1088, 26.3993, 27.8311, 27.6051, 25.9313, 30.288
+            ],
+            "median_ms": 28.617449999999998,
+            "p95_ms": 35.6221
+          }
+        },
+        {
+          "pair": 1,
+          "warmup": false,
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              30.3873, 29.8786, 29.0076, 22.7203, 30.0239, 21.5788, 25.3558, 27.69,
+              33.2257, 34.5886, 36.5812, 22.0568, 29.9238, 29.6649, 25.1314, 25.2046,
+              24.4695, 27.3143, 29.1507, 22.4953, 30.6844, 30.0146, 36.0935, 28.1607,
+              33.7661, 35.3343, 28.6498, 33.083, 28.3817, 29.3571, 29.4535, 39.2364
+            ],
+            "median_ms": 29.405299999999997,
+            "p95_ms": 36.5812
+          },
+          "before": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              30.0014, 23.3601, 34.9459, 31.3517, 30.3032, 26.9822, 29.4746, 27.0384,
+              31.6087, 30.3227, 25.7371, 34.8798, 34.8566, 30.9377, 27.6905, 25.6481,
+              31.8517, 29.1258, 35.9363, 32.0169, 32.5261, 25.9213, 29.8653, 28.8019,
+              32.6926, 35.1292, 32.9337, 25.9293, 30.0861, 27.8142, 32.7199, 31.8371
+            ],
+            "median_ms": 30.31295,
+            "p95_ms": 35.1292
+          }
+        },
+        {
+          "pair": 2,
+          "warmup": false,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              28.1221, 28.2474, 31.9464, 34.1521, 29.8946, 33.0541, 29.6186, 29.2663,
+              29.1696, 31.645, 37.4386, 29.1485, 30.7193, 34.1468, 34.8423, 29.3427,
+              29.1818, 29.4862, 34.8425, 30.5274, 30.3527, 28.3077, 32.634, 28.3789,
+              27.3224, 39.5422, 32.8804, 26.9675, 31.6885, 29.4519, 26.6779, 30.4147
+            ],
+            "median_ms": 30.123649999999998,
+            "p95_ms": 37.4386
+          },
+          "after": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              27.5426, 24.9367, 23.9444, 26.4319, 29.0727, 27.7725, 23.1437, 27.8228,
+              27.0981, 24.1227, 26.5318, 31.6933, 36.529, 30.9735, 25.4773, 32.7833,
+              36.3407, 30.4036, 40.3891, 37.8753, 26.1934, 38.8216, 27.5075, 28.6828,
+              22.4687, 25.8319, 23.1579, 28.9225, 28.4685, 22.7581, 30.9759, 20.7144
+            ],
+            "median_ms": 27.65755,
+            "p95_ms": 38.8216
+          }
+        },
+        {
+          "pair": 3,
+          "warmup": false,
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              29.7361, 35.7001, 41.524, 65.865, 24.4477, 31.6813, 20.6849, 27.2564,
+              27.7572, 26.4355, 27.5466, 26.0783, 28.7057, 21.6097, 34.3605, 21.6175,
+              26.4536, 27.6886, 25.9962, 28.1129, 26.6809, 31.5772, 42.7818, 31.9209,
+              41.0539, 34.035, 24.5864, 27.9599, 26.2474, 27.5966, 31.9645, 25.7933
+            ],
+            "median_ms": 27.722900000000003,
+            "p95_ms": 42.7818
+          },
+          "before": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              29.0159, 31.2474, 24.6718, 30.9895, 37.1165, 30.564, 27.9189, 33.3324,
+              31.3544, 34.81, 28.9509, 33.7278, 30.1677, 23.9417, 30.1348, 32.3174,
+              65.0806, 47.8113, 59.4134, 49.1953, 44.8163, 152.5954, 117.7541, 52.1281,
+              34.3829, 45.5843, 33.5687, 27.7374, 27.1243, 33.1744, 27.588, 32.7138
+            ],
+            "median_ms": 32.9441,
+            "p95_ms": 117.7541
+          }
+        },
+        {
+          "pair": 4,
+          "warmup": false,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              28.764, 25.9246, 31.2793, 35.1801, 25.7795, 35.7206, 34.6461, 32.1963,
+              30.6932, 34.1119, 28.0616, 27.9327, 36.0233, 33.8262, 26.9725, 34.7979,
+              35.7206, 33.0485, 26.9111, 30.1059, 39.0136, 31.2199, 30.8842, 36.7988,
+              28.3008, 29.739, 35.6834, 25.5404, 38.0891, 24.8908, 24.9963, 31.383
+            ],
+            "median_ms": 31.2496,
+            "p95_ms": 38.0891
+          },
+          "after": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              24.6892, 33.1971, 26.439, 23.3753, 25.6383, 28.0364, 34.4292, 33.9481,
+              27.0901, 30.1302, 28.7947, 24.6402, 26.9685, 24.3391, 26.4497, 31.3127,
+              21.9264, 29.4212, 30.9655, 27.9473, 28.5289, 28.5708, 33.7671, 24.4999,
+              27.0877, 30.9573, 29.8919, 33.0376, 36.5726, 27.5863, 27.8883, 54.7144
+            ],
+            "median_ms": 28.28265,
+            "p95_ms": 36.5726
+          }
+        },
+        {
+          "pair": 5,
+          "warmup": false,
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              29.5095, 37.953, 28.3147, 48.1629, 35.1088, 27.8514, 33.7942, 29.2292,
+              36.5985, 24.429, 35.6269, 31.7495, 28.4864, 33.2391, 36.2923, 29.9565,
+              28.0513, 24.0332, 28.2975, 26.3689, 24.8527, 33.8485, 31.6047, 29.3417,
+              26.8781, 32.5764, 24.0093, 31.0857, 31.2382, 28.4902, 35.3399, 34.594
+            ],
+            "median_ms": 30.521099999999997,
+            "p95_ms": 37.953
+          },
+          "before": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              25.0074, 30.8713, 27.5106, 33.6257, 33.6256, 35.7684, 25.326, 31.6877,
+              27.1709, 29.8085, 34.0841, 38.4618, 27.1992, 29.6412, 28.5287, 28.0142,
+              31.9667, 34.2998, 34.0386, 26.915, 30.2307, 26.2724, 30.548, 30.5039,
+              26.9882, 34.9089, 31.2537, 36.4949, 25.7589, 31.0037, 34.6024, 31.0918
+            ],
+            "median_ms": 30.70965,
+            "p95_ms": 36.4949
+          }
+        },
+        {
+          "pair": 6,
+          "warmup": false,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              36.062, 30.0215, 41.0247, 76.1219, 32.7963, 38.346, 38.0222, 31.3987,
+              71.8864, 56.879, 35.5031, 68.7283, 49.8817, 28.2176, 29.0987, 30.5789,
+              26.8722, 30.5713, 44.771, 27.249, 32.8947, 35.3116, 34.2945, 38.0086,
+              28.3511, 27.7317, 31.3565, 26.1763, 29.8779, 28.9694, 32.3652, 36.8824
+            ],
+            "median_ms": 32.8455,
+            "p95_ms": 71.8864
+          },
+          "after": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              23.0926, 30.182, 28.3575, 25.0101, 38.1245, 25.2176, 41.2786, 42.0988,
+              29.7111, 28.2224, 27.8524, 30.0209, 29.5445, 33.1926, 23.472, 32.9086,
+              34.4729, 29.9592, 28.9351, 51.9302, 32.5371, 29.3695, 26.8684, 32.2548,
+              32.7466, 48.9553, 26.4197, 32.4338, 27.9994, 29.824, 29.8581, 23.2625
+            ],
+            "median_ms": 29.841050000000003,
+            "p95_ms": 48.9553
+          }
+        },
+        {
+          "pair": 7,
+          "warmup": false,
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              30.8799, 25.2223, 29.3481, 34.9175, 29.9762, 33.9599, 32.5905, 34.554,
+              24.6321, 39.3244, 36.9335, 36.2304, 27.0455, 33.2834, 26.3575, 25.5359,
+              28.7723, 23.7215, 28.0516, 21.2065, 29.7632, 31.4522, 28.0145, 32.0841,
+              34.1908, 22.6504, 26.3905, 27.6031, 29.1148, 26.7906, 35.9858, 24.6172
+            ],
+            "median_ms": 29.23145,
+            "p95_ms": 36.9335
+          },
+          "before": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              27.7345, 30.9672, 36.8239, 36.0465, 37.5258, 34.0717, 34.1341, 29.7951,
+              28.8802, 34.1291, 31.3065, 26.565, 38.5163, 48.247, 51.9258, 65.3958,
+              72.5991, 42.2065, 40.6128, 35.6444, 40.0735, 48.6661, 52.5536, 51.1186,
+              47.0572, 49.1094, 53.5787, 74.4219, 53.5353, 45.2116, 39.1521, 44.9895
+            ],
+            "median_ms": 40.34315,
+            "p95_ms": 72.5991
+          }
+        },
+        {
+          "pair": 8,
+          "warmup": false,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              39.3946, 30.6788, 37.372, 48.9891, 34.0582, 36.6862, 27.1787, 29.7242,
+              32.9083, 29.4253, 26.3573, 34.908, 27.9039, 31.9743, 31.0356, 28.912,
+              34.0218, 25.7579, 29.5167, 27.5298, 32.0372, 26.863, 36.856, 29.3751,
+              36.6834, 29.0027, 32.9287, 33.6195, 36.5122, 31.2102, 37.8632, 31.7073
+            ],
+            "median_ms": 31.8408,
+            "p95_ms": 39.3946
+          },
+          "after": {
+            "warm_vertices": 12192768,
+            "timed_vertices": 32514048,
+            "warm_evictions": 0,
+            "timed_evictions": 0,
+            "warm_upload_bytes": 438939648,
+            "timed_upload_bytes": 1170505728,
+            "samples_ms": [
+              27.7582, 23.1163, 28.2173, 30.6514, 27.93, 28.5652, 30.2307, 26.0173,
+              41.6935, 29.3387, 28.4613, 29.8842, 23.2804, 26.9432, 24.4637, 27.3444,
+              24.8501, 27.3946, 23.8952, 25.8629, 23.1973, 29.4326, 27.835, 26.477,
+              27.709, 26.4232, 29.1923, 26.4065, 23.8686, 28.3101, 23.8461, 26.9173
+            ],
+            "median_ms": 27.369500000000002,
+            "p95_ms": 30.6514
+          }
+        }
+      ],
+      "summary": {
+        "before": {
+          "median_ms": 31.5452,
+          "p95_ms": 38.74185,
+          "timed_vertices": 32514048.0,
+          "timed_upload_bytes": 1170505728.0,
+          "timed_evictions": 0.0
+        },
+        "after": {
+          "median_ms": 28.75705,
+          "p95_ms": 37.443250000000006,
+          "timed_vertices": 32514048.0,
+          "timed_upload_bytes": 1170505728.0,
+          "timed_evictions": 0.0
+        }
+      }
+    }
+  }
+}
