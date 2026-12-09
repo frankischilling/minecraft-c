@@ -31,10 +31,14 @@ static mc_client_source_attribute_profile source_attribute_profile_for(mc_client
                      0 ||
                  strcmp(display->info.version, "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5") ==
                      0);
-            const bool mesa26 =
+            const bool mesa26_0 =
                 strcmp(display->info.renderer, "llvmpipe (LLVM 21.1.8, 256 bits)") == 0 &&
                 strcmp(display->info.version, "4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3") == 0;
-            if (mesa25 || mesa26)
+            const bool mesa26_2 =
+                strcmp(display->info.renderer, "llvmpipe (LLVM 22.1.2, 256 bits)") == 0 &&
+                strcmp(display->info.version, "4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1") ==
+                    0;
+            if (mesa25 || mesa26_0 || mesa26_2)
                 s->attribute_profile = SOURCE_ATTRIBUTE_PROFILE_MESA_LLVMPIPE;
         }
         s->attribute_profile_generation = display->native_context_generation;

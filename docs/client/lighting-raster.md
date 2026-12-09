@@ -68,6 +68,22 @@ cc -std=c17 -O2 -fno-fast-math -ffp-contract=off \
 xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 /tmp/mc-mesa-attributes
 ```
 
+### Mesa 26.2.4 on Ubuntu 26.04 WSL
+
+The Ubuntu 26.04 update reports `Mesa`, `llvmpipe (LLVM 22.1.2, 256 bits)`
+and `4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1`. This identity now
+uses the staged llvmpipe attribute path. Before adding it, startup stopped
+during the first logo Tessellator draw because Display had no profile for
+that context.
+
+The compatibility-context probe matched all 5,376 color and normal words
+on the direct draw and each of two list replays. It also matched the three
+current-attribute checks and five material sequences. Eight ASan/UBSan
+checks passed, including GL startup, the source font, first-person overlays,
+Fire section compilation and list replay. The captured lighting comparison
+suite still requires original observations for this driver.
+[Upstream Mesa release notes](https://docs.mesa3d.org/relnotes/26.2.4.html)
+
 ## Materials and shading
 
 Front and back retain separate ambient, diffuse, specular, emission and

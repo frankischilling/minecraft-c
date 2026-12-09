@@ -2762,8 +2762,8 @@
       "sha256": "6e61fbe4492e5d349b9c74a437d1c33451828d48ac04f409fe70db21cb958ebc"
     },
     "src/client/display/source_surface.inc": {
-      "bytes": 79461,
-      "sha256": "7c49ebf5e1761acc022022cd1be67862296f7f3b07939fabd20ae787e85372bc"
+      "bytes": 79725,
+      "sha256": "7de2336c4b07bcb7c42e961027f83ff42e75d104248552d8b5a095c03fba1822"
     },
     "src/client/display/source_terrain_lists.inc": {
       "bytes": 22239,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939145,
-      "sha256": "2f9472e9e94308724c295f74bb8914624b0147282a1031baa55277f196b3588d"
+      "sha256": "a655d36905b6883739c419796a810bfba209f08663d27e0e386505904b562ed8"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069714,
-      "sha256": "e6254d74ce12fe97562fcb1762d8a68a3d400c16839028f532f5b005f0788873"
+      "sha256": "0871a0fc4422a3d35a28d834d04b4b78d2dc43837fa3dc3169a3fd66fd18c8eb"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935970,
-      "sha256": "cbebada475cbd5d3e831bf3359a20e99ac303d6209cf5c9fb15d8ffe3a6f1576"
+      "sha256": "a332e84ff3c4d9afb505ea83407bd386fd9678bf9c531d6164343100ec627c80"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -12282,8 +12282,8 @@
       "sha256": "c3e3a03848d7ea8059527a9275541e63904aefdd845d45412f09497bd7da455b"
     },
     "docs/client/lighting-raster.md": {
-      "bytes": 16867,
-      "sha256": "4c9120ce9999205287d5122ea66a90323f50f5c7e7a29079fd9f419851f69d20"
+      "bytes": 17724,
+      "sha256": "6bb51c1bfff3430d0a082d541d98623ce18ee2cac90a175aade8e3f1121226cc"
     },
     "src/client/display/source_lighting_draw.inc": {
       "bytes": 10146,
