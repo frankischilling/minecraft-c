@@ -5826,8 +5826,8 @@
       "sha256": "ea581749e0c3963b68166362d6da3593f7dde6de3524745a2750578c4278db64"
     },
     "tests/client/startup/test_world_selection_loop.c": {
-      "bytes": 413148,
-      "sha256": "11b8f468fb53c62dfc9d5d4651caf4189d5f11f08cca7db95d5a9f4a2b786e7a"
+      "bytes": 414920,
+      "sha256": "022b278c6a0189107d29f2aa5ed797db2a2e12d38bec78059c6c47eabffa5c39"
     },
     "tests/platform/time/test_date_format.c": {
       "bytes": 9460,
@@ -7242,8 +7242,8 @@
       "sha256": "1ad79072782b8ec19226dba1ef079acd7f01d455b39e227d4a5a617e6f1bc344"
     },
     "include/mc/client/world/held_item_draw.h": {
-      "bytes": 3936,
-      "sha256": "720933bafd4bbe95328b674c5c7f79ea8c0e1aa0fcb8b28048a801474123fbcb"
+      "bytes": 4001,
+      "sha256": "ef26779d03ebbbb485977179b9e6d4aa48adac7b3eb5bf2fc78e5620af351b95"
     },
     "src/client/render/model_draw.c": {
       "bytes": 19859,
@@ -7258,16 +7258,16 @@
       "sha256": "eb5ab3b1cbb831ae07689979ece538dc612584bd154da4f1ab9de2488d755dd9"
     },
     "src/client/world/entity_renderer/held_item_draw.c": {
-      "bytes": 43905,
-      "sha256": "dc2ee676f22fae2bb7fba5990838dfa4150ef9f8e6d532a73291a5e319591b21"
+      "bytes": 58417,
+      "sha256": "feff98a43f31299529a37f3944b9643a6f8da6ff0a0018cbef87036c02bfaa1d"
     },
     "src/client/world/entity_renderer/held_item_draw_internal.h": {
       "bytes": 2001,
       "sha256": "20bbe5ac87db5f53a6686daf5eab8f72850da5b5548320106862ad97679b3e4a"
     },
     "tests/client/world/test_first_person_hand.c": {
-      "bytes": 45068,
-      "sha256": "7df91e90c06a7c145242c60031251c30308a16a1e87b19f279b4d0b3c90f7727"
+      "bytes": 50078,
+      "sha256": "2a675e5b0ba4b22d74c4a9e3338e59e241a3cecedbb59239bed66f023f39d105"
     },
     "cmake/client_gui_ingame_draw.cmake": {
       "bytes": 1477,
@@ -10515,7 +10515,7 @@
     },
     "tests/tools/client/scene_inputs.py": {
       "bytes": 3861,
-      "sha256": "553db307bb878c7766ca34aac76d758e44f821039fc4dd08cbed75b02091a2be"
+      "sha256": "25574f42d8fdb3157bbe874df7b343d9368fd1c5655cbe617f4a4bf3535b7845"
     },
     "tests/tools/client/test_death_respawn.py": {
       "bytes": 4935,

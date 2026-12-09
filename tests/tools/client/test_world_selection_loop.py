@@ -800,6 +800,14 @@ def fluid_receipts(stdout, mode, pose_input, reference):
     if len(cleanup) != 1 or re.fullmatch(
             rf"WORLD_SELECTION mode={mode} cleanup=1 checks=[1-9][0-9]*", cleanup[0]) is None:
         raise RuntimeError("Loaded fluid checked ownership terminal retirement")
+    burning = [line for line in rows if line.startswith("WORLD_LAVA_BURN ")]
+    if mode == "load-lava":
+        if len(burning) != 1 or re.fullmatch(
+                r"WORLD_LAVA_BURN source-ticks=[1-9][0-9]* fire=[1-9][0-9]* "
+                r"overlay-vertices=8 world-returned=1 hud-returned=1", burning[0]) is None:
+            raise RuntimeError("Lava ignition, fire overlay and returned World/HUD frame")
+    elif burning:
+        raise RuntimeError("The water profile reported a Lava ignition")
 
 
 def standing_block_receipts(stdout, pose_input, reference):

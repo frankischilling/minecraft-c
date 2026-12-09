@@ -6,9 +6,8 @@ ModelRenderer, NW and Display. A loaded dry World frame can return from
 [GuiIngame](gui-ingame.md), returning the focused loaded frame. The next unpaused
 tick enters the [Mob spawn prefix](../entity/mob-construction.md). The reached
 [Dirt held-block path](mining.md) now uses the real inventory-Block geometry.
-The underwater overlay and [air meter](gui-ingame.md#source-drawing) also
-return through the normal frame path. Fire and inside-block overlays still
-stop at their reached draw calls.
+The first-person draw also handles fire, inside-block and underwater overlays.
+[GuiIngame shows the underwater air meter](gui-ingame.md#source-drawing).
 
 ## Source order
 
@@ -34,17 +33,38 @@ the downloaded skin or its fallback texture. RenderManager resolves the real
 Player Class and caches its inherited DS renderer. The same DS Biped receives
 the source pose stores before its right arm draws.
 
-The `ra.b(F)V` body disables alpha testing before evaluating burning,
-suffocation and water. When the camera is underwater, it binds
-`/misc/water.png` and calls `ra.c(F)V`. That helper uses the Player's
-interpolated brightness at half alpha and draws one NW quad. The texture scrolls
-with the Player's current yaw and pitch. After the quad, the helper restores the
-matrix and white color and disables blending. The caller re-enables alpha
-testing on return.
+The `ra.b(F)V` body disables alpha testing before checking burning,
+suffocation and water, in that order. It re-enables alpha testing after the
+selected draws return.
 
-The authored graphics test checks both the first texture lookup and the cached
-lookup. It compares the first NW vertex and UV, texture identity, matrix balance
-and final draw state.
+Burning binds `/terrain.png` and calls `ra.d(F)V`. The helper draws one quad
+from each of the two fire tiles, with opposing offsets and yaw rotations.
+The authored atlas gives each tile a different color. The test checks both
+colors in the framebuffer, the second quad's packed coordinates and UV, and
+the restored matrix and blend state. The loaded Lava test places the Player's
+feet in the fixture. An ordinary World tick sets the burn counter, and the
+World and HUD frames return with eight fire vertices.
+
+When the Player is suffocating, the renderer checks the floored center
+Block. If it is solid, the original draws it twice. Otherwise, the eight
+corner checks keep the last solid Block they find. The draw uses that Block's
+side 2 tile and issues the brightness query before setting the original
+dark tint. The authored test covers the two center quads and the last
+corner among two solid candidates.
+
+When the camera is underwater, the renderer binds `/misc/water.png` and calls
+`ra.c(F)V`. The helper uses the Player's interpolated brightness at half
+alpha and draws a quad. The texture scrolls with the Player's current yaw
+and pitch. The tests cover the cold and cached lookups, packed UV, texture
+identity, matrix balance and the combined fire and water route.
+
+Four calls to the unchanged Java `ra.b(.375F)` used a real in-memory World
+and Player and an authored texture in the actual Engine cache. They covered
+burning, a solid center, two solid corner candidates and burning underwater.
+The native test compares the five packed position and UV words of the first
+vertex in the final Tessellator batch in each case. The original calls also
+returned with alpha testing enabled, blending disabled and the modelview
+stack back at depth one. The pixel checks use authored native textures.
 
 A Windows run of the normal generated-world loop held W for 15 seconds. The
 Player entered water, and the loop returned 377 World draws and 283 World ticks

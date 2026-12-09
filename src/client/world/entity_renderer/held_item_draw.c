@@ -11,6 +11,7 @@
 #include "../../render_engine/lighting.h"
 #include "../../render_engine/nw.h"
 #include "../../render_engine/texture_lookup.h"
+#include "block/registry/registry_internal.h"
 #include "block/registry/runtime_internal.h"
 #include "entity/render/internal.h"
 #include "held_bow_geometry_internal.h"
@@ -20,6 +21,7 @@
 #include "item/stack/source_internal.h"
 #include "mc/block/registry/runtime.h"
 #include "mc/client/render/model_draw.h"
+#include "mc/core/java/java.h"
 #include "mc/core/math/math.h"
 #include "mc/item/registry/runtime.h"
 #include "mc/world/runtime/entities.h"
@@ -39,6 +41,8 @@ struct mc_client_held_item_draw_call {
     size_t player_count;
     mc_world_runtime *world;
     mc_client_render_engine *engine;
+    mc_client_render_engine *overlay_engines[3];
+    size_t overlay_engine_count;
     mc_client_render_manager *manager;
     mc_client_managed_renderer *renderer;
     mc_registry_classes *item_registry;
@@ -588,118 +592,410 @@ static bool hand(mc_client_held_item_draw_call *c) {
     return true;
 }
 
-static bool water_failure(mc_client_held_item_draw_call *c, const char *operation, unsigned int pc,
-                          bool native) {
-    c->failure.child = (mc_client_graphics_site){"ra", "c", "(F)V", (int32_t)pc};
-    return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, operation, 397, native);
+typedef struct overlay_child {
+    const char *name, *descriptor;
+    unsigned int caller;
+} overlay_child;
+
+typedef struct overlay_uv {
+    float left, right, top, bottom;
+} overlay_uv;
+
+static const overlay_child fire_child = {"d", "(F)V", 41};
+static const overlay_child water_child = {"c", "(F)V", 397};
+
+static bool overlay_failure(mc_client_held_item_draw_call *c, const overlay_child *child,
+                            mc_client_held_item_draw_status status, const char *operation,
+                            unsigned int pc, bool native) {
+    c->failure.child = (mc_client_graphics_site){"ra", child->name, child->descriptor, (int32_t)pc};
+    return fail(c, status, operation, child->caller, native);
 }
 
-static bool water_gl(mc_client_held_item_draw_call *c, bool result, unsigned int pc) {
-    return gl(c, result, pc) || water_failure(c, c->failure.display.operation, pc, true);
+static bool overlay_display_failure(mc_client_held_item_draw_call *c, const overlay_child *child,
+                                    unsigned int pc) {
+    return overlay_failure(c, child, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED,
+                           c->failure.display.operation, pc, true);
 }
 
-static mc_entity *water_player(mc_client_held_item_draw_call *c, int32_t pc) {
-    mc_entity *p = fresh_player(c, 397, 397);
+static bool overlay_gl(mc_client_held_item_draw_call *c, const overlay_child *child, bool result,
+                       unsigned int pc) {
+    return gl(c, result, pc) || overlay_display_failure(c, child, pc);
+}
+
+static bool overlay_fp(mc_client_held_item_draw_call *c, const overlay_child *child,
+                       unsigned int pc) {
+    return strict_fp() || overlay_failure(c, child, MC_CLIENT_HELD_ITEM_DRAW_UNSUPPORTED_FP,
+                                          "overlay strict floating controls", pc, true);
+}
+
+static mc_entity *overlay_player(mc_client_held_item_draw_call *c, const overlay_child *child,
+                                 unsigned int app_pc, unsigned int null_pc) {
+    client_application *a = c->state.owner->source->a;
+    mc_entity *p = fresh_player(c, child->caller, child->caller);
     if (p == NULL)
-        c->failure.child = (mc_client_graphics_site){"ra", "c", "(F)V", pc};
+        c->failure.child = (mc_client_graphics_site){"ra", child->name, child->descriptor,
+                                                     (int32_t)(a == NULL ? app_pc : null_pc)};
     return p;
 }
 
-static bool water_overlay(mc_client_held_item_draw_call *c) {
-    client_application *a = app(c, 379);
+static bool overlay_brightness(mc_client_held_item_draw_call *c, const overlay_child *child) {
+    mc_entity *p = overlay_player(c, child, 8, 12);
+    if (p == NULL)
+        return false;
+    /* A successful inside-block lookup can precede another inside-block or
+     * water draw. End its native occurrence before reusing the diagnostic. */
+    if (c->item_brightness == NULL) {
+        c->item_brightness = malloc(sizeof(*c->item_brightness));
+        if (c->item_brightness == NULL)
+            return overlay_failure(c, child, MC_CLIENT_HELD_ITEM_DRAW_ALLOCATION,
+                                   "overlay brightness diagnostic allocation", 12, true);
+    } else if (mc_entity_render_worlds_release(c->item_brightness) != MC_ENTITY_OK) {
+        return overlay_failure(c, child, MC_CLIENT_HELD_ITEM_DRAW_BUSY,
+                               "overlay brightness World occurrence cleanup", 12, true);
+    }
+    c->failure.item_brightness = c->item_brightness;
+    if (!mc_entity_render_brightness(p, c->math, c->state.partial, &c->state.brightness,
+                                     c->item_brightness)) {
+        const mc_entity_render_error *e = c->item_brightness;
+        const bool null_child = e->source_exception && e->exception_class != NULL &&
+                                strcmp(e->exception_class, "java/lang/NullPointerException") == 0;
+        return overlay_failure(c, child,
+                               null_child ? MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL
+                                          : MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED,
+                               e->operation, 12, e->native_policy);
+    }
+    c->state.brightness_returned = true;
+    return true;
+}
+
+static bool overlay_hold_engine(mc_client_held_item_draw_call *c, mc_client_render_engine *engine,
+                                unsigned int pc) {
+    for (size_t i = 0; i < c->overlay_engine_count; ++i)
+        if (c->overlay_engines[i] == engine)
+            return true;
+    if (c->overlay_engine_count == sizeof(c->overlay_engines) / sizeof(*c->overlay_engines) ||
+        mc_client_render_engine_retain(engine) != MC_CLIENT_RENDER_ENGINE_OK)
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, "overlay Engine occurrence", pc,
+                    true);
+    c->overlay_engines[c->overlay_engine_count++] = engine;
+    return true;
+}
+
+static const uint16_t terrain_key[] = {'/', 't', 'e', 'r', 'r', 'a', 'i', 'n', '.', 'p', 'n', 'g'};
+
+static bool overlay_bind(mc_client_held_item_draw_call *c, const uint16_t *key, size_t length,
+                         unsigned int app_pc, unsigned int lookup_pc, unsigned int bind_pc) {
+    client_application *a = app(c, app_pc);
     if (a == NULL)
         return false;
     mc_client_render_engine *engine = a->render_engine;
     if (engine == NULL)
-        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL,
-                    "water overlay null texture lookup receiver", 384, false);
-    if (mc_client_render_engine_retain(engine) != MC_CLIENT_RENDER_ENGINE_OK)
-        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, "water overlay Engine occurrence",
-                    384, true);
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL, "overlay null texture lookup receiver",
+                    lookup_pc, false);
+    if (!overlay_hold_engine(c, engine, lookup_pc))
+        return false;
     c->engine = engine;
-    static const uint16_t key[] = {'/', 'm', 'i', 's', 'c', '/', 'w', 'a',
-                                   't', 'e', 'r', '.', 'p', 'n', 'g'};
     const bool foreign = mc_client_texture_lookup_pending(engine);
     mc_client_texture texture;
     const mc_client_texture_lookup_status looked = mc_client_render_engine_texture(
-        engine, device(c), NULL, (mc_texture_pack_text){key, sizeof(key) / sizeof(key[0]), false},
-        &texture, &c->download.lookup);
+        engine, device(c), NULL, (mc_texture_pack_text){key, length, false}, &texture,
+        &c->download.lookup);
     c->lookup_owned = !foreign && mc_client_texture_lookup_pending(engine);
     if (looked != MC_CLIENT_LOOKUP_OK) {
         c->failure.texture = &c->download.lookup;
         c->failure.child = c->download.lookup.site;
-        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, c->download.lookup.operation, 384,
-                    c->download.lookup.native_policy);
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, c->download.lookup.operation,
+                    lookup_pc, c->download.lookup.native_policy);
     }
-    mc_client_display *d = device(c);
-    if (!gl(c, mc_client_display_source_bind_id(d, texture, &c->failure.display), 392))
-        return false;
+    return gl(c, mc_client_display_source_bind_id(device(c), texture, &c->failure.display),
+              bind_pc);
+}
 
-    const mc_client_graphics_site entry = {"ra", "c", "(F)V", 0};
-    mc_client_tessellator *nw = NULL;
+static bool overlay_nw_failure(mc_client_held_item_draw_call *c, const overlay_child *child,
+                               unsigned int pc) {
+    return overlay_failure(c, child, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED,
+                           c->failure.graphics.operation, pc, c->failure.graphics.native_policy);
+}
+
+static bool overlay_nw(mc_client_held_item_draw_call *c, const overlay_child *child,
+                       mc_client_tessellator **out) {
+    const mc_client_graphics_site entry = {"ra", child->name, child->descriptor, 0};
+    return mc_client_nw_active_use(graphics(c), entry, out, &c->failure.graphics) ||
+           overlay_nw_failure(c, child, 0);
+}
+
+static bool overlay_quad(mc_client_held_item_draw_call *c, const overlay_child *child,
+                         mc_client_tessellator *nw, double radius, const overlay_uv *uv,
+                         const unsigned int sites[6]) {
     mc_client_graphics_error *graphics_error = &c->failure.graphics;
-    if (!mc_client_nw_active_use(graphics(c), entry, &nw, graphics_error))
-        return water_failure(c, graphics_error->operation, 0, true);
-    mc_entity *p = water_player(c, 12);
-    if (p == NULL)
-        return false;
-    c->item_brightness = malloc(sizeof(*c->item_brightness));
-    if (c->item_brightness == NULL)
-        return water_failure(c, "water overlay brightness diagnostic allocation", 12, true);
-    c->failure.item_brightness = c->item_brightness;
-    if (!mc_entity_render_brightness(p, c->math, c->state.partial, &c->state.brightness,
-                                     c->item_brightness)) {
-        const bool null_child =
-            c->item_brightness->source_exception && c->item_brightness->exception_class != NULL &&
-            strcmp(c->item_brightness->exception_class, "java/lang/NullPointerException") == 0;
-        (void)water_failure(c, c->item_brightness->operation, 12,
-                            c->item_brightness->native_policy);
-        if (null_child)
-            c->failure.status = MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL;
-        return false;
+    if (!mc_client_nw_begin_quads(nw, graphics_error))
+        return overlay_nw_failure(c, child, sites[0]);
+    for (size_t i = 0; i < 4; ++i) {
+        const bool left = i == 0 || i == 3, bottom = i < 2;
+        if (!mc_client_nw_vertex_uv(nw, left ? -radius : radius, bottom ? -radius : radius, -0.5,
+                                    at_widen(left ? uv->right : uv->left),
+                                    at_widen(bottom ? uv->bottom : uv->top), graphics_error))
+            return overlay_nw_failure(c, child, sites[i + 1]);
+        ++c->state.vertices;
     }
-    c->state.brightness_returned = true;
+    return mc_client_nw_draw(nw, device(c), graphics_error) ||
+           overlay_nw_failure(c, child, sites[5]);
+}
+
+static bool fire_overlay(mc_client_held_item_draw_call *c) {
+    if (!overlay_bind(c, terrain_key, sizeof(terrain_key) / sizeof(*terrain_key), 23, 28, 36))
+        return false;
+    mc_client_tessellator *nw;
+    if (!overlay_nw(c, &fire_child, &nw))
+        return false;
+    mc_client_display *d = device(c);
+    mc_client_display_error *error = &c->failure.display;
+    if (!overlay_gl(c, &fire_child, mc_client_display_source_color(d, 1, 1, 1, .9f, error), 9) ||
+        !overlay_gl(c, &fire_child, mc_client_display_source_blend_enable(d, true, error), 15) ||
+        !overlay_gl(c, &fire_child, mc_client_display_source_blend_function(d, 770, 771, error),
+                    24))
+        return false;
+    static const unsigned int sites[] = {174, 193, 212, 231, 250, 254};
+    for (int32_t i = 0; i < 2; ++i) {
+        if (!push(c, 38))
+            return overlay_display_failure(c, &fire_child, 38);
+        const mc_block *fire;
+        client_application *a = c->state.owner->source->a;
+        if (a == NULL)
+            return overlay_failure(c, &fire_child, MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL,
+                                   "fire overlay Registry namespace", 41, true);
+        if (mc_registry_block_static_get(a->registry, "as", &fire, &c->failure.registry) !=
+            MC_REGISTRY_OK)
+            return overlay_failure(c, &fire_child, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED,
+                                   c->failure.registry.message, 41, true);
+        if (fire == NULL)
+            return overlay_failure(c, &fire_child, MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL,
+                                   "fire overlay null Fire Block receiver", 44, false);
+        if (!overlay_fp(c, &fire_child, 77))
+            return false;
+        const uint32_t tile = (uint32_t)mc_java_i32_add(mc_block_fields_get(fire)->bm, i * 16);
+        const float u = (float)((tile & 15u) * 16u), v = (float)(tile & 240u);
+        const overlay_uv uv = {at_fdiv(u, 256.0f), at_fdiv(at_fadd(u, 15.99f), 256.0f),
+                               at_fdiv(v, 256.0f), at_fdiv(at_fadd(v, 15.99f), 256.0f)};
+        const float direction = (float)(i * 2 - 1);
+        if (!translate(c, at_fmul(at_fneg(direction), .24f), -.3f, 0, 154))
+            return overlay_display_failure(c, &fire_child, 154);
+        if (!rotate(c, at_fmul(direction, 10.0f), 0, 1, 0, 170))
+            return overlay_display_failure(c, &fire_child, 170);
+        if (!overlay_quad(c, &fire_child, nw, .5, &uv, sites))
+            return false;
+        if (!pop(c, 257))
+            return overlay_display_failure(c, &fire_child, 257);
+    }
+    if (!overlay_gl(c, &fire_child, mc_client_display_source_color(d, 1, 1, 1, 1, error), 270) ||
+        !overlay_gl(c, &fire_child, mc_client_display_source_blend_enable(d, false, error), 276))
+        return false;
+    c->state.burning_returned = true;
+    return true;
+}
+
+static bool inside_draw(mc_client_held_item_draw_call *c, const mc_block *block,
+                        unsigned int texture_pc, unsigned int draw_pc) {
+    if (block == NULL)
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL,
+                    "inside-block overlay null Block texture receiver", texture_pc, false);
+    if (mc_registry_block_texture_side(block->classes, block, 2, &c->state.inside_texture) !=
+        MC_REGISTRY_OK)
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED,
+                    "inside-block overlay Block side texture", texture_pc, true);
+    const overlay_child child = {"a", "(FI)V", draw_pc};
+    mc_client_tessellator *nw;
+    if (!overlay_nw(c, &child, &nw) || !overlay_brightness(c, &child))
+        return false;
+    mc_client_display *d = device(c);
+    mc_client_display_error *error = &c->failure.display;
+    if (!overlay_gl(c, &child, mc_client_display_source_color(d, .1f, .1f, .1f, .5f, error), 29))
+        return false;
+    if (!push(c, 32))
+        return overlay_display_failure(c, &child, 32);
+    if (!overlay_fp(c, &child, 64))
+        return false;
+    const int32_t tile = c->state.inside_texture;
+    const float inset = .0078125f, u = (float)(tile % 16), v = (float)(tile / 16);
+    const overlay_uv uv = {
+        at_fsub(at_fdiv(u, 256.0f), inset),
+        at_fadd(at_fdiv(at_fadd(u, 15.99f), 256.0f), inset),
+        at_fsub(at_fdiv(v, 256.0f), inset),
+        at_fadd(at_fdiv(at_fadd(v, 15.99f), 256.0f), inset),
+    };
+    static const unsigned int sites[] = {116, 135, 154, 173, 192, 196};
+    if (!overlay_quad(c, &child, nw, 1.0, &uv, sites))
+        return false;
+    if (!pop(c, 199))
+        return overlay_display_failure(c, &child, 199);
+    return overlay_gl(c, &child, mc_client_display_source_color(d, 1, 1, 1, 1, error), 206);
+}
+
+static mc_world_runtime *overlay_world(mc_client_held_item_draw_call *c, unsigned int app_pc,
+                                       unsigned int call_pc) {
+    client_application *a = app(c, app_pc);
+    if (a == NULL)
+        return NULL;
+    if (a->active_world == NULL)
+        fail(c, MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL, "inside-block overlay null World receiver",
+             call_pc, false);
+    return a->active_world;
+}
+
+static bool inside_block_id(mc_client_held_item_draw_call *c, int32_t x, int32_t y, int32_t z,
+                            unsigned int app_pc, unsigned int invoke_pc, int32_t *out) {
+    mc_world_runtime *w = overlay_world(c, app_pc, invoke_pc);
+    if (w == NULL)
+        return false;
+    mc_world_storage_error *error = &c->failure.tick.solid.cause;
+    if (mc_world_runtime_block_get(w, x, y, z, out, error) == MC_WORLD_STORAGE_OK)
+        return true;
+    c->failure.child = (mc_client_graphics_site){"fd", "a", "(III)I", 0};
+    return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, error->operation, invoke_pc, true);
+}
+
+static bool inside_solid(mc_client_held_item_draw_call *c, int32_t x, int32_t y, int32_t z,
+                         unsigned int app_pc, unsigned int invoke_pc, bool *out) {
+    mc_world_runtime *w = overlay_world(c, app_pc, invoke_pc);
+    if (w == NULL)
+        return false;
+    mc_world_solid_support_error *error = &c->failure.tick.solid;
+    if (mc_world_runtime_solid_support_get(w, x, y, z, out, error) == MC_WORLD_STORAGE_OK)
+        return true;
+    c->failure.child = (mc_client_graphics_site){"fd", "h", "(III)Z", (int32_t)error->bytecode};
+    return fail(c,
+                error->source_null ? MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL
+                                   : MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED,
+                error->operation, invoke_pc, !error->source_null);
+}
+
+static bool inside_block(mc_client_held_item_draw_call *c, int32_t block_id, unsigned int pc,
+                         const mc_block **out) {
+    client_application *a = c->state.owner->source->a;
+    mc_registry_block_m_view blocks;
+    mc_registry_error *error = &c->failure.registry;
+    if (a == NULL)
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, "inside-block Registry namespace", pc,
+                    true);
+    if (mc_registry_block_m_get(a->registry, &blocks, error) != MC_REGISTRY_OK)
+        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, error->message, pc, true);
+    if (mc_registry_block_m_at(&blocks, block_id, out, error) == MC_REGISTRY_OK)
+        return true;
+    return fail(c,
+                error->status == MC_REGISTRY_NULL_REFERENCE ? MC_CLIENT_HELD_ITEM_DRAW_SOURCE_NULL
+                                                            : MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED,
+                error->message, pc + 5u, error->status != MC_REGISTRY_NULL_REFERENCE);
+}
+
+static float corner_offset(size_t bit, float dimension, float scale) {
+    return at_fmul(at_fmul(at_fsub((float)bit, .5f), dimension), scale);
+}
+
+static int32_t inside_corner(int32_t center, float shift) {
+    const float adjacent = at_fadd((float)center, shift);
+    const int32_t integer = mc_java_float_to_i32(adjacent);
+    return adjacent < (float)integer ? mc_java_i32_sub(integer, 1) : integer;
+}
+
+static bool inside_overlay(mc_client_held_item_draw_call *c) {
+    mc_entity *p = fresh_player(c, 61, 64);
+    if (p == NULL || !math_use(c, 67))
+        return false;
+    const int32_t x = mc_math_floor_double(p->base.x);
+    p = fresh_player(c, 75, 78);
+    if (p == NULL || !fp(c, 81))
+        return false;
+    const int32_t y = mc_math_floor_double(p->base.y);
+    p = fresh_player(c, 89, 92);
+    if (p == NULL || !fp(c, 95))
+        return false;
+    const int32_t z = mc_math_floor_double(p->base.z);
+    if (!overlay_bind(c, terrain_key, sizeof(terrain_key) / sizeof(*terrain_key), 104, 109, 119))
+        return false;
+    int32_t id;
+    bool solid;
+    if (!inside_block_id(c, x, y, z, 126, 133, &id) || !inside_solid(c, x, y, z, 142, 149, &solid))
+        return false;
+    if (solid) {
+        const mc_block *block;
+        if (!inside_block(c, id, 157, &block) || !inside_draw(c, block, 164, 167))
+            return false;
+    } else {
+        for (size_t i = 0; i < 8; ++i) {
+            p = fresh_player(c, 197, 200);
+            if (p == NULL || !fp(c, 206))
+                return false;
+            const float ox = corner_offset(i & 1u, p->base.width, .9f);
+            p = fresh_player(c, 223, 226);
+            if (p == NULL)
+                return false;
+            const float oy = corner_offset((i >> 1u) & 1u, p->base.height, .2f);
+            p = fresh_player(c, 249, 252);
+            if (p == NULL)
+                return false;
+            const float oz = corner_offset(i >> 2u, p->base.width, .9f);
+            const int32_t sx = inside_corner(x, ox);
+            const int32_t sy = inside_corner(y, oy);
+            const int32_t sz = inside_corner(z, oz);
+            if (!inside_solid(c, sx, sy, sz, 296, 305, &solid))
+                return false;
+            if (solid && !inside_block_id(c, sx, sy, sz, 315, 324, &id))
+                return false;
+        }
+    }
+    /* The center-solid branch also reaches this second lookup and draw.
+     * In the corner path every solid hit replaces the preceding selection. */
+    const mc_block *block;
+    if (!inside_block(c, id, 335, &block))
+        return false;
+    if (block != NULL && (!inside_block(c, id, 346, &block) || !inside_draw(c, block, 353, 356)))
+        return false;
+    c->state.suffocating_returned = true;
+    return true;
+}
+
+static bool water_overlay(mc_client_held_item_draw_call *c) {
+    static const uint16_t key[] = {'/', 'm', 'i', 's', 'c', '/', 'w', 'a',
+                                   't', 'e', 'r', '.', 'p', 'n', 'g'};
+    if (!overlay_bind(c, key, sizeof(key) / sizeof(*key), 379, 384, 392))
+        return false;
+    mc_client_display *d = device(c);
+    mc_client_tessellator *nw;
+    if (!overlay_nw(c, &water_child, &nw) || !overlay_brightness(c, &water_child))
+        return false;
     mc_client_display_error *display_error = &c->failure.display;
     const float light = c->state.brightness;
-    if (!water_gl(c, mc_client_display_source_color(d, light, light, light, .5f, display_error),
-                  21) ||
-        !water_gl(c, mc_client_display_source_blend_enable(d, true, display_error), 27) ||
-        !water_gl(c, mc_client_display_source_blend_function(d, 770, 771, display_error), 36))
+    if (!overlay_gl(c, &water_child,
+                    mc_client_display_source_color(d, light, light, light, .5f, display_error),
+                    21) ||
+        !overlay_gl(c, &water_child, mc_client_display_source_blend_enable(d, true, display_error),
+                    27) ||
+        !overlay_gl(c, &water_child,
+                    mc_client_display_source_blend_function(d, 770, 771, display_error), 36))
         return false;
     if (!push(c, 39))
-        return water_failure(c, display_error->operation, 39, true);
+        return overlay_display_failure(c, &water_child, 39);
 
-    mc_entity *heading = water_player(c, 71);
+    mc_entity *heading = overlay_player(c, &water_child, 68, 71);
     if (heading == NULL)
         return false;
-    if (!strict_fp()) {
-        c->failure.child = (mc_client_graphics_site){"ra", "c", "(F)V", 77};
-        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_UNSUPPORTED_FP, "water overlay floating controls",
-                    397, true);
-    }
+    if (!overlay_fp(c, &water_child, 77))
+        return false;
     const float u = at_fdiv(at_fneg(heading->base.yaw), 64.0f);
-    mc_entity *pitch = water_player(c, 87);
+    mc_entity *pitch = overlay_player(c, &water_child, 84, 87);
     if (pitch == NULL)
         return false;
     const float v = at_fdiv(pitch->base.aT, 64.0f);
-    if (!mc_client_nw_begin_quads(nw, graphics_error))
-        return water_failure(c, graphics_error->operation, 96, graphics_error->native_policy);
-    static const unsigned int vertex_sites[] = {121, 145, 168, 192};
-    for (size_t i = 0; i < 4; ++i) {
-        const bool left = i == 0 || i == 3, bottom = i < 2;
-        if (!mc_client_nw_vertex_uv(nw, left ? -1.0 : 1.0, bottom ? -1.0 : 1.0, -0.5,
-                                    at_widen(at_fadd(left ? 4.0f : 0.0f, u)),
-                                    at_widen(at_fadd(bottom ? 4.0f : 0.0f, v)), graphics_error))
-            return water_failure(c, graphics_error->operation, vertex_sites[i],
-                                 graphics_error->native_policy);
-        ++c->state.vertices;
-    }
-    if (!mc_client_nw_draw(nw, d, graphics_error))
-        return water_failure(c, graphics_error->operation, 196, graphics_error->native_policy);
+    static const unsigned int sites[] = {96, 121, 145, 168, 192, 196};
+    const overlay_uv uv = {at_fadd(0.0f, u), at_fadd(4.0f, u), at_fadd(0.0f, v), at_fadd(4.0f, v)};
+    if (!overlay_quad(c, &water_child, nw, 1.0, &uv, sites))
+        return false;
     if (!pop(c, 199))
-        return water_failure(c, display_error->operation, 199, true);
-    if (!water_gl(c, mc_client_display_source_color(d, 1, 1, 1, 1, display_error), 206) ||
-        !water_gl(c, mc_client_display_source_blend_enable(d, false, display_error), 212))
+        return overlay_display_failure(c, &water_child, 199);
+    if (!overlay_gl(c, &water_child, mc_client_display_source_color(d, 1, 1, 1, 1, display_error),
+                    206) ||
+        !overlay_gl(c, &water_child, mc_client_display_source_blend_enable(d, false, display_error),
+                    212))
         return false;
     c->state.water_returned = true;
     return true;
@@ -738,9 +1034,8 @@ static bool overlays(mc_client_held_item_draw_call *c) {
         c->state.burning = (value & 1) != 0;
     }
     c->state.burning_read = true;
-    if (c->state.burning)
-        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_DEPENDENCY,
-                    "actual burning terrain lookup and RA.d fire overlay", 28, true);
+    if (c->state.burning && !fire_overlay(c))
+        return false;
     p = fresh_player(c, 48, 51);
     if (p == NULL)
         return false;
@@ -748,9 +1043,8 @@ static bool overlays(mc_client_held_item_draw_call *c) {
         return fail(c, MC_CLIENT_HELD_ITEM_DRAW_CHILD_FAILED, "actual Player.L suffocation child",
                     51, true);
     c->state.suffocating_read = true;
-    if (c->state.suffocating)
-        return fail(c, MC_CLIENT_HELD_ITEM_DRAW_DEPENDENCY,
-                    "actual suffocation overlay block selection", 67, true);
+    if (c->state.suffocating && !inside_overlay(c))
+        return false;
     client_application *a = app(c, 363);
     if (a == NULL)
         return false;
@@ -891,7 +1185,7 @@ static mc_client_held_item_draw_status retire(mc_client_held_item_draw_call **sl
     }
     if (c->item_brightness != NULL &&
         mc_entity_render_worlds_release(c->item_brightness) != MC_ENTITY_OK)
-        return cleanup_failed(c, error, "held Block brightness World occurrence cleanup");
+        return cleanup_failed(c, error, "held draw brightness World occurrence cleanup");
     if (c->item_icon_error != NULL &&
         mc_entity_render_worlds_release(c->item_icon_error) != MC_ENTITY_OK)
         return cleanup_failed(c, error, "held Item icon World occurrence cleanup");
@@ -901,7 +1195,16 @@ static mc_client_held_item_draw_status retire(mc_client_held_item_draw_call **sl
     if (c->manager != NULL &&
         mc_client_render_manager_release(&c->manager, &c->cleanup.manager) != MC_CLIENT_MANAGER_OK)
         return cleanup_failed(c, error, "held draw TH occurrence cleanup");
-    if (c->engine != NULL) {
+    if (c->state.overlays) {
+        while (c->overlay_engine_count != 0) {
+            const size_t last = c->overlay_engine_count - 1;
+            if (mc_client_render_engine_release(c->overlay_engines[last]) !=
+                MC_CLIENT_RENDER_ENGINE_OK)
+                return cleanup_failed(c, error, "overlay Engine occurrence cleanup");
+            --c->overlay_engine_count;
+        }
+        c->engine = NULL;
+    } else if (c->engine != NULL) {
         if (mc_client_render_engine_release(c->engine) != MC_CLIENT_RENDER_ENGINE_OK)
             return cleanup_failed(c, error, "held draw Engine occurrence cleanup");
         c->engine = NULL;

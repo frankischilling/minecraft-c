@@ -5,7 +5,7 @@ from pathlib import Path, PurePosixPath
 import re
 
 DECLARATION = 'tests/client/gameplay/current_scene_inputs.json'
-DECLARATION_SHA = 'fc4d3a90fc4291618f758523b0f443bc2c854eca045ee14fa1134a8712dcca35'
+DECLARATION_SHA = 'c52595ee5c6a06efb8aff24763983e761070de70c66323f89a05e2e780156fd9'
 SCOPE = 'CURRENT_FIXTURE_INPUT_ADMISSION_ONLY'
 PROFILES = {'redstone_torch', 'lever'}
 

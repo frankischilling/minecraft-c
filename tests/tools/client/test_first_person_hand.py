@@ -89,6 +89,15 @@ def main():
     water.parent.mkdir(parents=True, exist_ok=True)
     water.write_bytes(module("hand_authored_water", png_helper).authored_png(
         16, 16, lambda x, y: (4 * x, 4 * y, 191, 255)))
+    def terrain_pixel(x, y):
+        if x >= 240 and 16 <= y < 32:
+            return (255, 190, 24, 255)
+        if x >= 240 and 32 <= y < 48:
+            return (230, 45, 10, 255)
+        return (255, 255, 255, 255)
+
+    (assets / "jar/terrain.png").write_bytes(
+        module("hand_authored_terrain", png_helper).authored_png(256, 256, terrain_pixel))
     world_helper = Path(__file__).with_name("test_picking.py")
     world_module = module("hand_authored_world", world_helper)
     for phase in ("outer", "arm"):
@@ -161,8 +170,10 @@ def main():
         pixels = [line.split() for line in outputs["outer"].splitlines() if line.startswith("HAND_PIXELS ")]
         controls = [line for line in outputs["outer"].splitlines() if line.startswith("HAND_CONTROL ")]
         if controls != ["HAND_CONTROL foreign_lookup_preserved",
-                        "HAND_CONTROL overlay_dependencies_preserve_alpha",
-                        "HAND_CONTROL water_overlay_cold_warm"]:
+                        "HAND_CONTROL fire_two_atlas_rows_and_pixels",
+                        "HAND_CONTROL inside_block_center_twice_and_last_corner",
+                        "HAND_CONTROL water_overlay_cold_warm",
+                        "HAND_CONTROL fire_then_water"]:
             raise AssertionError("hand pending/failure ownership controls missing")
         if len(pixels) != 1 or len(pixels[0]) != 5 or not screenshot.is_file():
             raise AssertionError("actual arm pixel observation or screenshot missing")
@@ -179,7 +190,7 @@ def main():
                                      "prepared_yaw_pitch_current_previous": [0.0, 0.0, 0.0, 0.0]},
                       screenshot={"path": str(screenshot), "sha256": digest(screenshot)},
                       matrix_absolute_tolerance=2e-6, matrix_maximum_absolute_error=maximum,
-                      scope="two genuine App/PX startup and GAME World/Player processes with prepared fields and authored skin; 64 exact original outer outcomes/stack/mode and 32 matrix components within explicit tolerance; four exact full RA state rows; separate genuine DS arm compile/reuse, 16 exact flag poses and six selected batch hashes excluding reserved word7; original intermediate per-face pool cursors are reference-only, native final cursor is compared; CURRENT_COLOR query precedes passive matrices/state like the original; native purple arm pixels and screenshot; pending RA blocks mutation and foreign lookup survives retirement; fire and stone reach explicit dependencies and preserve disabled alpha; cold and cached water draws verify UV, texture identity and restored draw state; null OpenAL playback has no capture device; no complete-frame, audio, ready-download-image upload or original hand-pixel equality")
+                      scope="two genuine App/PX startup and GAME World/Player processes with prepared fields and authored skin; 64 exact original outer outcomes/stack/mode and 32 matrix components within explicit tolerance; four exact full RA state rows; separate genuine DS arm compile/reuse, 16 exact flag poses and six selected batch hashes excluding reserved word7; original intermediate per-face pool cursors are reference-only, native final cursor is compared; CURRENT_COLOR query precedes passive matrices/state like the original; native purple arm pixels and screenshot; pending RA blocks mutation and foreign lookup survives retirement; both fire atlas rows produce authored pixels; inside-block draws cover the double center path and last solid corner; cold and cached water draws verify UV, texture identity and restored draw state; combined fire and water return in order; null OpenAL playback has no capture device; no complete-frame, audio, ready-download-image upload or original hand-pixel equality")
         print(f"64 original hand matrix profiles, maximum error {maximum}; {out / 'run.json'}")
     finally:
         report["input_after_sha256"] = {str(p.resolve()): digest(p) for p in inputs}

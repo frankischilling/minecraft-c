@@ -5549,6 +5549,38 @@ static int fluid_loaded_list(fixture *f, mc_client_source_dk *section,
     return 0;
 }
 
+static int fluid_lava_burning_frame(fixture *f) {
+    mc_entity *player = f->app->h;
+    /* Place the loaded Player's feet in the saved Lava. The regular World
+     * tick sets the burn counter before the ordinary World and HUD draws. */
+    CHECK(f->app->r == NULL && player != NULL && player->base.bv <= 0 &&
+          mc_entity_set_position(player, 3.5, 66.77, 3.5) == MC_ENTITY_OK &&
+          display_focus(f, true) == 0 && mc_client_menu_loop_inspect(f->loop, &f->state));
+    const uint64_t start_ticks = f->state.world_tick_returns;
+    const uint64_t deadline = SDL_GetTicks() + 2500u;
+    do {
+        const uint64_t hud_before = f->state.hud_draws;
+        CHECK(frame(f) == 0);
+        if (player->base.bv > 0) {
+            const mc_client_world_frame_state *world_frame = f->state.world_frame;
+            CHECK(world_frame != NULL && world_frame->returned && f->state.render_returned &&
+                  f->state.hud_draws == hud_before + 1 && world_frame->hand != NULL &&
+                  world_frame->hand->overlays != NULL);
+            const mc_client_held_item_draw_state *overlay = world_frame->hand->overlays;
+            CHECK(f->state.world_tick_returns > start_ticks && overlay->returned &&
+                  overlay->burning && overlay->burning_returned && overlay->alpha_restored &&
+                  overlay->vertices == 8);
+            printf("WORLD_LAVA_BURN source-ticks=%" PRIu64 " fire=%" PRId32
+                   " overlay-vertices=8 world-returned=1 hud-returned=1\n",
+                   f->state.world_tick_returns - start_ticks, player->base.bv);
+            return 0;
+        }
+        SDL_Delay(1);
+    } while (SDL_GetTicks() < deadline);
+    CHECK(player->base.bv > 0);
+    return 1;
+}
+
 static int fluid_loaded_controls(fixture *f, const char *mode, const char *screenshot, int32_t id) {
     loaded_block_reference reference;
     CHECK(block_loaded_reference(&reference, id, 0, "MC_WORLD_SELECTION_FLUID_REFERENCE",
@@ -5691,7 +5723,7 @@ static int fluid_loaded_controls(fixture *f, const char *mode, const char *scree
            world->fields.f);
     free(light);
     free(bytes);
-    return 0;
+    return id == 11 ? fluid_lava_burning_frame(f) : 0;
 }
 
 typedef struct standing_block_profile {
