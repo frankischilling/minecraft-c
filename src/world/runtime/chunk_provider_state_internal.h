@@ -3,6 +3,14 @@
 
 #include "chunk_provider_internal.h"
 
+typedef struct mc_source_owned_cache {
+    mc_chunk_cache_entry *entries;
+    mc_chunk_state **insertions;
+    size_t capacity, insertion_capacity, count, insertion_count;
+    size_t slots_count, mutation_depth;
+    uint32_t recent_index;
+} mc_source_owned_cache;
+
 /* The one actual provider owner, shared only by its concrete method bodies. */
 struct mc_chunk_provider {
     mc_chunk_provider_concrete_kind concrete_kind;

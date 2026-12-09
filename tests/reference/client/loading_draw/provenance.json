@@ -3174,16 +3174,16 @@
       "sha256": "0ceba416fae7490898d56329d27a58ba75039eed31fbb1eb23b0bac711aea42e"
     },
     "src/world/runtime/chunk_provider.c": {
-      "bytes": 20806,
-      "sha256": "4892daaef7746f456a7da69e77798363af738fe659aebd2ecf1b92a3b95bd5d4"
+      "bytes": 18970,
+      "sha256": "69ee56da351356fcbb039a6e57f3268cc08303d6826f7eaba0c6ee52d5ed8a68"
     },
     "src/world/runtime/chunk_provider_internal.h": {
-      "bytes": 13314,
-      "sha256": "c9dfa927d4841cc63f0f5fa1c3919fa5a902369eaa387bcce543e4611078517f"
+      "bytes": 12717,
+      "sha256": "b574be69537adcd386c048a3a6efe051b28d71a153cb9b16a684df6fc71b0617"
     },
     "src/world/runtime/chunk_provider_state_internal.h": {
-      "bytes": 1519,
-      "sha256": "e7bbede6091db250381021556edda2fac8325608926f0ad1b1af87e5916cbb93"
+      "bytes": 1784,
+      "sha256": "6857c48a519dc3d3f408fa2f02a7998c335f3e12b9bad9005a44fbc47912311e"
     },
     "src/world/runtime/chunks.c": {
       "bytes": 15846,
@@ -3554,8 +3554,8 @@
       "sha256": "5a2179f58bb29c221b9fed11bcec902ee550fef54d83d8ff2b8b13d7cc7348e1"
     },
     "src/world/runtime/presence.c": {
-      "bytes": 1764,
-      "sha256": "ec5f33162b1cc5220f08300c95671d90b92d5754a5ae56d8209b39c72e5fcc5d"
+      "bytes": 4290,
+      "sha256": "896c11a79823fe47514dd8060a1fa13e965f805dac5f29fe39aa884110ffa2e5"
     },
     "src/world/runtime/presence_internal.h": {
       "bytes": 1695,
@@ -8266,8 +8266,8 @@
       "sha256": "cf7dc5ea927d06aa75a21b81fe971c26f78030ee35b1d942b2f4ff88308b3897"
     },
     "src/world/runtime/chunk_provider_owned.inc": {
-      "bytes": 18467,
-      "sha256": "2ef5b48ad8e294d5c68bc47136c4bcd4a8147e5f6f4b16e06bb3785d770cd39f"
+      "bytes": 17503,
+      "sha256": "b006bbf37b27066904f02522b5ae8819bc1fd4a0c9678857c29445bd8bdcc6da"
     },
     "tests/tools/world/test_owned_cache.py": {
       "bytes": 13878,

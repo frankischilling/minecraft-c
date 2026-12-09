@@ -1,7 +1,39 @@
 #include "presence_internal.h"
 
-#include "chunk_provider_internal.h"
+#include "../cache/key_internal.h"
+#include "chunk_provider_state_internal.h"
+#include "runtime_internal.h"
 #include <stdint.h>
+
+static inline bool presence_cache_valid(const mc_chunk_cache *cache) {
+    return cache->count <= cache->capacity && cache->insertion_count <= cache->insertion_capacity &&
+           (cache->capacity == 0 || cache->entries != NULL) &&
+           (cache->insertion_capacity == 0 || cache->insertions != NULL);
+}
+
+/* The full index can prove absence only while its provider is outside mutation.
+ * An unusable index slot leaves the caller's live map fallback available. */
+static inline bool indexed_presence(const mc_source_owned_cache *owner, const mc_chunk_cache *cache,
+                                    int32_t key, bool *out) {
+    size_t slot = mc_chunk_cache_hash_key(key) & (owner->slots_count - 1);
+    const uint32_t *const slots = (const uint32_t *)(const void *)(owner + 1);
+    for (size_t inspected = 0; inspected < owner->slots_count; ++inspected) {
+        const uint32_t word = slots[slot];
+        if (word == 0) {
+            *out = false;
+            return true;
+        }
+        const size_t index = (size_t)word - 1;
+        if (index >= cache->count)
+            return false;
+        if (cache->entries[index].key == key) {
+            *out = true;
+            return true;
+        }
+        slot = (slot + 1) & (owner->slots_count - 1);
+    }
+    return false;
+}
 
 static inline int32_t chunk_coordinate(int32_t coordinate) {
     /* Bias into the unsigned range before dividing by the Chunk width. */
@@ -26,13 +58,36 @@ mc_world_storage_status mc_world_runtime_region_present_held(mc_world_runtime *w
     /* The inclusive loops are empty when either shifted range is reversed. */
     if (first_x > last_x || first_z > last_z)
         return completed(true, out, error);
-    bool present;
-    const mc_world_storage_status status = mc_world_runtime_chunk_rectangle_present(
-        world, first_x, first_z, last_x, last_z, &present, &error->cause);
-    if (status != MC_WORLD_STORAGE_OK) {
-        error->bytecode = 69;
-        error->provider_bytecode = 6;
-        return status;
+    /* The depth-zero key index stays current throughout this callback-free scan. */
+    const mc_chunk_provider *provider = world == NULL ? NULL : world->fields.v;
+    const mc_chunk_cache *cache = provider == NULL ? NULL : &provider->cache;
+    const mc_source_owned_cache *owner = provider == NULL ? NULL : provider->owned_cache;
+    if (owner != NULL && owner->mutation_depth == 0 && mc_chunk_provider_cache_current(provider) &&
+        presence_cache_valid(cache)) {
+        for (int32_t x = first_x; x <= last_x; ++x) {
+            for (int32_t z = first_z; z <= last_z; ++z) {
+                bool present;
+                if (!indexed_presence(owner, cache, mc_chunk_cache_key(x, z), &present))
+                    present = mc_chunk_cache_contains(cache, x, z);
+                if (!present)
+                    return completed(false, out, error);
+            }
+        }
+        return completed(true, out, error);
     }
-    return completed(present, out, error);
+    for (int32_t x = first_x; x <= last_x; ++x) {
+        for (int32_t z = first_z; z <= last_z; ++z) {
+            bool present;
+            const mc_world_storage_status status =
+                mc_world_runtime_chunk_provider_contains(world, x, z, &present, &error->cause);
+            if (status != MC_WORLD_STORAGE_OK) {
+                error->bytecode = 69;
+                error->provider_bytecode = 6;
+                return status;
+            }
+            if (!present)
+                return completed(false, out, error);
+        }
+    }
+    return completed(true, out, error);
 }

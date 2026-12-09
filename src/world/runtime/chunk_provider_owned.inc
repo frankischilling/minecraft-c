@@ -7,14 +7,6 @@
 #include "mc/world/storage/source_handler.h"
 #include <string.h>
 
-typedef struct mc_source_owned_cache {
-    mc_chunk_cache_entry *entries;
-    mc_chunk_state **insertions;
-    size_t capacity, insertion_capacity, count, insertion_count;
-    size_t slots_count, mutation_depth;
-    uint32_t recent_index;
-} mc_source_owned_cache;
-
 /* The same allocation holds the table immediately after the owner.
  * Each slot stores an entry index+1, with zero marking an empty slot. */
 static uint32_t *owned_cache_slots(mc_source_owned_cache *owner) {
@@ -307,11 +299,12 @@ void mc_chunk_provider_cache_count_repeated_gets(mc_chunk_provider *provider, si
         provider->cache_hits += count;
 }
 
-static inline mc_source_owned_cache *owned_cache_presence_read(const mc_chunk_provider *provider,
-                                                               const mc_chunk_cache *cache) {
+static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, int32_t z,
+                                 bool *out) {
     mc_source_owned_cache *owner = provider->owned_cache;
     if (owner == NULL)
-        return NULL;
+        return false;
+    const mc_chunk_cache *cache = &provider->cache;
     const bool mutating = owner->mutation_depth != 0;
     /* A short live scan costs less than hashing a small scoped map. */
     if ((mutating && cache->count <= 8u) || cache->entries != owner->entries ||
@@ -319,16 +312,7 @@ static inline mc_source_owned_cache *owned_cache_presence_read(const mc_chunk_pr
         cache->insertion_capacity != owner->insertion_capacity ||
         (!mutating &&
          (cache->count != owner->count || cache->insertion_count != owner->insertion_count)))
-        return NULL;
-    return owner;
-}
-
-static inline bool owned_cache_contains_admitted(mc_source_owned_cache *owner,
-                                                 const mc_chunk_cache *cache, int32_t x, int32_t z,
-                                                 bool *out) {
-    if (owner == NULL)
         return false;
-    const bool mutating = owner->mutation_depth != 0;
     /* Presence is packed-key membership only. Unlike GET it does not inspect
      * values, pending or acquisition bindings, and changes no diagnostics or
      * counters. Unknown/stale native index state falls back to live lookup. */
@@ -363,13 +347,6 @@ static inline bool owned_cache_contains_admitted(mc_source_owned_cache *owner,
         slot = (slot + 1) & (owner->slots_count - 1);
     }
     return false;
-}
-
-static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, int32_t z,
-                                 bool *out) {
-    const mc_chunk_cache *cache = &provider->cache;
-    return owned_cache_contains_admitted(owned_cache_presence_read(provider, cache), cache, x, z,
-                                         out);
 }
 
 bool mc_chunk_provider_cache_observe(const mc_chunk_provider *provider,
