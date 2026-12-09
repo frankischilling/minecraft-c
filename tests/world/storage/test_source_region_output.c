@@ -332,6 +332,17 @@ static int flow(fixture *f) {
     CHECK(mc_world_source_region_output_inspect(old, &a) && a.closed && a.finished &&
           a.deflater_ended && a.commit_entered && !a.commit_returned && a.region_holds == 1);
     CHECK(emit(f, "flush-old-failed", old, 0, 0, -1, -1) == 0);
+    CHECK(mc_world_source_region_output_source_close(replacement, &f->output_error) ==
+              MC_WORLD_SOURCE_UNIMPLEMENTED &&
+          f->output_error.region.source.diagnostic_frontier && f->output_error.region.caught_io &&
+          f->output_error.region.source.frames[0].pc == 441 &&
+          f->output_error.region.source.cause_site.pc == 33 &&
+          f->output_error.region.source.prior_site.pc == 74);
+    const mc_nbt_tag empty = {.type = MC_NBT_COMPOUND};
+    CHECK(mc_world_source_region_output_write_compound(
+              replacement, &empty, NULL, &f->output_error) == MC_WORLD_SOURCE_UNIMPLEMENTED &&
+          f->output_error.region.source.frames[0].pc == 441 &&
+          f->output_error.region.source.cause_site.pc == 33);
     CHECK(emit(f, "flush-new-uncommitted", replacement, 0, 0, -1, -1) == 0);
     /* This explicit native frontier is the end of the common source prefix.
      * Native retirement does not finish or commit the replacement. */

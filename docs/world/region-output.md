@@ -41,6 +41,12 @@ source exception or catch.
 The source catch at `qj.a:441` still depends on exception printing. The original
 prints and returns in the captured closed-file case; native execution retains
 that diagnostic frontier. Only their common failed prefix is compared.
+Once a commit leaves a retained namespace failure, existing outputs return that
+failure before accepting more NBT or starting a source close. The cache-flush
+fixture attempts both operations on a replacement output after the old close
+fails. Its output state, RAF counters, Region tables and file bytes remain equal
+to the snapshot taken before the failure. Native retirement still releases both
+outputs.
 Per-operation write failures, exact sector boundaries and the 255/256-sector
 transition retain separate qualification requirements.
 

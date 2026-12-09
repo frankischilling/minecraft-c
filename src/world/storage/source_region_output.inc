@@ -137,6 +137,10 @@ static bool ro_enter(mc_world_source_region_output *o, mc_world_source_region_ou
                    NULL, NULL, NULL, -1, "native region output admission", false);
         return false;
     }
+    if (o->regions->failed) {
+        e->region = o->regions->failure;
+        return false;
+    }
     o->active = true;
     return true;
 }

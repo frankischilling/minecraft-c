@@ -3702,8 +3702,8 @@
       "sha256": "857bf666999be45cbd986135b6ac9d28516f465082ab68cfbf409231ac048be5"
     },
     "src/world/storage/chunk.c": {
-      "bytes": 30956,
-      "sha256": "2fe91467cb475071c9482b2bc972c4920d73d16087c5e28ae1e4012524f7c2ca"
+      "bytes": 32442,
+      "sha256": "125d0c667275b97948ce1e73c3e61d6468a77e7cc446eeb5d13b6532fb30be49"
     },
     "src/world/storage/chunk_build_internal.h": {
       "bytes": 3813,
@@ -5322,8 +5322,8 @@
       "sha256": "7b4989d57ab54ea739af06c4793de0315bbdda2abe54af5ff8bb3be1f4a7bdf4"
     },
     "tests/world/storage/test_chunk.c": {
-      "bytes": 46699,
-      "sha256": "b610fd0ff24622dbafe4fd0ad997eeb6e1ec97ad0509143b624fc2dcfbad7140"
+      "bytes": 47673,
+      "sha256": "782134ddc88dcb86342b4a8f7fff714af457b145d87e47d87fed75f460ad1195"
     },
     "tests/world/storage/test_file_attributes.c": {
       "bytes": 23072,
@@ -7958,12 +7958,12 @@
       "sha256": "7bb59d45553196b3f54efc7baba4b872b29b231631272a2001449bab03080f2f"
     },
     "include/mc/world/storage/source_region_output.h": {
-      "bytes": 4557,
-      "sha256": "fff860d4b22abcecc7cf999062059fb42c5e5f53beecf3023724cdc01d45da55"
+      "bytes": 4702,
+      "sha256": "4507863604da7c1ea591b738563facd5720d29d377c278425f3ffc3269dc7fc4"
     },
     "src/world/storage/source_region_output.inc": {
-      "bytes": 38670,
-      "sha256": "f3d10954cbb9cf1d668b1a67177f7f66a2a5c70da4b2d95456bdff57486200ec"
+      "bytes": 38769,
+      "sha256": "dc8b69ae2de99eb6fbad752dbb29985f3c8d93fd29fed0ccd22027e9ae282b62"
     },
     "cmake/tests/source_region_output.cmake": {
       "bytes": 1985,
@@ -7974,12 +7974,12 @@
       "sha256": "1cab76a330da5f2f14dce96a073158d18fd8e7fab8a981be91a132805011c57c"
     },
     "tests/tools/storage/test_source_region_output.py": {
-      "bytes": 18156,
-      "sha256": "eab79b0cb7df2c1c3bb39b7e95d2beee1a596d8414b7b4299d75f3a53779ce5b"
+      "bytes": 18353,
+      "sha256": "a8f10c4d6f18e41806fdb6679703f33b275787b153ce50fc48594d96e7da2284"
     },
     "tests/world/storage/test_source_region_output.c": {
-      "bytes": 31803,
-      "sha256": "f2e46bcfc8500d5d76eafe89246a06965fc90d32f19ac6948758c034f319e7fe"
+      "bytes": 32556,
+      "sha256": "0131e9685e4293132ee735e98cf6214c985f26d879a294ea9eda159614312550"
     },
     "tests/world/storage/region_output_raf_native.c": {
       "bytes": 1449,

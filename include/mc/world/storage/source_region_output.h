@@ -46,7 +46,8 @@ mc_world_source_status mc_world_source_regions_output(mc_world_source_regions *,
  * serializer, session check, source finally or GZIP wrapper is invented here.
  * Input stays live through any later source close after a failed write, since
  * the actual deflater can retain a borrowed ByteArray span. Native release does
- * not read it. Supplied compound order and canonical Java NaNs are retained. */
+ * not read it. Supplied compound order and canonical Java NaNs are retained.
+ * A failed Region namespace returns its retained error before emission. */
 mc_world_source_status
 mc_world_source_region_output_write_compound(mc_world_source_region_output *, const mc_nbt_tag *,
                                              const mc_nbt_limits *,
@@ -55,7 +56,8 @@ mc_world_source_region_output_write_compound(mc_world_source_region_output *, co
  * invokes Hz.close -> SAME QJ ordered RAF commit. It does not close RAF. A
  * later source cache flush can close RAF while Hz remains alive. QJ's caught
  * IOException printing remains an explicit dependency; no successful catch is
- * fabricated. Repeated outer close returns without replaying commit. */
+ * fabricated. Repeated outer close returns without replaying commit.
+ * A failed Region namespace returns its retained error before closing. */
 mc_world_source_status
 mc_world_source_region_output_source_close(mc_world_source_region_output *,
                                            mc_world_source_region_output_error *);

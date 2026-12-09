@@ -727,6 +727,22 @@ static int test_frozen_normalization_and_descriptor_guards(void) {
         CHECK(blocks[i] == 0);
     CHECK(memcmp(state, &saved_state, sizeof(saved_state)) == 0 &&
           memcmp(data, &saved_data, sizeof(saved_data)) == 0);
+    /* Cover every byte value and lane around the unsigned cutoff, with both
+     * nontrivial contiguous maps and the identity case. */
+    static const unsigned cutoffs[] = {1, 63, 96, 127, 128, 129, 254, 255};
+    for (size_t i = 0; i < sizeof(saved_blocks); ++i)
+        saved_blocks[i] = (uint8_t)(i + (i >> 8));
+    for (size_t index = 0; index < sizeof(cutoffs) / sizeof(cutoffs[0]); ++index) {
+        const unsigned cutoff = cutoffs[index];
+        for (size_t id = 0; id < 256; ++id)
+            map[id] = id <= cutoff ? (uint8_t)id : 0;
+        memcpy(blocks, saved_blocks, sizeof(saved_blocks));
+        CHECK(mc_stored_chunk_normalize(owner, map, sizeof(map)) == MC_STORED_CHUNK_OK);
+        for (size_t i = 0; i < sizeof(saved_blocks); ++i)
+            CHECK(blocks[i] == (saved_blocks[i] <= cutoff ? saved_blocks[i] : 0));
+    }
+    CHECK(memcmp(state, &saved_state, sizeof(saved_state)) == 0 &&
+          memcmp(data, &saved_data, sizeof(saved_data)) == 0);
     mc_nbt_document_free(sentinel);
     mc_stored_chunk_free(owner);
     free(alternate);

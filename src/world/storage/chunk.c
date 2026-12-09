@@ -5,6 +5,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if defined(_M_X64) || (defined(__x86_64__) && defined(__SSE2__))
+#include <emmintrin.h>
+#endif
+
 enum { STORED_FIELD_COUNT = 11 };
 
 struct mc_stored_chunk {
@@ -285,12 +289,46 @@ mc_stored_chunk_status mc_stored_chunk_normalize(mc_stored_chunk *chunk, const u
                                                  size_t length) {
     if (!stored_valid(chunk) || map == NULL || length < 256)
         return MC_STORED_CHUNK_INVALID_ARGUMENT;
-    for (size_t i = 0; i < 256; ++i) {
-        if (map[i] != 0 && map[i] != (uint8_t)i)
+    if (map[0] != 0)
+        return MC_STORED_CHUNK_INVALID_ARGUMENT;
+    size_t retained = 0;
+    size_t highest = 0;
+    for (size_t id = 1; id < 256; ++id) {
+        if (map[id] == 0)
+            continue;
+        if (map[id] != (uint8_t)id)
             return MC_STORED_CHUNK_INVALID_ARGUMENT;
+        ++retained;
+        highest = id;
     }
-    for (size_t i = 0; i < sizeof(chunk->blocks); ++i)
-        chunk->blocks[i] = map[chunk->blocks[i]];
+    if (retained == 255)
+        return MC_STORED_CHUNK_OK;
+    if (retained == 0) {
+        memset(chunk->blocks, 0, sizeof(chunk->blocks));
+        return MC_STORED_CHUNK_OK;
+    }
+    /* A validated map with as many IDs as its highest ID keeps every byte
+     * from zero through highest. Maps with holes still need the lookup. */
+    if (retained == highest) {
+#if defined(_M_X64) || (defined(__x86_64__) && defined(__SSE2__))
+        const int limit_byte = highest < 128 ? (int)highest : (int)highest - 256;
+        const __m128i limit = _mm_set1_epi8((char)limit_byte);
+        _Static_assert(MC_CHUNK_BLOCKS % 16 == 0, "whole block vectors");
+        for (size_t i = 0; i < sizeof(chunk->blocks); i += 16) {
+            uint8_t *const blocks = chunk->blocks + i;
+            const __m128i ids = _mm_loadu_si128((const __m128i *)blocks);
+            const __m128i keep = _mm_cmpeq_epi8(ids, _mm_min_epu8(ids, limit));
+            _mm_storeu_si128((__m128i *)blocks, _mm_and_si128(ids, keep));
+        }
+#else
+        for (size_t i = 0; i < sizeof(chunk->blocks); ++i)
+            if (chunk->blocks[i] > highest)
+                chunk->blocks[i] = 0;
+#endif
+    } else {
+        for (size_t i = 0; i < sizeof(chunk->blocks); ++i)
+            chunk->blocks[i] = map[chunk->blocks[i]];
+    }
     return MC_STORED_CHUNK_OK;
 }
 

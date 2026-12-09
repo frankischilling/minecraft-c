@@ -130,6 +130,37 @@ region. Terminal native disposal does not make those Chunks serializable after
 their Entity lists are cleared. No Entity save format or copied-world Entity
 interoperability follows from the current insertion methods.
 
+### Block ID normalization
+
+Normalization validates all 256 registry entries before touching the Chunk.
+When retained IDs fill one range from zero, x86-64 compares 16 Block bytes
+at a time against the highest retained ID and clears bytes above it. Sparse
+maps still use the individual entries. An identity map needs no writes, and
+an all-zero map clears the Block plane in one fill. The stored-Chunk test
+checks every byte value against eight cutoffs, including 127 and 128.
+
+Each profile loaded 289 authored saved Chunks through the World and
+ChunkProvider, using twelve alternating Release pairs per platform on a
+Core i9-10900F. The worlds contain empty Chunks, layers of valid Block IDs,
+or the same layers with sparse unknown Block IDs. All five Chunk planes,
+cache counts, retirement and input files apart from the new session lock
+matched. The table shows median elapsed milliseconds and median paired
+elapsed reductions.
+
+| Saved Chunks | Windows MSVC | Reduction | WSL GCC | Reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Empty | 55.08 → 51.91 ms | 6.0% | 51.41 → 49.19 ms | 4.3% |
+| Layered | 47.49 → 44.29 ms | 8.0% | 42.56 → 40.07 ms | 6.2% |
+| Mixed IDs | 47.04 → 44.79 ms | 6.0% | 42.34 → 39.86 ms | 6.4% |
+
+Unchanged-build paired elapsed differences ranged from −0.3% to +1.8%.
+In a separate Windows test, normalizing 128 resident Chunks filled with
+every byte value took 0.46 million thread cycles with the contiguous map
+and 3.99 million before the change. The sparse-map lookup stayed within
+repeat variation. Streaming NBT parsing still accounted for about 35.5 ms
+of a separate 54.5 ms Windows empty-Chunk profile. These timings cover CPU
+loads with cached files. Frame time and FPS still need measurement.
+
 ## Native region transport
 
 [`regions.h`](../../include/mc/world/storage/regions.h) maps full signed chunk

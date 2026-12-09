@@ -228,6 +228,8 @@ def main():
                     old['qholds'] == 1 and old['qid'] == main_qid, 'source flush closes old RAF and removes cache hold')
             require(new['qid'] != old['qid'] and new['raf_id'] != old['raf_id'] and new['raf_open'] and
                     new['entries'] == 1 and new['growth'] == 0, 'replacement retains distinct QJ/RAF on the same actual file')
+            require(states['flush-new-uncommitted'] == dict(new, step='flush-new-uncommitted'),
+                    'failed Region namespace stops an existing output before write or source close')
             require(failed['qid'] == old['qid'] and failed['raf_id'] == old['raf_id'] and
                     failed['closed'] and failed['finished'] and failed['deflater_ended'] and
                     failed['commit_entered'] and not failed['commit_returned'] and failed['diagnostic'] and
