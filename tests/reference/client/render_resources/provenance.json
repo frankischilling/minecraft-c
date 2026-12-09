@@ -3270,8 +3270,8 @@
       "sha256": "6533d786d66811578c1b9141b8329d405635919a7898f93c8a8399da39fda2ce"
     },
     "tests/world/runtime/test_world_tick.c": {
-      "bytes": 77994,
-      "sha256": "c9754071d3bd0d6a3a42dc30e8f5339b2691a4a91616cc28d4ac554c491aa103"
+      "bytes": 78849,
+      "sha256": "6efebed86b771c665a29b9f378bb24c9f5e225af833a25246cc569bc9b36f2c6"
     },
     "cmake/client_frustum.cmake": {
       "bytes": 1234,

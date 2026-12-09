@@ -264,6 +264,9 @@ static bool tick_world_create(fixture *f, const char *root, size_t slot, size_t 
     const mc_world_runtime_world_arguments args = {
         .store = f->stores[slot], .name = f->name, .seed = -99, .dimension = f->dimensions[slot]};
     CHECK(mc_world_runtime_construct_world(f->worlds[slot], &args, NULL) == MC_WORLD_STORAGE_OK);
+    /* The World constructor seeds this generator separately from the save seed.
+     * Start each fixture at a fixed state so Grass and weather traces repeat. */
+    f->worlds[slot]->fields.g = INT32_C(0x13579bdf);
     CHECK(mc_chunk_provider_bind_fields(f->worlds[slot]->fields.v, &f->providers[slot], NULL) ==
           MC_WORLD_STORAGE_OK);
     f->bound[slot] = true;
@@ -718,9 +721,16 @@ static bool spawn_candidate_cases(fixture *f, const char *root, size_t slot) {
     mc_world_tick_call *call = NULL;
 
     static const struct {
-        int32_t chunk_dx;
-        size_t count;
-    } cases[] = {{0, 289}, {1, 306}, {32768 + 40, 578}};
+        int32_t first_x, first_z, second_x, second_z;
+        size_t count, minimum_selected_index;
+    } cases[] = {
+        {-1, 2, -1, 2, 289, 0},
+        {-1, 2, 0, 2, 306, 0},
+        {-1, 2, 32768 + 39, 2, 578, 0},
+        {-32768, 32767, -32768, 32767, 289, 0},
+        /* The selected key belongs to the second grid and must reach the fallback. */
+        {100, 200, 32768 + 10, 10, 578, 289},
+    };
 
     CHECK(tick_world_create(f, root, slot, 512) && spawn_add_player(f, slot, &first_player) &&
           spawn_add_player(f, slot, &second));
@@ -730,7 +740,10 @@ static bool spawn_candidate_cases(fixture *f, const char *root, size_t slot) {
     w->fields.N = true;
     w->fields.O = false;
     for (size_t i = 0; i < COUNT(cases); ++i) {
-        second->base.x = -0.25 + (double)cases[i].chunk_dx * 16.0;
+        first_player->base.x = (double)cases[i].first_x * 16.0 + 0.25;
+        first_player->base.z = (double)cases[i].first_z * 16.0;
+        second->base.x = (double)cases[i].second_x * 16.0 + 0.25;
+        second->base.z = (double)cases[i].second_z * 16.0;
         CHECK(mc_world_info_source_rain_time_set(w->fields.x, 20) == MC_WORLD_INFO_OK &&
               mc_world_info_source_thunder_time_set(w->fields.x, 30) == MC_WORLD_INFO_OK);
         /* Stop the first selected candidate after its actual coordinate and
@@ -753,11 +766,14 @@ static bool spawn_candidate_cases(fixture *f, const char *root, size_t slot) {
         size_t first = 0;
         while (first < set->count && set->entries[first].hash != key)
             ++first;
-        CHECK(first < set->count && set->entries[first].x == state.spawn_chunk_x &&
+        CHECK(first >= cases[i].minimum_selected_index && first < set->count &&
+              set->entries[first].x == state.spawn_chunk_x &&
               set->entries[first].z == state.spawn_chunk_z);
         CHECK(mc_world_runtime_tick_retire(&call, NULL) == MC_WORLD_STORAGE_OK);
     }
     /* Nine columns append before the positive x hash wraps to the first area's x=0. */
+    first_player->base.x = -0.25;
+    first_player->base.z = second->base.z = 32.0;
     second->base.x = -0.25 + 32768.0 * 16.0;
     CHECK(mc_world_runtime_tick_begin(w, tick_math, &call, NULL) == MC_WORLD_STORAGE_LIMIT);
     mc_world_tick_state state;

@@ -1205,3 +1205,41 @@ cloud geometry, first-person overlays and material replay. Five WSL
 ASan/UBSan checks passed on Mesa llvmpipe, covering clouds, first-person
 overlays, source fonts, GL startup and display lists.
 [Frame and draw measurements](../../tests/benchmarks/immediate_draw_snapshots_windows.json)
+
+## Direct indexing of the first spawn grid
+
+The trial decoded the low 15 bits of each packed key into an offset from
+the first Player's 17 by 17 grid. It verified the complete key and read the
+full Chunk coordinates from that slot. Keys outside the first grid used
+the ordinary ledger scan.
+
+Eight alternating Windows Release pairs timed the spawning phase of the
+authored World tick fixture. The median of per-process medians dropped
+from 0.651 to 0.647 ms for the five rejection cases per process, with
+thread cycles down 1.5%. The four publication cases took 53.107 ms before
+and 53.577 ms during the trial. Every run matched the spawning counters
+and passed the scheduler's independent checks for Random and block ticks.
+
+Four settled Far pairs used the same observer and replaced only the World
+tick object. Each ten-second interval followed 30 seconds of warmup at
+854 by 480 on an RTX 3060. Each run held 784 resident Chunks and completed
+200 World ticks and 5,776,000 Random Block samples without loading or
+generating terrain.
+
+| Median of per-run results | Before | Trial | Improved pairs |
+| --- | ---: | ---: | ---: |
+| FPS | 681.86 | 683.39 | 2 of 4 |
+| Frame interval p95 | 1.779 ms | 1.761 ms | 2 of 4 |
+| Frame interval p99 | 3.976 ms | 3.963 ms | 1 of 4 |
+| Longest frame interval | 6.626 ms | 6.664 ms | 1 of 4 |
+| Tick-bearing host frame p99 | 6.199 ms | 6.262 ms | 1 of 4 |
+| Source tick batch p99 | 2.449 ms | 2.427 ms | 3 of 4 |
+
+The small spawning savings and mixed frame results led us to keep the
+ledger scan. The fixture now checks packed-coordinate wrap on both axes
+and validates the full coordinates of a candidate from a second Player's
+grid. It also fixes the initial Block sample generator state. Three
+independent Windows runs produced byte-identical native traces. Windows
+Release and WSL GCC ASan/UBSan both passed `world.tick` and
+`entity.mob_spawning`.
+[Fixed-work and frame measurements](../../tests/benchmarks/spawn_candidate_grid_windows.json)
