@@ -46,6 +46,49 @@ static bool mark_callback_controls(mc_client_render_engine_classes *classes,
     CHECK(mc_world_access_call_range(identity, world, 7, 7, 7, 9, 9, 9, &cause, &failure) ==
               MC_WORLD_STORAGE_OK &&
           cause.status == MC_WORLD_STORAGE_OK && failure.receipt == NULL && section.fields.u);
+    /* Reach one known slot with negative coordinates on all three axes. */
+    mc_client_source_dk *grid[60] = {0};
+    grid[35] = &section;
+    owner->fields.p = 3;
+    owner->fields.q = 4;
+    owner->fields.r = 5;
+    owner->fields.o = grid;
+    owner->o_length = COUNT(grid);
+    CHECK(mc_render_global_mark_cell(owner, -8, -8, -40, detail) == MC_CLIENT_RENDER_GLOBAL_OK &&
+          detail->source_returned && section.fields.u);
+    owner->fields.p = -3;
+    CHECK(mc_render_global_mark_cell(owner, -8, 8, 8, detail) ==
+              MC_CLIENT_RENDER_GLOBAL_UNIMPLEMENTED_DEPENDENCY &&
+          detail->source_pc == 179 && detail->parent.pc == 19 && !detail->source_returned);
+
+    owner->fields.p = 0;
+    CHECK(mc_render_global_mark_cell(owner, 8, 8, 8, detail) ==
+              MC_CLIENT_RENDER_GLOBAL_UNIMPLEMENTED_DEPENDENCY &&
+          detail->source_pc == 68 && detail->parent.pc == 19);
+    owner->fields.p = 3;
+    owner->fields.q = 0;
+    CHECK(mc_render_global_mark_cell(owner, 8, 8, 8, detail) ==
+              MC_CLIENT_RENDER_GLOBAL_UNIMPLEMENTED_DEPENDENCY &&
+          detail->source_pc == 102 && detail->parent.pc == 19);
+    owner->fields.q = 4;
+    owner->fields.r = 0;
+    CHECK(mc_render_global_mark_cell(owner, 8, 8, 8, detail) ==
+              MC_CLIENT_RENDER_GLOBAL_UNIMPLEMENTED_DEPENDENCY &&
+          detail->source_pc == 137 && detail->parent.pc == 19);
+
+    /* One-block expansion wraps at both extremes and leaves an empty X span.
+     * It never reaches the zero-width remainder or the grid. */
+    owner->fields.p = 0;
+    owner->fields.o = NULL;
+    CHECK(mc_render_global_mark_cell(owner, INT32_MIN, 8, 8, detail) ==
+              MC_CLIENT_RENDER_GLOBAL_OK &&
+          detail->source_returned);
+    CHECK(mc_render_global_mark_cell(owner, INT32_MAX, 8, 8, detail) ==
+              MC_CLIENT_RENDER_GLOBAL_OK &&
+          detail->source_returned);
+    owner->fields.p = owner->fields.q = owner->fields.r = 1;
+    owner->fields.o = &slot;
+    owner->o_length = 1;
     section.fields.u = false;
     CHECK(mc_world_access_call_cell(identity, world, 8, 8, 8, &cause, &failure) ==
               MC_WORLD_STORAGE_UNSUPPORTED_STATE &&

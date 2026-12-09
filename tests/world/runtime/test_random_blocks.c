@@ -967,6 +967,126 @@ cleanup:
 
 #include "random_block_getter_controls.inc"
 
+/* Native caller regressions, added after the unchanged random Block controls.
+ * Author one first Log cell followed by air. The null Leaves named receiver
+ * must fail after that first scratch store, rather than before the real scan.
+ */
+static bool named_getter_case(fixture *f, const mc_block *leaves, unsigned int mode) {
+    bool ok = false, authored = false;
+    mc_world_runtime *w = f->worlds[0];
+    mc_registry_classes *r = f->registry[0];
+    mc_chunk_state *chunk = f->chunks[0][0][0];
+    mc_chunk_data *data = chunk->data;
+    int32_t *scratch = leaves->subtype.bk.a;
+    int32_t *saved_scratch = malloc(32768u * sizeof(*saved_scratch));
+    int32_t *expected = malloc(32768u * sizeof(*expected));
+    uint8_t *saved_blocks = malloc(MC_CHUNK_BLOCKS);
+    mc_world_mutation_error *error = malloc(sizeof(*error));
+    size_t log_index = 0, leaf_name_index = 0;
+    uint8_t old_metadata = 0;
+    uint8_t first_block = 0, second_block = 0;
+    mc_block *saved_log = NULL, *saved_leaves = NULL;
+    const unsigned int old_entered = r->entered;
+    const mc_registry_error registry_before = r->last_error;
+    const mc_world_storage_error world_error_before = w->last_error;
+    CHECK(mode < 3 && data != NULL && data->blocks != NULL && scratch != NULL &&
+          saved_scratch != NULL && expected != NULL && saved_blocks != NULL && error != NULL &&
+          w->fields.r != NULL && old_entered == 0 &&
+          mc_registry_block_static_index("K", &log_index) &&
+          mc_registry_block_static_index("L", &leaf_name_index) &&
+          mc_chunk_nibbles_get(data->metadata, MC_CHUNK_NIBBLE_BYTES, 8, 24, 9, &old_metadata));
+    memcpy(saved_scratch, scratch, 32768u * sizeof(*scratch));
+    memcpy(expected, scratch, 32768u * sizeof(*scratch));
+    first_block = data->blocks[cell(4, 20, 5)];
+    second_block = data->blocks[cell(4, 20, 6)];
+    saved_log = r->blocks.named[log_index];
+    saved_leaves = r->blocks.named[leaf_name_index];
+    CHECK(saved_log != NULL && saved_leaves == leaves);
+    authored = true;
+    data->blocks[cell(4, 20, 5)] = 17;
+    data->blocks[cell(4, 20, 6)] = 0;
+    CHECK(mc_chunk_nibbles_set(data->metadata, MC_CHUNK_NIBBLE_BYTES, 8, 24, 9, 8));
+    const size_t first_scratch = (size_t)((-4 + 16) * 1024 + (-4 + 16) * 32 + -4 + 16);
+    scratch[first_scratch] = expected[first_scratch] = -777;
+    if (mode == 0)
+        r->blocks.named[log_index] = NULL;
+    else if (mode == 1) {
+        r->blocks.named[leaf_name_index] = NULL;
+        expected[first_scratch] = 0;
+    } else
+        r->entered = 1;
+    memcpy(saved_blocks, data->blocks, MC_CHUNK_BLOCKS);
+
+    mc_registry_error wanted = mc_world_mutation_empty_registry();
+    if (mode == 2) {
+        const mc_block *unchanged = leaves;
+        CHECK(mc_registry_block_static_get(r, "K", &unchanged, &wanted) == MC_REGISTRY_BUSY &&
+              unchanged == leaves);
+    } else {
+        wanted.status = MC_REGISTRY_NULL_REFERENCE;
+        wanted.message = "Random Block null static Block receiver";
+    }
+    mc_chunk_provider_cache_observation before, after;
+    CHECK(mc_chunk_provider_cache_observe(w->fields.v, &before) && !before.owned);
+    const size_t active = w->active_calls, leases = w->local_leases,
+                 bindings = w->persistent_bindings;
+    const size_t light_count = w->fields.C->count;
+    int32_t scheduled_before = -1, scheduled_after = -1;
+    CHECK(mc_scheduled_ordered_size(w->fields.E, &scheduled_before) == MC_SCHEDULED_ORDERED_OK);
+    const mc_java_random world_random = *w->fields.r;
+    mc_java_random random;
+    mc_java_random_seed(&random, 17);
+    const mc_java_random supplied = random;
+    CHECK(!random_block_call(w, leaves, 8, 24, 9, &random, error));
+    const unsigned int pc = mode == 0 ? 166u : mode == 1 ? 209u : 163u;
+    CHECK(error->status != MC_WORLD_STORAGE_OK && error->hook_bytecode == pc &&
+          n_text_equal(error->hook_class, "bk") &&
+          n_text_equal(error->hook_method, "a(Lfd;IIILjava/util/Random;)V") &&
+          error->cause_hook_class == NULL && error->cause_hook_method == NULL &&
+          error->cause_hook_bytecode == 0 && n_same_error(&error->registry, &wanted) &&
+          error->query.status == MC_WORLD_STORAGE_OK &&
+          mc_chunk_provider_cache_observe(w->fields.v, &after) &&
+          rb_getter_provider_delta(&before, &after, mode == 1 ? 3u : 2u) &&
+          memcmp(scratch, expected, 32768u * sizeof(*scratch)) == 0 &&
+          memcmp(data->blocks, saved_blocks, MC_CHUNK_BLOCKS) == 0 &&
+          leaves->subtype.bk.a == scratch && w->active_calls == active &&
+          w->local_leases == leases && w->persistent_bindings == bindings &&
+          w->fields.C->count == light_count &&
+          mc_scheduled_ordered_size(w->fields.E, &scheduled_after) == MC_SCHEDULED_ORDERED_OK &&
+          scheduled_after == scheduled_before && mc_test_java_random_equal(&random, &supplied) &&
+          mc_test_java_random_equal(w->fields.r, &world_random));
+    printf("NAMED_GETTER mode=%u pc=%u gets=%u full-registry=1 scratch-prefix-exact=1 random=1\n",
+           mode, pc, mode == 1 ? 3u : 2u);
+    ok = true;
+cleanup:
+    if (authored) {
+        r->entered = old_entered;
+        r->blocks.named[log_index] = saved_log;
+        r->blocks.named[leaf_name_index] = saved_leaves;
+        memcpy(scratch, saved_scratch, 32768u * sizeof(*scratch));
+        data->blocks[cell(4, 20, 5)] = first_block;
+        data->blocks[cell(4, 20, 6)] = second_block;
+        if (!mc_chunk_nibbles_set(data->metadata, MC_CHUNK_NIBBLE_BYTES, 8, 24, 9, old_metadata))
+            ok = false;
+        r->last_error = registry_before;
+        w->last_error = world_error_before;
+    }
+    free(error);
+    free(saved_blocks);
+    free(expected);
+    free(saved_scratch);
+    return ok;
+}
+
+static bool named_getter_contract(fixture *f, const mc_block *leaves) {
+    bool ok = false;
+    CHECK(named_getter_case(f, leaves, 0) && named_getter_case(f, leaves, 1) &&
+          named_getter_case(f, leaves, 2));
+    ok = true;
+cleanup:
+    return ok;
+}
+
 int main(int argc, char **argv) {
     int result = 1;
     fixture *f = NULL;
@@ -1029,7 +1149,8 @@ int main(int argc, char **argv) {
           mc_registry_block_get(f->registry[0], 79, &ice, NULL) == MC_REGISTRY_OK &&
           mc_registry_block_get(f->registry[0], 80, &snow, NULL) == MC_REGISTRY_OK &&
           n_array_contract(f) && grass_contract(f, grass) && leaves_contract(f, leaves) &&
-          melt_contract(f, ice, snow) && random_block_getter_contract(f, leaves));
+          melt_contract(f, ice, snow) && random_block_getter_contract(f, leaves) &&
+          named_getter_contract(f, leaves));
     result = 0;
 cleanup:
     if (!cleanup_fixture(f)) {

@@ -133,6 +133,7 @@ static uint64_t queue_hash(mc_world_runtime *world, const mc_world_light_type *s
 typedef struct light_observer {
     const mc_world_light_type *sky;
     mc_world_chunk *chunk;
+    mc_world_store *store;
     mc_world_chunk_nibble *original_sky;
     uint64_t trace;
     unsigned int calls, mode;
@@ -155,6 +156,13 @@ static mc_world_storage_status observe_cell(void *context, mc_world_runtime *wor
         return status;
     }
     if (o->mode == 1) {
+        /* Temporarily return and restore the setter's Store lease. This
+         * callback is synchronous and reaches no other World operation here. */
+        const mc_world_storage_status release =
+            mc_world_store_release_chunk(o->store, o->chunk->state, NULL);
+        if (release != MC_WORLD_STORAGE_OK ||
+            mc_world_store_lease_chunk(o->store, o->chunk->state, NULL) != MC_WORLD_STORAGE_OK)
+            o->bad = true;
         o->observed_prefix = value == 15;
         o->chunk->f = NULL; /* Authored callback mutation of the real nullable Source field. */
     } else if (o->mode == 2) {
@@ -387,6 +395,15 @@ static int light_benchmark(source_save_fixture *s) {
                e->query.chunk_bytecode == 34 && world->fields.M == 0 && world->active_calls == 0 &&
                world->local_leases == 0);
     }
+    /* The recent setter must keep the ordinary limit before acquiring a lease. */
+    world->active_calls = SIZE_MAX - 1u;
+    const mc_world_storage_status setter_limit =
+        mc_world_runtime_saved_light_set(world, sky, 8, 80, 8, 0, e);
+    const size_t setter_calls = world->active_calls;
+    world->active_calls = 0;
+    VERIFY(setter_limit == MC_WORLD_STORAGE_LIMIT && e->setter_bytecode == 63 &&
+           e->acquisition.status == MC_CHUNK_ACQUIRE_LIMIT && setter_calls == SIZE_MAX - 1u &&
+           world->local_leases == 0);
     /* Later saved-light failure after seven successful reads in the SAME
      * outer frame: the actual listener observes the completed store, then
      * changes the real Source Nibble reference before the next query. */
@@ -394,6 +411,12 @@ static int light_benchmark(source_save_fixture *s) {
     mc_light_submit_result submitted;
     VERIFY(mc_world_runtime_saved_light_set(world, sky, 8, 80, 8, 0, e) == MC_WORLD_STORAGE_OK);
     o.calls = 0;
+    o.store = s->game.stores[0];
+    const mc_world_storage_status unheld =
+        mc_world_store_release_chunk(o.store, o.chunk->state, NULL);
+    if (unheld == MC_WORLD_STORAGE_OK)
+        (void)mc_world_store_lease_chunk(o.store, o.chunk->state, NULL);
+    VERIFY(unheld == MC_WORLD_STORAGE_INVALID_ARGUMENT);
     o.mode = 1;
     o.trace = UINT64_C(1469598103934665603);
     VERIFY(mc_world_runtime_light_submit(world, sky, &point, false, &submitted, NULL) ==

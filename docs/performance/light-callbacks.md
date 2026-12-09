@@ -82,6 +82,38 @@ advanced 197–201 World ticks. These runs leave the effect on stutter at
 equal generation work unresolved.
 [Ambient occlusion section compile](chunk-rendering.md#repeated-ambient-occlusion-registry-checks)
 
+## Recent light writes and section marking
+
+In an instrumented mixed-boundary drain, 1,536 light setters took
+0.897 ms at the median. This included 0.380 ms in the RenderGlobal
+cell callbacks. Each nested timer adds overhead, and its duration
+counts toward the parent span.
+
+A verified recent Chunk now supplies the light setter's presence and
+GET. The setter still leases that Chunk through the write and all
+callbacks. RenderGlobal wraps the expanded block endpoints before
+converting them to section coordinates. It can skip division when a
+section is already in range or the grid dimension is a power of two.
+The regression checks cover negative coordinates, wrapped endpoints,
+and each axis's zero-dimension error. The setter checks also verify
+the callback's live lease and the error when the runtime call limit is
+reached.
+
+Twelve Windows Release pairs per workload compared the combined changes
+with the preceding build.
+
+| Changed-light drain | Baseline median | New median | Paired elapsed reduction | Faster pairs |
+| --- | ---: | ---: | ---: | ---: |
+| X boundary | 1.991 ms | 1.900 ms | 4.5% | 12 of 12 |
+| Z boundary | 1.761 ms | 1.707 ms | 3.1% | 10 of 12 |
+| Mixed boundaries | 1.958 ms | 1.878 ms | 3.4% | 11 of 12 |
+
+The drains matched every light plane, all 1,536 callbacks in order,
+logical GET counts, Random and ownership state, and the authored
+world files. The repeated baseline moved by at most 0.3% at the
+paired elapsed median. The unchanged-light control measured 0.363 ms
+at the median on both builds.
+
 ## Running the changed-light check
 
 Configure with `-DMC_BUILD_BENCHMARKS=ON`, build

@@ -135,8 +135,9 @@ static bool rb_static_id(const random_block_frame *f, const char *name, unsigned
                          unsigned int field_pc, int32_t *out) {
     rb_at(f, static_pc);
     const mc_block *value = NULL;
-    mc_registry_error cause = mc_world_mutation_empty_registry();
-    if (mc_registry_block_static_get(f->block->classes, name, &value, &cause) != MC_REGISTRY_OK)
+    mc_registry_error cause;
+    if (mc_registry_block_static_get_failure(f->block->classes, name, &value, &cause) !=
+        MC_REGISTRY_OK)
         return rb_registry(f, static_pc, &cause);
     rb_at(f, field_pc);
     if (value == NULL)

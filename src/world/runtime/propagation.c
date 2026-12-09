@@ -313,17 +313,26 @@ static bool saved_set(mc_world_runtime *world, const mc_world_light_type *type, 
                       int32_t y, int32_t z, int32_t value, mc_world_light_operation_error *frame) {
     if (outside(x, z) || y < 0 || y >= 128)
         return true;
-    bool present;
-    frame->setter_bytecode = 48;
-    if (!contains(world, mc_java_i32_shr(x, 4), mc_java_i32_shr(z, 4), &present, frame))
-        return false;
-    if (!present) {
-        frame->setter_bytecode = 0;
-        return true;
-    }
+    const int32_t chunk_x = mc_java_i32_shr(x, 4), chunk_z = mc_java_i32_shr(z, 4);
     light_chunk chunk = {0};
-    frame->setter_bytecode = 63;
-    bool ok = acquire(world, mc_java_i32_shr(x, 4), mc_java_i32_shr(z, 4), &chunk, frame);
+    bool ok;
+    if (mc_chunk_provider_cache_recent_get(world, chunk_x, chunk_z, &chunk.state)) {
+        frame->setter_bytecode = 63;
+        /* The recent entry proves presence and GET. Keep the lease through
+         * Light class use and every WorldAccess callback. */
+        ok = acquire_object(world, &chunk, frame, true);
+    } else {
+        bool present;
+        frame->setter_bytecode = 48;
+        if (!contains(world, chunk_x, chunk_z, &present, frame))
+            return false;
+        if (!present) {
+            frame->setter_bytecode = 0;
+            return true;
+        }
+        frame->setter_bytecode = 63;
+        ok = acquire(world, chunk_x, chunk_z, &chunk, frame);
+    }
     if (!ok) {
         release(&chunk);
         return false;

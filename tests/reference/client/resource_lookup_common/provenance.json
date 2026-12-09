@@ -5066,8 +5066,8 @@
       "sha256": "83dcab52704f6387fdb89785cad96bf527672aa5eb62be5b5e489136f3596413"
     },
     "src/world/runtime/propagation.c": {
-      "bytes": 42654,
-      "sha256": "c7517f9645ec6bfb445b9e744b3f1500f01c093ce7daa200e060fd72c6023ec2"
+      "bytes": 43066,
+      "sha256": "16b202b322e10c3d5dfd33106eea8c69121c48b2bca9d167b74d7f53645e9ccb"
     },
     "src/world/runtime/queries.c": {
       "bytes": 33855,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939146,
-      "sha256": "822e84a3db0ad3eaaeb2f979f751905ba05fea8728692688891d93e694886136"
+      "sha256": "8b67fcdfa8e631c0c3b88fe8b3d051eb5410c03e43dd0f2b3843993061cac1c4"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "58874d18b1527a41942d59951baf147e9740081014271d3c7cb9b74ced713746"
+      "sha256": "a83cc7bd9e0345a9238e5275a03685be7daf61dcb0a5d088baa7a11b6512429e"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935971,
-      "sha256": "0a242ab9632efebe2d7ede543d89fe774b7e86ca71d917484d2b3fdb1b50e835"
+      "sha256": "0b3e060404641c4db2872a98044cbd4ac0c18a8c502fe15db0508e298217df6c"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -10262,8 +10262,8 @@
       "sha256": "c7d2a1667fc903c72067bb003212825ea047e91f4314371f6f721b81f5767e53"
     },
     "src/client/world/render_global_mark.c": {
-      "bytes": 7305,
-      "sha256": "56499eb38ef4d93762f2cd5fc4016c80e3667f821930f282a46d6d7dfa8a8585"
+      "bytes": 7834,
+      "sha256": "ccebf89066b422f6ae13a4d7a132638dd3b60550484314cc36a6da44ff74a4d2"
     },
     "src/client/world/render_global_world.c": {
       "bytes": 42036,
@@ -13406,8 +13406,8 @@
       "sha256": "34da8c7fec07349c1de7fab89d7b6f73d8c746e4a70761693ce46741065f1a2c"
     },
     "src/world/runtime/mutation/random_blocks.c": {
-      "bytes": 20076,
-      "sha256": "95a24a00bb4793f293899c51bdb32bfa1716939bcab7e3890609adfdb3e8041c"
+      "bytes": 20055,
+      "sha256": "f1c02fd6863756e094d838ea5886d1e2ca23da847e102b0894b9437253d4927d"
     },
     "src/world/runtime/world_tick_random.c": {
       "bytes": 55694,
@@ -13510,8 +13510,8 @@
       "sha256": "1e4fc3627fd6ddaf5faad6a6ccf89bb3a576832d1a551c8aecb53ae1db356617"
     },
     "tests/world/runtime/test_random_blocks.c": {
-      "bytes": 55206,
-      "sha256": "545dfebbe7ffd9ea66971557f45c27e400a1e1550f729657b58ea7a69b2f40ac"
+      "bytes": 61279,
+      "sha256": "4b3a7fbaf0d2a4bcdff605594daf7e35189b7b3467875d8bbd48537bd2cde13f"
     },
     "tests/world/runtime/test_world_random_tick.c": {
       "bytes": 46122,
@@ -17590,12 +17590,12 @@
       "sha256": "56428341423641dcf4457b17e125b34f629080008d9e7587acfff7a269191ced"
     },
     "tests/benchmarks/light_drain.c": {
-      "bytes": 24598,
-      "sha256": "b4dfe13294160871a02b1f4604591bf24edcd0a797885d81e6e8cc2f08e0bf12"
+      "bytes": 25924,
+      "sha256": "e412ba8ec7b72ae367d4f9adfbc3a29cb6e2bd3670c642b7636dcc61a85011a9"
     },
     "tests/benchmarks/light_drain.md": {
-      "bytes": 5040,
-      "sha256": "19b9b633cdf234f8c16d960547108b85fc6323b211c44bbb8dd431a89d925958"
+      "bytes": 5142,
+      "sha256": "c650ae6480dd616d5f9970773e305e5653808ab92dec6bec0ee361ca0e6f4ae4"
     },
     "tests/benchmarks/light_drain_windows.json": {
       "bytes": 34762,
@@ -21198,8 +21198,8 @@
       "sha256": "7382581d2e8f870c981532bc9dfc80c57a139a9ac48fe4dfbf30d5d09c9332a7"
     },
     "docs/performance/random-block-ticks.md": {
-      "bytes": 5995,
-      "sha256": "35e0e4019938ac89a739c60329596a1fcd7b2705aef0169ac8ee165e47f56600"
+      "bytes": 6924,
+      "sha256": "9fccdd679b438e4c44ee9c5be88dc01acbfb19d9c0f961fac67d8805362cde49"
     },
     "tests/benchmarks/random_blocks.c": {
       "bytes": 27925,

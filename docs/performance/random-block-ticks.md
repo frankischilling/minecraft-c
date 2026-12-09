@@ -98,3 +98,20 @@ Leaves failure prefixes, complete nested diagnostics and exact provider GET
 counts. The existing eighteen leaf profiles remain unchanged; these edits add
 no new original-game coverage. Hosted checks retain their own revision scope.
 Reproduction details are in the [benchmark guide](../../tests/benchmarks/random_blocks.md).
+
+## Named Block reads during Leaves ticks
+
+The connected Leaves scan reads the live Log and Leaves names from the
+Registry for each reached cell. Those reads now initialize the Registry
+diagnostic only when the lookup fails. The native regressions exercise
+a missing Log receiver, a missing Leaves receiver after the first Log
+scratch write, and a busy Registry. They preserve the exact error
+locations, completed scratch writes and Chunk GET counts.
+
+Six alternating Windows Release pairs each measured seven samples of
+512 connected flagged Leaves calls per process. Median time fell from
+72.877 to 51.606 µs per call, a 29.3% paired median reduction. All six
+pairs were faster. Repeating the baseline moved the paired median by
+0.3%. The candidate matched the full Chunk and scratch bytes, ordered
+events, scheduled records and Random state. Bright Grass and flag-clear
+Leaves changed by less than 0.2% at the paired median.

@@ -2766,8 +2766,8 @@
       "sha256": "c7d2a1667fc903c72067bb003212825ea047e91f4314371f6f721b81f5767e53"
     },
     "src/client/world/render_global_mark.c": {
-      "bytes": 7305,
-      "sha256": "56499eb38ef4d93762f2cd5fc4016c80e3667f821930f282a46d6d7dfa8a8585"
+      "bytes": 7834,
+      "sha256": "ccebf89066b422f6ae13a4d7a132638dd3b60550484314cc36a6da44ff74a4d2"
     },
     "src/client/world/render_global_world.c": {
       "bytes": 42036,
@@ -4858,8 +4858,8 @@
       "sha256": "34da8c7fec07349c1de7fab89d7b6f73d8c746e4a70761693ce46741065f1a2c"
     },
     "src/world/runtime/mutation/random_blocks.c": {
-      "bytes": 20076,
-      "sha256": "95a24a00bb4793f293899c51bdb32bfa1716939bcab7e3890609adfdb3e8041c"
+      "bytes": 20055,
+      "sha256": "f1c02fd6863756e094d838ea5886d1e2ca23da847e102b0894b9437253d4927d"
     },
     "src/world/runtime/world_tick_random.c": {
       "bytes": 55694,
@@ -4910,8 +4910,8 @@
       "sha256": "1e4fc3627fd6ddaf5faad6a6ccf89bb3a576832d1a551c8aecb53ae1db356617"
     },
     "tests/world/runtime/test_random_blocks.c": {
-      "bytes": 55206,
-      "sha256": "545dfebbe7ffd9ea66971557f45c27e400a1e1550f729657b58ea7a69b2f40ac"
+      "bytes": 61279,
+      "sha256": "4b3a7fbaf0d2a4bcdff605594daf7e35189b7b3467875d8bbd48537bd2cde13f"
     },
     "tests/world/runtime/test_world_random_tick.c": {
       "bytes": 46122,
@@ -7410,8 +7410,8 @@
       "sha256": "56428341423641dcf4457b17e125b34f629080008d9e7587acfff7a269191ced"
     },
     "tests/benchmarks/light_drain.c": {
-      "bytes": 24598,
-      "sha256": "b4dfe13294160871a02b1f4604591bf24edcd0a797885d81e6e8cc2f08e0bf12"
+      "bytes": 25924,
+      "sha256": "e412ba8ec7b72ae367d4f9adfbc3a29cb6e2bd3670c642b7636dcc61a85011a9"
     },
     "tests/client/gameplay/test_sand_harvest.c": {
       "bytes": 22043,

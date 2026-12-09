@@ -42,6 +42,8 @@ Chunk and the diagnostic for missing height data, then shortens the saved
 plane to check the recheck failure. A saturated nested call count checks
 the same saved-light error location. The interior Sky propagation controls
 check the missing height error and the first unavailable neighbor at +X.
+The recent setter also checks the saturated call count and the Store
+lease visible inside a callback.
 The X-edge cases stop at the +Z read. The Z-edge cases stop at the +X read.
 The runner requires matching operation,
 failure and value receipts across all processes and unchanged authored files
