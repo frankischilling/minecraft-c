@@ -191,6 +191,41 @@ static bool ao_repeated_registry_controls(mc_registry_classes *registry,
     return true;
 }
 
+static bool ao_short_block_array(picking_fixture *f, mc_client_chunk_cache *cache) {
+    mc_chunk_state *chunk = f->chunks[0];
+    mc_registry_classes *registry = f->base.registry;
+    CHECK(ao_prepare(chunk, 1, 1));
+    bool flags[256];
+    bool *saved_flags = registry->blocks.r;
+    memcpy(flags, saved_flags, sizeof(flags));
+    flags[1] = false;
+    registry->blocks.r = flags;
+
+    mc_client_render_blocks fields;
+    mc_client_render_blocks_construct_fields(&fields, cache, true);
+    for (size_t i = 0; i < 12; ++i)
+        fields.ab_to_am[i] = true;
+    mc_cv_context c = {.fields = &fields, .cache = cache, .registry = registry};
+    CHECK(mc_cv_push(&c, "a", "(Luu;IIIFFF)Z"));
+    const size_t capacity = chunk->data->blocks_capacity;
+    /* All axial brightness reads and the first two AO flags fit. The third
+     * flag at (9,64,9) reaches the short Block array. */
+    chunk->data->blocks_capacity = (9u << 11u) | (8u << 7u) | 66u;
+    bool rendered = true;
+    const bool completed = mc_source_cv_ambient_occlusion(&c, registry->blocks.m[1], 8, 64, 8, 1.0f,
+                                                          1.0f, 1.0f, &rendered);
+    chunk->data->blocks_capacity = capacity;
+    registry->blocks.r = saved_flags;
+
+    CHECK(!completed && rendered && fields.m && c.failed && c.last_store_pc == 221 &&
+          c.depth == 1 && c.frames[0].pc == 240 && c.failure.child.pc == 100 &&
+          c.cache_error.status == MC_CLIENT_CHUNK_CACHE_SOURCE_INDEX &&
+          c.cache_error.child_bytecode == 15 && !c.failure.native_policy);
+    for (size_t i = 0; i < 12; ++i)
+        CHECK(fields.ab_to_am[i] == (i != 1 && i != 9));
+    return true;
+}
+
 static bool ao_controls(picking_fixture *f, const char *profiles) {
     mc_client_chunk_cache *cache = NULL, *edge_cache = NULL;
     mc_client_chunk_cache_error cache_error;
@@ -200,7 +235,7 @@ static bool ao_controls(picking_fixture *f, const char *profiles) {
     CHECK(mc_client_chunk_cache_create(f->base.world, 0, 0, 0, 15, 127, 15, &edge_cache,
                                        &cache_error) == MC_CLIENT_CHUNK_CACHE_OK);
     CHECK(ao_neighbor_axis_controls() && ao_registry_controls(f->base.registry, cache) &&
-          ao_repeated_registry_controls(f->base.registry, cache));
+          ao_repeated_registry_controls(f->base.registry, cache) && ao_short_block_array(f, cache));
     mc_client_model_error model_error;
     CHECK(mc_client_render_blocks_active_use(f->models, &model_error));
     const bool prior_overlay = f->models->cv_a;

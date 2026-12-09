@@ -3950,8 +3950,8 @@
       "sha256": "8b7a0c75b826e9da5e29b9830ca3a5784f8ea96e2d77b9561c1ee04902dea376"
     },
     "tests/client/render/test_render_blocks_ao.c": {
-      "bytes": 18281,
-      "sha256": "1151af7c34327c65355fa56f51ff3c23fb159fe94ba455f006fad4a2f73962d4"
+      "bytes": 19982,
+      "sha256": "66ed4f3b0b261e2889e035d718d5029953bf226829e32b83da531877860ec56b"
     },
     "tests/client/render/test_render_blocks_faces.c": {
       "bytes": 17994,

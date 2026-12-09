@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939146,
-      "sha256": "03b2dfa78802015c3424a3e38303c1a092bd4b8a38297f965d05a6af339d254b"
+      "sha256": "059f82ca9e4c50ad65401eaa413e2bbd96303fbb07ad781c17d62b7fa8944a24"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "9999da45aa02dd9368eb180800dee161018c6863ebc6ba336f10b5bfa285cc39"
+      "sha256": "177f89d1fdb1d280b839feae6367efa3a4cbdaae0e20dd06fb9b16f919f6b9d1"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935971,
-      "sha256": "d5dabca37e01de6c50a73d53f3c6bc15833206abda7c93386cc1d99c7538ee51"
+      "sha256": "bb16f9946b7b4ffa6f32725c86b92b35d4be218f21b9cabc110dd71eb714790f"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -11846,8 +11846,8 @@
       "sha256": "8b7a0c75b826e9da5e29b9830ca3a5784f8ea96e2d77b9561c1ee04902dea376"
     },
     "tests/client/render/test_render_blocks_ao.c": {
-      "bytes": 18281,
-      "sha256": "1151af7c34327c65355fa56f51ff3c23fb159fe94ba455f006fad4a2f73962d4"
+      "bytes": 19982,
+      "sha256": "66ed4f3b0b261e2889e035d718d5029953bf226829e32b83da531877860ec56b"
     },
     "tests/client/render/test_render_blocks_faces.c": {
       "bytes": 17994,
@@ -21190,8 +21190,8 @@
       "sha256": "c139f7e3ef971d333fd08805edbdc162a294ac1a17652febd922ee691baf76a3"
     },
     "docs/performance/chunk-rendering.md": {
-      "bytes": 76888,
-      "sha256": "e8cf0388d3611623077d45113518e543a8d96a88e34464bd723576cfb268e330"
+      "bytes": 79734,
+      "sha256": "b9a3ea617b4bad38feb3d37b7f55753671991d7f32b995f89bdf68b5175fa375"
     },
     "tests/benchmarks/chunk_cache_render_windows.json": {
       "bytes": 2023922,

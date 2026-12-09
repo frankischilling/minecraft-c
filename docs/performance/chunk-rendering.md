@@ -23,6 +23,58 @@ including the flat controls. The ambient-occlusion filled section showed
 the largest reduction.
 [Far-view frames with terrain generation](light-callbacks.md#deferred-marking-diagnostics)
 
+## Ambient occlusion flags inside one Chunk trial
+
+The first neighbor flag used the ordinary Registry access. The trial then
+rechecked the live bindings. With a held ChunkCache, a ready Registry and a
+complete Block array, a position inside a Chunk read the other eleven flags
+from that array. Edge coordinates, short arrays and other receivers used
+the checked accessors in source order. The
+short-array control checks both completed flag stores and the third flag's
+failure site.
+
+The rebuilt Windows Release trial ran eight alternating pairs and eight
+same-binary controls. Each process timed seven samples of 20 compiles after
+one warmup sample. The tests compared vertex hashes, list commands, draw
+counts and World holds across all four scenes. All 48 ambient-occlusion
+reference rows also matched, including retained lighting fields and
+Tessellator vertices.
+
+| Fixed section | Before median | After median | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Filled, ambient occlusion | 4.534 ms | 3.934 ms | 8 of 8 |
+| Surface, ambient occlusion | 0.626 ms | 0.593 ms | 8 of 8 |
+| Wall across a Chunk boundary, ambient occlusion | 0.896 ms | 0.899 ms | 5 of 8 |
+| Surface, flat lighting | 0.255 ms | 0.256 ms | 2 of 8 |
+
+The filled and surface paired medians fell 12.5% and 5.7%. The repeat
+of the baseline varied by 0.6% and 0.7% at the paired median. The border
+and flat controls varied by pair.
+
+Two instrumented 25-second traversal pairs used the same link order and
+shared every instrumented object. Only the ambient-occlusion object
+changed. Mean time per sampled ambient-occlusion call fell from 0.932 to
+0.789 µs and from 0.942 to 0.785 µs. Completed section rebuilds were
+4,029 → 4,619 and 4,131 → 4,929. The samples cover the actual Blocks
+reached in each run. Generated terrain and the amount of rebuild work
+varied across runs.
+
+Three uninstrumented pairs qualified on the same route. FPS improved in
+one pair. Median FPS changed from 57.74 to 54.89, and median p99 from
+31.96 to 32.87 ms. These captures leave the overall frame-rate effect
+unresolved.
+
+Each build also ran three 60-second attempts. All six crossed the pool.
+The three baseline runs completed 1,199–1,200 World ticks. The trial
+stopped after 561 and 599 ticks at the known Spider attack gap, and after
+619 ticks at the known Creeper explosion gap. The last attempt used the
+same link order in both builds. Different mobs were reached in these
+runs. The trial was reverted after the longer play checks.
+[Earlier traversal stops](../client/renderer-frames.md#forward-water-crossing-with-live-terrain-generation) · [Creeper update coverage](../client/mob-drawing.md)
+
+[Frame, section and vertex measurements](../../tests/benchmarks/ambient_occlusion_neighborhood_windows.json) · [Trial patch](../../tests/benchmarks/ambient_occlusion_neighborhood.patch)
+
+
 ## Block row scan diagnostics trial
 
 The section compiler calls the Block row scan to skip Air and find the next
