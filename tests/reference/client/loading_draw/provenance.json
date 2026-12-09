@@ -3566,12 +3566,12 @@
       "sha256": "83dcab52704f6387fdb89785cad96bf527672aa5eb62be5b5e489136f3596413"
     },
     "src/world/runtime/propagation.c": {
-      "bytes": 38224,
-      "sha256": "980275f5d905f74fd42de0d93cfe7dbcf6699986e2f9f15d7d5535959b81619e"
+      "bytes": 39148,
+      "sha256": "8659acb99fca137f78908167d790ab36dc7ee597e9e433658d44417d422c4bc6"
     },
     "src/world/runtime/queries.c": {
-      "bytes": 33784,
-      "sha256": "7acbed08fd03b743137b01e4ad36ba1e8c2f212c0e66632382bdf1061e7c07a1"
+      "bytes": 33841,
+      "sha256": "eb6e252eab59cdc2fc962d6228d2556b2d65233c7f685fce934fd2cad0d713f1"
     },
     "src/world/runtime/registry.c": {
       "bytes": 20173,
@@ -5406,8 +5406,8 @@
       "sha256": "141f021819ab36a1c6339bce18ff2c4d6180cb328b6f29c9dcd3a7e938c84203"
     },
     "tests/world/test_propagation.c": {
-      "bytes": 33893,
-      "sha256": "e1ecc9910e734539e77b0f8b6ba641e2f6d3b7aa7f8e202b46ac03e6baa56fe3"
+      "bytes": 33915,
+      "sha256": "968a38633250846166683c541624af8f04d69266e0303d2e0a6103df3d98bd09"
     },
     "cmake/client_application_services.cmake": {
       "bytes": 174,
@@ -9670,12 +9670,12 @@
       "sha256": "e0ddd35abcc84a5d980d0ae37f804cf6b971262b221c541637237004c44a3b61"
     },
     "src/world/runtime/saved_light_internal.h": {
-      "bytes": 1642,
-      "sha256": "850cfd0ac465f73534088ee98c708f4b8eff35cf34d5edc9ca470ddda3f04619"
+      "bytes": 1750,
+      "sha256": "80445ea88e8daf4927bf9db812f47ed9068312579cee1fd04ea8542a7cb1abde"
     },
     "tests/benchmarks/light_drain.c": {
-      "bytes": 19145,
-      "sha256": "aa677a95289787a9886aad6c0abbb01074e8f1138819a978ba60b0e6e49c8a22"
+      "bytes": 19566,
+      "sha256": "f869195951abf6009bec742285f2390e0d0544d0f4b768f2d9d7a5af7982ac38"
     },
     "tests/client/gameplay/test_sand_harvest.c": {
       "bytes": 22043,

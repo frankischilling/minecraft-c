@@ -364,12 +364,12 @@ static bool saved(mc_world_runtime *world, const mc_world_light_type *type, int3
 
 static inline bool saved_max(mc_world_runtime *world, const mc_world_light_type *type, int32_t x,
                              int32_t y, int32_t z, unsigned int pc, int32_t *target,
-                             mc_world_light_operation_error *frame, mc_chunk_state **recent) {
+                             mc_world_light_operation_error *frame, mc_saved_light_view *view) {
     int32_t sample;
     frame->region_bytecode = pc;
-    if (recent != NULL) {
-        if (mc_world_runtime_saved_light_for_block(world, type, x, y, z, &sample, &frame->query,
-                                                   recent) != MC_WORLD_STORAGE_OK)
+    if (view != NULL) {
+        if (mc_world_runtime_saved_light_with_view(world, type, x, y, z, &sample, &frame->query,
+                                                   view) != MC_WORLD_STORAGE_OK)
             return storage_failed(frame, frame->query.cause);
     } else if (!saved(world, type, x, y, z, &sample, frame))
         return false;
@@ -379,36 +379,46 @@ static inline bool saved_max(mc_world_runtime *world, const mc_world_light_type 
 }
 
 static inline bool saved_neighbors_inside_chunk(mc_world_runtime *world,
-                                                const mc_world_light_type *type,
-                                                mc_chunk_state *chunk, size_t cell, size_t first,
-                                                int32_t *target) {
-    if (chunk == NULL || chunk->blank)
-        return false;
-    mc_world_chunk *object = NULL;
-    if (mc_world_store_borrow_chunk_object(world->fields.w, chunk, &object, NULL) !=
-            MC_WORLD_STORAGE_OK ||
-        object == NULL)
-        return false;
-    const mc_world_runtime_classes *classes = world->classes;
-    const mc_world_chunk_nibble *plane = type == classes->light_statics[0]   ? object->f
-                                         : type == classes->light_statics[1] ? object->g
-                                                                             : NULL;
+                                                const mc_world_chunk_nibble *plane, size_t cell,
+                                                size_t first, size_t end, int32_t *target) {
     if (plane == NULL || plane->a == NULL || plane->length < MC_CHUNK_NIBBLE_BYTES)
         return false;
 
     /* The last ordinary read proved this entry. Sample only the remaining
      * neighbors in the same Chunk and still count each logical read. */
     const size_t neighbors[] = {cell + 2048u, cell - 1u, cell + 1u, cell - 128u, cell + 128u};
-    const size_t count = sizeof(neighbors) / sizeof(neighbors[0]);
-    for (size_t i = first; i < count; ++i) {
+    for (size_t i = first; i < end; ++i) {
         const size_t next = neighbors[i];
         const int32_t sample =
             (int32_t)(((uint32_t)plane->a[next >> 1u] >> ((next & 1u) * 4u)) & 15u);
         if (sample > *target)
             *target = sample;
     }
-    mc_chunk_provider_cache_count_repeated_gets(world->fields.v, count - first);
+    mc_chunk_provider_cache_count_repeated_gets(world->fields.v, end - first);
     return true;
+}
+
+static bool saved_z_edge_max(mc_world_runtime *world, const mc_world_light_type *type, int32_t x,
+                             int32_t y, int32_t z, size_t cell, int32_t *target,
+                             mc_world_light_operation_error *frame) {
+    mc_saved_light_view view = {0};
+    if (mc_world_runtime_saved_light_with_view(world, type, mc_java_i32_sub(x, 1), y, z, target,
+                                               &frame->query, &view) != MC_WORLD_STORAGE_OK)
+        return storage_failed(frame, frame->query.cause);
+    /* +X, -Y and +Y stay here. -Z also stays here at the high edge. */
+    const bool low_z = ((uint32_t)z & 15u) == 0;
+    const bool sampled = low_z
+                             ? saved_neighbors_inside_chunk(world, view.plane, cell, 0, 3, target)
+                             : saved_neighbors_inside_chunk(world, view.plane, cell, 0, 4, target);
+    if (!sampled &&
+        (!saved_max(world, type, mc_java_i32_add(x, 1), y, z, 393, target, frame, NULL) ||
+         !saved_max(world, type, x, mc_java_i32_sub(y, 1), z, 411, target, frame, NULL) ||
+         !saved_max(world, type, x, mc_java_i32_add(y, 1), z, 429, target, frame, NULL)))
+        return false;
+    if ((low_z || !sampled) &&
+        !saved_max(world, type, x, y, mc_java_i32_sub(z, 1), 447, target, frame, NULL))
+        return false;
+    return saved_max(world, type, x, y, mc_java_i32_add(z, 1), 465, target, frame, NULL);
 }
 
 static inline bool saved_neighbor_max(mc_world_runtime *world, const mc_world_light_type *type,
@@ -419,16 +429,19 @@ static inline bool saved_neighbor_max(mc_world_runtime *world, const mc_world_li
     const int32_t previous_x = mc_java_i32_sub(x, 1);
     const bool interior_yz = local_z - 1u < 14u && (uint32_t)y - 1u < 126u;
     const size_t cell = (local_x << 11u) | (local_z << 7u) | (uint32_t)y;
-    mc_chunk_state *chunk = NULL;
+    mc_saved_light_view view = {0};
     frame->region_bytecode = 375;
     if (interior_yz && local_x - 1u < 14u) {
-        if (mc_world_runtime_saved_light_for_block(world, type, previous_x, y, z, target,
-                                                   &frame->query, &chunk) != MC_WORLD_STORAGE_OK)
+        if (mc_world_runtime_saved_light_with_view(world, type, previous_x, y, z, target,
+                                                   &frame->query, &view) != MC_WORLD_STORAGE_OK)
             return storage_failed(frame, frame->query.cause);
-        if (saved_neighbors_inside_chunk(world, type, chunk, cell, 0, target)) {
+        if (saved_neighbors_inside_chunk(world, view.plane, cell, 0, 5, target)) {
             frame->region_bytecode = 465;
             return true;
         }
+    } else if (local_x - 1u < 14u && (uint32_t)y - 1u < 126u) {
+        /* Only a Z edge remains after the interior check above. */
+        return saved_z_edge_max(world, type, x, y, z, cell, target, frame);
     } else if (!saved(world, type, previous_x, y, z, target, frame))
         return false;
     /* At an X boundary, take a fresh proof after the read across the
@@ -437,16 +450,16 @@ static inline bool saved_neighbor_max(mc_world_runtime *world, const mc_world_li
     const bool high_x = interior_yz && local_x == 15;
     if (!saved_max(world, type, mc_java_i32_add(x, 1), y, z, 393, target, frame, NULL) ||
         !saved_max(world, type, x, mc_java_i32_sub(y, 1), z, 411, target, frame,
-                   low_x ? &chunk : NULL))
+                   low_x ? &view : NULL))
         return false;
-    if (low_x && saved_neighbors_inside_chunk(world, type, chunk, cell, 2, target)) {
+    if (low_x && saved_neighbors_inside_chunk(world, view.plane, cell, 2, 5, target)) {
         frame->region_bytecode = 465;
         return true;
     }
     if (!saved_max(world, type, x, mc_java_i32_add(y, 1), z, 429, target, frame,
-                   high_x ? &chunk : NULL))
+                   high_x ? &view : NULL))
         return false;
-    if (high_x && saved_neighbors_inside_chunk(world, type, chunk, cell, 3, target)) {
+    if (high_x && saved_neighbors_inside_chunk(world, view.plane, cell, 3, 5, target)) {
         frame->region_bytecode = 465;
         return true;
     }
@@ -666,14 +679,14 @@ static bool propagate(mc_world_runtime *world, mc_world_light_region *region, si
                     return false;
                 const mc_world_light_type *type = region->fields.a;
                 int32_t current;
-                mc_chunk_state *same_cell = NULL;
-                if (mc_world_runtime_saved_light_for_block(world, type, x, y, z, &current,
+                mc_saved_light_view view = {0};
+                if (mc_world_runtime_saved_light_with_view(world, type, x, y, z, &current,
                                                            &frame->query,
-                                                           &same_cell) != MC_WORLD_STORAGE_OK)
+                                                           &view) != MC_WORLD_STORAGE_OK)
                     return storage_failed(frame, frame->query.cause);
                 frame->region_bytecode = 272;
                 int32_t id;
-                if (same_cell != NULL && mc_world_chunk_read_block_id(same_cell, x, y, z, &id)) {
+                if (view.chunk != NULL && mc_world_chunk_read_block_id(view.chunk, x, y, z, &id)) {
                     mc_chunk_provider_cache_count_repeated_gets(world->fields.v, 1);
                     capture_acquisition_success(frame);
                 } else if (!block_get(world, x, y, z, &id, frame))

@@ -272,6 +272,36 @@ Its median moved from 0.812 to 0.805 ms, with a same-executable repeat of
 0.814 ms. These timings cover the fixed drains.
 [Light-drain workload](../../tests/benchmarks/light_drain.md)
 
+### Saved-light reads at Z boundaries
+
+A recent light read now supplies the plane it read. Propagation can sample
+the remaining neighbors inside the Chunk directly and issue the ordinary
+reads in order at the Z boundary. Incomplete planes and unqualified reads
+follow the existing checks. The owned-cache tests shorten the plane on
+both sides of the world origin. Removing the Z-edge plane-length check
+fails the +X read assertion.
+
+A Windows Release comparison used twelve alternating pairs per workload,
+with seven drains per process. Values are medians of process medians.
+
+| Changed-light workload | Before | After | Paired median change |
+| --- | ---: | ---: | ---: |
+| Z boundary | 2.466 ms | 2.212 ms | −10.4% |
+| Mixed X and Z boundaries | 2.538 ms | 2.392 ms | −5.9% |
+| X boundary | 2.490 ms | 2.470 ms | −0.7% |
+
+All Z and mixed pairs were faster, and each drain matched 1,536 ordered
+callbacks, the light planes, Random state and ownership. GET counts matched
+within each workload at 38,351 for Z, 42,620 for mixed and 43,465 for X.
+Same-executable paired medians moved by less than 0.2%. Two earlier X-only
+cohorts measured paired increases of 1.2% and 1.4%.
+
+Across ten more pairs, the 37,924-GET unchanged drain moved from 0.838 to
+0.833 ms at the median. The baseline repeat measured 0.845 ms. Its p95
+and the two comparison p95 values ranged from 1.02 to 1.23 ms. These
+comparisons measure drain time.
+[Light-drain workloads](../../tests/benchmarks/light_drain.md)
+
 ## Opaque terrain vertex cache
 
 After ten seconds of warmup, the two slowest frames in a 64 MiB probe run

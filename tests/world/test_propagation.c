@@ -385,7 +385,7 @@ int main(int argc, char **argv) {
     static const struct {
         int32_t x, z, neighbor_x, neighbor_z;
         unsigned int pc;
-    } edge_reads[] = {{0, 1, -1, 0, 375}, {1, 15, 0, 1, 465}};
+    } edge_reads[] = {{0, 1, -1, 0, 375}, {1, 15, 0, 1, 465}, {1, -16, 0, -2, 447}};
 
     for (size_t i = 0; i < sizeof(edge_reads) / sizeof(edge_reads[0]); ++i) {
         const int32_t x = edge_reads[i].x, z = edge_reads[i].z;

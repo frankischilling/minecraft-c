@@ -36,11 +36,11 @@ cache counters. Additional untimed controls use actual setter callbacks to
 observe a completed value15 store before removing its nullable Nibble, and to
 export the live provider and force subsequent generic reads. A later native
 work-budget failure must retain a canonical successful query child. The runner
-also checks shortened light planes at the positive-X side of two owned
-Chunks, including a negative world coordinate. The drain must stop at
-the +Z read after crossing the X boundary. The runner requires matching
-operation, failure and value receipts across all processes and unchanged
-authored files before reporting PASS.
+also checks shortened light planes at X and Z edges of owned Chunks,
+including negative world coordinates. The X-edge cases stop at the +Z read.
+The Z-edge cases stop at the +X read. The runner requires matching operation,
+failure and value receipts across all processes and unchanged authored files
+before reporting PASS.
 
 [The retained Windows record](light_drain_windows.json) contains the actual
 42 raw samples for the promoted shared-core implementation over the frozen
@@ -50,6 +50,13 @@ controls also passed 1,479 checks per variant, and the updated query controls
 passed 6,301 checks. The separate discarded prototype is excluded from this
 record. Read its limits before using the finite CPU result; a scene FPS effect
 requires a fully qualified frame comparison.
+
+For changed light, build the optional mc_benchmark_light_callbacks target
+and run it against a fresh copy of the same nine-Chunk fixture. Pass the
+fixture directory as the first argument. The default covers x=15 and x=16,
+z-edge mirrors it across z=15 and z=16, and mixed-edges splits 1,536 cells
+across both directions. Each process reports seven drains and their wall
+times, thread cycles, logical GETs, callback order and plane hashes.
 
 The [provider-view comparison](light_provider_views_windows.json) uses the
 current Windows MSVC Release dependency closure after the Vector failure-PC

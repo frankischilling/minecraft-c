@@ -5066,12 +5066,12 @@
       "sha256": "83dcab52704f6387fdb89785cad96bf527672aa5eb62be5b5e489136f3596413"
     },
     "src/world/runtime/propagation.c": {
-      "bytes": 38224,
-      "sha256": "980275f5d905f74fd42de0d93cfe7dbcf6699986e2f9f15d7d5535959b81619e"
+      "bytes": 39148,
+      "sha256": "8659acb99fca137f78908167d790ab36dc7ee597e9e433658d44417d422c4bc6"
     },
     "src/world/runtime/queries.c": {
-      "bytes": 33784,
-      "sha256": "7acbed08fd03b743137b01e4ad36ba1e8c2f212c0e66632382bdf1061e7c07a1"
+      "bytes": 33841,
+      "sha256": "eb6e252eab59cdc2fc962d6228d2556b2d65233c7f685fce934fd2cad0d713f1"
     },
     "src/world/runtime/registry.c": {
       "bytes": 20173,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939146,
-      "sha256": "207f0f7608605b305ef79e79993374d5742716002b687118ffda115eabc130a0"
+      "sha256": "3de240f3e4d8a430da9a45f78fed7d865164af96f08a03b3017ea7346788611c"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "467655adaa3d628085678524555cfab5f90ac34836c0068fe1be1b810c5e1642"
+      "sha256": "20e0d59652c50103198991dd7fdb9ba9a6944e535bc609d8b448548ffed901a5"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935971,
-      "sha256": "4860a8b43959d3c572531573caad7feec25ac4fd37abf562f696bffdde37a99f"
+      "sha256": "8167bea135760ab8ad32cda714c7d3f3e38b828751b9df93d1c25ebd8724a228"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -9530,8 +9530,8 @@
       "sha256": "b3442e77a1d20998349b0540217b31b2f6aa597c74fbed5c778937dcb3427fca"
     },
     "tests/world/test_propagation.c": {
-      "bytes": 33893,
-      "sha256": "e1ecc9910e734539e77b0f8b6ba641e2f6d3b7aa7f8e202b46ac03e6baa56fe3"
+      "bytes": 33915,
+      "sha256": "968a38633250846166683c541624af8f04d69266e0303d2e0a6103df3d98bd09"
     },
     "cmake/client_application_services.cmake": {
       "bytes": 174,
@@ -17586,16 +17586,16 @@
       "sha256": "e0ddd35abcc84a5d980d0ae37f804cf6b971262b221c541637237004c44a3b61"
     },
     "src/world/runtime/saved_light_internal.h": {
-      "bytes": 1642,
-      "sha256": "850cfd0ac465f73534088ee98c708f4b8eff35cf34d5edc9ca470ddda3f04619"
+      "bytes": 1750,
+      "sha256": "80445ea88e8daf4927bf9db812f47ed9068312579cee1fd04ea8542a7cb1abde"
     },
     "tests/benchmarks/light_drain.c": {
-      "bytes": 19145,
-      "sha256": "aa677a95289787a9886aad6c0abbb01074e8f1138819a978ba60b0e6e49c8a22"
+      "bytes": 19566,
+      "sha256": "f869195951abf6009bec742285f2390e0d0544d0f4b768f2d9d7a5af7982ac38"
     },
     "tests/benchmarks/light_drain.md": {
-      "bytes": 4271,
-      "sha256": "18db6cb6a2a5f20b20c8196722efe24f6172b368f46c2d6abc396818142c5851"
+      "bytes": 4710,
+      "sha256": "3e0462d3e96d55e2f8b4018c2241764350a5bff9236eac5b76c7f11018e66380"
     },
     "tests/benchmarks/light_drain_windows.json": {
       "bytes": 34762,

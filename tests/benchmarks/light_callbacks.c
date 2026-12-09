@@ -66,7 +66,9 @@ static uint64_t plane_hash(source_save_fixture *s) {
 }
 
 int main(int argc, char **argv) {
-    VERIFY(argc == 2);
+    const bool z_edge = argc == 3 && strcmp(argv[2], "z-edge") == 0;
+    const bool mixed_edges = argc == 3 && strcmp(argv[2], "mixed-edges") == 0;
+    VERIFY(argc == 2 || z_edge || mixed_edges);
     source_save_fixture *s = calloc(1, sizeof(*s));
     VERIFY(s != NULL && ss_setup(s, argv[1]) == 0 && bench_open(s) == 0);
     mc_world_runtime *world = s->game.worlds[0];
@@ -112,14 +114,22 @@ int main(int argc, char **argv) {
     VERIFY(mc_world_access_create(&callbacks, &observation, &observer, NULL) ==
                MC_WORLD_STORAGE_OK &&
            mc_world_runtime_add_world_access(world, observer, NULL) == MC_WORLD_STORAGE_OK);
-    const mc_light_bounds bounds = {15, 16, 0, 16, 111, 7};
+    const mc_light_bounds edges[] = {
+        z_edge ? (mc_light_bounds){0, 16, 15, 7, 111, 16}
+               : (mc_light_bounds){15, 16, 0, 16, 111, mixed_edges ? 3 : 7},
+        {4, 16, 15, 7, 111, 16},
+    };
+    const size_t edge_count = mixed_edges ? 2 : 1;
     for (unsigned int sample = 0; sample < 7; ++sample) {
         VERIFY(clear_light_work(world, error) == 0);
-        for (int32_t x = bounds.min_x; x <= bounds.max_x; ++x)
-            for (int32_t z = bounds.min_z; z <= bounds.max_z; ++z)
-                for (int32_t y = bounds.min_y; y <= bounds.max_y; ++y)
-                    VERIFY(mc_world_runtime_saved_light_set(world, sky, x, y, z, 0, error) ==
-                           MC_WORLD_STORAGE_OK);
+        for (size_t i = 0; i < edge_count; ++i) {
+            const mc_light_bounds bounds = edges[i];
+            for (int32_t x = bounds.min_x; x <= bounds.max_x; ++x)
+                for (int32_t z = bounds.min_z; z <= bounds.max_z; ++z)
+                    for (int32_t y = bounds.min_y; y <= bounds.max_y; ++y)
+                        VERIFY(mc_world_runtime_saved_light_set(world, sky, x, y, z, 0, error) ==
+                               MC_WORLD_STORAGE_OK);
+        }
         const uint64_t before_hash = plane_hash(s);
         observation = (changed_observer){.trace = UINT64_C(1469598103934665603)};
         unsigned char random[sizeof(*world->fields.r)];
@@ -130,8 +140,9 @@ int main(int argc, char **argv) {
         VERIFY(mc_chunk_provider_cache_observe(world->fields.v, &before) && before.owned &&
                before.raw_exports == 0);
         mc_light_submit_result submitted;
-        VERIFY(mc_world_runtime_light_submit(world, sky, &bounds, false, &submitted, NULL) ==
-               MC_WORLD_STORAGE_OK);
+        for (size_t i = 0; i < edge_count; ++i)
+            VERIFY(mc_world_runtime_light_submit(world, sky, &edges[i], false, &submitted, NULL) ==
+                   MC_WORLD_STORAGE_OK);
         uint64_t first, last, hz, last_hz;
         uint64_t first_cycles, last_cycles;
         bool more = false;
