@@ -1,5 +1,6 @@
 #include "mc/storage/nbt/nbt.h"
 #include "../../core/text/mutf8_input.h"
+#include "../../core/text/mutf8_output.h"
 #include "mc/storage/nbt/input.h"
 
 #include "mc/storage/nbt/array.h"
@@ -535,8 +536,10 @@ static bool nbt_read_string(nbt_reader *reader, mc_nbt_string *string) {
         if (units == NULL) {
             return false;
         }
-        size_t decoded;
-        if (mc_mutf8_decode(bytes, wire_length, units, length, &decoded) != MC_MUTF8_OK) {
+        /* Validation above determines the exact allocation. Decode directly
+         * into the private arena using the same checked unit reader. */
+        mc_mutf8_prefix decoded;
+        if (mc_mutf8_decode_prefix(bytes, wire_length, units, length, &decoded) != MC_MUTF8_OK) {
             return nbt_reader_fail(reader, MC_NBT_INVALID_UTF, reader->position);
         }
     }
@@ -1175,11 +1178,10 @@ static void nbt_write_u64(uint8_t *output, size_t *position, uint64_t value) {
 }
 
 static void nbt_write_string(uint8_t *output, size_t *position, mc_nbt_string string) {
-    size_t encoded = 0;
-    size_t written = 0;
-    (void)mc_mutf8_encoded_length(string.units, string.length, &encoded);
+    /* The measurement pass checked both the prefix limit and the payload space. */
+    const size_t encoded =
+        mc_mutf8_encode_measured(string.units, string.length, output + *position + 2);
     nbt_write_u16(output, position, (uint16_t)encoded);
-    (void)mc_mutf8_encode(string.units, string.length, output + *position, encoded, &written);
     *position += encoded;
 }
 

@@ -2402,8 +2402,8 @@
       "sha256": "e41fdc0fd7c4046bff9a06e1900e991e14c3bef94898ed2b500a51cc111eff46"
     },
     "src/core/text/mutf8.c": {
-      "bytes": 6437,
-      "sha256": "ae62da1e4df47dcd020e7e1d2ed635d722bbde05eca376b6ca0bf8704360e521"
+      "bytes": 6606,
+      "sha256": "a2ef0caa3a00e25b0c98d03a6717add003c0857303bdff3fd8f43aba492ab4f6"
     },
     "src/core/text/mutf8_input.h": {
       "bytes": 827,
@@ -2982,8 +2982,8 @@
       "sha256": "15395405778cc97237d080ffca69f8ffe73712f62fe6b402e9af43f90e8e9c5c"
     },
     "src/storage/nbt/nbt.c": {
-      "bytes": 47617,
-      "sha256": "3d69d38a21cc57af75e201399e614bb771f15d4c596e6858129225f373a60dbe"
+      "bytes": 47806,
+      "sha256": "2c2886bc4c6c7f2e1a3753eaa4fa23ac5bd65e91c56289f5d3c32392c3e84725"
     },
     "src/storage/nbt/overlay.c": {
       "bytes": 4834,
@@ -5914,8 +5914,8 @@
       "sha256": "64ed7bc01656e0afb55d3b8bf922e4cfad390e4bf99c91e31cd4dc98209ced76"
     },
     "src/world/storage/source_regions.c": {
-      "bytes": 33903,
-      "sha256": "4d741ba6aff7c3064cb0b0cff5ea45b6ac1f880a35e581db30e67d461bedecb7"
+      "bytes": 33945,
+      "sha256": "8685b1d67d55717219cac73522d46dcff1846a9eac11f8985d8e86ba9ce856c2"
     },
     "tests/client/world/test_load_world_foreign_loading.c": {
       "bytes": 11205,
@@ -7922,8 +7922,8 @@
       "sha256": "03d92655d493c428cf3070239d730dbe44508342fa08b5e1762faa7a078075ff"
     },
     "src/world/storage/compressed_output.c": {
-      "bytes": 28335,
-      "sha256": "d160aa9c123a7c421df7d2198b80d8596eba833873d37a9e495f9be977a06143"
+      "bytes": 28298,
+      "sha256": "c0677c6042b172ac85a77c3f48f8f5837bda0db4afe9f5f19eafa57d39a8ee9f"
     },
     "src/world/storage/source_metadata_output.inc": {
       "bytes": 15622,
@@ -7962,8 +7962,8 @@
       "sha256": "fff860d4b22abcecc7cf999062059fb42c5e5f53beecf3023724cdc01d45da55"
     },
     "src/world/storage/source_region_output.inc": {
-      "bytes": 38749,
-      "sha256": "11801ebd6d9dbdd42fb3e2b0cd2c70f10a84130cba2724e80474cf11d9a1d34c"
+      "bytes": 38670,
+      "sha256": "f3d10954cbb9cf1d668b1a67177f7f66a2a5c70da4b2d95456bdff57486200ec"
     },
     "cmake/tests/source_region_output.cmake": {
       "bytes": 1985,
@@ -11775,7 +11775,7 @@
     },
     "tests/tools/world/test_world_query_controls.py": {
       "bytes": 76652,
-      "sha256": "c09f588c2bff9bd3840c34907999d293f4dfa168982de9bcf7498124e33e0782"
+      "sha256": "ce3c2ca90f9a4411924dfeb1398689586044dd9a44ca9d6bebb1f86713a56eda"
     },
     "tests/tools/world/world_query_inputs.py": {
       "bytes": 4725,
@@ -11951,7 +11951,7 @@
     },
     "tests/tools/client/test_arrow_world_tick_cleanup.py": {
       "bytes": 20496,
-      "sha256": "114496b9de0300c88b543c4cc6f9e32ccafc1dbf443dba94f7be3cce08123912"
+      "sha256": "a8a3bdc3fe96a08beba2c1f2c477803b16fd7f6143433bff3e801fffdac0f67d"
     },
     "cmake/tests/damage_native_close.cmake": {
       "bytes": 2115,

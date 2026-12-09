@@ -1,4 +1,5 @@
 #include "mc/world/storage/source_regions.h"
+#include "../../core/text/mutf8_output.h"
 #include "mc/core/java/java.h"
 #include <limits.h>
 #include <stdio.h>

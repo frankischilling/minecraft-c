@@ -291,8 +291,8 @@
       "sha256": "44a1d048aadb52e14e9ec18c01a97b0875c30b41b752efd2027a77b591c3ff9a"
     },
     "src/world/storage/source_regions.c": {
-      "bytes": 33903,
-      "sha256": "4d741ba6aff7c3064cb0b0cff5ea45b6ac1f880a35e581db30e67d461bedecb7"
+      "bytes": 33945,
+      "sha256": "8685b1d67d55717219cac73522d46dcff1846a9eac11f8985d8e86ba9ce856c2"
     },
     "src/world/storage/files.c": {
       "bytes": 28372,

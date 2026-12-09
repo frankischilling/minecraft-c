@@ -1,5 +1,6 @@
 #include "mc/world/storage/compressed_output.h"
 
+#include "../../core/text/mutf8_output.h"
 #include "compressed_output_internal.h"
 #include "java_output_internal.h"
 #include "mc/core/text/mutf8.h"
@@ -339,10 +340,7 @@ static bool utf(mc_compressed_output *o, mc_nbt_string text, mc_compressed_outpu
     }
     o->utf_buffer[0] = (uint8_t)(length >> 8u);
     o->utf_buffer[1] = (uint8_t)length;
-    size_t encoded = 0;
-    if (mc_mutf8_encode(text.units, text.length, o->utf_buffer + 2, length, &encoded) !=
-            MC_MUTF8_OK ||
-        encoded != length) {
+    if (mc_mutf8_encode_measured(text.units, text.length, o->utf_buffer + 2) != length) {
         failure(e, MC_JAVA_OUTPUT_STATE, NULL, NULL, NULL, -1,
                 "native validated NBT modified-UTF encoding", false);
         return false;

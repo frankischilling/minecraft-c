@@ -1,5 +1,6 @@
 #include "mc/core/text/mutf8.h"
 #include "mutf8_input.h"
+#include "mutf8_output.h"
 
 /* Legacy decode validates the whole payload first; the private prefix reader
  * instead retains completed units from this SAME checked unit kernel. */
@@ -127,26 +128,8 @@ mc_mutf8_status mc_mutf8_encoded_length(const uint16_t *input, size_t units, siz
     return MC_MUTF8_OK;
 }
 
-mc_mutf8_status mc_mutf8_encode(const uint16_t *input, size_t units, uint8_t *output,
-                                size_t capacity, size_t *written) {
-    size_t count;
+size_t mc_mutf8_encode_measured(const uint16_t *input, size_t units, uint8_t *output) {
     size_t offset = 0;
-    mc_mutf8_status status;
-
-    if (written == NULL) {
-        return MC_MUTF8_INVALID_ARGUMENT;
-    }
-    status = mc_mutf8_encoded_length(input, units, &count);
-    if (status != MC_MUTF8_OK) {
-        return status;
-    }
-    if (count != 0 && output == NULL) {
-        return MC_MUTF8_INVALID_ARGUMENT;
-    }
-    if (count > capacity) {
-        return MC_MUTF8_BUFFER_TOO_SMALL;
-    }
-
     for (size_t index = 0; index < units; ++index) {
         const uint16_t unit = input[index];
         const size_t width = unit_width(unit);
@@ -162,7 +145,26 @@ mc_mutf8_status mc_mutf8_encode(const uint16_t *input, size_t units, uint8_t *ou
         }
     }
 
-    *written = count;
+    return offset;
+}
+
+mc_mutf8_status mc_mutf8_encode(const uint16_t *input, size_t units, uint8_t *output,
+                                size_t capacity, size_t *written) {
+    size_t count;
+    if (written == NULL) {
+        return MC_MUTF8_INVALID_ARGUMENT;
+    }
+    const mc_mutf8_status status = mc_mutf8_encoded_length(input, units, &count);
+    if (status != MC_MUTF8_OK) {
+        return status;
+    }
+    if (count != 0 && output == NULL) {
+        return MC_MUTF8_INVALID_ARGUMENT;
+    }
+    if (count > capacity) {
+        return MC_MUTF8_BUFFER_TOO_SMALL;
+    }
+    *written = mc_mutf8_encode_measured(input, units, output);
     return MC_MUTF8_OK;
 }
 
