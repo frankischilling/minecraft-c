@@ -854,8 +854,8 @@
       "sha256": "55b4f7ca9d5cd05630a6ff7065f151a334e3617c7bc421209c6e374b589f5542"
     },
     "docs/testing.md": {
-      "bytes": 707433,
-      "sha256": "aab8bbe4b09b9187f2e0424f58a7876d95f5aca19b6eb7db4f05b8f3fcf60336"
+      "bytes": 707362,
+      "sha256": "d25855836a060e66520dc96352f759db9ea7e1dda655b3c14db4ac840ed0c663"
     },
     "docs/wiki/Architecture.md": {
       "bytes": 39570,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939145,
-      "sha256": "c6a3c647a64206bbe7b7116e1e5e532ea2976e2a443127a4f4151ded55a4136c"
+      "sha256": "04c2365824e69cb4ead0e8c902a4f21de337fce9c89cef581c4411e5f8e04811"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069714,
-      "sha256": "d525a5c2e700cf41c50fff18841ae0e1a093585eed80f525a2effacc0515fe39"
+      "sha256": "77b914f7a940768d628b07e0d3570c095b44b510e840109a0a0128930cc6c483"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935970,
-      "sha256": "072b3bbc680b7d43d6e545ee5dc77f6bf448bd542f496a4fa1c2c7b675a46586"
+      "sha256": "6c11e1990376ab1f856d6803dc0449ce4403e8a3ed4bf52ab2bf0d6cd5930b38"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -9998,8 +9998,8 @@
       "sha256": "ea581749e0c3963b68166362d6da3593f7dde6de3524745a2750578c4278db64"
     },
     "tests/client/startup/test_world_selection_loop.c": {
-      "bytes": 413031,
-      "sha256": "b2ded82fa8ffd89a1d9b7246d8fece9a4cba8088ee367a8c3b78370b7b8fa37f"
+      "bytes": 413148,
+      "sha256": "11b8f468fb53c62dfc9d5d4651caf4189d5f11f08cca7db95d5a9f4a2b786e7a"
     },
     "tests/platform/time/test_date_format.c": {
       "bytes": 9460,
@@ -21387,7 +21387,7 @@
     },
     "tests/client/gameplay/current_scene_inputs.json": {
       "bytes": 3669,
-      "sha256": "d6eca548cafa787b4a6e683fe530209548f710126cf7fb011e77af14891aea88"
+      "sha256": "fc4d3a90fc4291618f758523b0f443bc2c854eca045ee14fa1134a8712dcca35"
     },
     "tests/client/gui/test_death_screen.c": {
       "bytes": 9609,
@@ -21439,7 +21439,7 @@
     },
     "tests/tools/client/scene_inputs.py": {
       "bytes": 3861,
-      "sha256": "c7dc29f41906c93291132c78995db50f878021e5db33d9339582f6fb1ba7f741"
+      "sha256": "553db307bb878c7766ca34aac76d758e44f821039fc4dd08cbed75b02091a2be"
     },
     "tests/tools/client/test_death_respawn.py": {
       "bytes": 4935,

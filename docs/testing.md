@@ -6542,12 +6542,12 @@ cleanup preserves their original owner and child identities.
 
 A separate `--mode generate` Release invocation keeps only the stored marker
 Chunk and generates its surroundings through the same complete preparation.
-The current rebuilt Release profile passes all 289 samples, renderer/effect
-attachment, Player insertion, view publication, healthy null-screen focus and
-cleanup with a 300-second process limit. It retains the same stored marker. The default five-profile integration selection
-uses existing Chunks; the optional generation profile has a separate longer
-default limit for Debug builds. Neither profile establishes rendered World
-pixels, playability or save interoperability with the original game.
+It uses the focused display setup from `--mode load`. A hidden display
+opens Pause, whose draw writes level metadata and invalidates the fixture's
+save-preservation check. The focused Windows Release run completed all 289
+preparation samples, returned World and HUD frames, preserved the stored
+marker and existing save bytes, and passed checked cleanup. The optional
+generation profile has a longer timeout for Debug builds.
 
 Seven focused headless source tests pass on each of GCC13.3 and Clang18.1.3:
 handler construction/read/close, SavedData ordinary/close, source World

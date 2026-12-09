@@ -6036,6 +6036,7 @@ int main(int argc, char **argv) {
     const bool terminal_admission = strcmp(argv[2], "load-terminal") == 0;
     const bool partial_load = strcmp(argv[2], "load-partial") == 0;
     const bool repeat_load = strcmp(argv[2], "repeat") == 0;
+    const bool generate = strcmp(argv[2], "generate") == 0;
     const bool light_control = strcmp(argv[2], "load-light") == 0;
     const bool cactus_control = strcmp(argv[2], "load-cactus") == 0;
     const bool torch_control = strcmp(argv[2], "load-torch") == 0;
@@ -6053,17 +6054,17 @@ int main(int argc, char **argv) {
                             strcmp(argv[2], "save-title-session") == 0;
     /* A hidden loaded World opens Pause and its real draw saves metadata.
      * Passive terminal admission uses a focused World, with no Pause draw. */
-    const bool focused_load = strcmp(argv[2], "load") == 0 || terminal_admission || repeat_load ||
-                              light_control || cactus_control || torch_control ||
+    const bool focused_load = strcmp(argv[2], "load") == 0 || generate || terminal_admission ||
+                              repeat_load || light_control || cactus_control || torch_control ||
                               standing_control || fluid_control || animals_load || creatures_load ||
                               remaining_load || save_title;
     const bool complete_host = repeat_load || light_control || cactus_control || torch_control ||
                                standing_control || fluid_control || animals_load ||
                                creatures_load || remaining_load || save_title;
-    const bool loading_world =
-        strcmp(argv[2], "load") == 0 || strcmp(argv[2], "generate") == 0 || terminal_admission ||
-        repeat_load || light_control || cactus_control || torch_control || standing_control ||
-        fluid_control || animals_load || creatures_load || remaining_load || save_title;
+    const bool loading_world = strcmp(argv[2], "load") == 0 || generate || terminal_admission ||
+                               repeat_load || light_control || cactus_control || torch_control ||
+                               standing_control || fluid_control || animals_load ||
+                               creatures_load || remaining_load || save_title;
     const bool populated =
         strcmp(argv[2], "populated") == 0 || double_click || loading_world || partial_load;
     const bool large = strcmp(argv[2], "large") == 0;
