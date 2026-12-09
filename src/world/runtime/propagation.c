@@ -10,6 +10,7 @@
 #include "lighting_execution_internal.h"
 #include "lighting_internal.h"
 #include "mc/core/java/java.h"
+#include "mc/world/chunk/nibbles.h"
 #include "runtime_internal.h"
 #include "saved_light_internal.h"
 #include "world_access_internal.h"
@@ -373,6 +374,63 @@ static inline bool saved_max(mc_world_runtime *world, const mc_world_light_type 
     return true;
 }
 
+static bool saved_neighbors_inside_chunk(mc_world_runtime *world, const mc_world_light_type *type,
+                                         mc_chunk_state *chunk, size_t cell, int32_t *target) {
+    if (chunk == NULL || chunk->blank)
+        return false;
+    mc_world_chunk *object = NULL;
+    if (mc_world_store_borrow_chunk_object(world->fields.w, chunk, &object, NULL) !=
+            MC_WORLD_STORAGE_OK ||
+        object == NULL)
+        return false;
+    const mc_world_runtime_classes *classes = world->classes;
+    const mc_world_chunk_nibble *plane = type == classes->light_statics[0]   ? object->f
+                                         : type == classes->light_statics[1] ? object->g
+                                                                             : NULL;
+    if (plane == NULL || plane->a == NULL || plane->length < MC_CHUNK_NIBBLE_BYTES)
+        return false;
+
+    /* Interior neighbors use this same proved cache entry. No call in this
+     * loop can change either the entry or the selected light plane. */
+    const size_t neighbors[] = {cell + 2048u, cell - 1u, cell + 1u, cell - 128u, cell + 128u};
+    for (size_t i = 0; i < sizeof(neighbors) / sizeof(neighbors[0]); ++i) {
+        const size_t next = neighbors[i];
+        const int32_t sample =
+            (int32_t)(((uint32_t)plane->a[next >> 1u] >> ((next & 1u) * 4u)) & 15u);
+        if (sample > *target)
+            *target = sample;
+    }
+    mc_chunk_provider_cache_count_repeated_gets(world->fields.v,
+                                                sizeof(neighbors) / sizeof(neighbors[0]));
+    return true;
+}
+
+static inline bool saved_neighbor_max(mc_world_runtime *world, const mc_world_light_type *type,
+                                      int32_t x, int32_t y, int32_t z, int32_t *target,
+                                      mc_world_light_operation_error *frame) {
+    const uint32_t local_x = (uint32_t)x & 15u;
+    const uint32_t local_z = (uint32_t)z & 15u;
+    const int32_t previous_x = mc_java_i32_sub(x, 1);
+    frame->region_bytecode = 375;
+    if (local_x - 1u < 14u && local_z - 1u < 14u && (uint32_t)y - 1u < 126u) {
+        mc_chunk_state *chunk = NULL;
+        if (mc_world_runtime_saved_light_for_block(world, type, previous_x, y, z, target,
+                                                   &frame->query, &chunk) != MC_WORLD_STORAGE_OK)
+            return storage_failed(frame, frame->query.cause);
+        const size_t cell = (local_x << 11u) | (local_z << 7u) | (uint32_t)y;
+        if (saved_neighbors_inside_chunk(world, type, chunk, cell, target)) {
+            frame->region_bytecode = 465;
+            return true;
+        }
+    } else if (!saved(world, type, previous_x, y, z, target, frame))
+        return false;
+    return saved_max(world, type, mc_java_i32_add(x, 1), y, z, 393, target, frame) &&
+           saved_max(world, type, x, mc_java_i32_sub(y, 1), z, 411, target, frame) &&
+           saved_max(world, type, x, mc_java_i32_add(y, 1), z, 429, target, frame) &&
+           saved_max(world, type, x, y, mc_java_i32_sub(z, 1), 447, target, frame) &&
+           saved_max(world, type, x, y, mc_java_i32_add(z, 1), 465, target, frame);
+}
+
 static bool opacity_at(mc_world_runtime *world, int32_t id, int32_t *out,
                        mc_world_light_operation_error *frame) {
     mc_registry_classes *classes = mc_world_runtime_registry(world);
@@ -593,7 +651,7 @@ static bool propagate(mc_world_runtime *world, mc_world_light_region *region, si
                 frame->region_bytecode = 272;
                 int32_t id;
                 if (same_cell != NULL && mc_world_chunk_read_block_id(same_cell, x, y, z, &id)) {
-                    mc_chunk_provider_cache_count_repeated_get(world->fields.v);
+                    mc_chunk_provider_cache_count_repeated_gets(world->fields.v, 1);
                     capture_acquisition_success(frame);
                 } else if (!block_get(world, x, y, z, &id, frame))
                     return false;
@@ -624,13 +682,7 @@ static bool propagate(mc_world_runtime *world, mc_world_light_region *region, si
                 }
                 int32_t target = 0;
                 if (opacity < 15 || intrinsic != 0) {
-                    frame->region_bytecode = 375;
-                    if (!saved(world, type, mc_java_i32_sub(x, 1), y, z, &target, frame) ||
-                        !saved_max(world, type, mc_java_i32_add(x, 1), y, z, 393, &target, frame) ||
-                        !saved_max(world, type, x, mc_java_i32_sub(y, 1), z, 411, &target, frame) ||
-                        !saved_max(world, type, x, mc_java_i32_add(y, 1), z, 429, &target, frame) ||
-                        !saved_max(world, type, x, y, mc_java_i32_sub(z, 1), 447, &target, frame) ||
-                        !saved_max(world, type, x, y, mc_java_i32_add(z, 1), 465, &target, frame))
+                    if (!saved_neighbor_max(world, type, x, y, z, &target, frame))
                         return false;
                     target = mc_java_i32_sub(target, opacity);
                     if (target < 0)

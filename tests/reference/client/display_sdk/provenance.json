@@ -2582,8 +2582,8 @@
       "sha256": "d5719a0cccc32f68520e1a13bbbf111fa157b2a164862eaf92952200a544d4a9"
     },
     "src/world/runtime/chunk_provider_internal.h": {
-      "bytes": 12701,
-      "sha256": "add2723757e205453e4c7d95461786814e45f930668d2c15cb98407a10970e06"
+      "bytes": 12717,
+      "sha256": "b574be69537adcd386c048a3a6efe051b28d71a153cb9b16a684df6fc71b0617"
     },
     "src/world/runtime/construction_internal.h": {
       "bytes": 1738,
@@ -5970,8 +5970,8 @@
       "sha256": "cf7dc5ea927d06aa75a21b81fe971c26f78030ee35b1d942b2f4ff88308b3897"
     },
     "src/world/runtime/chunk_provider_owned.inc": {
-      "bytes": 17739,
-      "sha256": "0dcb5a013259015d1d143966cf66c885b63d4a0d6dd42a5038e6c180d2bd0407"
+      "bytes": 17768,
+      "sha256": "deef739fc945fa6e4cb2118106821bb3d18e3a4577e62d9e29f1f10a2295ccf5"
     },
     "src/world/cache/cache_internal.h": {
       "bytes": 435,

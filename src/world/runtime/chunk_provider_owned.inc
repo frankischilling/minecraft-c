@@ -300,11 +300,11 @@ bool mc_chunk_provider_cache_recent_get(mc_world_runtime *world, int32_t x, int3
     return true;
 }
 
-void mc_chunk_provider_cache_count_repeated_get(mc_chunk_provider *provider) {
+void mc_chunk_provider_cache_count_repeated_gets(mc_chunk_provider *provider, size_t count) {
     if (provider->owned_cache->mutation_depth != 0)
-        ++provider->cache_generic_gets;
+        provider->cache_generic_gets += count;
     else
-        ++provider->cache_hits;
+        provider->cache_hits += count;
 }
 
 static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, int32_t z,

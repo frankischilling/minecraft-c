@@ -3178,8 +3178,8 @@
       "sha256": "69ee56da351356fcbb039a6e57f3268cc08303d6826f7eaba0c6ee52d5ed8a68"
     },
     "src/world/runtime/chunk_provider_internal.h": {
-      "bytes": 12701,
-      "sha256": "add2723757e205453e4c7d95461786814e45f930668d2c15cb98407a10970e06"
+      "bytes": 12717,
+      "sha256": "b574be69537adcd386c048a3a6efe051b28d71a153cb9b16a684df6fc71b0617"
     },
     "src/world/runtime/chunk_provider_state_internal.h": {
       "bytes": 1519,
@@ -3566,8 +3566,8 @@
       "sha256": "83dcab52704f6387fdb89785cad96bf527672aa5eb62be5b5e489136f3596413"
     },
     "src/world/runtime/propagation.c": {
-      "bytes": 34453,
-      "sha256": "33d8b9220b76ca74cccf0d10275371d0cde631d7ce591025ce7f6fab0d5ed906"
+      "bytes": 37108,
+      "sha256": "4cf745c0152a47a5ffe2ee13b410664dba8cf8732417411e7d634a91813a5892"
     },
     "src/world/runtime/queries.c": {
       "bytes": 33784,
@@ -5406,8 +5406,8 @@
       "sha256": "141f021819ab36a1c6339bce18ff2c4d6180cb328b6f29c9dcd3a7e938c84203"
     },
     "tests/world/test_propagation.c": {
-      "bytes": 31942,
-      "sha256": "fd93501a6811bb7d29cc5385a54504803909fa21054525d4703b5fedf09da8ae"
+      "bytes": 33245,
+      "sha256": "d02b3e470dd13683ee8126637d1bd3d0fdaa678021700f47942fabf1809b76ef"
     },
     "cmake/client_application_services.cmake": {
       "bytes": 174,
@@ -8266,8 +8266,8 @@
       "sha256": "cf7dc5ea927d06aa75a21b81fe971c26f78030ee35b1d942b2f4ff88308b3897"
     },
     "src/world/runtime/chunk_provider_owned.inc": {
-      "bytes": 17739,
-      "sha256": "0dcb5a013259015d1d143966cf66c885b63d4a0d6dd42a5038e6c180d2bd0407"
+      "bytes": 17768,
+      "sha256": "deef739fc945fa6e4cb2118106821bb3d18e3a4577e62d9e29f1f10a2295ccf5"
     },
     "tests/tools/world/test_owned_cache.py": {
       "bytes": 13878,

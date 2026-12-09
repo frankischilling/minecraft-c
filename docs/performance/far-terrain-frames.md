@@ -227,6 +227,28 @@ saved-light reads across x=15 and x=16 in a fixture with 289 loaded
 Chunks. Values, query counts and owner checks matched. Median time per
 read rose from 141.38 to 146.33 ns. Both trials were dropped.
 
+### Interior saved-light neighbors
+
+Propagation checks the first neighboring light value through the usual
+query. When all six neighbors lie inside the same Chunk and that query
+validates a resident entry, the next five values come from its current
+packed light plane. The fast path requires a full plane and adds the five
+successful reads to the provider's GET count. Short or missing planes and
+Chunk edges follow the ordinary reads. A shortened interior plane test
+passes the center and −X reads, then reaches the original +X failure site.
+
+Ten alternating Windows Release pairs each measured seven unchanged drains
+of 499 regions. Median time fell from 1.440 to 0.826 ms and p95 fell from
+1.532 to 0.902 ms. The samples matched 37,924 GETs, light planes and the
+remaining queue. A separate ten-pair changed-light run at a Chunk boundary
+matched 43,465 GETs, 1,536 ordered callbacks and the light planes. Median
+elapsed time moved from 2.666 to 2.692 ms. The paired median increase was
+0.61%, with four faster pairs.
+
+A Windows focus timeout stopped both builds before their live Far intervals.
+The fixed-work timings cover the drain only.
+[Light-drain workload](../../tests/benchmarks/light_drain.md)
+
 ## Opaque terrain vertex cache
 
 After ten seconds of warmup, the two slowest frames in a 64 MiB probe run
