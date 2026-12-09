@@ -347,7 +347,7 @@
     },
     "docs/client/world-renderer.md": {
       "bytes": 46761,
-      "sha256": "5486979384e8a93e6b24fa619736b54aee95fa5ff18a9e5b6978233026309906"
+      "sha256": "2f1ac4f910f2db0fdef8c3f815c11244c000f967b7e3d9434c82871c1e610227"
     },
     "docs/core/java-float-format.md": {
       "bytes": 4461,
@@ -2771,7 +2771,7 @@
     },
     "src/client/display/source_vertex_cache.inc": {
       "bytes": 20612,
-      "sha256": "63eedb0e9c80d561f8586e849abc1082c4edc74148ba9f8d689c29514d937b88"
+      "sha256": "6a314fad837bdd4997814ab4ac17357e70add68273df6e10aa735ebad6efaeca"
     },
     "src/client/display/source_viewport.inc": {
       "bytes": 3343,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939146,
-      "sha256": "fb28b7973b650519af48fdd399e1bbeebad41abc77c3bd382dd838fefcfeafc7"
+      "sha256": "0569fe6cd6dd6289696d6ec131731571194d3a8cb6e83cd68e2b864892514fa3"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "c6f03aea7be7b6792b729a2e962c060389c427907ac4e77677b76119ab56091d"
+      "sha256": "06b6b159e26b556b5bfb6800ab2f7cef5559b169b34c41b7fb669ca87bc90409"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935971,
-      "sha256": "5432d26c9ce9d99888de71de246c9330e2a8925d553bbb02b16ce206b02eced0"
+      "sha256": "b35bc2ebdab9961f0dcdc11fcf6c5ffb9ed1bb8766ed4d5eb1d7db4d17f95109"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -10883,7 +10883,7 @@
     },
     "docs/client/renderer-frames.md": {
       "bytes": 35017,
-      "sha256": "6032d219c4125721b7e6be501f8f52cc499f48e19d46806c6ad43f29c73a1c2f"
+      "sha256": "8ce57e3f47b3cfd05a62c0ee0cf0bfdd79ef85b384c97115361e8f009ae431c9"
     },
     "docs/world/ticking.md": {
       "bytes": 6826,

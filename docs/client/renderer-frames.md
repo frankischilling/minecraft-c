@@ -314,8 +314,8 @@ The vertex cache holds converted draws from committed display lists. It
 allocates buffer storage as draws arrive. Cache identity uses the recorded draw
 bytes, context generation, and relevant current attributes. This measurement
 used 32 and 64 MiB budgets with 4,096 slots.
-The [Far terrain generation measurements](../performance/far-terrain-frames.md#opaque-terrain-vertex-cache)
-cover the current 128 MiB budget.
+The [Far traversal measurements](../performance/far-terrain-frames.md#vertex-cache-budget-during-traversal)
+cover the current 160 MiB budget.
 
 One profiled run at each budget used the 30-second DISPLAY2 route described
 above. In the last ten seconds, the 32 MiB cache reached its budget and hit on

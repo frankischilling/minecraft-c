@@ -239,8 +239,8 @@ peaking at 99.7 MiB resident.
 Opaque pass p99 fell from 86.78–98.19 ms to 4.03–5.76 ms. These are CPU-side
 spans around the actual opaque submission, including the graphics driver.
 
-The current byte limit is 128 MiB. The cache allocates storage as draws
-arrive, using the existing display-list commands and cache slots.
+Both tested limits allocated storage as draws arrived, using the existing
+display-list commands and cache slots.
 
 Four uninstrumented Windows x64 MSVC Release pairs ran on the same
 i9-10900F and RTX 3060 with the same seed-123 save, camera, Far distance,
@@ -266,6 +266,54 @@ and draw work matched in all eight processes.
 The [frame observer](../../tests/benchmarks/client_frames.md) runs this
 scene with `--authored-assets --view-distance far --generate-terrain
 --warmup-seconds 10`.
+
+### Vertex cache budget during traversal
+
+The 25-second Far water-crossing route reached the 128 MiB vertex cache
+limit. In one instrumented run, the longest frame spent 47.57 ms in terrain
+submission. It uploaded 730 previously cached buffers totaling 128.48 MiB
+and evicted the same number. The frame generated and populated zero Chunks.
+Two other profiled runs placed terrain submission near 50 ms in their slowest
+frames. The SDK display update took under 1 ms on those frames.
+
+Six instrumented runs sampled the 128, 160 and 192 MiB limits in opposite
+orders. Each completed 500 World ticks and the same water crossing. The
+runs added 305–316 resident Chunks. The table shows the median of two runs
+per limit. Counted upload bytes include new and repeated vertex uploads.
+
+| Observed result | 128 MiB | 160 MiB | 192 MiB |
+| --- | ---: | ---: | ---: |
+| Repeated uploads | 10,771.5 | 3,523 | 1,538 |
+| Total vertex upload (MiB) | 1,148.7 | 361.6 | 352.2 |
+| Frame interval p99 | 34.987 ms | 30.151 ms | 31.273 ms |
+| Longest frame interval | 85.716 ms | 37.891 ms | 41.660 ms |
+
+The client uses the 160 MiB limit with the same 4,096 slots. Buffer storage
+is allocated as draws arrive. Both larger limits reduced the recurring
+upload stalls. The 160 MiB runs had the shorter longest frames and require
+up to 32 MiB more cached vertex data than the previous limit.
+
+The fixed device scene replayed 2,916 authored lists with 153.77 MiB of
+converted vertices. Each process timed 32 frames through GPU completion.
+Across four alternating pairs, median process time per frame fell from
+57.75 to 2.25 ms. Framebuffer hashes, pixel coverage, section order and
+draw work matched in all eight processes.
+
+Three alternating pairs with the ordinary Windows Release observer
+completed the 25-second route. Each crossed water and advanced 499–500
+World ticks. The table reports the median across the three runs at each
+limit. The longest frame and p99 improved in all three pairs. Average FPS
+varied across pairs, with a median near 59 at both limits.
+
+| Observed result | 128 MiB | 160 MiB |
+| --- | ---: | ---: |
+| Average FPS | 58.96 | 58.46 |
+| Frame interval p95 | 24.75 ms | 25.16 ms |
+| Frame interval p99 | 36.34 ms | 30.83 ms |
+| Longest frame interval | 75.85 ms | 46.20 ms |
+| Resident Chunks added | 304 | 307 |
+
+[Route profiles, frame intervals and device samples](../../tests/benchmarks/traversal_vertex_cache_windows.json)
 
 ## Retained display-list commands
 

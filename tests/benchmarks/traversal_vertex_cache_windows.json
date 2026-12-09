@@ -1,0 +1,3263 @@
+{
+  "baseline_commit": "1c8aedc4198a626e9a24f9dbd6b81522d4e5cff2",
+  "production_cache_source_sha256": "6a314fad837bdd4997814ab4ac17357e70add68273df6e10aa735ebad6efaeca",
+  "platform": "Windows x64 Release, MSVC 19.51.36260.0",
+  "scope": "Authored 25-second Far pool crossing with live terrain generation. World work is reported per run. Inclusive probe phases overlap and do not measure GPU timestamps.",
+  "initial_phase_screen": {
+    "raw_cohort_sha256": "9c5d0bca8a8073b996b9df09757f0666885316b4d3e3feaae1c124a8211c2af8",
+    "scene": {
+      "major": "3",
+      "minor": "3",
+      "profile": "1",
+      "swap-zero": "1",
+      "width": "854",
+      "height": "480",
+      "view-distance": "0",
+      "performance-mode": "1",
+      "input-policy": "authored-forward"
+    },
+    "gpu": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+      "version": "3.3.0 NVIDIA 581.42"
+    },
+    "runs_in_order": [
+      {
+        "round": 1,
+        "variant": "stock",
+        "fps": 62.91944253373915,
+        "frame_interval_p95_ms": 24.0993,
+        "frame_interval_p99_ms": 37.4251,
+        "longest_frame_interval_ms": 76.7745,
+        "intervals_over_33_333_ms": 18,
+        "world_ticks": 500,
+        "generated_chunks_added": 298,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 99.21391140619994,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 233,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "random-calls": 500,
+          "main-ticks": 500,
+          "display-samples": 500000,
+          "display-random": 3000000,
+          "world-ticks": 500,
+          "world-draws": 1573,
+          "display-calls": 500,
+          "random-samples": 14440000
+        },
+        "host_busy_percent": 8.965625,
+        "raw_report_sha256": "6698b760f8fc9651635048be14bcffd5e6708de9e490c677ea1c78248bdb0638",
+        "raw_native_stdout_sha256": "76ed0090c77920d0b7aca5c48e5967a33dddfd9a87e037856ec26b773e33ec01"
+      },
+      {
+        "round": 1,
+        "variant": "profile",
+        "fps": 61.39916619932301,
+        "frame_interval_p95_ms": 24.1999,
+        "frame_interval_p99_ms": 32.8721,
+        "longest_frame_interval_ms": 78.0755,
+        "intervals_over_33_333_ms": 15,
+        "world_ticks": 499,
+        "generated_chunks_added": 303,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 98.78219332833186,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 205,
+          "water_entries": 1,
+          "first_water_world_tick": 173,
+          "water_exits": 1,
+          "first_dry_world_tick": 245
+        },
+        "operation_ledger": {
+          "random-samples": 14411120,
+          "display-samples": 499000,
+          "world-draws": 1535,
+          "main-ticks": 499,
+          "display-random": 2994000,
+          "world-ticks": 499,
+          "random-calls": 499,
+          "display-calls": 499
+        },
+        "host_busy_percent": 8.129395218002811,
+        "raw_report_sha256": "2a164b5f1090cfa48ea0a0d86f49d9b5aea82e63b9d9a457db42dfd6c9473546",
+        "raw_native_stdout_sha256": "058f9b26a0dc73f8ff897e88695ba9195d06d8621004f5d5e8ae5114b6b9adb5",
+        "attribution": {
+          "raw_native_stdout_sha256": "058f9b26a0dc73f8ff897e88695ba9195d06d8621004f5d5e8ae5114b6b9adb5",
+          "phase_rows_sha256": "9a2796b15d85003225b4411952e089da9b4dd6a0bfdd49889f6a565a7b3b4aff",
+          "frame_count": 1535,
+          "sum_host_phase_ms": {
+            "tick": 3809.2612,
+            "light": 3534.7067,
+            "display_update": 378.9857,
+            "world_draw": 16611.1118,
+            "update": 9591.302,
+            "compile": 9389.5594,
+            "cache": 1926.232,
+            "generate": 452.7149,
+            "populate": 1534.8949,
+            "compile_draw": 58.179899999999996,
+            "list_end": 3.2404,
+            "entities": 619.021,
+            "terrain_submit": 2914.2839
+          },
+          "longest_frame": {
+            "frame": 1696,
+            "interval_ms": 78.0755,
+            "world_ticks": 2,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 2285,
+              "light_queue_after": 2360,
+              "light_popped": 499,
+              "light_region_volume": 6832,
+              "cell_callbacks": 1526,
+              "range_callbacks": 33,
+              "sky_callbacks": 0,
+              "generated": 0,
+              "generated_in_tick": 0,
+              "generated_in_draw": 0,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 0,
+              "populated": 0,
+              "population_hash": 0
+            },
+            "phases": {
+              "tick": {
+                "ms": 18.6232,
+                "cycles": 52269153,
+                "calls": 2
+              },
+              "light": {
+                "ms": 4.1184,
+                "cycles": 11553237,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.4209,
+                "cycles": 1182339,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 54.1669,
+                "cycles": 151848004,
+                "calls": 1
+              },
+              "update": {
+                "ms": 0.0692,
+                "cycles": 193037,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 0.024,
+                "cycles": 66827,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 0.0045,
+                "cycles": 12505,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "populate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "compile_draw": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "list_end": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "entities": {
+                "ms": 0.7778,
+                "cycles": 2184590,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 51.4756,
+                "cycles": 144297586,
+                "calls": 2
+              }
+            }
+          },
+          "longest_zero_tick_frame": {
+            "frame": 1695,
+            "interval_ms": 71.5329,
+            "world_ticks": 0,
+            "counters": {
+              "compiled": 2,
+              "light_queue_before": 716,
+              "light_queue_after": 217,
+              "light_popped": 499,
+              "light_region_volume": 5284,
+              "cell_callbacks": 373,
+              "range_callbacks": 577,
+              "sky_callbacks": 0,
+              "generated": 1,
+              "generated_in_tick": 0,
+              "generated_in_draw": 1,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 18446707136990797316,
+              "populated": 1,
+              "population_hash": 18446707136990797316
+            },
+            "phases": {
+              "tick": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "light": {
+                "ms": 0.8421,
+                "cycles": 2363046,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.2091,
+                "cycles": 587626,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 70.2046,
+                "cycles": 196889503,
+                "calls": 1
+              },
+              "update": {
+                "ms": 18.1838,
+                "cycles": 51016555,
+                "calls": 2
+              },
+              "compile": {
+                "ms": 18.1062,
+                "cycles": 50799881,
+                "calls": 2
+              },
+              "cache": {
+                "ms": 12.4784,
+                "cycles": 35001662,
+                "calls": 2
+              },
+              "generate": {
+                "ms": 1.9372,
+                "cycles": 5438030,
+                "calls": 1
+              },
+              "populate": {
+                "ms": 10.4253,
+                "cycles": 29238772,
+                "calls": 1
+              },
+              "compile_draw": {
+                "ms": 0.0277,
+                "cycles": 77531,
+                "calls": 3
+              },
+              "list_end": {
+                "ms": 0.001,
+                "cycles": 2954,
+                "calls": 3
+              },
+              "entities": {
+                "ms": 0.7806,
+                "cycles": 2191174,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 49.4584,
+                "cycles": 138715904,
+                "calls": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "round": 2,
+        "variant": "profile",
+        "fps": 56.20622343209072,
+        "frame_interval_p95_ms": 26.1255,
+        "frame_interval_p99_ms": 36.2047,
+        "longest_frame_interval_ms": 78.8625,
+        "intervals_over_33_333_ms": 20,
+        "world_ticks": 499,
+        "generated_chunks_added": 318,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 100.27211155813839,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 184,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 238
+        },
+        "operation_ledger": {
+          "display-random": 2994000,
+          "random-samples": 14411120,
+          "display-calls": 499,
+          "main-ticks": 499,
+          "display-samples": 499000,
+          "world-draws": 1406,
+          "random-calls": 499,
+          "world-ticks": 499
+        },
+        "host_busy_percent": 7.974137931034486,
+        "raw_report_sha256": "52f669db24b416419ee18178d6f901a2b980e186c5541a60a7bbd4bbdc2ab07d",
+        "raw_native_stdout_sha256": "7442e5ff380411e54d901f5f61dc4923b17e817c5b2ad1118677179980f74f83",
+        "attribution": {
+          "raw_native_stdout_sha256": "7442e5ff380411e54d901f5f61dc4923b17e817c5b2ad1118677179980f74f83",
+          "phase_rows_sha256": "ec489a516b8ff2758ede2289dd1b30f873daae81ced7b54afd512414a8a0b367",
+          "frame_count": 1406,
+          "sum_host_phase_ms": {
+            "tick": 4006.2575,
+            "light": 3627.1046,
+            "display_update": 354.0916,
+            "world_draw": 16411.2773,
+            "update": 8189.9278,
+            "compile": 7995.276,
+            "cache": 1906.3676,
+            "generate": 479.5423,
+            "populate": 1589.9034,
+            "compile_draw": 57.0486,
+            "list_end": 3.1899,
+            "entities": 2330.0103,
+            "terrain_submit": 2648.628
+          },
+          "longest_frame": {
+            "frame": 1574,
+            "interval_ms": 78.8625,
+            "world_ticks": 2,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 1542,
+              "light_queue_after": 1066,
+              "light_popped": 499,
+              "light_region_volume": 20580,
+              "cell_callbacks": 85,
+              "range_callbacks": 35,
+              "sky_callbacks": 0,
+              "generated": 0,
+              "generated_in_tick": 0,
+              "generated_in_draw": 0,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 0,
+              "populated": 0,
+              "population_hash": 0
+            },
+            "phases": {
+              "tick": {
+                "ms": 15.3107,
+                "cycles": 42647908,
+                "calls": 2
+              },
+              "light": {
+                "ms": 6.5585,
+                "cycles": 18380185,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.385,
+                "cycles": 1078798,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 55.6853,
+                "cycles": 155287815,
+                "calls": 1
+              },
+              "update": {
+                "ms": 0.0795,
+                "cycles": 214722,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 0.0298,
+                "cycles": 76589,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 0.0054,
+                "cycles": 15062,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "populate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "compile_draw": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "list_end": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "entities": {
+                "ms": 3.3682,
+                "cycles": 9380233,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 50.2717,
+                "cycles": 140189246,
+                "calls": 2
+              }
+            }
+          },
+          "longest_zero_tick_frame": {
+            "frame": 1570,
+            "interval_ms": 57.0877,
+            "world_ticks": 0,
+            "counters": {
+              "compiled": 5,
+              "light_queue_before": 276,
+              "light_queue_after": 0,
+              "light_popped": 276,
+              "light_region_volume": 2664,
+              "cell_callbacks": 274,
+              "range_callbacks": 665,
+              "sky_callbacks": 0,
+              "generated": 1,
+              "generated_in_tick": 0,
+              "generated_in_draw": 1,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 18446701532058476036,
+              "populated": 1,
+              "population_hash": 18446701532058476036
+            },
+            "phases": {
+              "tick": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "light": {
+                "ms": 0.6146,
+                "cycles": 1711549,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.2308,
+                "cycles": 579868,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 55.9655,
+                "cycles": 156146010,
+                "calls": 1
+              },
+              "update": {
+                "ms": 20.947,
+                "cycles": 58507507,
+                "calls": 5
+              },
+              "compile": {
+                "ms": 20.7561,
+                "cycles": 57971495,
+                "calls": 5
+              },
+              "cache": {
+                "ms": 15.7154,
+                "cycles": 43902641,
+                "calls": 5
+              },
+              "generate": {
+                "ms": 1.6905,
+                "cycles": 4675259,
+                "calls": 1
+              },
+              "populate": {
+                "ms": 13.8913,
+                "cycles": 38854024,
+                "calls": 1
+              },
+              "compile_draw": {
+                "ms": 0.1584,
+                "cycles": 444838,
+                "calls": 1
+              },
+              "list_end": {
+                "ms": 0.0009,
+                "cycles": 2294,
+                "calls": 1
+              },
+              "entities": {
+                "ms": 3.4115,
+                "cycles": 9543535,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 29.7827,
+                "cycles": 83049402,
+                "calls": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "round": 2,
+        "variant": "stock",
+        "fps": 58.98792545940444,
+        "frame_interval_p95_ms": 24.8144,
+        "frame_interval_p99_ms": 34.3085,
+        "longest_frame_interval_ms": 74.3903,
+        "intervals_over_33_333_ms": 17,
+        "world_ticks": 499,
+        "generated_chunks_added": 301,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 98.9980523672659,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 208,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "world-draws": 1476,
+          "random-calls": 499,
+          "main-ticks": 499,
+          "world-ticks": 499,
+          "display-samples": 499000,
+          "display-random": 2994000,
+          "display-calls": 499,
+          "random-samples": 14411120
+        },
+        "host_busy_percent": 7.866221153545894,
+        "raw_report_sha256": "67a510d47f26d419c312336d83e6705f762b6a995415ce42d7daa0c50c98eb3c",
+        "raw_native_stdout_sha256": "de381fd2e146ba891c9cad6664952d4e10523fb7525fbb6fa9ea960d1064729e"
+      }
+    ]
+  },
+  "first_128_mib_upload_screen": {
+    "raw_cohort_sha256": "33777e9fa40c24995fa8ce2783bc1842aa9a224658b653b78243368d16dc449d",
+    "scene": {
+      "major": "3",
+      "minor": "3",
+      "profile": "1",
+      "swap-zero": "1",
+      "width": "854",
+      "height": "480",
+      "view-distance": "0",
+      "performance-mode": "1",
+      "input-policy": "authored-forward"
+    },
+    "gpu": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+      "version": "3.3.0 NVIDIA 581.42"
+    },
+    "runs_in_order": [
+      {
+        "round": 1,
+        "variant": "current",
+        "fps": 57.962724483254824,
+        "frame_interval_p95_ms": 25.5883,
+        "frame_interval_p99_ms": 32.2899,
+        "longest_frame_interval_ms": 75.6143,
+        "intervals_over_33_333_ms": 13,
+        "world_ticks": 500,
+        "generated_chunks_added": 307,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 99.21391140619994,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 236,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "display-random": 3000000,
+          "main-ticks": 500,
+          "world-ticks": 500,
+          "random-calls": 500,
+          "display-calls": 500,
+          "random-samples": 14440000,
+          "display-samples": 500000,
+          "world-draws": 1452
+        },
+        "host_busy_percent": 7.400823353293418,
+        "raw_report_sha256": "2031d8947a244426cb1ef63026abf16dacc491bca3f8600046eab6b4866850a7",
+        "raw_native_stdout_sha256": "364f65a1e6ccf31668b06351f03e235087e776ea20c5b9944552b4b5318ac18d",
+        "attribution": {
+          "raw_native_stdout_sha256": "364f65a1e6ccf31668b06351f03e235087e776ea20c5b9944552b4b5318ac18d",
+          "phase_rows_sha256": "3533aaba5f337fae0f036b732f3a389654e71214b18fcc730d6bf1705f66b76d",
+          "frame_count": 1452,
+          "sum_host_phase_ms": {
+            "tick": 4114.0211,
+            "light": 3649.5694,
+            "display_update": 334.6138,
+            "world_draw": 16386.749,
+            "update": 8804.4966,
+            "compile": 8611.8419,
+            "cache": 1870.7993,
+            "generate": 426.5283,
+            "populate": 1527.6838,
+            "compile_draw": 54.6892,
+            "list_end": 3.0009,
+            "entities": 2984.1772,
+            "terrain_submit": 1894.3482
+          },
+          "longest_frame": {
+            "frame": 1647,
+            "interval_ms": 75.6143,
+            "world_ticks": 2,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 996,
+              "light_queue_after": 527,
+              "light_popped": 499,
+              "light_region_volume": 3945,
+              "cell_callbacks": 101,
+              "range_callbacks": 28,
+              "sky_callbacks": 0,
+              "generated": 0,
+              "generated_in_tick": 0,
+              "generated_in_draw": 0,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 0,
+              "populated": 0,
+              "population_hash": 0,
+              "uploads": 730,
+              "upload_bytes": 134721144,
+              "reuploads": 730,
+              "replacements": 0,
+              "evictions": 730,
+              "evicted_bytes": 134721144,
+              "atlas_uploads": 0,
+              "atlas_batches": 0,
+              "resident_bytes": 134214192
+            },
+            "phases": {
+              "tick": {
+                "ms": 20.6315,
+                "cycles": 57791250,
+                "calls": 2
+              },
+              "light": {
+                "ms": 0.969,
+                "cycles": 2720358,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.3954,
+                "cycles": 1110548,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 52.856,
+                "cycles": 148223603,
+                "calls": 1
+              },
+              "update": {
+                "ms": 0.0679,
+                "cycles": 189806,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 0.0235,
+                "cycles": 65709,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 0.0048,
+                "cycles": 13386,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "populate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "compile_draw": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "list_end": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "entities": {
+                "ms": 3.3067,
+                "cycles": 9251374,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 47.5665,
+                "cycles": 133410481,
+                "calls": 2
+              }
+            }
+          },
+          "longest_zero_tick_frame": {
+            "frame": 1644,
+            "interval_ms": 47.7999,
+            "world_ticks": 0,
+            "counters": {
+              "compiled": 5,
+              "light_queue_before": 38,
+              "light_queue_after": 0,
+              "light_popped": 38,
+              "light_region_volume": 170,
+              "cell_callbacks": 40,
+              "range_callbacks": 282,
+              "sky_callbacks": 0,
+              "generated": 1,
+              "generated_in_tick": 0,
+              "generated_in_draw": 1,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 429496720900,
+              "populated": 1,
+              "population_hash": 18446742634895498756,
+              "uploads": 431,
+              "upload_bytes": 71491896,
+              "reuploads": 428,
+              "replacements": 0,
+              "evictions": 450,
+              "evicted_bytes": 71223192,
+              "atlas_uploads": 0,
+              "atlas_batches": 0,
+              "resident_bytes": 134214192
+            },
+            "phases": {
+              "tick": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "light": {
+                "ms": 0.0561,
+                "cycles": 156952,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.1524,
+                "cycles": 428623,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 47.3193,
+                "cycles": 132761040,
+                "calls": 1
+              },
+              "update": {
+                "ms": 15.5418,
+                "cycles": 43601801,
+                "calls": 5
+              },
+              "compile": {
+                "ms": 15.3828,
+                "cycles": 43155729,
+                "calls": 5
+              },
+              "cache": {
+                "ms": 7.0675,
+                "cycles": 19839944,
+                "calls": 5
+              },
+              "generate": {
+                "ms": 1.6934,
+                "cycles": 4754323,
+                "calls": 1
+              },
+              "populate": {
+                "ms": 5.2515,
+                "cycles": 14742670,
+                "calls": 1
+              },
+              "compile_draw": {
+                "ms": 0.1419,
+                "cycles": 397623,
+                "calls": 3
+              },
+              "list_end": {
+                "ms": 0.0051,
+                "cycles": 14189,
+                "calls": 3
+              },
+              "entities": {
+                "ms": 3.4823,
+                "cycles": 9776364,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 26.6342,
+                "cycles": 74724978,
+                "calls": 2
+              }
+            }
+          },
+          "cache_activity": {
+            "uploads": 11556,
+            "upload_bytes": 940370688,
+            "reuploads": 9980,
+            "replacements": 713,
+            "evictions": 10089,
+            "evicted_bytes": 728488296,
+            "atlas_uploads": 3457,
+            "atlas_batches": 4780
+          },
+          "maximum_frame_end_resident_bytes": 134217648
+        }
+      }
+    ]
+  },
+  "lazy_budget_screen": {
+    "raw_cohort_sha256": "aa7071e02feb387a21f3829b6624a55dc85c5b931858f11a9be6a94dbb8231c5",
+    "scene": {
+      "major": "3",
+      "minor": "3",
+      "profile": "1",
+      "swap-zero": "1",
+      "width": "854",
+      "height": "480",
+      "view-distance": "0",
+      "performance-mode": "1",
+      "input-policy": "authored-forward"
+    },
+    "gpu": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+      "version": "3.3.0 NVIDIA 581.42"
+    },
+    "runs_in_order": [
+      {
+        "round": 1,
+        "variant": "m128",
+        "fps": 56.17562684139755,
+        "frame_interval_p95_ms": 26.549,
+        "frame_interval_p99_ms": 34.9186,
+        "longest_frame_interval_ms": 85.6246,
+        "intervals_over_33_333_ms": 20,
+        "world_ticks": 500,
+        "generated_chunks_added": 305,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 99.21391140619994,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 218,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "display-calls": 500,
+          "display-samples": 500000,
+          "world-ticks": 500,
+          "random-samples": 14440000,
+          "main-ticks": 500,
+          "world-draws": 1408,
+          "random-calls": 500,
+          "display-random": 3000000
+        },
+        "host_busy_percent": 7.145974932967514,
+        "raw_report_sha256": "0926d884fe22268105479402e5d518559c19374c5df3ee80f0f285d5923114b6",
+        "raw_native_stdout_sha256": "fde07570400b3a68ab4828478553b2fab3923a83416c4638274b160855eb5e08",
+        "budget_mib": 128,
+        "attribution": {
+          "raw_native_stdout_sha256": "fde07570400b3a68ab4828478553b2fab3923a83416c4638274b160855eb5e08",
+          "phase_rows_sha256": "790761863fc7c81eb9397f3b3e7de58cab3faa9c33434dd1f6c077b6227c6b5d",
+          "frame_count": 1408,
+          "sum_host_phase_ms": {
+            "tick": 4520.5208,
+            "light": 3682.4751,
+            "display_update": 310.1665,
+            "world_draw": 16060.9808,
+            "update": 8324.0614,
+            "compile": 8133.7812,
+            "cache": 1861.0934,
+            "generate": 426.0119,
+            "populate": 1511.2078,
+            "compile_draw": 55.4683,
+            "list_end": 2.8092,
+            "entities": 3865.3785,
+            "terrain_submit": 1539.5255
+          },
+          "longest_frame": {
+            "frame": 1571,
+            "interval_ms": 85.6246,
+            "world_ticks": 2,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 1531,
+              "light_queue_after": 1137,
+              "light_popped": 499,
+              "light_region_volume": 13784,
+              "cell_callbacks": 301,
+              "range_callbacks": 19,
+              "sky_callbacks": 0,
+              "generated": 0,
+              "generated_in_tick": 0,
+              "generated_in_draw": 0,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 0,
+              "populated": 0,
+              "population_hash": 0,
+              "uploads": 729,
+              "upload_bytes": 134776656,
+              "reuploads": 729,
+              "replacements": 0,
+              "evictions": 728,
+              "evicted_bytes": 134764128,
+              "atlas_uploads": 0,
+              "atlas_batches": 0,
+              "resident_bytes": 133914816
+            },
+            "phases": {
+              "tick": {
+                "ms": 19.6448,
+                "cycles": 55110620,
+                "calls": 2
+              },
+              "light": {
+                "ms": 4.3956,
+                "cycles": 12335070,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 1.0047,
+                "cycles": 1366294,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 59.6381,
+                "cycles": 166117131,
+                "calls": 1
+              },
+              "update": {
+                "ms": 0.0738,
+                "cycles": 206125,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 0.0246,
+                "cycles": 68814,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 0.0051,
+                "cycles": 14139,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "populate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "compile_draw": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "list_end": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "entities": {
+                "ms": 5.3015,
+                "cycles": 14814271,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 52.3545,
+                "cycles": 145813780,
+                "calls": 2
+              }
+            }
+          },
+          "longest_zero_tick_frame": {
+            "frame": 1569,
+            "interval_ms": 49.6419,
+            "world_ticks": 0,
+            "counters": {
+              "compiled": 5,
+              "light_queue_before": 728,
+              "light_queue_after": 229,
+              "light_popped": 499,
+              "light_region_volume": 4574,
+              "cell_callbacks": 40,
+              "range_callbacks": 282,
+              "sky_callbacks": 0,
+              "generated": 1,
+              "generated_in_tick": 0,
+              "generated_in_draw": 1,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 429496720900,
+              "populated": 1,
+              "population_hash": 18446742634895498756,
+              "uploads": 436,
+              "upload_bytes": 71495568,
+              "reuploads": 435,
+              "replacements": 0,
+              "evictions": 449,
+              "evicted_bytes": 71445888,
+              "atlas_uploads": 0,
+              "atlas_batches": 0,
+              "resident_bytes": 133914816
+            },
+            "phases": {
+              "tick": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "light": {
+                "ms": 1.0737,
+                "cycles": 3013202,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.1784,
+                "cycles": 501569,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 48.0972,
+                "cycles": 134909952,
+                "calls": 1
+              },
+              "update": {
+                "ms": 11.8819,
+                "cycles": 33320365,
+                "calls": 5
+              },
+              "compile": {
+                "ms": 11.6945,
+                "cycles": 32793992,
+                "calls": 5
+              },
+              "cache": {
+                "ms": 6.992,
+                "cycles": 19627864,
+                "calls": 5
+              },
+              "generate": {
+                "ms": 1.7353,
+                "cycles": 4871115,
+                "calls": 1
+              },
+              "populate": {
+                "ms": 5.1314,
+                "cycles": 14406439,
+                "calls": 1
+              },
+              "compile_draw": {
+                "ms": 0.1361,
+                "cycles": 382225,
+                "calls": 1
+              },
+              "list_end": {
+                "ms": 0.0006,
+                "cycles": 1718,
+                "calls": 1
+              },
+              "entities": {
+                "ms": 5.0073,
+                "cycles": 14056205,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 29.3202,
+                "cycles": 82240380,
+                "calls": 2
+              }
+            }
+          },
+          "cache_activity": {
+            "uploads": 9668,
+            "upload_bytes": 716868144,
+            "reuploads": 8064,
+            "replacements": 677,
+            "evictions": 8175,
+            "evicted_bytes": 494856216,
+            "atlas_uploads": 3188,
+            "atlas_batches": 4417
+          },
+          "maximum_frame_end_resident_bytes": 134217648
+        }
+      },
+      {
+        "round": 1,
+        "variant": "m160",
+        "fps": 67.72944399679973,
+        "frame_interval_p95_ms": 22.1545,
+        "frame_interval_p99_ms": 28.7223,
+        "longest_frame_interval_ms": 36.053,
+        "intervals_over_33_333_ms": 6,
+        "world_ticks": 500,
+        "generated_chunks_added": 316,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 99.21391140619994,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 240,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "display-random": 3000000,
+          "world-ticks": 500,
+          "main-ticks": 500,
+          "display-calls": 500,
+          "random-calls": 500,
+          "display-samples": 500000,
+          "random-samples": 14440000,
+          "world-draws": 1694
+        },
+        "host_busy_percent": 7.2635821175294435,
+        "raw_report_sha256": "77a17ebc41e79841974a3219d34de9a08606b7996696bb8640eab39a6039522a",
+        "raw_native_stdout_sha256": "c46c3c3a71b8a50d5e21165ba887eba147b637d1c634702563d425b5a56327e2",
+        "budget_mib": 160,
+        "attribution": {
+          "raw_native_stdout_sha256": "c46c3c3a71b8a50d5e21165ba887eba147b637d1c634702563d425b5a56327e2",
+          "phase_rows_sha256": "e42ffc47ead9525333f58b49c9b1cb274f5534aa18efba63892df2d85ae88cdd",
+          "frame_count": 1694,
+          "sum_host_phase_ms": {
+            "tick": 4114.4487,
+            "light": 3832.9806,
+            "display_update": 362.1396,
+            "world_draw": 16154.8308,
+            "update": 10790.561599999999,
+            "compile": 10575.4749,
+            "cache": 1933.7826,
+            "generate": 440.1208,
+            "populate": 1598.1404,
+            "compile_draw": 60.4606,
+            "list_end": 2.8911,
+            "entities": 1116.9194,
+            "terrain_submit": 1624.4012
+          },
+          "longest_frame": {
+            "frame": 1801,
+            "interval_ms": 36.053,
+            "world_ticks": 1,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 1207,
+              "light_queue_after": 708,
+              "light_popped": 499,
+              "light_region_volume": 4965,
+              "cell_callbacks": 288,
+              "range_callbacks": 679,
+              "sky_callbacks": 0,
+              "generated": 1,
+              "generated_in_tick": 0,
+              "generated_in_draw": 1,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 18446701532058476036,
+              "populated": 1,
+              "population_hash": 18446701532058476036,
+              "uploads": 18,
+              "upload_bytes": 942840,
+              "reuploads": 17,
+              "replacements": 0,
+              "evictions": 23,
+              "evicted_bytes": 1129248,
+              "atlas_uploads": 12,
+              "atlas_batches": 1,
+              "resident_bytes": 167551416
+            },
+            "phases": {
+              "tick": {
+                "ms": 8.9234,
+                "cycles": 25035491,
+                "calls": 1
+              },
+              "light": {
+                "ms": 1.1014,
+                "cycles": 3092077,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.369,
+                "cycles": 1013074,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 25.0602,
+                "cycles": 70317670,
+                "calls": 1
+              },
+              "update": {
+                "ms": 20.6618,
+                "cycles": 57973689,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 20.5926,
+                "cycles": 57780091,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 15.5766,
+                "cycles": 43713739,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 1.4094,
+                "cycles": 3948339,
+                "calls": 1
+              },
+              "populate": {
+                "ms": 14.0429,
+                "cycles": 39418593,
+                "calls": 1
+              },
+              "compile_draw": {
+                "ms": 0.1601,
+                "cycles": 448972,
+                "calls": 1
+              },
+              "list_end": {
+                "ms": 0.0009,
+                "cycles": 2511,
+                "calls": 1
+              },
+              "entities": {
+                "ms": 0.051,
+                "cycles": 143263,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 2.4933,
+                "cycles": 6997917,
+                "calls": 2
+              }
+            }
+          },
+          "longest_zero_tick_frame": {
+            "frame": 297,
+            "interval_ms": 29.3434,
+            "world_ticks": 0,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 61752,
+              "light_queue_after": 61253,
+              "light_popped": 499,
+              "light_region_volume": 24413,
+              "cell_callbacks": 0,
+              "range_callbacks": 899,
+              "sky_callbacks": 0,
+              "generated": 3,
+              "generated_in_tick": 0,
+              "generated_in_draw": 3,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 15741227311123364487,
+              "populated": 2,
+              "population_hash": 1430226570798,
+              "uploads": 4,
+              "upload_bytes": 533304,
+              "reuploads": 3,
+              "replacements": 3,
+              "evictions": 0,
+              "evicted_bytes": 0,
+              "atlas_uploads": 0,
+              "atlas_batches": 4,
+              "resident_bytes": 42770160
+            },
+            "phases": {
+              "tick": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "light": {
+                "ms": 7.1422,
+                "cycles": 20050848,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.1726,
+                "cycles": 484539,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 21.7777,
+                "cycles": 61033177,
+                "calls": 1
+              },
+              "update": {
+                "ms": 18.2217,
+                "cycles": 51049017,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 18.1416,
+                "cycles": 50824793,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 14.9035,
+                "cycles": 41739038,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 3.3631,
+                "cycles": 9370080,
+                "calls": 3
+              },
+              "populate": {
+                "ms": 11.3892,
+                "cycles": 31945869,
+                "calls": 2
+              },
+              "compile_draw": {
+                "ms": 0.0559,
+                "cycles": 156956,
+                "calls": 1
+              },
+              "list_end": {
+                "ms": 0.0004,
+                "cycles": 1372,
+                "calls": 1
+              },
+              "entities": {
+                "ms": 1.4299,
+                "cycles": 4013720,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 0.6756,
+                "cycles": 1897785,
+                "calls": 2
+              }
+            }
+          },
+          "cache_activity": {
+            "uploads": 5559,
+            "upload_bytes": 379182600,
+            "reuploads": 3896,
+            "replacements": 707,
+            "evictions": 3608,
+            "evicted_bytes": 96429096,
+            "atlas_uploads": 2150,
+            "atlas_batches": 5918
+          },
+          "maximum_frame_end_resident_bytes": 167771952
+        }
+      },
+      {
+        "round": 1,
+        "variant": "m192",
+        "fps": 58.89934941689964,
+        "frame_interval_p95_ms": 24.2599,
+        "frame_interval_p99_ms": 31.0746,
+        "longest_frame_interval_ms": 41.8059,
+        "intervals_over_33_333_ms": 8,
+        "world_ticks": 500,
+        "generated_chunks_added": 305,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 99.21391140619994,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 205,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "random-samples": 14440000,
+          "random-calls": 500,
+          "display-samples": 500000,
+          "display-calls": 500,
+          "world-draws": 1473,
+          "main-ticks": 500,
+          "world-ticks": 500,
+          "display-random": 3000000
+        },
+        "host_busy_percent": 7.817528511170124,
+        "raw_report_sha256": "fae02bc7e93df662c2bc18827928c6db104a003a363f5c2d806d605e6b602443",
+        "raw_native_stdout_sha256": "4b3cfa2adcf9fb80ecc36d95c2a6ebe89646c8d124d0c7f3eb870f4bfb83f679",
+        "budget_mib": 192,
+        "attribution": {
+          "raw_native_stdout_sha256": "4b3cfa2adcf9fb80ecc36d95c2a6ebe89646c8d124d0c7f3eb870f4bfb83f679",
+          "phase_rows_sha256": "ec2a06bff95318c9f85d842532bca7709e04389e35bd8128e44bc0b78d3eba88",
+          "frame_count": 1473,
+          "sum_host_phase_ms": {
+            "tick": 3619.916,
+            "light": 3718.047,
+            "display_update": 399.7601,
+            "world_draw": 16527.3579,
+            "update": 8815.7811,
+            "compile": 8619.154,
+            "cache": 1930.239,
+            "generate": 431.5384,
+            "populate": 1586.1508,
+            "compile_draw": 59.4557,
+            "list_end": 3.223,
+            "entities": 391.658,
+            "terrain_submit": 3248.0742
+          },
+          "longest_frame": {
+            "frame": 207,
+            "interval_ms": 41.8059,
+            "world_ticks": 1,
+            "counters": {
+              "compiled": 6,
+              "light_queue_before": 51926,
+              "light_queue_after": 52175,
+              "light_popped": 499,
+              "light_region_volume": 7513,
+              "cell_callbacks": 2549,
+              "range_callbacks": 1332,
+              "sky_callbacks": 0,
+              "generated": 1,
+              "generated_in_tick": 1,
+              "generated_in_draw": 0,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 16153371998516,
+              "populated": 2,
+              "population_hash": 8111767293759933,
+              "uploads": 4,
+              "upload_bytes": 128304,
+              "reuploads": 3,
+              "replacements": 3,
+              "evictions": 0,
+              "evicted_bytes": 0,
+              "atlas_uploads": 0,
+              "atlas_batches": 2,
+              "resident_bytes": 21856176
+            },
+            "phases": {
+              "tick": {
+                "ms": 27.3428,
+                "cycles": 76385967,
+                "calls": 1
+              },
+              "light": {
+                "ms": 5.134,
+                "cycles": 14385751,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.4538,
+                "cycles": 1218263,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 8.2185,
+                "cycles": 22770219,
+                "calls": 1
+              },
+              "update": {
+                "ms": 4.1931,
+                "cycles": 11658863,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 4.0794,
+                "cycles": 11354008,
+                "calls": 6
+              },
+              "cache": {
+                "ms": 0.0167,
+                "cycles": 46494,
+                "calls": 6
+              },
+              "generate": {
+                "ms": 1.7353,
+                "cycles": 4806087,
+                "calls": 1
+              },
+              "populate": {
+                "ms": 20.0479,
+                "cycles": 56052133,
+                "calls": 2
+              },
+              "compile_draw": {
+                "ms": 0.0085,
+                "cycles": 23513,
+                "calls": 1
+              },
+              "list_end": {
+                "ms": 0.0017,
+                "cycles": 4832,
+                "calls": 1
+              },
+              "entities": {
+                "ms": 0.0208,
+                "cycles": 58426,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 0.9989,
+                "cycles": 2797888,
+                "calls": 2
+              }
+            }
+          },
+          "longest_zero_tick_frame": {
+            "frame": 1440,
+            "interval_ms": 30.9102,
+            "world_ticks": 0,
+            "counters": {
+              "compiled": 6,
+              "light_queue_before": 5702,
+              "light_queue_after": 5203,
+              "light_popped": 499,
+              "light_region_volume": 4429,
+              "cell_callbacks": 177,
+              "range_callbacks": 762,
+              "sky_callbacks": 0,
+              "generated": 1,
+              "generated_in_tick": 0,
+              "generated_in_draw": 1,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 3397319122871,
+              "populated": 1,
+              "population_hash": 1529008349111,
+              "uploads": 2,
+              "upload_bytes": 531792,
+              "reuploads": 0,
+              "replacements": 0,
+              "evictions": 0,
+              "evicted_bytes": 0,
+              "atlas_uploads": 0,
+              "atlas_batches": 4,
+              "resident_bytes": 200511072
+            },
+            "phases": {
+              "tick": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "light": {
+                "ms": 0.9482,
+                "cycles": 2649965,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.23,
+                "cycles": 638507,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 29.3086,
+                "cycles": 81762397,
+                "calls": 1
+              },
+              "update": {
+                "ms": 20.8318,
+                "cycles": 58236482,
+                "calls": 6
+              },
+              "compile": {
+                "ms": 20.6143,
+                "cycles": 57624956,
+                "calls": 6
+              },
+              "cache": {
+                "ms": 13.0149,
+                "cycles": 36326627,
+                "calls": 6
+              },
+              "generate": {
+                "ms": 1.512,
+                "cycles": 4234524,
+                "calls": 1
+              },
+              "populate": {
+                "ms": 11.3648,
+                "cycles": 31714919,
+                "calls": 1
+              },
+              "compile_draw": {
+                "ms": 0.0599,
+                "cycles": 168003,
+                "calls": 2
+              },
+              "list_end": {
+                "ms": 0.0007,
+                "cycles": 2164,
+                "calls": 2
+              },
+              "entities": {
+                "ms": 1.465,
+                "cycles": 4048494,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 3.7015,
+                "cycles": 10271947,
+                "calls": 2
+              }
+            }
+          },
+          "cache_activity": {
+            "uploads": 3256,
+            "upload_bytes": 383427864,
+            "reuploads": 1661,
+            "replacements": 706,
+            "evictions": 1095,
+            "evicted_bytes": 32096304,
+            "atlas_uploads": 847,
+            "atlas_batches": 5456
+          },
+          "maximum_frame_end_resident_bytes": 201326472
+        }
+      },
+      {
+        "round": 2,
+        "variant": "m192",
+        "fps": 55.71302160976525,
+        "frame_interval_p95_ms": 26.2316,
+        "frame_interval_p99_ms": 31.472,
+        "longest_frame_interval_ms": 41.5141,
+        "intervals_over_33_333_ms": 7,
+        "world_ticks": 500,
+        "generated_chunks_added": 310,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 98.9980523672659,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 208,
+          "water_entries": 1,
+          "first_water_world_tick": 173,
+          "water_exits": 1,
+          "first_dry_world_tick": 245
+        },
+        "operation_ledger": {
+          "world-draws": 1393,
+          "display-random": 3000000,
+          "display-samples": 500000,
+          "main-ticks": 500,
+          "random-calls": 500,
+          "world-ticks": 500,
+          "display-calls": 500,
+          "random-samples": 14440000
+        },
+        "host_busy_percent": 8.163010188136754,
+        "raw_report_sha256": "59a08afa16a4ebf9a709ed97e98f68d45ee72fbac61fefa57b897b1a21d3d6e9",
+        "raw_native_stdout_sha256": "c41e9eb33dffb116906a78c6242ed7d141ef4b31688f3e20527a76c726c93709",
+        "budget_mib": 192,
+        "attribution": {
+          "raw_native_stdout_sha256": "c41e9eb33dffb116906a78c6242ed7d141ef4b31688f3e20527a76c726c93709",
+          "phase_rows_sha256": "45265419a9d215d592a8c8420d961cc08f44db9cfd6b48a988f8536575563516",
+          "frame_count": 1393,
+          "sum_host_phase_ms": {
+            "tick": 3948.129,
+            "light": 3632.9994,
+            "display_update": 350.0771,
+            "world_draw": 16443.9627,
+            "update": 8179.5327,
+            "compile": 7995.5459,
+            "cache": 1860.4731,
+            "generate": 434.6271,
+            "populate": 1505.0733,
+            "compile_draw": 51.7905,
+            "list_end": 2.5907,
+            "entities": 2671.288,
+            "terrain_submit": 2301.852
+          },
+          "longest_frame": {
+            "frame": 1516,
+            "interval_ms": 41.5141,
+            "world_ticks": 1,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 3228,
+              "light_queue_after": 2731,
+              "light_popped": 499,
+              "light_region_volume": 22485,
+              "cell_callbacks": 9,
+              "range_callbacks": 6,
+              "sky_callbacks": 0,
+              "generated": 0,
+              "generated_in_tick": 0,
+              "generated_in_draw": 0,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 0,
+              "populated": 0,
+              "population_hash": 0,
+              "uploads": 15,
+              "upload_bytes": 558360,
+              "reuploads": 14,
+              "replacements": 0,
+              "evictions": 19,
+              "evicted_bytes": 592488,
+              "atlas_uploads": 11,
+              "atlas_batches": 2,
+              "resident_bytes": 201284784
+            },
+            "phases": {
+              "tick": {
+                "ms": 21.869,
+                "cycles": 61354004,
+                "calls": 1
+              },
+              "light": {
+                "ms": 7.1906,
+                "cycles": 20187318,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.3854,
+                "cycles": 824997,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 11.5141,
+                "cycles": 32309472,
+                "calls": 1
+              },
+              "update": {
+                "ms": 3.6917,
+                "cycles": 10362526,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 3.6218,
+                "cycles": 10166944,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 0.0061,
+                "cycles": 17068,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "populate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "compile_draw": {
+                "ms": 0.082,
+                "cycles": 229711,
+                "calls": 1
+              },
+              "list_end": {
+                "ms": 0.0029,
+                "cycles": 8208,
+                "calls": 1
+              },
+              "entities": {
+                "ms": 4.402,
+                "cycles": 12357455,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 1.546,
+                "cycles": 4340441,
+                "calls": 2
+              }
+            }
+          },
+          "longest_zero_tick_frame": {
+            "frame": 1585,
+            "interval_ms": 31.8051,
+            "world_ticks": 0,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 361,
+              "light_queue_after": 0,
+              "light_popped": 361,
+              "light_region_volume": 3506,
+              "cell_callbacks": 274,
+              "range_callbacks": 665,
+              "sky_callbacks": 0,
+              "generated": 1,
+              "generated_in_tick": 0,
+              "generated_in_draw": 1,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 18446701532058476036,
+              "populated": 1,
+              "population_hash": 18446701532058476036,
+              "uploads": 1,
+              "upload_bytes": 938304,
+              "reuploads": 0,
+              "replacements": 0,
+              "evictions": 0,
+              "evicted_bytes": 0,
+              "atlas_uploads": 0,
+              "atlas_batches": 4,
+              "resident_bytes": 201229488
+            },
+            "phases": {
+              "tick": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "light": {
+                "ms": 1.0179,
+                "cycles": 2855777,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.202,
+                "cycles": 567971,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 30.1848,
+                "cycles": 84682511,
+                "calls": 1
+              },
+              "update": {
+                "ms": 22.0982,
+                "cycles": 61983697,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 22.0043,
+                "cycles": 61720540,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 16.3039,
+                "cycles": 45720392,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 1.7361,
+                "cycles": 4836894,
+                "calls": 1
+              },
+              "populate": {
+                "ms": 14.4056,
+                "cycles": 40430216,
+                "calls": 1
+              },
+              "compile_draw": {
+                "ms": 0.1785,
+                "cycles": 500512,
+                "calls": 1
+              },
+              "list_end": {
+                "ms": 0.0009,
+                "cycles": 2475,
+                "calls": 1
+              },
+              "entities": {
+                "ms": 3.9015,
+                "cycles": 10951987,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 1.8793,
+                "cycles": 5276916,
+                "calls": 2
+              }
+            }
+          },
+          "cache_activity": {
+            "uploads": 2949,
+            "upload_bytes": 355283496,
+            "reuploads": 1415,
+            "replacements": 697,
+            "evictions": 838,
+            "evicted_bytes": 23869944,
+            "atlas_uploads": 717,
+            "atlas_batches": 5160
+          },
+          "maximum_frame_end_resident_bytes": 201325176
+        }
+      },
+      {
+        "round": 2,
+        "variant": "m160",
+        "fps": 54.740406656764534,
+        "frame_interval_p95_ms": 26.4879,
+        "frame_interval_p99_ms": 31.5788,
+        "longest_frame_interval_ms": 39.7285,
+        "intervals_over_33_333_ms": 9,
+        "world_ticks": 500,
+        "generated_chunks_added": 313,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 99.21391140619994,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 212,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "random-calls": 500,
+          "main-ticks": 500,
+          "world-draws": 1369,
+          "display-calls": 500,
+          "world-ticks": 500,
+          "random-samples": 14440000,
+          "display-random": 3000000,
+          "display-samples": 500000
+        },
+        "host_busy_percent": 7.6918270432391855,
+        "raw_report_sha256": "068257c24801ead3cf47298d3d43bfd6bcef032d22aff8fa443622e1c78f86d0",
+        "raw_native_stdout_sha256": "48b8c094b1063019a3ea4ff6062682d6a5fb1e26dda08c0bf62aba1befa32c52",
+        "budget_mib": 160,
+        "attribution": {
+          "raw_native_stdout_sha256": "48b8c094b1063019a3ea4ff6062682d6a5fb1e26dda08c0bf62aba1befa32c52",
+          "phase_rows_sha256": "52fc4cc1ca81cf65911dd999a123d2b7b7c93f1659d22300ba9bbdab44833ebd",
+          "frame_count": 1369,
+          "sum_host_phase_ms": {
+            "tick": 3903.407,
+            "light": 3790.6443,
+            "display_update": 384.7325,
+            "world_draw": 16209.6026,
+            "update": 7821.6445,
+            "compile": 7632.5319,
+            "cache": 1894.2499,
+            "generate": 436.151,
+            "populate": 1554.4817,
+            "compile_draw": 56.881,
+            "list_end": 2.8683,
+            "entities": 1202.6111,
+            "terrain_submit": 3173.5979
+          },
+          "longest_frame": {
+            "frame": 781,
+            "interval_ms": 39.7285,
+            "world_ticks": 1,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 93775,
+              "light_queue_after": 93276,
+              "light_popped": 499,
+              "light_region_volume": 22148,
+              "cell_callbacks": 9,
+              "range_callbacks": 5,
+              "sky_callbacks": 0,
+              "generated": 0,
+              "generated_in_tick": 0,
+              "generated_in_draw": 0,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 0,
+              "populated": 0,
+              "population_hash": 0,
+              "uploads": 2,
+              "upload_bytes": 169344,
+              "reuploads": 0,
+              "replacements": 0,
+              "evictions": 0,
+              "evicted_bytes": 0,
+              "atlas_uploads": 1,
+              "atlas_batches": 3,
+              "resident_bytes": 128118456
+            },
+            "phases": {
+              "tick": {
+                "ms": 21.6885,
+                "cycles": 60194766,
+                "calls": 1
+              },
+              "light": {
+                "ms": 7.2457,
+                "cycles": 20294983,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.5239,
+                "cycles": 1448572,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 9.4864,
+                "cycles": 26281166,
+                "calls": 1
+              },
+              "update": {
+                "ms": 3.9332,
+                "cycles": 10961487,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 3.8414,
+                "cycles": 10704459,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 0.0064,
+                "cycles": 17747,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "populate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "compile_draw": {
+                "ms": 0.0296,
+                "cycles": 77142,
+                "calls": 2
+              },
+              "list_end": {
+                "ms": 0.0035,
+                "cycles": 9905,
+                "calls": 2
+              },
+              "entities": {
+                "ms": 0.0246,
+                "cycles": 69411,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 2.4156,
+                "cycles": 6755015,
+                "calls": 2
+              }
+            }
+          },
+          "longest_zero_tick_frame": {
+            "frame": 438,
+            "interval_ms": 35.221,
+            "world_ticks": 0,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 67683,
+              "light_queue_after": 67185,
+              "light_popped": 499,
+              "light_region_volume": 23316,
+              "cell_callbacks": 31,
+              "range_callbacks": 1067,
+              "sky_callbacks": 0,
+              "generated": 1,
+              "generated_in_tick": 0,
+              "generated_in_draw": 1,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 18446717801394596764,
+              "populated": 2,
+              "population_hash": 17187252235054264,
+              "uploads": 1,
+              "upload_bytes": 582552,
+              "reuploads": 0,
+              "replacements": 0,
+              "evictions": 0,
+              "evicted_bytes": 0,
+              "atlas_uploads": 0,
+              "atlas_batches": 4,
+              "resident_bytes": 68419296
+            },
+            "phases": {
+              "tick": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "light": {
+                "ms": 7.1253,
+                "cycles": 19901442,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.2835,
+                "cycles": 788495,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 27.3869,
+                "cycles": 76229245,
+                "calls": 1
+              },
+              "update": {
+                "ms": 18.678,
+                "cycles": 52081662,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 18.5121,
+                "cycles": 51615916,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 14.7529,
+                "cycles": 41103940,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 1.4003,
+                "cycles": 3906074,
+                "calls": 1
+              },
+              "populate": {
+                "ms": 13.2414,
+                "cycles": 36888868,
+                "calls": 2
+              },
+              "compile_draw": {
+                "ms": 0.0924,
+                "cycles": 258277,
+                "calls": 1
+              },
+              "list_end": {
+                "ms": 0.0006,
+                "cycles": 1745,
+                "calls": 1
+              },
+              "entities": {
+                "ms": 3.1465,
+                "cycles": 8728713,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 2.3689,
+                "cycles": 6563047,
+                "calls": 2
+              }
+            }
+          },
+          "cache_activity": {
+            "uploads": 4701,
+            "upload_bytes": 379117584,
+            "reuploads": 3150,
+            "replacements": 664,
+            "evictions": 2818,
+            "evicted_bytes": 94855320,
+            "atlas_uploads": 1756,
+            "atlas_batches": 4700
+          },
+          "maximum_frame_end_resident_bytes": 167771952
+        }
+      },
+      {
+        "round": 2,
+        "variant": "m128",
+        "fps": 55.81283745477021,
+        "frame_interval_p95_ms": 25.329,
+        "frame_interval_p99_ms": 35.0546,
+        "longest_frame_interval_ms": 85.8071,
+        "intervals_over_33_333_ms": 17,
+        "world_ticks": 500,
+        "generated_chunks_added": 296,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 97.89656519647852,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 210,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "display-samples": 500000,
+          "display-calls": 500,
+          "world-ticks": 500,
+          "display-random": 3000000,
+          "main-ticks": 500,
+          "random-calls": 500,
+          "world-draws": 1396,
+          "random-samples": 14440000
+        },
+        "host_busy_percent": 7.836275581940322,
+        "raw_report_sha256": "af69f5fc59dc0d8fe2f26495ab8c5a645ad4681c9f20f725c7208a1390ded1ac",
+        "raw_native_stdout_sha256": "8ccd610a01901dbc04e5263e7f1acefad437de791be836a8844db830bbc4d98c",
+        "budget_mib": 128,
+        "attribution": {
+          "raw_native_stdout_sha256": "8ccd610a01901dbc04e5263e7f1acefad437de791be836a8844db830bbc4d98c",
+          "phase_rows_sha256": "1123bc2b07798b3da5287099c1a31a0e79bb81a4d06032bc612ff90ca69cf4c8",
+          "frame_count": 1396,
+          "sum_host_phase_ms": {
+            "tick": 3906.3587,
+            "light": 3529.0942,
+            "display_update": 346.5158,
+            "world_draw": 16640.4076,
+            "update": 8182.014,
+            "compile": 7997.3475,
+            "cache": 1832.1706,
+            "generate": 412.7035,
+            "populate": 1479.7297,
+            "compile_draw": 52.0985,
+            "list_end": 2.4899,
+            "entities": 2947.9561,
+            "terrain_submit": 2452.0446
+          },
+          "longest_frame": {
+            "frame": 1577,
+            "interval_ms": 85.8071,
+            "world_ticks": 2,
+            "counters": {
+              "compiled": 1,
+              "light_queue_before": 110,
+              "light_queue_after": 0,
+              "light_popped": 171,
+              "light_region_volume": 1336,
+              "cell_callbacks": 177,
+              "range_callbacks": 44,
+              "sky_callbacks": 0,
+              "generated": 0,
+              "generated_in_tick": 0,
+              "generated_in_draw": 0,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 0,
+              "populated": 0,
+              "population_hash": 0,
+              "uploads": 717,
+              "upload_bytes": 134698248,
+              "reuploads": 715,
+              "replacements": 0,
+              "evictions": 717,
+              "evicted_bytes": 134747496,
+              "atlas_uploads": 0,
+              "atlas_batches": 0,
+              "resident_bytes": 133546968
+            },
+            "phases": {
+              "tick": {
+                "ms": 17.268,
+                "cycles": 48446455,
+                "calls": 2
+              },
+              "light": {
+                "ms": 0.4857,
+                "cycles": 1363096,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.3897,
+                "cycles": 1095017,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 66.9519,
+                "cycles": 187777029,
+                "calls": 1
+              },
+              "update": {
+                "ms": 3.5925,
+                "cycles": 10083666,
+                "calls": 1
+              },
+              "compile": {
+                "ms": 3.5407,
+                "cycles": 9938762,
+                "calls": 1
+              },
+              "cache": {
+                "ms": 0.0053,
+                "cycles": 14866,
+                "calls": 1
+              },
+              "generate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "populate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "compile_draw": {
+                "ms": 0.0044,
+                "cycles": 11525,
+                "calls": 2
+              },
+              "list_end": {
+                "ms": 0.0006,
+                "cycles": 2065,
+                "calls": 2
+              },
+              "entities": {
+                "ms": 4.1184,
+                "cycles": 11562206,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 57.4046,
+                "cycles": 161012295,
+                "calls": 2
+              }
+            }
+          },
+          "longest_zero_tick_frame": {
+            "frame": 1566,
+            "interval_ms": 56.0153,
+            "world_ticks": 0,
+            "counters": {
+              "compiled": 2,
+              "light_queue_before": 1906,
+              "light_queue_after": 1407,
+              "light_popped": 499,
+              "light_region_volume": 4774,
+              "cell_callbacks": 0,
+              "range_callbacks": 0,
+              "sky_callbacks": 0,
+              "generated": 0,
+              "generated_in_tick": 0,
+              "generated_in_draw": 0,
+              "generated_in_light": 0,
+              "generated_elsewhere": 0,
+              "generation_hash": 0,
+              "populated": 0,
+              "population_hash": 0,
+              "uploads": 582,
+              "upload_bytes": 100816704,
+              "reuploads": 580,
+              "replacements": 0,
+              "evictions": 575,
+              "evicted_bytes": 100853208,
+              "atlas_uploads": 0,
+              "atlas_batches": 0,
+              "resident_bytes": 134181144
+            },
+            "phases": {
+              "tick": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "light": {
+                "ms": 0.9499,
+                "cycles": 2665563,
+                "calls": 1
+              },
+              "display_update": {
+                "ms": 0.1848,
+                "cycles": 519468,
+                "calls": 1
+              },
+              "world_draw": {
+                "ms": 54.6057,
+                "cycles": 153161797,
+                "calls": 1
+              },
+              "update": {
+                "ms": 9.1026,
+                "cycles": 25551557,
+                "calls": 2
+              },
+              "compile": {
+                "ms": 8.9687,
+                "cycles": 25175896,
+                "calls": 2
+              },
+              "cache": {
+                "ms": 0.0161,
+                "cycles": 44826,
+                "calls": 2
+              },
+              "generate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "populate": {
+                "ms": 0.0,
+                "cycles": 0,
+                "calls": 0
+              },
+              "compile_draw": {
+                "ms": 0.2535,
+                "cycles": 710952,
+                "calls": 2
+              },
+              "list_end": {
+                "ms": 0.0074,
+                "cycles": 20655,
+                "calls": 2
+              },
+              "entities": {
+                "ms": 4.0364,
+                "cycles": 11330853,
+                "calls": 1
+              },
+              "terrain_submit": {
+                "ms": 39.6479,
+                "cycles": 111185393,
+                "calls": 2
+              }
+            }
+          },
+          "cache_activity": {
+            "uploads": 14995,
+            "upload_bytes": 1692031680,
+            "reuploads": 13479,
+            "replacements": 703,
+            "evictions": 13535,
+            "evicted_bytes": 1482359184,
+            "atlas_uploads": 3092,
+            "atlas_batches": 4602
+          },
+          "maximum_frame_end_resident_bytes": 134217648
+        }
+      }
+    ]
+  },
+  "unmodified_observer_pairs": {
+    "raw_cohort_sha256": "c441e419fc1fafcaaa73601f4d5ac88e8855f5589c645782b90c2811ce219054",
+    "scene": {
+      "major": "3",
+      "minor": "3",
+      "profile": "1",
+      "swap-zero": "1",
+      "width": "854",
+      "height": "480",
+      "view-distance": "0",
+      "performance-mode": "1",
+      "input-policy": "authored-forward"
+    },
+    "gpu": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+      "version": "3.3.0 NVIDIA 581.42"
+    },
+    "runs_in_order": [
+      {
+        "round": 1,
+        "variant": "before",
+        "fps": 58.204512941277756,
+        "frame_interval_p95_ms": 24.7533,
+        "frame_interval_p99_ms": 31.7489,
+        "longest_frame_interval_ms": 75.8462,
+        "intervals_over_33_333_ms": 11,
+        "world_ticks": 499,
+        "generated_chunks_added": 304,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 98.9980523672659,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 209,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "display-random": 2994000,
+          "world-ticks": 499,
+          "random-samples": 14411120,
+          "random-calls": 499,
+          "display-samples": 499000,
+          "main-ticks": 499,
+          "world-draws": 1456,
+          "display-calls": 499
+        },
+        "host_busy_percent": 7.498204303425881,
+        "raw_report_sha256": "10038a11a57f59efe4d9072dbb60b3fb55c69d08968019d35c86e0b7ecdd3c3d",
+        "raw_native_stdout_sha256": "50c8539501f4b6b5afaa76a3447bc91e6704bb109e091b177d125df7592720d9"
+      },
+      {
+        "round": 1,
+        "variant": "after",
+        "fps": 58.12035866065335,
+        "frame_interval_p95_ms": 25.313,
+        "frame_interval_p99_ms": 30.8285,
+        "longest_frame_interval_ms": 48.7705,
+        "intervals_over_33_333_ms": 6,
+        "world_ticks": 500,
+        "generated_chunks_added": 308,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 99.21391140619994,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 206,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "random-samples": 14440000,
+          "random-calls": 500,
+          "display-random": 3000000,
+          "world-ticks": 500,
+          "world-draws": 1454,
+          "display-calls": 500,
+          "main-ticks": 500,
+          "display-samples": 500000
+        },
+        "host_busy_percent": 7.246784063944045,
+        "raw_report_sha256": "676bd473feb5a0957d645f8d557ab9640d93ba79087817c3d6416c4bc3b9410d",
+        "raw_native_stdout_sha256": "8279bcbe5d4bd907b3831587184b013b317bc1c78f579c8bfd113e4d6c056a49"
+      },
+      {
+        "round": 2,
+        "variant": "after",
+        "fps": 58.46265483186325,
+        "frame_interval_p95_ms": 25.1613,
+        "frame_interval_p99_ms": 30.9742,
+        "longest_frame_interval_ms": 46.1997,
+        "intervals_over_33_333_ms": 9,
+        "world_ticks": 500,
+        "generated_chunks_added": 307,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 98.9980523672659,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 213,
+          "water_entries": 1,
+          "first_water_world_tick": 173,
+          "water_exits": 1,
+          "first_dry_world_tick": 245
+        },
+        "operation_ledger": {
+          "display-samples": 500000,
+          "world-draws": 1462,
+          "random-samples": 14440000,
+          "world-ticks": 500,
+          "display-random": 3000000,
+          "random-calls": 500,
+          "display-calls": 500,
+          "main-ticks": 500
+        },
+        "host_busy_percent": 8.121875000000001,
+        "raw_report_sha256": "dbcc4262a94e4e2ba93d12f07dfd01a8b02fa61a01dce7a44ac94a0be6f2ae95",
+        "raw_native_stdout_sha256": "e219a6b721ff71ca727e3d622e0fd1e8c2eb9d8a8eaf514629e4a79ba4ee5a28"
+      },
+      {
+        "round": 2,
+        "variant": "before",
+        "fps": 59.4979987443089,
+        "frame_interval_p95_ms": 24.7673,
+        "frame_interval_p99_ms": 48.1949,
+        "longest_frame_interval_ms": 75.3155,
+        "intervals_over_33_333_ms": 25,
+        "world_ticks": 500,
+        "generated_chunks_added": 300,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 99.21391140619994,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 206,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "random-calls": 500,
+          "world-ticks": 500,
+          "world-draws": 1491,
+          "random-samples": 14440000,
+          "display-samples": 500000,
+          "display-random": 3000000,
+          "main-ticks": 500,
+          "display-calls": 500
+        },
+        "host_busy_percent": 7.537343686656062,
+        "raw_report_sha256": "1ccea81d3835e72211fbe4b8c07a7a5adc7b2724c997cc267077d01b8ec78548",
+        "raw_native_stdout_sha256": "5a19b29bd632d2920bb62c74b2fc626f28412a36a1aeeac53511a7c3a7a53748"
+      },
+      {
+        "round": 3,
+        "variant": "before",
+        "fps": 58.96340565947237,
+        "frame_interval_p95_ms": 24.6415,
+        "frame_interval_p99_ms": 36.3402,
+        "longest_frame_interval_ms": 86.0223,
+        "intervals_over_33_333_ms": 20,
+        "world_ticks": 499,
+        "generated_chunks_added": 308,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 98.9980523672659,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 211,
+          "water_entries": 1,
+          "first_water_world_tick": 172,
+          "water_exits": 1,
+          "first_dry_world_tick": 244
+        },
+        "operation_ledger": {
+          "world-draws": 1475,
+          "random-calls": 499,
+          "random-samples": 14411120,
+          "display-samples": 499000,
+          "main-ticks": 499,
+          "world-ticks": 499,
+          "display-random": 2994000,
+          "display-calls": 499
+        },
+        "host_busy_percent": 8.369246143276499,
+        "raw_report_sha256": "601fd2eaea2833444452426ffe6d47d70d567706a808c6deee2bd41172c4a741",
+        "raw_native_stdout_sha256": "bb46b17a02fc8176976d1588edbfef3a177e2b9a0c52c835b2bb2e6a3c8c56a6"
+      },
+      {
+        "round": 3,
+        "variant": "after",
+        "fps": 61.02470208358288,
+        "frame_interval_p95_ms": 24.3271,
+        "frame_interval_p99_ms": 28.4187,
+        "longest_frame_interval_ms": 38.8716,
+        "intervals_over_33_333_ms": 4,
+        "world_ticks": 500,
+        "generated_chunks_added": 305,
+        "motion": {
+          "seconds": 25,
+          "negative_z_distance": 98.9980523672659,
+          "started_dry": true,
+          "forward_key_released": true,
+          "water_frames": 218,
+          "water_entries": 1,
+          "first_water_world_tick": 173,
+          "water_exits": 1,
+          "first_dry_world_tick": 245
+        },
+        "operation_ledger": {
+          "display-calls": 500,
+          "random-samples": 14440000,
+          "random-calls": 500,
+          "display-random": 3000000,
+          "main-ticks": 500,
+          "display-samples": 500000,
+          "world-draws": 1526,
+          "world-ticks": 500
+        },
+        "host_busy_percent": 7.076576998781514,
+        "raw_report_sha256": "f6c4b7048d4b266b340713fec6de8dbc0b72ddca75bbd11c9b9cb2d995d99d3d",
+        "raw_native_stdout_sha256": "b00a2c3460721de97cc7db0924c76979473b9c18f1abc5375c63ded0e0175a80"
+      }
+    ]
+  },
+  "fixed_gpu_completion": {
+    "arguments": [
+      "33",
+      "0",
+      "13",
+      "256",
+      "256",
+      "--textured"
+    ],
+    "device": "DEVICE NVIDIA Corporation | NVIDIA GeForce RTX 3060/PCIe/SSE2 | 3.3.0 NVIDIA 581.42",
+    "proof": "PROOF 8712 2178 18216995846716558016 18216995846716558016 92160 92160 8303290697100876157 15841310121613235848",
+    "samples": [
+      {
+        "round": 1,
+        "variant": "before",
+        "position": 0,
+        "median_ms": 58.637699999999995,
+        "intervals_ms": [
+          59.5274,
+          58.9938,
+          58.9546,
+          60.2851,
+          60.4446,
+          59.0164,
+          61.2976,
+          58.5857,
+          59.071,
+          58.4645,
+          57.4123,
+          60.3089,
+          61.3791,
+          58.9689,
+          57.215,
+          58.1437,
+          58.1452,
+          59.7501,
+          57.9499,
+          57.3603,
+          58.5986,
+          60.7255,
+          57.3404,
+          58.7595,
+          57.2436,
+          58.227,
+          59.1718,
+          58.0197,
+          58.2068,
+          58.6768,
+          57.8081,
+          57.4178
+        ],
+        "exe_sha256": "0b4356b773e7875a91f61efcc28b21e72fef32dceb35b3cca3ecdcc07d72237d"
+      },
+      {
+        "round": 1,
+        "variant": "after",
+        "position": 1,
+        "median_ms": 2.1402,
+        "intervals_ms": [
+          2.035,
+          2.0473,
+          2.7684,
+          2.8233,
+          2.726,
+          2.2096,
+          2.1074,
+          2.0851,
+          2.3609,
+          2.1553,
+          2.1156,
+          2.0921,
+          2.0835,
+          2.1115,
+          2.1264,
+          2.1567,
+          2.2608,
+          2.6917,
+          2.3523,
+          2.2505,
+          2.1515,
+          2.1129,
+          2.0841,
+          2.2592,
+          2.2675,
+          2.2052,
+          2.109,
+          2.1321,
+          2.0956,
+          2.113,
+          2.1483,
+          2.1079
+        ],
+        "exe_sha256": "05c9ca323a15d6838d94226ba4e1a92378fb07607eeb1944819055c6a6758e09"
+      },
+      {
+        "round": 2,
+        "variant": "after",
+        "position": 0,
+        "median_ms": 2.15655,
+        "intervals_ms": [
+          2.0631,
+          2.3109,
+          2.7764,
+          2.4522,
+          2.5166,
+          2.1642,
+          2.1081,
+          2.1992,
+          2.6788,
+          2.4014,
+          2.1638,
+          2.0758,
+          2.1033,
+          2.0963,
+          2.336,
+          2.4861,
+          2.9072,
+          2.5245,
+          2.2574,
+          2.0943,
+          2.1045,
+          2.1418,
+          2.1312,
+          2.0799,
+          2.0597,
+          2.1129,
+          2.0549,
+          2.1492,
+          2.2766,
+          2.1769,
+          2.1493,
+          2.1204
+        ],
+        "exe_sha256": "05c9ca323a15d6838d94226ba4e1a92378fb07607eeb1944819055c6a6758e09"
+      },
+      {
+        "round": 2,
+        "variant": "before",
+        "position": 1,
+        "median_ms": 54.6817,
+        "intervals_ms": [
+          53.1632,
+          63.5645,
+          54.5302,
+          53.8133,
+          54.7828,
+          56.2004,
+          56.7266,
+          55.0449,
+          56.1026,
+          53.9904,
+          54.4484,
+          55.6676,
+          53.8138,
+          54.2563,
+          53.4238,
+          54.5408,
+          54.5442,
+          58.4998,
+          61.5764,
+          55.651,
+          53.9202,
+          55.2473,
+          54.3757,
+          54.2888,
+          54.5806,
+          55.2427,
+          55.2272,
+          53.939,
+          56.1305,
+          60.7887,
+          57.7638,
+          54.2755
+        ],
+        "exe_sha256": "0b4356b773e7875a91f61efcc28b21e72fef32dceb35b3cca3ecdcc07d72237d"
+      },
+      {
+        "round": 3,
+        "variant": "before",
+        "position": 0,
+        "median_ms": 57.03575,
+        "intervals_ms": [
+          55.4924,
+          56.4387,
+          55.0264,
+          57.0352,
+          55.7634,
+          57.0363,
+          57.2248,
+          57.5508,
+          57.2117,
+          56.5655,
+          55.3046,
+          56.5505,
+          55.3762,
+          55.9687,
+          57.5452,
+          68.288,
+          61.8122,
+          60.6495,
+          67.1147,
+          68.6079,
+          68.0564,
+          66.6661,
+          64.9275,
+          63.0795,
+          58.7736,
+          58.4892,
+          56.2244,
+          56.4076,
+          55.3583,
+          56.1276,
+          55.9987,
+          56.6893
+        ],
+        "exe_sha256": "0b4356b773e7875a91f61efcc28b21e72fef32dceb35b3cca3ecdcc07d72237d"
+      },
+      {
+        "round": 3,
+        "variant": "after",
+        "position": 1,
+        "median_ms": 2.6284,
+        "intervals_ms": [
+          2.6702,
+          2.6562,
+          2.6386,
+          2.8264,
+          3.0323,
+          2.7937,
+          2.7328,
+          2.7159,
+          2.8732,
+          3.3727,
+          3.832,
+          3.3405,
+          3.0227,
+          2.8088,
+          2.6182,
+          2.479,
+          2.5531,
+          2.4306,
+          2.5958,
+          2.4346,
+          2.5594,
+          2.6818,
+          2.8711,
+          2.5009,
+          2.2045,
+          2.1049,
+          2.2478,
+          2.2223,
+          2.1898,
+          2.1182,
+          2.0819,
+          2.1039
+        ],
+        "exe_sha256": "05c9ca323a15d6838d94226ba4e1a92378fb07607eeb1944819055c6a6758e09"
+      },
+      {
+        "round": 4,
+        "variant": "after",
+        "position": 0,
+        "median_ms": 2.33535,
+        "intervals_ms": [
+          2.1705,
+          2.336,
+          2.5462,
+          2.81,
+          2.7314,
+          2.5113,
+          2.8937,
+          2.8456,
+          2.925,
+          2.5673,
+          2.3347,
+          2.2316,
+          2.2466,
+          2.1453,
+          2.1417,
+          2.1206,
+          2.1128,
+          2.1001,
+          2.0926,
+          2.1362,
+          2.2689,
+          2.356,
+          2.7448,
+          2.4904,
+          2.302,
+          2.4614,
+          2.5987,
+          2.5898,
+          2.4347,
+          2.2425,
+          2.2278,
+          2.2477
+        ],
+        "exe_sha256": "05c9ca323a15d6838d94226ba4e1a92378fb07607eeb1944819055c6a6758e09"
+      },
+      {
+        "round": 4,
+        "variant": "before",
+        "position": 1,
+        "median_ms": 58.4709,
+        "intervals_ms": [
+          57.9548,
+          57.5277,
+          57.7915,
+          59.3591,
+          57.5187,
+          59.0931,
+          57.9557,
+          64.7866,
+          75.0171,
+          58.542,
+          58.6544,
+          58.9513,
+          59.5986,
+          59.4629,
+          60.2872,
+          58.281,
+          58.2569,
+          58.2802,
+          59.4598,
+          57.658,
+          57.8078,
+          58.5442,
+          61.0972,
+          58.42,
+          57.8934,
+          57.5719,
+          58.6718,
+          57.1846,
+          58.3482,
+          58.5745,
+          58.5218,
+          57.4135
+        ],
+        "exe_sha256": "0b4356b773e7875a91f61efcc28b21e72fef32dceb35b3cca3ecdcc07d72237d"
+      }
+    ],
+    "raw_report_sha256": "7d3ea759eeec256cb7691bfb911de4e2c7872788a842151b32701b17eaa6f817",
+    "cached_working_set_bytes": 161243136,
+    "sample_medians_by_variant": {
+      "before": 57.753325000000004,
+      "after": 2.24595
+    }
+  },
+  "builds": {
+    "baseline_observer_sha256": "dfc76ba99182cb1e004e49ac8c295dd968424375ea0b938fb05f81e569a851e8",
+    "native_trial_observer_sha256": "352458fef75f1933cc59c760758b45af63ff4524bdc5e449526845e6c53103d6",
+    "native_trial_display_object_sha256": "0b4f22c4989813efa164b80774b11b55b16b675f77540425eec0d3553e2e1f0b",
+    "profiled_observers": {
+      "profile": {
+        "stock_sha256": "dfc76ba99182cb1e004e49ac8c295dd968424375ea0b938fb05f81e569a851e8",
+        "profile_sha256": "54214f80a7b1b0f29e5b06102b433ea14a995197261aa61a2c1dc6fd7baf4512",
+        "sources": {
+          "src/client/runtime/menu_loop.c": {
+            "source_sha256": "8411d850d8d0989724fe30c4adaf82d975322dde0752ef5e0c775c9e2519b810",
+            "object_sha256": "3d826ac108cacdae55f41af81645d1d4e1fdd75c48779df84103cac809e11b45"
+          },
+          "src/client/world/render_global_access.c": {
+            "source_sha256": "fedd25b6effd34a40e5918d410d34c4e0154016f1a7c697f013ec988fc3f2288",
+            "object_sha256": "b401dcb9e1a656f475a923e36e12a3691b819ebf27f389c3998b25b04ba2cf69"
+          },
+          "src/client/world/render_global_update.c": {
+            "source_sha256": "d29dc0ba84dc9fa498eb8929c198ba943e29df247b4f95484f14265f84c9a080",
+            "object_sha256": "7cd5b61107ed8721049ca2461f7fef4ceeaf20aa28798567be1d761250f9b1ff"
+          },
+          "src/client/world/source_chunk_compile.c": {
+            "source_sha256": "6e62c78b4cf7f2ad6fdef0af5297a620be9f0707f9c6cccc532fd0749d7e730d",
+            "object_sha256": "fcf4e64893ecaf462d305978b44a8a1eded235108eb3fd8e5d7721d500218119"
+          },
+          "src/client/world/entity_renderer/world_frame.c": {
+            "source_sha256": "5a070018bd9985a12fbd4df1955cff3f1fd248b83f2491c298b93cd65f33329f",
+            "object_sha256": "32718fb0ad07e1f1ecfed94f0cf7ee3baca330a6bc616aa8b31986da3c344286"
+          },
+          "src/world/runtime/chunk_cache.c": {
+            "source_sha256": "bbf1e27acd1d38fed6aa8b6b64d3e3fbef98d7854e4a368361c979c3e03d3e9f",
+            "object_sha256": "a4bf02b2fa49dda4791ca7c5b906a8d770a658173bc17fa2e853b994242a6c89"
+          },
+          "src/world/runtime/propagation.c": {
+            "source_sha256": "ce5a50cfe4202ed1bf0c9ca95f99b0ab863ba2b14e6963f8f8ad94aa3182eac1",
+            "object_sha256": "7dc0de19cde0310944a7ca8b2337b3a1a0e7f84c57aaba5e79e2fd307eaca14d"
+          },
+          "src/world/runtime/runtime.c": {
+            "source_sha256": "014f48bd27918b19a4b9637289d5cd1c5fdf9318f09804bd6f8187c952944ac4",
+            "object_sha256": "0257f2125a9dee190247f2df319260bbf47d8519872284a7f79c2c5d51030168"
+          },
+          "tests/benchmarks/client_frames.c": {
+            "source_sha256": "a7c3ee42f532c289af03e2467e5ff063da789da03974315fe5cddea1079bd7a1",
+            "object_sha256": "34ccd217bdc2a290a99d02f746d906bb7821a742d5fcdf2c4f1de9e986e760ff"
+          },
+          "frame_probe.c": {
+            "source_sha256": "4c89c01cd0a68ede7b0dd4e6b7ba0a0d2440b5dee857772971c24f8b01f28a34",
+            "object_sha256": "3a1699e304a8d8eb71bd8e110eb4400aa31a4146c171a49ca7d1336837fdbf4e"
+          }
+        }
+      },
+      "cache128": {
+        "stock_sha256": "dfc76ba99182cb1e004e49ac8c295dd968424375ea0b938fb05f81e569a851e8",
+        "profile_sha256": "72343d7692fa50e0c5a20dc2e528aa60665eab49a777cce5acbaa5195f667826",
+        "sources": {
+          "src/client/runtime/menu_loop.c": {
+            "source_sha256": "8411d850d8d0989724fe30c4adaf82d975322dde0752ef5e0c775c9e2519b810",
+            "object_sha256": "d681d90eaf07af7e9c698994e2d9378570fc577a067978861203917c1982a515"
+          },
+          "src/client/world/render_global_access.c": {
+            "source_sha256": "fedd25b6effd34a40e5918d410d34c4e0154016f1a7c697f013ec988fc3f2288",
+            "object_sha256": "77c103184cb4a58c999b08ec759849103c2edf48def9004bc35d46466b2f16e1"
+          },
+          "src/client/world/render_global_update.c": {
+            "source_sha256": "d29dc0ba84dc9fa498eb8929c198ba943e29df247b4f95484f14265f84c9a080",
+            "object_sha256": "3818f00f765ca4023692c530e0f22cf7494ee0d8ebb5e2198b1df4e1f924517a"
+          },
+          "src/client/world/source_chunk_compile.c": {
+            "source_sha256": "6e62c78b4cf7f2ad6fdef0af5297a620be9f0707f9c6cccc532fd0749d7e730d",
+            "object_sha256": "dd9380426b20d4bedf47976c8f56b43533c7078623f74667dcffa360d46f0671"
+          },
+          "src/client/world/entity_renderer/world_frame.c": {
+            "source_sha256": "5a070018bd9985a12fbd4df1955cff3f1fd248b83f2491c298b93cd65f33329f",
+            "object_sha256": "0a9265700134657b6b354d27173b6ee0a962b011f63127638836265e7b9e0cca"
+          },
+          "src/world/runtime/chunk_cache.c": {
+            "source_sha256": "bbf1e27acd1d38fed6aa8b6b64d3e3fbef98d7854e4a368361c979c3e03d3e9f",
+            "object_sha256": "8aff34f73f13c73a3ff33bd6f17abcf587305b8ecc33176cbf1b91b04cef40a0"
+          },
+          "src/world/runtime/propagation.c": {
+            "source_sha256": "ce5a50cfe4202ed1bf0c9ca95f99b0ab863ba2b14e6963f8f8ad94aa3182eac1",
+            "object_sha256": "d847d20295728e4ad969d610e91deaf6e9059a5bc71f41335b489188e59dfaec"
+          },
+          "src/world/runtime/runtime.c": {
+            "source_sha256": "014f48bd27918b19a4b9637289d5cd1c5fdf9318f09804bd6f8187c952944ac4",
+            "object_sha256": "1570d049133e60b46031e1491ad1eee4596da2ae97f18f92918524a79260362a"
+          },
+          "src/client/display/display.c": {
+            "source_sha256": "aeb70361ce728d22eef5a64c5e2322bc0685f1b23e68a60fb38c2b13e835ab15",
+            "object_sha256": "28713f67a508c4d99550f1cd44d6dd312a738a05fa0195261a767d443ec42192"
+          },
+          "tests/benchmarks/client_frames.c": {
+            "source_sha256": "5713b8f26b5c9d80ca4c3755c9fa362fc2d9aa888b942cffb3bfcc596513d50c",
+            "object_sha256": "18b47694cb69e8913cd580950704ac8538b65d3f1c5a7990bfa28ab983bb8c2c"
+          },
+          "frame_probe.c": {
+            "source_sha256": "4c89c01cd0a68ede7b0dd4e6b7ba0a0d2440b5dee857772971c24f8b01f28a34",
+            "object_sha256": "549e345576ade1399992a194828b65cdf5c3eaab4499b9e3b2743067c89451d8"
+          }
+        },
+        "budget_mib": 128,
+        "include_sha256": {
+          "source_surface.inc": "b559298226d6d80abd015abb51507e2c5cd8e347398d5d33f01d1f8fc7c24b10",
+          "source_terrain_lists.inc": "b5f1f9dcc580d1adcf35aa97841b734e15f9a8de47b5f9b62b76de371ec9ec7f",
+          "source_vertex_cache.inc": "8ef36f481877c49c0657a58671c3200b6982294dff91a7cf452cbed6c7408361"
+        }
+      },
+      "cache160": {
+        "stock_sha256": "dfc76ba99182cb1e004e49ac8c295dd968424375ea0b938fb05f81e569a851e8",
+        "profile_sha256": "49595b800cbceb2b0be5340e81f0da50f7c1819ece95d55b0fc438d823cf7132",
+        "sources": {
+          "src/client/runtime/menu_loop.c": {
+            "source_sha256": "8411d850d8d0989724fe30c4adaf82d975322dde0752ef5e0c775c9e2519b810",
+            "object_sha256": "debac016149d17e55863c606c4562cf29ffb4365414f2d56aacfb6837117262b"
+          },
+          "src/client/world/render_global_access.c": {
+            "source_sha256": "fedd25b6effd34a40e5918d410d34c4e0154016f1a7c697f013ec988fc3f2288",
+            "object_sha256": "c8d31b726afa3cf6448ddba79fc4f5bd5b5ce650f57d695a8de7f621311713a3"
+          },
+          "src/client/world/render_global_update.c": {
+            "source_sha256": "d29dc0ba84dc9fa498eb8929c198ba943e29df247b4f95484f14265f84c9a080",
+            "object_sha256": "7ef2ab9ad2f82bedf0e7a45a079833ea77ce1d3695c4da6914cb18e2fdc1e16b"
+          },
+          "src/client/world/source_chunk_compile.c": {
+            "source_sha256": "6e62c78b4cf7f2ad6fdef0af5297a620be9f0707f9c6cccc532fd0749d7e730d",
+            "object_sha256": "16094c21a82e3a44fa28f80f1da068c4aadfa8c3caa8e857d99bedd5a6e09b6a"
+          },
+          "src/client/world/entity_renderer/world_frame.c": {
+            "source_sha256": "5a070018bd9985a12fbd4df1955cff3f1fd248b83f2491c298b93cd65f33329f",
+            "object_sha256": "132cfb1baaf066b428d16f6eff0be77a76b5710fccca6406f79b9a6136cfca7b"
+          },
+          "src/world/runtime/chunk_cache.c": {
+            "source_sha256": "bbf1e27acd1d38fed6aa8b6b64d3e3fbef98d7854e4a368361c979c3e03d3e9f",
+            "object_sha256": "7898e024f192b73d546de007d010b275af12c2a643e5cab4405e3c9ed301fe47"
+          },
+          "src/world/runtime/propagation.c": {
+            "source_sha256": "ce5a50cfe4202ed1bf0c9ca95f99b0ab863ba2b14e6963f8f8ad94aa3182eac1",
+            "object_sha256": "dd92ee788950192f3e917be1a1fdce98accdae7b46f8eb45b1ffc37e8b9b5471"
+          },
+          "src/world/runtime/runtime.c": {
+            "source_sha256": "014f48bd27918b19a4b9637289d5cd1c5fdf9318f09804bd6f8187c952944ac4",
+            "object_sha256": "4a19bdeaac234ebc600a25c9e4d7bc89d2bbc210a38b48242365fa4ef22a8b77"
+          },
+          "src/client/display/display.c": {
+            "source_sha256": "1508dc95ccd93ad1c978ed5a6669e7cc1a75f71682e5b1c82d4c7e21fe6b3d02",
+            "object_sha256": "1117271a272d32989a882e070f7eeb9ab569705b891a48e2d4eef6a2391e1b65"
+          },
+          "tests/benchmarks/client_frames.c": {
+            "source_sha256": "5713b8f26b5c9d80ca4c3755c9fa362fc2d9aa888b942cffb3bfcc596513d50c",
+            "object_sha256": "c42f702e54f553486cd7ed6f19a2394aaa41b0b760277a9d7a54ab2a04228f08"
+          },
+          "frame_probe.c": {
+            "source_sha256": "4c89c01cd0a68ede7b0dd4e6b7ba0a0d2440b5dee857772971c24f8b01f28a34",
+            "object_sha256": "4730481894f75f9175350c8992c6f3683c1f063ce8261e9aed68542cdc2dee3d"
+          }
+        },
+        "budget_mib": 160,
+        "include_sha256": {
+          "source_surface.inc": "4c05461dd8d35f07c4d92a5a0b0bb7e10a4edeb832c8ea403c32029641dc153f",
+          "source_terrain_lists.inc": "b5f1f9dcc580d1adcf35aa97841b734e15f9a8de47b5f9b62b76de371ec9ec7f",
+          "source_vertex_cache.inc": "042576a88858a80225a1cb0bd1529c4be96baaafc4742fb653e5145e11dd2d55"
+        }
+      },
+      "cache192": {
+        "stock_sha256": "dfc76ba99182cb1e004e49ac8c295dd968424375ea0b938fb05f81e569a851e8",
+        "profile_sha256": "18736e0fb6910f9618dcc3fc0409de32dcb8689a8fd5f772fd5b122edb4700ba",
+        "sources": {
+          "src/client/runtime/menu_loop.c": {
+            "source_sha256": "8411d850d8d0989724fe30c4adaf82d975322dde0752ef5e0c775c9e2519b810",
+            "object_sha256": "be41514f1a15fb111bf7532ef412c25a5a28323c40adcea0236dbfe758adacc5"
+          },
+          "src/client/world/render_global_access.c": {
+            "source_sha256": "fedd25b6effd34a40e5918d410d34c4e0154016f1a7c697f013ec988fc3f2288",
+            "object_sha256": "51cded0b9bd91494c3735374fa34022233fbc3cfd03b68c345e5252bb2b64adf"
+          },
+          "src/client/world/render_global_update.c": {
+            "source_sha256": "d29dc0ba84dc9fa498eb8929c198ba943e29df247b4f95484f14265f84c9a080",
+            "object_sha256": "abfebb9f046e99225e19252a0a62e03114700d4e0cc0de6c0d7684f3318c36c2"
+          },
+          "src/client/world/source_chunk_compile.c": {
+            "source_sha256": "6e62c78b4cf7f2ad6fdef0af5297a620be9f0707f9c6cccc532fd0749d7e730d",
+            "object_sha256": "3b300d168c89f300f341722cf5dc0a622a2914a78f4f812ad7bdaf6eb498d8ec"
+          },
+          "src/client/world/entity_renderer/world_frame.c": {
+            "source_sha256": "5a070018bd9985a12fbd4df1955cff3f1fd248b83f2491c298b93cd65f33329f",
+            "object_sha256": "08df28e43501df2aebc2d79a2491719b269c1fdcf6cbcac112d6991525593140"
+          },
+          "src/world/runtime/chunk_cache.c": {
+            "source_sha256": "bbf1e27acd1d38fed6aa8b6b64d3e3fbef98d7854e4a368361c979c3e03d3e9f",
+            "object_sha256": "68c1bb02d874fd1dee21f328886dfdfc2c3814b1b35a8a384e99beee9b97dc64"
+          },
+          "src/world/runtime/propagation.c": {
+            "source_sha256": "ce5a50cfe4202ed1bf0c9ca95f99b0ab863ba2b14e6963f8f8ad94aa3182eac1",
+            "object_sha256": "f4172598f506c8003798f9a7634723c8a84b22db2230398d59b5f5a6b74e2ab0"
+          },
+          "src/world/runtime/runtime.c": {
+            "source_sha256": "014f48bd27918b19a4b9637289d5cd1c5fdf9318f09804bd6f8187c952944ac4",
+            "object_sha256": "26292a15f05dcd97ed6c50b73bd70e27d14aa377d7c038ef9c43470b09094c5f"
+          },
+          "src/client/display/display.c": {
+            "source_sha256": "bcb93641d3f75299cb9fe4ecf2b396265421444f6c86da963b3c9de84ec28dd0",
+            "object_sha256": "3413232a5d41fefe8f00d184bed98daad67d1089377601a97ac6af32483a0c69"
+          },
+          "tests/benchmarks/client_frames.c": {
+            "source_sha256": "5713b8f26b5c9d80ca4c3755c9fa362fc2d9aa888b942cffb3bfcc596513d50c",
+            "object_sha256": "390cdd1a48c466ecfc090339a83efdd16ed7af1e15db8b91fb644e7707c92003"
+          },
+          "frame_probe.c": {
+            "source_sha256": "4c89c01cd0a68ede7b0dd4e6b7ba0a0d2440b5dee857772971c24f8b01f28a34",
+            "object_sha256": "fc8ef0117aaa0b18f789eb2bd892681d576e49da00e139554b960c7805a39394"
+          }
+        },
+        "budget_mib": 192,
+        "include_sha256": {
+          "source_surface.inc": "e8a5b145f44249588e5472321da1a4100fc78b25a2b1259c59d115997f5e8edf",
+          "source_terrain_lists.inc": "b5f1f9dcc580d1adcf35aa97841b734e15f9a8de47b5f9b62b76de371ec9ec7f",
+          "source_vertex_cache.inc": "e51788eec8473fbdd5c24a51e4561cba410087fcc666514e3e25f72186548b9b"
+        }
+      }
+    }
+  }
+}

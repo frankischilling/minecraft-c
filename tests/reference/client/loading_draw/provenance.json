@@ -1271,7 +1271,7 @@
     },
     "src/client/display/source_vertex_cache.inc": {
       "bytes": 20612,
-      "sha256": "63eedb0e9c80d561f8586e849abc1082c4edc74148ba9f8d689c29514d937b88"
+      "sha256": "6a314fad837bdd4997814ab4ac17357e70add68273df6e10aa735ebad6efaeca"
     },
     "src/client/display/source_viewport.inc": {
       "bytes": 3343,
