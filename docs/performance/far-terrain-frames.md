@@ -322,6 +322,31 @@ All twelve pairs were faster. Each run matched 42,620 GETs, 1,536 ordered
 callbacks, light-plane hashes, Random state and ownership.
 [Light-drain workloads](../../tests/benchmarks/light_drain.md)
 
+### Column checks and sky-light rechecks
+
+An instrumented mixed changed-light drain spent a median of 1.53 ms across
+6,944 neighbor rechecks. That span included 0.40 ms in sky exposure and
+0.33 ms reading saved light. The timers add overhead, and the child spans
+are included in the recheck total.
+
+A recent column lookup now borrows the Chunk for the blank check. A sky
+recheck can read from the same admitted Chunk as the preceding height
+lookup. The regression checks preserve the saved-light error location
+when the plane is too short or the runtime call limit blocks the nested GET.
+
+Ten Windows Release pairs reduced the median unchanged drain from 0.676 to
+0.636 ms, with 37,924 logical GETs and the same light planes and queue
+remainder. All ten pairs were faster, with a 6.0% paired median reduction.
+The paired median moved by 0.7% when repeating the baseline executable.
+
+In twelve mixed changed-light pairs, the median fell from 2.148 to
+2.030 ms. All twelve pairs were faster, with a 6.9% paired median reduction
+in elapsed time and 7.0% in thread cycles. Repeating the baseline
+executable moved the paired elapsed median by 0.5%. Each drain matched
+42,620 GETs, 1,536 ordered callbacks, the light planes, Random state and
+native ownership.
+[Light-drain workloads](../../tests/benchmarks/light_drain.md)
+
 ## Opaque terrain vertex cache
 
 After ten seconds of warmup, the two slowest frames in a 64 MiB probe run

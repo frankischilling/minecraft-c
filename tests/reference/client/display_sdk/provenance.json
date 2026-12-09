@@ -7410,8 +7410,8 @@
       "sha256": "80445ea88e8daf4927bf9db812f47ed9068312579cee1fd04ea8542a7cb1abde"
     },
     "tests/benchmarks/light_drain.c": {
-      "bytes": 20902,
-      "sha256": "268dc1f13402711f84c47cd49fa7a7cf704983253ff65669ea342e314763941d"
+      "bytes": 22442,
+      "sha256": "e474a21f2d4fa4f38992da517b8c56d2f74f920b340357538cba87912cf8d2f1"
     },
     "tests/client/gameplay/test_sand_harvest.c": {
       "bytes": 22043,

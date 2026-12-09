@@ -3566,8 +3566,8 @@
       "sha256": "83dcab52704f6387fdb89785cad96bf527672aa5eb62be5b5e489136f3596413"
     },
     "src/world/runtime/propagation.c": {
-      "bytes": 39935,
-      "sha256": "d59afdf08960e2436a0c447cda18157b0e668a41c54f9a216439b24004720c8e"
+      "bytes": 41301,
+      "sha256": "9d2116dfc3202ff4ecf44c5c7f0ae653a149bcd4fd3cc701a072731268ec13e2"
     },
     "src/world/runtime/queries.c": {
       "bytes": 33841,
@@ -9674,8 +9674,8 @@
       "sha256": "80445ea88e8daf4927bf9db812f47ed9068312579cee1fd04ea8542a7cb1abde"
     },
     "tests/benchmarks/light_drain.c": {
-      "bytes": 20902,
-      "sha256": "268dc1f13402711f84c47cd49fa7a7cf704983253ff65669ea342e314763941d"
+      "bytes": 22442,
+      "sha256": "e474a21f2d4fa4f38992da517b8c56d2f74f920b340357538cba87912cf8d2f1"
     },
     "tests/client/gameplay/test_sand_harvest.c": {
       "bytes": 22043,

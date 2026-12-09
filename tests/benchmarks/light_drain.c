@@ -280,6 +280,31 @@ static int light_benchmark(source_save_fixture *s) {
            e->sky_bytecode == 83 && e->chunk_bytecode == 10 && e->provider_bytecode == 0 &&
            e->acquisition.status == MC_CHUNK_ACQUIRE_OK && e->acquisition.batch.index == SIZE_MAX &&
            world->active_calls == 0 && world->local_leases == 0);
+    VERIFY(mc_chunk_provider_cache_observe(world->fields.v, &sky_before) && sky_before.owned);
+    VERIFY(mc_world_runtime_light_recheck(world, sky, 8, 80, 8, 15, e) == MC_WORLD_STORAGE_OK);
+    VERIFY(mc_chunk_provider_cache_observe(world->fields.v, &sky_after) &&
+           sky_after.hits - sky_before.hits == 2 &&
+           sky_after.generic_gets == sky_before.generic_gets);
+    mc_world_chunk_nibble *sky_plane = o.chunk->f;
+    VERIFY(sky_plane != NULL);
+    const size_t recheck_length = sky_plane->length;
+    const size_t recheck_index = ((8u << 11u) | (8u << 7u) | 80u) >> 1u;
+    VERIFY(recheck_length > recheck_index);
+    sky_plane->length = recheck_index;
+    const mc_world_storage_status recheck_status =
+        mc_world_runtime_light_recheck(world, sky, 8, 80, 8, 15, e);
+    sky_plane->length = recheck_length;
+    VERIFY(recheck_status == MC_WORLD_STORAGE_UNSUPPORTED_STATE && e->point_bytecode == 97 &&
+           e->query.bytecode == 105 && e->query.chunk_bytecode == 15 && world->active_calls == 0 &&
+           world->local_leases == 0);
+    /* The ordinary saved-light query still needs room for its nested GET. */
+    world->active_calls = SIZE_MAX - 2u;
+    const mc_world_storage_status nested_limit =
+        mc_world_runtime_light_recheck(world, sky, 8, 80, 8, 15, e);
+    const size_t remaining_calls = world->active_calls;
+    world->active_calls = 0;
+    VERIFY(nested_limit == MC_WORLD_STORAGE_LIMIT && e->point_bytecode == 97 &&
+           remaining_calls == SIZE_MAX - 2u && world->local_leases == 0);
     /* Exercise both axes before the callback below exports the owned cache.
      * A short X-edge plane fails at +Z and a short Z-edge plane fails at +X. */
     const mc_world_light_type *block = NULL;
