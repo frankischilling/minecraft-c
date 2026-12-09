@@ -307,12 +307,11 @@ void mc_chunk_provider_cache_count_repeated_gets(mc_chunk_provider *provider, si
         provider->cache_hits += count;
 }
 
-static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, int32_t z,
-                                 bool *out) {
+static inline mc_source_owned_cache *owned_cache_presence_read(const mc_chunk_provider *provider,
+                                                               const mc_chunk_cache *cache) {
     mc_source_owned_cache *owner = provider->owned_cache;
     if (owner == NULL)
-        return false;
-    const mc_chunk_cache *cache = &provider->cache;
+        return NULL;
     const bool mutating = owner->mutation_depth != 0;
     /* A short live scan costs less than hashing a small scoped map. */
     if ((mutating && cache->count <= 8u) || cache->entries != owner->entries ||
@@ -320,7 +319,16 @@ static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, i
         cache->insertion_capacity != owner->insertion_capacity ||
         (!mutating &&
          (cache->count != owner->count || cache->insertion_count != owner->insertion_count)))
+        return NULL;
+    return owner;
+}
+
+static inline bool owned_cache_contains_admitted(mc_source_owned_cache *owner,
+                                                 const mc_chunk_cache *cache, int32_t x, int32_t z,
+                                                 bool *out) {
+    if (owner == NULL)
         return false;
+    const bool mutating = owner->mutation_depth != 0;
     /* Presence is packed-key membership only. Unlike GET it does not inspect
      * values, pending or acquisition bindings, and changes no diagnostics or
      * counters. Unknown/stale native index state falls back to live lookup. */
@@ -355,6 +363,13 @@ static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, i
         slot = (slot + 1) & (owner->slots_count - 1);
     }
     return false;
+}
+
+static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, int32_t z,
+                                 bool *out) {
+    const mc_chunk_cache *cache = &provider->cache;
+    return owned_cache_contains_admitted(owned_cache_presence_read(provider, cache), cache, x, z,
+                                         out);
 }
 
 bool mc_chunk_provider_cache_observe(const mc_chunk_provider *provider,

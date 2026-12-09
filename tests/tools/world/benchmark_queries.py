@@ -46,8 +46,11 @@ def main():
     parser.add_argument('--rounds', type=int, default=3)
     parser.add_argument('--scope', choices=('indexed', 'mutation'), default='indexed')
     parser.add_argument('--chunks', choices=(1, 289, 410, 512), type=int, default=1)
+    parser.add_argument('--area', action='store_true', help='Time World area checks in the presence rows')
     parser.add_argument('--artifacts', type=Path, required=True)
     args = parser.parse_args()
+    if args.area and args.chunks not in (1, 289):
+        parser.error('--area requires 1 or 289 loaded Chunks')
     assert 1 <= args.rounds <= 10
     root = Path(__file__).resolve().parents[3]
     executables = dict(value.split('=', 1) for value in args.executable)
@@ -139,7 +142,7 @@ def main():
               'host': {'platform': platform.platform(), 'machine': platform.machine(),
                        'processor': os.environ.get('PROCESSOR_IDENTIFIER', platform.processor())},
               'rounds': args.rounds, 'profiles': [],
-              'scope': args.scope, 'chunks': args.chunks,
+              'scope': args.scope, 'chunks': args.chunks, 'area': args.area,
               'authored_array_hashes': {key: hashlib.sha256(value).hexdigest()
                                        for key, value in arrays.items()},
               'workload': '65536 fixed queries per sample, seven samples per operation, six operations including provider presence hits/misses; owned loaded source Chunks; no source ticks or rendering.'}
@@ -154,6 +157,8 @@ def main():
                 folder.mkdir()
                 authored = source_inputs(folder)
                 command = [str(executables[label]), str(folder), args.scope, str(args.chunks)]
+                if args.area:
+                    command.append('area')
                 profile = {'label': label, 'round': round_index, 'command': command,
                            'returncode': None, 'authored_inputs': authored}
                 report['profiles'].append(profile)
@@ -178,6 +183,7 @@ def main():
                 finishes = [fields(line) for line in text if line.startswith('CACHE_QUERY_FINISH ')]
                 assert len(rows) == 7 * len(modes) and len(contexts) == len(invariants) == len(finishes) == 1
                 assert contexts[0]['scope'] == args.scope and int(contexts[0]['chunks']) == args.chunks
+                assert contexts[0].get('area', '0') == ('1' if args.area else '0')
                 assert {(row['mode'], int(row['sample'])) for row in rows} == {
                     (mode, sample) for mode in modes
                     for sample in range(7)}

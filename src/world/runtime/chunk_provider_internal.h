@@ -197,6 +197,14 @@ mc_world_storage_status mc_world_runtime_chunk_provider_contains(mc_world_runtim
                                                                  bool *out,
                                                                  mc_world_storage_error *error);
 
+/* Same membership check over a nonempty rectangle of shifted block
+ * coordinates. The captured provider and index are used only for this
+ * callback-free scan. Shifted endpoints leave room for loop increments. */
+mc_world_storage_status mc_world_runtime_chunk_rectangle_present(mc_world_runtime *,
+                                                                 int32_t first_x, int32_t first_z,
+                                                                 int32_t last_x, int32_t last_z,
+                                                                 bool *, mc_world_storage_error *);
+
 /* Actual Overworld generator yf/pk a()Z body: literal false, without
  * World/loader callbacks.
  * This is only the underlying Overworld generator result, not enclosing cache

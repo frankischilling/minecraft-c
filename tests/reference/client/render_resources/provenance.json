@@ -2298,8 +2298,8 @@
       "sha256": "d5719a0cccc32f68520e1a13bbbf111fa157b2a164862eaf92952200a544d4a9"
     },
     "src/world/runtime/chunk_provider_internal.h": {
-      "bytes": 12717,
-      "sha256": "b574be69537adcd386c048a3a6efe051b28d71a153cb9b16a684df6fc71b0617"
+      "bytes": 13314,
+      "sha256": "c9dfa927d4841cc63f0f5fa1c3919fa5a902369eaa387bcce543e4611078517f"
     },
     "src/world/runtime/construction_internal.h": {
       "bytes": 1738,
@@ -3038,8 +3038,8 @@
       "sha256": "d6fa4bcc01e3fcb0ca196b0abc9b289fc42176d3436e3280c7e9f6ac93e45d77"
     },
     "src/world/runtime/presence_internal.h": {
-      "bytes": 1693,
-      "sha256": "190f4a5401f95cac844ce69a832bf5a2978894b6d04470d78ed925cd80dd5b7b"
+      "bytes": 1695,
+      "sha256": "f9ee3f4828035902af0cfa17e090709d1f649fb11a09f77d5113973c9698df53"
     },
     "tests/client/controller/test_render_interpolation.c": {
       "bytes": 9216,
@@ -5774,8 +5774,8 @@
       "sha256": "cf7dc5ea927d06aa75a21b81fe971c26f78030ee35b1d942b2f4ff88308b3897"
     },
     "src/world/runtime/chunk_provider_owned.inc": {
-      "bytes": 17768,
-      "sha256": "deef739fc945fa6e4cb2118106821bb3d18e3a4577e62d9e29f1f10a2295ccf5"
+      "bytes": 18467,
+      "sha256": "2ef5b48ad8e294d5c68bc47136c4bcd4a8147e5f6f4b16e06bb3785d770cd39f"
     },
     "src/world/cache/cache_internal.h": {
       "bytes": 435,
@@ -7066,8 +7066,8 @@
       "sha256": "947960c85e454cf7f88e3eb582044781f0301e88b6f051fea1ac2c3bc19afac9"
     },
     "tests/benchmarks/world_queries.c": {
-      "bytes": 20229,
-      "sha256": "8a471ecbbded3c9fe7cca7a9840aaba47e7c689a3b06492b1075c7de1a15bf1a"
+      "bytes": 21196,
+      "sha256": "d9dbc0f3cc1a3e24e443af5986f53d2ebad1e425728cb5fb7c1b42919aff6c5a"
     },
     "tests/client/controller/test_mining_tools.c": {
       "bytes": 7931,
@@ -7126,8 +7126,8 @@
       "sha256": "8e6c575df378820ea7e91345bf6708d4b4f138985e59c087745a1b6d4fadc818"
     },
     "tests/tools/world/benchmark_queries.py": {
-      "bytes": 12328,
-      "sha256": "7de238e8d5f30122b7afbcfb5c4472089103525d649e51088413600a3b1b9d17"
+      "bytes": 12723,
+      "sha256": "f92f5d5831db5265b2b807499d98d6d3bab43fa8ba0fa0ddc379f91216639123"
     },
     "cmake/client_leaf_harvest.cmake": {
       "bytes": 1380,
@@ -8206,8 +8206,8 @@
       "sha256": "d8d06ea835f13c3d736153105425aa7b2bfb055337ae2e3985996c9f4b7cb231"
     },
     "src/world/runtime/chunk_provider.c": {
-      "bytes": 18970,
-      "sha256": "69ee56da351356fcbb039a6e57f3268cc08303d6826f7eaba0c6ee52d5ed8a68"
+      "bytes": 20806,
+      "sha256": "4892daaef7746f456a7da69e77798363af738fe659aebd2ecf1b92a3b95bd5d4"
     },
     "src/world/runtime/runtime.c": {
       "bytes": 81058,

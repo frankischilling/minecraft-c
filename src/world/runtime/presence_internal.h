@@ -12,7 +12,7 @@ typedef struct mc_world_presence_error {
 
 /* Actual fd/dj.a(IIIIII)Z. Caller holds the live GAME World across this body.
  * No acquisition, Registry use or coordinate-domain preflight occurs here.
- * Every iteration reloads current provider v through its presence operation.
+ * The reached provider scan is synchronous and performs only membership reads.
  * Ordinary false is separate from native failure; out is unchanged on failure.
  * Success clears the completed frame, including the ordinary false branches. */
 mc_world_storage_status mc_world_runtime_region_present_held(mc_world_runtime *world, int32_t min_x,

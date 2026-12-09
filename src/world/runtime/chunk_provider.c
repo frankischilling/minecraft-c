@@ -335,6 +335,12 @@ mc_world_storage_status mc_chunk_provider_maintenance(mc_chunk_provider *provide
     return result(error, MC_WORLD_STORAGE_OK, NULL);
 }
 
+static inline bool presence_cache_valid(const mc_chunk_cache *cache) {
+    return cache->count <= cache->capacity && cache->insertion_count <= cache->insertion_capacity &&
+           (cache->capacity == 0 || cache->entries != NULL) &&
+           (cache->insertion_capacity == 0 || cache->insertions != NULL);
+}
+
 mc_world_storage_status mc_world_runtime_chunk_provider_contains(mc_world_runtime *runtime,
                                                                  int32_t chunk_x, int32_t chunk_z,
                                                                  bool *out,
@@ -347,12 +353,43 @@ mc_world_storage_status mc_world_runtime_chunk_provider_contains(mc_world_runtim
         return result(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
                       "World provider presence receiver");
     const mc_chunk_cache *cache = &provider->cache;
-    if (cache->count > cache->capacity || cache->insertion_count > cache->insertion_capacity ||
-        (cache->capacity != 0 && cache->entries == NULL) ||
-        (cache->insertion_capacity != 0 && cache->insertions == NULL))
+    if (!presence_cache_valid(cache))
         return result(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
                       "World provider presence cache metadata");
     if (!owned_cache_contains(provider, chunk_x, chunk_z, out))
         *out = mc_chunk_cache_contains(cache, chunk_x, chunk_z);
+    return result(error, MC_WORLD_STORAGE_OK, NULL);
+}
+
+mc_world_storage_status mc_world_runtime_chunk_rectangle_present(mc_world_runtime *runtime,
+                                                                 int32_t first_x, int32_t first_z,
+                                                                 int32_t last_x, int32_t last_z,
+                                                                 bool *out,
+                                                                 mc_world_storage_error *error) {
+    if (runtime == NULL || out == NULL)
+        return result(error, MC_WORLD_STORAGE_INVALID_ARGUMENT,
+                      "World provider presence arguments");
+    const mc_chunk_provider *provider = runtime->fields.v;
+    if (provider == NULL)
+        return result(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                      "World provider presence receiver");
+    const mc_chunk_cache *cache = &provider->cache;
+    if (!presence_cache_valid(cache))
+        return result(error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                      "World provider presence cache metadata");
+    /* Membership reads invoke no callbacks and leave the provider unchanged. */
+    mc_source_owned_cache *owner = owned_cache_presence_read(provider, cache);
+    for (int32_t x = first_x; x <= last_x; ++x) {
+        for (int32_t z = first_z; z <= last_z; ++z) {
+            bool present;
+            if (!owned_cache_contains_admitted(owner, cache, x, z, &present))
+                present = mc_chunk_cache_contains(cache, x, z);
+            if (!present) {
+                *out = false;
+                return result(error, MC_WORLD_STORAGE_OK, NULL);
+            }
+        }
+    }
+    *out = true;
     return result(error, MC_WORLD_STORAGE_OK, NULL);
 }

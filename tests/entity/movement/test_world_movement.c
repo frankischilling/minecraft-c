@@ -57,6 +57,9 @@ static bool world_move_area(fixture *f, size_t side) {
     CHECK(mc_world_runtime_area_loaded(world, 0, 0, 0, 16, 127, 15, &value, &error) ==
               MC_WORLD_STORAGE_OK &&
           !value && world_move_idle(f, side));
+    CHECK(mc_world_runtime_area_loaded(world, -1, 0, 0, -1, 127, 15, &value, &error) ==
+              MC_WORLD_STORAGE_OK &&
+          !value && world_move_idle(f, side));
     CHECK(mc_world_runtime_area_loaded(world, 0, 100, 0, 15, 10, 15, &value, &error) ==
               MC_WORLD_STORAGE_OK &&
           value);
@@ -170,7 +173,7 @@ static bool world_move_area_failures(fixture *f, size_t side) {
                 material
                     ? mc_world_runtime_material_accelerate(world, &bounds, water, NULL, NULL,
                                                            &value, &child)
-                    : mc_world_runtime_area_loaded(world, 0, 0, 0, 15, 127, 15, &value, &error);
+                    : mc_world_runtime_area_loaded(world, 0, 0, 0, 31, 127, 15, &value, &error);
             world->fields.v = provider;
             cache->count = count;
             const mc_world_movement_error *const area = material ? &child.area : &error;

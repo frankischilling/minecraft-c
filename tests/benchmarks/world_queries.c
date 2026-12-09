@@ -6,6 +6,7 @@
 #endif
 #include "../world/runtime/saving/mob_nbt_source_support.inc"
 #include "core/java/random_profile_internal.h"
+#include "mc/world/runtime/movement.h"
 #include "mc/world/runtime/queries.h"
 #include <inttypes.h>
 #ifdef _WIN32
@@ -107,7 +108,7 @@ static bool bench_clock(uint64_t *out, uint64_t *frequency) {
 }
 
 static int bench_value(mc_world_runtime *world, const mc_world_light_type *light, int mode,
-                       unsigned int chunk_count, unsigned int index, int32_t *value,
+                       unsigned int chunk_count, unsigned int index, bool area, int32_t *value,
                        mc_world_storage_error *storage, mc_world_query_error *query) {
     const int32_t x = (int32_t)(index & 15u), z = (int32_t)((index >> 4u) & 15u);
     const int32_t y = 8 + (int32_t)((index * 17u) % 104u);
@@ -117,6 +118,19 @@ static int bench_value(mc_world_runtime *world, const mc_world_light_type *light
         return (int)mc_world_runtime_metadata_get(world, x, y, z, value, storage);
     if (mode == 2)
         return (int)mc_world_runtime_saved_light(world, light, x, y, z, value, query);
+    if (mode >= 4 && area) {
+        const bool wide = chunk_count == 289u;
+        const int32_t cx = wide ? (int32_t)(index % 13u) - 6 : (mode == 4 ? 0 : 10);
+        const int32_t cz = wide ? (mode == 4 ? (int32_t)((index / 13u) % 13u) - 6 : 7) : 0;
+        const int32_t radius = wide ? 32 : 0;
+        bool present = false;
+        const mc_world_storage_status status =
+            mc_world_runtime_area_loaded(world, cx * 16 - radius, 0, cz * 16 - radius,
+                                         cx * 16 + radius, 128, cz * 16 + radius, &present, NULL);
+        *storage = (mc_world_storage_error){status, NULL, 0};
+        *value = present ? 1 : 0;
+        return (int)status;
+    }
     if (mode >= 4) {
         int32_t chunk_x, chunk_z;
         bench_chunk_coordinates(chunk_count, (index * 37u) % chunk_count, &chunk_x, &chunk_z);
@@ -140,7 +154,7 @@ static uint64_t bench_mix(uint64_t hash, int32_t value, unsigned int index) {
     return (hash ^ ((uint64_t)(uint32_t)value + index)) * UINT64_C(1099511628211);
 }
 
-static int bench_run(source_save_fixture *s, bool mutation, unsigned int chunk_count) {
+static int bench_run(source_save_fixture *s, bool mutation, unsigned int chunk_count, bool area) {
     static const char *names[] = {"block",     "metadata",     "saved-light",
                                   "owned-get", "presence-hit", "presence-miss"};
     mc_world_runtime *world = s->game.worlds[0];
@@ -178,8 +192,8 @@ static int bench_run(source_save_fixture *s, bool mutation, unsigned int chunk_c
                 : mode == 4 ? 1
                             : 0;
             int32_t actual = -1;
-            VERIFY(bench_value(world, light, mode, chunk_count, i, &actual, &storage, &query) ==
-                       0 &&
+            VERIFY(bench_value(world, light, mode, chunk_count, i, area, &actual, &storage,
+                               &query) == 0 &&
                    actual == expected[mode][i]);
         }
     /* These are snapshots of actual read-only owners, never replacement state.
@@ -257,7 +271,7 @@ static int bench_run(source_save_fixture *s, bool mutation, unsigned int chunk_c
              * instrumentation callback, direct mutation or RNG call here. */
             for (unsigned int i = 0; i < BENCH_CALLS; ++i) {
                 status_sum |= (unsigned int)bench_value(world, light, mode, chunk_count, i & 255u,
-                                                        &value, &storage, &query);
+                                                        area, &value, &storage, &query);
                 hash = bench_mix(hash, value, i);
             }
             VERIFY(bench_clock(&end, &end_frequency) && frequency == end_frequency && end > start);
@@ -339,7 +353,8 @@ static int bench_run(source_save_fixture *s, bool mutation, unsigned int chunk_c
 #define MC_WORLD_QUERIES_ENTRY main
 #endif
 int MC_WORLD_QUERIES_ENTRY(int argc, char **argv) {
-    VERIFY(argc == 4);
+    VERIFY(argc == 4 || (argc == 5 && strcmp(argv[4], "area") == 0));
+    const bool area = argc == 5;
     const bool mutation = strcmp(argv[2], "mutation") == 0;
     const unsigned int chunk_count = strcmp(argv[3], "289") == 0   ? 289u
                                      : strcmp(argv[3], "410") == 0 ? 410u
@@ -347,6 +362,7 @@ int MC_WORLD_QUERIES_ENTRY(int argc, char **argv) {
                                                                    : 1u;
     VERIFY((mutation || strcmp(argv[2], "indexed") == 0) &&
            (chunk_count != 1 || strcmp(argv[3], "1") == 0));
+    VERIFY(!area || chunk_count == 1 || chunk_count == 289);
 #if defined(__clang__)
     printf("CACHE_QUERY_CONTEXT compiler=clang major=%d minor=%d patch=%d ", __clang_major__,
            __clang_minor__, __clang_patchlevel__);
@@ -363,11 +379,13 @@ int MC_WORLD_QUERIES_ENTRY(int argc, char **argv) {
 #else
     printf("ndebug=0 ");
 #endif
-    printf("pointer-bits=%zu scope=%s chunks=%u\n", sizeof(void *) * CHAR_BIT, argv[2],
-           chunk_count);
+    printf("pointer-bits=%zu scope=%s chunks=%u", sizeof(void *) * CHAR_BIT, argv[2], chunk_count);
+    if (area)
+        printf(" area=1");
+    putchar('\n');
     source_save_fixture *source = calloc(1, sizeof(*source));
     VERIFY(source != NULL && ss_setup(source, argv[1]) == 0 && bench_open(source) == 0);
-    VERIFY(bench_run(source, mutation, chunk_count) == 0 && bench_stop(source) == 0 &&
+    VERIFY(bench_run(source, mutation, chunk_count, area) == 0 && bench_stop(source) == 0 &&
            ss_finish(source) == 0);
     printf("CACHE_QUERY_FINISH checks=%u cleanup=1 genuine-source-world=1\n", checks);
     free(source);

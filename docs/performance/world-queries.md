@@ -735,6 +735,37 @@ Saved inputs remain unchanged apart from the actual constructor's session lock.
 Native callback regressions separately exercise publication, same-key replacement,
 invalid requested data, reentry, raw export and the final outer-scope rebuild.
 
+## Loaded-area checks
+
+Area checks validate the current ChunkProvider and its index once for the
+whole rectangle. The scan reads packed-key membership in the existing
+X/Z order and stops at the first absent Chunk. A stale index still falls
+back to the live map. Callback-free membership reads leave provider counters,
+references, and World Random state unchanged. An empty rectangle returns
+before it reads the provider.
+
+Each row below uses eight alternating pinned Release pairs over the same
+289 stored Chunks. Each sample checks 65,536 areas. A hit reads all 25
+cells of a 5-by-5 Chunk rectangle. A miss reaches the outer edge of the
+loaded map on the first X column.
+
+| Build and provider scope | Hit before / after | Median paired hit reduction | Miss before / after |
+| --- | ---: | ---: | ---: |
+| Windows MSVC, indexed | 17.992 / 7.638 ms | 56.9% | 4.342 / 2.419 ms |
+| Windows MSVC, mutation scope | 19.515 / 10.107 ms | 48.1% | 11.411 / 9.833 ms |
+| WSL GCC, indexed | 17.902 / 7.674 ms | 56.7% | 4.257 / 2.325 ms |
+| WSL GCC, mutation scope | 17.711 / 8.050 ms | 54.5% | 11.381 / 9.576 ms |
+
+All area pairs were faster. A one-Chunk fixture also improved for both
+hits and misses. The fixture compared membership results, Chunk data, World
+Random state, provider counts, ownership, and input files. Movement checks
+cover negative block coordinates, aliased packed keys and failure at
+provider admission. These timings cover area queries.
+
+Run the optional world-query benchmark with the driver's `--area --chunks
+289` arguments to select the rectangle workload.
+[Benchmark driver](../../tests/tools/world/benchmark_queries.py)
+
 ## Provider presence measurement
 
 A separate comparison starts from commit `8a213bc6`. Both candidates use its
