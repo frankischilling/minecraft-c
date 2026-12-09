@@ -108,8 +108,51 @@ mc_java_file_status mc_file_utf8(const mc_java_file *f, char **out, mc_java_file
     return mc_file_result(e, MC_JAVA_FILE_OK, NULL, 0);
 }
 
+#ifdef _WIN32
+static bool file_native_utf16(const mc_java_file *f, wchar_t **out, mc_java_file_error *e,
+                              mc_java_file_status *status) {
+    _Static_assert(sizeof(wchar_t) == sizeof(uint16_t), "Windows paths use UTF-16 units");
+    const mc_nbt_string path = mc_world_info_name_text(f->state.path);
+    /* Keep the existing byte budget of the UTF-8 intermediate. */
+    if (path.length == 0 || path.length >= 32768u ||
+        path.length * 3u + 1u > f->files->options.max_string_bytes)
+        return false;
+    for (size_t i = 0; i < path.length; ++i) {
+        const uint16_t unit = path.units[i];
+        if (unit == 0)
+            return false;
+        if (unit >= 0xd800u && unit <= 0xdfffu) {
+            if (unit > 0xdbffu || i + 1u == path.length || path.units[i + 1u] < 0xdc00u ||
+                path.units[i + 1u] > 0xdfffu)
+                return false;
+            ++i;
+        }
+    }
+
+    wchar_t *native = malloc((path.length + 1u) * sizeof(*native));
+    if (native == NULL)
+        return false;
+    memcpy(native, path.units, path.length * sizeof(*native));
+    native[path.length] = L'\0';
+    bool extended = false;
+    mc_file_io_error error = {0};
+    const mc_file_io_status io = mc_file_native_extend(&native, &extended, &error);
+    if (io == MC_FILE_IO_OK)
+        *out = native;
+    else
+        free(native);
+    *status = mc_file_io_result(io, &error, e);
+    return true;
+}
+#endif
+
 mc_java_file_status mc_file_native(const mc_java_file *f, mc_file_native_char **out,
                                    mc_java_file_error *e) {
+#ifdef _WIN32
+    mc_java_file_status status;
+    if (file_native_utf16(f, out, e, &status))
+        return status;
+#endif
     char *utf8 = NULL;
     mc_java_file_status s = mc_file_utf8(f, &utf8, e);
     if (s != MC_JAVA_FILE_OK)

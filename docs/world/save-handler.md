@@ -69,6 +69,27 @@ from 10.40 to 6.97 �s and median open, classify and close time fell from
 55.68 to 53.41 �s. The native controls also tested a changed token, missing
 lock, partial reads, and descriptor-close failure.
 
+### Windows native path preparation
+
+Windows File operations use the stored UTF-16 directly for nonempty,
+well-formed paths within the existing conversion budget. They still resolve
+extended paths through the same native helper. Malformed inputs and strings
+outside the fast path use the existing conversion and error handling.
+
+A Windows Release comparison alternated the round-trip conversion and direct
+UTF-16 across 24 pairs of each one-Chunk fixture. Each process saved a new
+Chunk and then rewrote it. The controls decoded the written metadata and Chunk
+data, then reloaded the World.
+
+| Fixture | First save, path preparation | Rewrite, path preparation |
+| --- | ---: | ---: |
+| Empty Chunk | 17.10 to 8.40 µs | 19.45 to 9.85 µs |
+| Item and Chest | 16.90 to 8.05 µs | 19.30 to 9.25 µs |
+
+The table reports median time summed over the 11 or 12 path preparations in a
+single save. Paired median path preparation time fell by 49–52%. The paired
+median change in total save time ranged from a 2.1% decrease to a 0.4% increase.
+
 ## Metadata output
 
 The World completes its actual first-Player selection and Info record before

@@ -91,6 +91,46 @@ static mc_java_file *child(mc_java_files *files, mc_java_file *parent, const cha
     return result;
 }
 
+#ifdef _WIN32
+static void native_utf16_paths(mc_java_files *files, mc_java_file *root) {
+    static const uint16_t unicode[] = {'p', 0x00e9, 0xd83d, 0xde80, '.', 'd', 'a', 't'};
+    mc_world_info_name *name =
+        copy_name((mc_nbt_string){unicode, sizeof(unicode) / sizeof(*unicode)});
+    mc_java_file *value = file(files, root, name);
+    mc_world_info_name_release(name);
+    mc_java_file_error error;
+    char *encoded = NULL;
+    wchar_t *roundtrip = NULL;
+    CHECK(mc_file_utf8(value, &encoded, &error) == MC_JAVA_FILE_OK);
+    CHECK(mc_file_native_path(encoded, &roundtrip, NULL) == MC_FILE_IO_OK);
+    wchar_t *native = path(value);
+    CHECK(wcscmp(native, roundtrip) == 0);
+    free(native);
+    free(roundtrip);
+    free(encoded);
+    write_file(value, false);
+    int64_t length = 0;
+    bool deleted = false;
+    CHECK(mc_java_file_length(value, &length, &error) == MC_JAVA_FILE_OK && length == 3);
+    CHECK(mc_java_file_delete(value, &deleted, &error) == MC_JAVA_FILE_OK && deleted);
+    CHECK(mc_java_file_release(&value, &error) == MC_JAVA_FILE_OK);
+
+    static const uint16_t malformed[][3] = {{'a', 0, 'b'}, {'a', 0xd800, 'b'}, {'a', 0xdc00, 'b'}};
+    const mc_java_file_status expected[] = {MC_JAVA_FILE_IO_ERROR,
+                                            MC_JAVA_FILE_UNSUPPORTED_PROVIDER,
+                                            MC_JAVA_FILE_UNSUPPORTED_PROVIDER};
+    for (size_t i = 0; i < sizeof(malformed) / sizeof(malformed[0]); ++i) {
+        name = copy_name((mc_nbt_string){malformed[i], 3});
+        value = file(files, NULL, name);
+        mc_world_info_name_release(name);
+        wchar_t guard = L'g';
+        native = &guard;
+        CHECK(mc_file_native(value, &native, &error) == expected[i] && native == &guard);
+        CHECK(mc_java_file_release(&value, &error) == MC_JAVA_FILE_OK);
+    }
+}
+#endif
+
 static void deletion(mc_java_files *files, mc_java_file *root) {
     mc_java_file_error error;
     mc_java_file *regular = child(files, root, "delete-file.bin");
@@ -376,6 +416,9 @@ static void run(mc_nbt_string text) {
     mc_java_file *raw = NULL;
     deletion(files, root);
     rename_and_list(files, root);
+#ifdef _WIN32
+    native_utf16_paths(files, root);
+#endif
     CHECK(mc_java_file_allocate(files, &raw, &e) == MC_JAVA_FILE_OK);
     rejected(raw, MC_JAVA_FILE_STATE_ERROR);
     CHECK(mc_java_file_construct_string(raw, NULL, &e) == MC_JAVA_FILE_SOURCE_NULL_STRING);

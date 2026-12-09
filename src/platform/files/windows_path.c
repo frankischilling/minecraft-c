@@ -19,8 +19,8 @@ static mc_file_io_status result(mc_file_io_error *error, mc_file_io_status statu
  * absolute extended name, including for temporary siblings of short targets. */
 mc_file_io_status mc_file_native_extend(wchar_t **owned, bool *extended, mc_file_io_error *error) {
     wchar_t *input = *owned;
-    if (wcslen(input) >= 4u && input[0] == L'\\' && input[1] == L'\\' &&
-        (input[2] == L'?' || input[2] == L'.') && input[3] == L'\\') {
+    if (input[0] == L'\\' && input[1] == L'\\' && (input[2] == L'?' || input[2] == L'.') &&
+        input[3] == L'\\') {
         *extended = false;
         return MC_FILE_IO_OK;
     }

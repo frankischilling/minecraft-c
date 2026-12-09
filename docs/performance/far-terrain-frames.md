@@ -437,6 +437,17 @@ times unresolved.
 [Final links in a constant run](../storage/compression.md#final-links-in-a-constant-run)
 [Frame and autosave samples](../../tests/benchmarks/traversal_autosave_windows.json)
 
+### Save snapshot and metadata attribution
+
+A Windows Release probe measured 48 saves of one-Chunk source World fixtures
+with either an empty Chunk or an Item and Chest. Owned NBT snapshot assembly
+took a median of 28–30 µs on first save and 6–9 µs on rewrite. Planning the
+native tree layout took 0.3–0.6 µs. Region encoding took about 1.25 ms per
+save. A second probe measured 1.48–1.80 ms in the combined World session check,
+metadata output, and auxiliary save phase. These fixed fixtures cover the
+same save methods as the Far traversal and use fewer Chunks.
+[Windows path preparation measurements](../world/save-handler.md#windows-native-path-preparation)
+
 ## Surface draws and base terrain cursor
 
 The surface passes use the shared inline Random helper for their fixed

@@ -1062,8 +1062,8 @@
       "sha256": "6890c86f0c14a4561f7ff1aa1fd3d3752e1c5dd2f42459e81e4f00099a6e65bd"
     },
     "docs/world/save-handler.md": {
-      "bytes": 14288,
-      "sha256": "dca134f7a599c9c6e3c415881551c792595b1decc830e2ebbcf8c752bef3c47d"
+      "bytes": 15327,
+      "sha256": "f7c99bd6928d621d281febec0bbea87cc6523aeeb4ff092667a8599d982f0bdd"
     },
     "docs/world/saved-data.md": {
       "bytes": 13468,
@@ -4346,8 +4346,8 @@
       "sha256": "7815ee586c137e5cb52916b9b453bff7baf0e00fb715775403a84c26cf98e11d"
     },
     "src/platform/files/windows_path.c": {
-      "bytes": 2838,
-      "sha256": "d1a3d6d5c6fc75c9fda8880bec6dce333442a3af16843474ec8164465d8493b3"
+      "bytes": 2815,
+      "sha256": "d5477fa91ef40ec61db18cd4e58c3b8a8364b325444e96f798843a0ba4b879a9"
     },
     "src/platform/files/directory.h": {
       "bytes": 3820,
@@ -5238,8 +5238,8 @@
       "sha256": "af1571864c355c8c4a7385469f40c2ad6b978cb3d9c9231f92bb5993b67a2a6d"
     },
     "src/world/storage/java_file_io.c": {
-      "bytes": 28557,
-      "sha256": "f8490638f45b6e476fdd6e99fb59f411b4ec6ce313bc2a7a3d84d7c88e2a91f6"
+      "bytes": 30123,
+      "sha256": "2cdbd83f7d91081b078428e6665214c19d2d51c0568a6ecf3ffb62d5c6614a22"
     },
     "src/world/storage/java_file_list.c": {
       "bytes": 12266,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939146,
-      "sha256": "6e436834e2e4e2691394529ae62ed737ee7f750a91f38bae6fcec12b2d188f62"
+      "sha256": "fef33b78f075434b39aca321c18b986c6379538c57d64da7589d618a4e5c3519"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "6a70c4d9c390a66267955264575d5097d57eb40a118fd432cffb5a2e47141a45"
+      "sha256": "a12cb251e93c5c99af5fa7a7fc93794415d8c34267de086286bc0fa297d4838f"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -9446,8 +9446,8 @@
       "sha256": "b610fd0ff24622dbafe4fd0ad997eeb6e1ec97ad0509143b624fc2dcfbad7140"
     },
     "tests/world/storage/test_file_attributes.c": {
-      "bytes": 21163,
-      "sha256": "d99cf2891b0120520f6f8adaa3e08e0d8d2d7d44a6b03009c15e78e4f3252fb4"
+      "bytes": 23072,
+      "sha256": "7f2b6d72fdcd98d7b688f6af276dc3edc3aecbe9785c0e907ee93849bc59e763"
     },
     "tests/world/storage/test_java_file_writer.c": {
       "bytes": 25776,
