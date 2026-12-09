@@ -113,6 +113,12 @@ failed, the observer also reports its source site and any selected child
 method. The runner error and raw stderr preserve these rows alongside the
 original frontier.
 
+On a nonzero exit or timeout, `run.json` keeps any unique measurement,
+traversal and cleanup receipts under `interrupted_interval`. These are
+the observer's reported counters, including the World ticks completed
+and any observed water exit. Failed or timed-out runs remain ineligible
+for timing comparisons.
+
 In a Windows Release control, block 51 at (1, 65, -1) in the authored save
 failed during world entry. The report retained the update at 442, the compile
 at 464 and the block renderer at 127. Cleanup completed. The companion save

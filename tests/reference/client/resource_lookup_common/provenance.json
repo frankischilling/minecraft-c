@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939146,
-      "sha256": "059f82ca9e4c50ad65401eaa413e2bbd96303fbb07ad781c17d62b7fa8944a24"
+      "sha256": "e58a81a001ccfb4950f5631e4ea885506780ef8d8b2fbd06cb7a14dd62e32a19"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069715,
-      "sha256": "177f89d1fdb1d280b839feae6367efa3a4cbdaae0e20dd06fb9b16f919f6b9d1"
+      "sha256": "551b07c31d9ebe9c414ea4b6a76ea45a42fce26551a2eb26c03aa10d956160ea"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935971,
-      "sha256": "bb16f9946b7b4ffa6f32725c86b92b35d4be218f21b9cabc110dd71eb714790f"
+      "sha256": "175da18d88b5cae1c024501c6ed50922b2984108a11f6ea7706eb48275ce9ccc"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,
@@ -18274,8 +18274,8 @@
       "sha256": "807f7e64f12112b78897f5100704a2714d1c2b40ee43d547d047af6082633e6b"
     },
     "tests/benchmarks/client_frames.md": {
-      "bytes": 18239,
-      "sha256": "4baedd0966ed5151407f00a177827b620456171ff12ddd1be0987019fafc83d8"
+      "bytes": 18548,
+      "sha256": "c5edf44f37525ec0694e6ccf1649b583f2bb87415abdd6668cd3a1542d2b47f9"
     },
     "tests/benchmarks/light_provider_views_windows.json": {
       "bytes": 139931,
@@ -18378,8 +18378,8 @@
       "sha256": "89f07324e2ec1f0222000df3e3c7680a8d541571fe3db001bd2f0ea3bd0ea069"
     },
     "tests/tools/benchmarks/test_client_frames_run.py": {
-      "bytes": 46413,
-      "sha256": "a6f26fece95015d58fca6df7babd2706c19870e1e1f83d5bc27a10b9da9c6f94"
+      "bytes": 48944,
+      "sha256": "a1c5e18f22ed90639579e0aa8484c20c15dfdfebbdf782eaa5421d9cb874a83b"
     },
     "cmake/client_ladder_world.cmake": {
       "bytes": 1473,
@@ -19150,8 +19150,8 @@
       "sha256": "abe058556ab94f300a2e88927fdfdff515c8f2203468850840e99a1f6d58c09a"
     },
     "scripts/benchmarks/client_frames_run.py": {
-      "bytes": 41949,
-      "sha256": "839ff40a1d613912670cc9984aef1303a75656d1d79968687a3c2516e1a2465a"
+      "bytes": 43197,
+      "sha256": "bb47ca907cd9a519f3dda03d3231e56a8356c4b6822f5e5c79fba039d8b442ae"
     },
     "src/item/use/metadata_internal.h": {
       "bytes": 1939,

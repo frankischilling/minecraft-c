@@ -428,6 +428,49 @@ class FrameObservations(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, r'exited with status 7\.\nSee stderr\.txt'):
             FRAMES.check_observer_exit(7, b'Failed before entering warmup')
 
+    def test_nonzero_exit_retains_partial_traversal_separately(self):
+        stdout = (b'PERF_RESULT qpc-hz=1000 start=100 end=28150 frames=1477 '
+                  b'world-ticks=561 healthy=0\n'
+                  b'PERF_TRAVERSAL seconds=60 water-entries=1 first-water-tick=172 '
+                  b'water-exits=1 first-exit-tick=244 key-released=1\n'
+                  b'PERF_FINISH cleanup=1\n')
+        stderr = b'PERF_FRONTIER Entity tick child (stage=timed)\n'
+        report = {'status': 'FAIL'}
+        with self.assertRaisesRegex(RuntimeError, 'Entity tick child'):
+            FRAMES.observer_stdout(report, subprocess.CompletedProcess([], 1, stdout, stderr))
+        self.assertEqual(report['returncode'], 1)
+        receipts = report['interrupted_interval']
+        self.assertEqual(receipts['measurement']['world-ticks'], '561')
+        self.assertEqual(receipts['traversal']['first-exit-tick'], '244')
+        self.assertEqual(receipts['traversal']['key-released'], '1')
+        self.assertEqual(receipts['cleanup'], {'cleanup': '1'})
+        self.assertEqual(report['status'], 'FAIL')
+        self.assertNotIn('summary', report)
+
+    def test_damaged_failure_receipts_preserve_native_error(self):
+        stdout = (b'PERF_RESULT world-ticks=100 malformed\n'
+                  b'PERF_TRAVERSAL seconds=60\nPERF_TRAVERSAL seconds=60\n'
+                  b'Optional output: \xff\n')
+        stderr = b'PERF_TRAVERSAL_STOP reason=death-screen world-tick=100\n'
+        report = {'status': 'FAIL'}
+        with self.assertRaisesRegex(RuntimeError, 'reason=death-screen world-tick=100'):
+            FRAMES.observer_stdout(report, subprocess.CompletedProcess([], 1, stdout, stderr))
+        self.assertNotIn('interrupted_interval', report)
+        self.assertEqual(report['traversal_stop']['world-tick'], '100')
+
+    def test_success_does_not_publish_interrupted_interval(self):
+        stdout = b'PERF_RESULT world-ticks=500 healthy=1\n'
+        report = {}
+        self.assertEqual(FRAMES.observer_stdout(report, subprocess.CompletedProcess([], 0, stdout, b'')),
+                         stdout.decode('utf-8'))
+        self.assertEqual(report, {'returncode': 0})
+
+    def test_timeout_keeps_complete_receipts_without_a_claimed_exit(self):
+        report = {'status': 'FAIL'}
+        FRAMES.retain_observer_failure(report, b'PERF_TRAVERSAL seconds=60 water-exits=1\n', b'')
+        self.assertEqual(report, {'status': 'FAIL', 'interrupted_interval': {
+            'traversal': {'seconds': '60', 'water-exits': '1'}}})
+
     def test_frame_cadence_includes_delays_between_callbacks(self):
         wire = receipt().replace('8,1101,1200,', '8,1185,1200,')
         result = FRAMES.summarize(wire, include_frame_cadence=True)

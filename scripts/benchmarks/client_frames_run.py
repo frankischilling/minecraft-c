@@ -549,6 +549,40 @@ def check_observer_exit(returncode, stderr):
     raise RuntimeError(f'Native observer exited with status {returncode}.\n{detail}')
 
 
+def retain_observer_failure(report, stdout, stderr):
+    """Keep passive native receipts separate from qualified timing summaries."""
+    receipts = {}
+    for lines, markers, destination in (
+            (stdout.decode('utf-8', errors='replace').splitlines(),
+             (('PERF_RESULT ', 'measurement'), ('PERF_TRAVERSAL ', 'traversal'),
+              ('PERF_FINISH ', 'cleanup')), receipts),
+            (stderr.decode('utf-8', errors='replace').splitlines(),
+             (('PERF_TRAVERSAL_STOP ', 'traversal_stop'),), report)):
+        for marker, key in markers:
+            rows = [line for line in lines if line.startswith(marker)]
+            if len(rows) == 1:
+                try:
+                    destination[key] = fields(rows[0])
+                except ValueError:
+                    # A damaged receipt must not replace the native failure.
+                    continue
+    if receipts:
+        report['interrupted_interval'] = receipts
+
+
+def observer_stdout(report, result):
+    report['returncode'] = result.returncode
+    if result.returncode:
+        retain_observer_failure(report, result.stdout, result.stderr)
+        check_observer_exit(result.returncode, result.stderr)
+    stops = [fields(line) for line in result.stderr.decode('utf-8', errors='replace').splitlines()
+             if line.startswith('PERF_TRAVERSAL_STOP ')]
+    if stops:
+        stop, = stops
+        report['traversal_stop'] = stop
+    return result.stdout.decode('utf8', errors='strict')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--executable', type=observer_executable, required=True)
@@ -668,18 +702,13 @@ def main():
         except subprocess.TimeoutExpired as error:
             (evidence / 'stdout.txt').write_bytes(error.stdout or b'')
             (evidence / 'stderr.txt').write_bytes(error.stderr or b'')
+            report['ended_ns'] = time.time_ns()
+            retain_observer_failure(report, error.stdout or b'', error.stderr or b'')
             raise
         (evidence / 'stdout.txt').write_bytes(result.stdout)
         (evidence / 'stderr.txt').write_bytes(result.stderr)
         report['ended_ns'] = time.time_ns()
-        report['returncode'] = result.returncode
-        stdout = result.stdout.decode('utf8', errors='strict')
-        stops = [fields(line) for line in result.stderr.decode('utf8', errors='replace').splitlines()
-                 if line.startswith('PERF_TRAVERSAL_STOP ')]
-        if stops:
-            stop, = stops
-            report['traversal_stop'] = stop
-        check_observer_exit(result.returncode, result.stderr)
+        stdout = observer_stdout(report, result)
         report['summary'] = summarize(stdout, expected_view_distance=view_distance,
                                       expected_warmup_seconds=args.warmup_seconds,
                                       include_frame_cadence=True,
