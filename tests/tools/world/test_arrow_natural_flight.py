@@ -16,7 +16,7 @@ TIMEOUT = 240
 LIMIT = 1024 ** 2
 MODES = {'air-first': 1, 'air-multi': 8, 'block': 5, 'victim-frontier': 1}
 TARGET = 'mc_test_arrow_natural_flight'
-BUNDLE_SHA = '721af83c9ba942193969fc34fcfdc62a22e3359e8f323dfa23e0393dd0dd3585'
+BUNDLE_SHA = '3a6932155428cbf95c3d8b17bf3af4a9003796a935a643a570c2fb4eb60e1070'
 
 
 def need(value, message):

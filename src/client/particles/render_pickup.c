@@ -209,7 +209,9 @@ bool mc_effect_draw_particle(mc_client_effect_draw_call *c, unsigned int invocat
          mc_entity_is_kind(c->current, MC_ENTITY_CLASS_KIND_REDSTONE_PARTICLE)) &&
         c->current->particle != NULL)
         return mc_effect_draw_animated_sprite(c, invocation);
-    if (mc_entity_is_kind(c->current, MC_ENTITY_CLASS_KIND_EXPLOSION_PARTICLE) &&
+    if ((mc_entity_is_kind(c->current, MC_ENTITY_CLASS_KIND_EXPLOSION_PARTICLE) ||
+         mc_entity_is_kind(c->current, MC_ENTITY_CLASS_KIND_BUBBLE_PARTICLE) ||
+         mc_entity_is_kind(c->current, MC_ENTITY_CLASS_KIND_SPLASH_PARTICLE)) &&
         c->current->particle != NULL)
         return mc_effect_draw_sprite(c, invocation);
     if ((mc_entity_is_kind(c->current, MC_ENTITY_CLASS_KIND_ITEM_PARTICLE) ||

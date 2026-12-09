@@ -78,6 +78,9 @@ typedef enum mc_entity_class_kind {
     MC_ENTITY_CLASS_KIND_SMOKE_PARTICLE,     /* Actual client xn. */
     MC_ENTITY_CLASS_KIND_FLAME_PARTICLE,     /* Actual client qu. */
     MC_ENTITY_CLASS_KIND_REDSTONE_PARTICLE,  /* Actual client im. */
+    MC_ENTITY_CLASS_KIND_BUBBLE_PARTICLE,    /* Actual client cr. */
+    MC_ENTITY_CLASS_KIND_RAIN_PARTICLE,      /* Actual client xd, query-only ancestor. */
+    MC_ENTITY_CLASS_KIND_SPLASH_PARTICLE,    /* Actual client sy. */
     MC_ENTITY_CLASS_KIND_COUNT
 } mc_entity_class_kind;
 
@@ -101,7 +104,7 @@ typedef struct mc_entity_class_literal_view {
  * External stack/world/profile owners, allocator overhead and C stack are
  * excluded. Failure preserves out. All access is exclusive;
  * the profile must outlive every dependent class/entity and concurrent user.
- * create alone performs no game-class initialization or entropy draw. The 36
+ * create alone performs no game-class initialization or entropy draw. The
  * passive canonical literal cells are charged in this actual native header. */
 mc_entity_status mc_entity_classes_create(mc_entity_source source, mc_java_random_profile *profile,
                                           const mc_entity_limits *limits, mc_entity_classes **out);

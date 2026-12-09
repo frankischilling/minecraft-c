@@ -66,8 +66,8 @@
       "sha256": "80d866a4df85af27011535b381728a1cae45bfbd24da103b2b453d5ed5056042"
     },
     "CMakeLists.txt": {
-      "bytes": 353453,
-      "sha256": "36984c8d524abe2533c935a7496de8fd42f6c4daae8c4fe89bebaccff322f23d"
+      "bytes": 353497,
+      "sha256": "a2094df78b7d7f6c55c40b2a3babbd50892ff312683e12bf6e2e376fe12607e4"
     },
     "cmake/tests/arrow_world_tick_cleanup.cmake": {
       "bytes": 2272,
@@ -115,7 +115,7 @@
     },
     "src/entity/player/death.c": {
       "bytes": 32084,
-      "sha256": "40b862f457380f6371b86dd0a63b6cbaf4faa437cf44b684d53ed31025084b3f"
+      "sha256": "bf960a6ca71e34a1acee20979ae2a2054b80153d3b8299a81bb2d347c2fd879c"
     },
     "src/entity/player/death_execution_internal.h": {
       "bytes": 2898,

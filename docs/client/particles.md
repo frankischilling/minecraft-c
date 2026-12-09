@@ -1,8 +1,8 @@
 # Client particles
 
 The client implements Pickup (`em`), Item (`pb`), Digging (`qm`), Explosion
-(`gy`), Smoke (`xn`), Flame (`qu`) and Redstone (`im`) particles, their actual `xw`/`sn` ancestry,
-the `dn` effect manager and selected complete-App notifications.
+(`gy`), Smoke (`xn`), Flame (`qu`), Redstone (`im`), Bubble (`cr`) and Splash
+(`sy`) particles. The `dn` effect manager owns the queued particles.
 The [particle draw entries](particle-rendering.md) now run on these same owners.
 Reached Entity drawing and the complete game frontend remain unfinished.
 
@@ -59,10 +59,24 @@ the actual `reddust` constructor, tick and animated XW draw. Its separate origin
 packet and native tests retain constructor entropy, 30 exact component rows and
 the genuine World callback publication checks.
 
-Bubble, Note, Portal, Lava, Footstep, Splash, Snow Shovel and Heart
-still have explicit reached constructor dependencies in the RenderGlobal
-notification path. Other particle draw families and complete pickup rendering
-retain their separate unfinished or unqualified scopes.
+## Bubble and Splash
+
+RenderGlobal captures the effect manager before it creates either particle.
+Bubble uses atlas cell 32. It consumes four extra shared Math draws and one
+private float after the base particle constructor. Each tick applies buoyancy,
+moves, damps velocity, and checks the new cell for the shared Water material.
+It then decrements its remaining lifetime, including the tick that leaves Water.
+
+Splash uses the Rain constructor and tick. The constructor chooses one of four
+atlas cells, sets gravity to `0.04f` and takes the supplied horizontal motion
+when vertical motion is zero and either horizontal component is nonzero. The
+tick moves and decrements lifetime before the grounded random draw. For solid
+or liquid cells it checks the surface height from the cell's metadata.
+
+The [water regression](../../tests/reference/entity/water_particles/README.md)
+checks the Java tick results and runs the Player's water-entry callback against
+the native effect manager. Note, Portal, Lava, Footstep, Snow Shovel and Heart
+still stop at their concrete particle allocation sites.
 
 ## Pickup and Item ownership
 

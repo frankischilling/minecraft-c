@@ -1,6 +1,7 @@
 #include "render_global_access.h"
 
 #include "../../block/registry/runtime_internal.h"
+#include "../../entity/construction_internal.h"
 #include "../../entity/entity_internal.h"
 #include "../../entity/particles/particle_internal.h"
 #include "../../world/runtime/construction_internal.h"
@@ -815,7 +816,9 @@ static bool explosion_particle(mc_render_global_access *access, access_call *cal
 
 typedef struct sprite_particle_sites {
     unsigned int receiver, allocation, world, constructor, enqueue;
-    bool flame, scaled, redstone;
+    mc_entity_class_kind kind;
+    bool scaled;
+    const char *allocation_operation;
 } sprite_particle_sites;
 
 static bool sprite_particle(mc_render_global_access *access, access_call *call,
@@ -828,11 +831,8 @@ static bool sprite_particle(mc_render_global_access *access, access_call *call,
     client_application *app = p->application;
     /* NEW precedes evaluation of the fresh N.k constructor argument. */
     const mc_entity_status allocated =
-        sites->redstone
-            ? mc_redstone_particle_allocate(app->entities, &p->candidate, &call->error.entity)
-        : sites->flame
-            ? mc_flame_particle_allocate(app->entities, &p->candidate, &call->error.entity)
-            : mc_smoke_particle_allocate(app->entities, &p->candidate, &call->error.entity);
+        mc_entity_allocate_canonical(app->entities, sites->kind, sites->allocation_operation,
+                                     &p->candidate, &call->error.entity);
     if (allocated != MC_ENTITY_OK) {
         fail(&call->error, particle_status(allocated), call->error.entity.operation, "a",
              descriptor, sites->allocation, true);
@@ -852,22 +852,34 @@ static bool sprite_particle(mc_render_global_access *access, access_call *call,
     call->error.particle = &p->error;
     /* XW alone captures Math at164 after its five shared draws. Default XN/IM
      * retain their actual delegation to the scaled constructor at14. */
-    const mc_entity_status constructed =
-        sites->redstone ? mc_redstone_particle_construct_entered(
-                              p->candidate, world, app->source_math_classes, x, y, z,
-                              _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(vx))),
-                              _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(vy))),
-                              _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(vz))),
-                              &p->math, &p->error)
-        : sites->flame
-            ? mc_flame_particle_construct_entered(p->candidate, world, app->source_math_classes, x,
-                                                  y, z, vx, vy, vz, &p->math, &p->error)
-        : sites->scaled
-            ? mc_smoke_particle_construct_scaled_entered(p->candidate, world,
-                                                         app->source_math_classes, x, y, z, vx, vy,
-                                                         vz, 2.5f, &p->math, &p->error)
-            : mc_smoke_particle_construct_entered(p->candidate, world, app->source_math_classes, x,
-                                                  y, z, vx, vy, vz, &p->math, &p->error);
+    mc_entity_status constructed;
+    switch (sites->kind) {
+        case MC_ENTITY_CLASS_KIND_REDSTONE_PARTICLE:
+            constructed = mc_redstone_particle_construct_entered(
+                p->candidate, world, app->source_math_classes, x, y, z,
+                _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(vx))),
+                _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(vy))),
+                _mm_cvtss_f32(_mm_cvtsd_ss(_mm_setzero_ps(), _mm_set_sd(vz))), &p->math, &p->error);
+            break;
+        case MC_ENTITY_CLASS_KIND_FLAME_PARTICLE:
+            constructed =
+                mc_flame_particle_construct_entered(p->candidate, world, app->source_math_classes,
+                                                    x, y, z, vx, vy, vz, &p->math, &p->error);
+            break;
+        case MC_ENTITY_CLASS_KIND_SMOKE_PARTICLE:
+            constructed = sites->scaled ? mc_smoke_particle_construct_scaled_entered(
+                                              p->candidate, world, app->source_math_classes, x, y,
+                                              z, vx, vy, vz, 2.5f, &p->math, &p->error)
+                                        : mc_smoke_particle_construct_entered(
+                                              p->candidate, world, app->source_math_classes, x, y,
+                                              z, vx, vy, vz, &p->math, &p->error);
+            break;
+        default:
+            constructed = mc_water_particle_construct_entered(p->candidate, sites->kind, world,
+                                                              app->source_math_classes, x, y, z, vx,
+                                                              vy, vz, &p->math, &p->error);
+            break;
+    }
     if (constructed != MC_ENTITY_OK) {
         call->source_exception_class =
             p->error.throwable == MC_PARTICLE_SOURCE_EXCEPTION ? p->error.exception_class : NULL;
@@ -944,55 +956,63 @@ static mc_world_storage_status particle(void *context, mc_world_runtime *world,
                  "RenderGlobal particle actual String metadata", "a", descriptor, 107, true);
         else {
             static const struct {
-                const char *name, *class_name, *constructor;
-                unsigned int allocation_pc;
-            } kinds[] = {{"bubble", "cr", "(Lfd;DDDDDD)V", 120},
-                         {"smoke", "xn", "(Lfd;DDDDDD)V", 164},
-                         {"note", "ae", "(Lfd;DDDDDD)V", 208},
-                         {"portal", "op", "(Lfd;DDDDDD)V", 252},
-                         {"explode", "gy", "(Lfd;DDDDDD)V", 296},
-                         {"flame", "qu", "(Lfd;DDDDDD)V", 340},
-                         {"lava", "fg", "(Lfd;DDD)V", 384},
-                         {"footstep", "gl", "(Lji;Lfd;DDD)V", 422},
-                         {"splash", "sy", "(Lfd;DDDDDD)V", 464},
-                         {"largesmoke", "xn", "(Lfd;DDDDDDF)V", 508},
-                         {"reddust", "im", "(Lfd;DDDFFF)V", 554},
-                         {"snowballpoof", "pb", "(Lfd;DDDLgm;)V", 601},
-                         {"snowshovel", "mu", "(Lfd;DDDDDD)V", 642},
-                         {"slime", "pb", "(Lfd;DDDLgm;)V", 686},
-                         {"heart", "kc", "(Lfd;DDDDDD)V", 727}};
+                const char *name, *class_name;
+                sprite_particle_sites sites;
+            } kinds[] = {
+                {"bubble",
+                 "cr",
+                 {117, 120, 125, 139, 142, MC_ENTITY_CLASS_KIND_BUBBLE_PARTICLE, false,
+                  "Bubble particle allocation"}},
+                {"smoke",
+                 "xn",
+                 {161, 164, 169, 183, 186, MC_ENTITY_CLASS_KIND_SMOKE_PARTICLE, false,
+                  "Smoke particle allocation"}},
+                {"note", "ae", {.allocation = 208}},
+                {"portal", "op", {.allocation = 252}},
+                {"explode",
+                 "gy",
+                 {.allocation = 296, .kind = MC_ENTITY_CLASS_KIND_EXPLOSION_PARTICLE}},
+                {"flame",
+                 "qu",
+                 {337, 340, 345, 359, 362, MC_ENTITY_CLASS_KIND_FLAME_PARTICLE, false,
+                  "Flame particle allocation"}},
+                {"lava", "fg", {.allocation = 384}},
+                {"footstep", "gl", {.allocation = 422}},
+                {"splash",
+                 "sy",
+                 {461, 464, 469, 483, 486, MC_ENTITY_CLASS_KIND_SPLASH_PARTICLE, false,
+                  "Splash particle allocation"}},
+                {"largesmoke",
+                 "xn",
+                 {505, 508, 513, 529, 532, MC_ENTITY_CLASS_KIND_SMOKE_PARTICLE, true,
+                  "Smoke particle allocation"}},
+                {"reddust",
+                 "im",
+                 {551, 554, 559, 576, 579, MC_ENTITY_CLASS_KIND_REDSTONE_PARTICLE, false,
+                  "Redstone particle allocation"}},
+                {"snowballpoof", "pb", {.allocation = 601}},
+                {"snowshovel", "mu", {.allocation = 642}},
+                {"slime", "pb", {.allocation = 686, .kind = MC_ENTITY_CLASS_KIND_ITEM_PARTICLE}},
+                {"heart", "kc", {.allocation = 727}}};
 
             for (size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); ++i) {
                 if (!text_equals(&text, kinds[i].name))
                     continue;
-                if (strcmp(kinds[i].name, "slime") == 0) {
+                if (kinds[i].sites.kind == MC_ENTITY_CLASS_KIND_ITEM_PARTICLE) {
                     (void)slime_particle(access, call, x, y, z);
                     break;
                 }
-                if (strcmp(kinds[i].name, "explode") == 0) {
+                if (kinds[i].sites.kind == MC_ENTITY_CLASS_KIND_EXPLOSION_PARTICLE) {
                     (void)explosion_particle(access, call, x, y, z, vx, vy, vz);
                     break;
                 }
-                if (strcmp(kinds[i].name, "smoke") == 0 || strcmp(kinds[i].name, "flame") == 0 ||
-                    strcmp(kinds[i].name, "largesmoke") == 0 ||
-                    strcmp(kinds[i].name, "reddust") == 0) {
-                    const bool flame = strcmp(kinds[i].name, "flame") == 0;
-                    const bool scaled = strcmp(kinds[i].name, "largesmoke") == 0;
-                    const bool redstone = strcmp(kinds[i].name, "reddust") == 0;
-                    const sprite_particle_sites sites =
-                        redstone
-                            ? (sprite_particle_sites){551, 554, 559, 576, 579, false, false, true}
-                        : flame
-                            ? (sprite_particle_sites){337, 340, 345, 359, 362, true, false, false}
-                        : scaled
-                            ? (sprite_particle_sites){505, 508, 513, 529, 532, false, true, false}
-                            : (sprite_particle_sites){161, 164, 169, 183, 186, false, false, false};
-                    (void)sprite_particle(access, call, &sites, x, y, z, vx, vy, vz);
+                if (kinds[i].sites.receiver != 0) {
+                    (void)sprite_particle(access, call, &kinds[i].sites, x, y, z, vx, vy, vz);
                     break;
                 }
                 fail(&call->error, MC_CLIENT_RENDER_GLOBAL_UNIMPLEMENTED_DEPENDENCY,
-                     "actual concrete particle allocation", "a", descriptor, kinds[i].allocation_pc,
-                     false);
+                     "actual concrete particle allocation", "a", descriptor,
+                     kinds[i].sites.allocation, false);
                 /* The NEW itself is the reached dependency. No constructor
                  * invocation or raw concrete particle owner is invented. */
                 call->error.child = (mc_client_graphics_site){kinds[i].class_name, NULL, NULL, 0};

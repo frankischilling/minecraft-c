@@ -294,11 +294,11 @@ static bool callback(struct mc_mob_death_work *w, mc_entity *source, bool score,
         return failure(w, e, MC_ENTITY_STATE_ERROR, MC_ENTITY_EFFECT_CAUSE_UNSUPPORTED_VIRTUAL,
                        score ? "Living death query-only Player score override"
                              : "Living death query-only Player kill override");
-    /* All 39 supplied-client literal hierarchies and their omitted parents
+    /* All 42 supplied-client literal hierarchies and their omitted parents
      * were inspected. Only abstract GS overrides these two SN descriptors;
      * the constructed DC path is handled above. Every other admitted canonical
      * source resolves directly to SN's actual literal return0 declarations. */
-    _Static_assert(MC_ENTITY_CLASS_KIND_COUNT == 39, "Audit death callbacks for new Entity kinds");
+    _Static_assert(MC_ENTITY_CLASS_KIND_COUNT == 42, "Audit death callbacks for new Entity kinds");
     w->state.child = site("sn", score ? "c" : "a", score ? "(Lsn;I)V" : "(Lls;)V", 0);
     if (score) {
         w->state.score_callback_entered = true;

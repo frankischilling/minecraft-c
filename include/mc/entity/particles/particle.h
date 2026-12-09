@@ -5,6 +5,7 @@
 #include "mc/entity/entity.h"
 #include "mc/entity/movement/movement.h"
 #include "mc/item/registry/runtime.h"
+#include "mc/world/runtime/blocks.h"
 
 typedef enum mc_particle_cause {
     MC_PARTICLE_NONE,
@@ -14,7 +15,9 @@ typedef enum mc_particle_cause {
     MC_PARTICLE_NULL_REFERENCE,
     MC_PARTICLE_MATH,
     MC_PARTICLE_REGISTRY,
-    MC_PARTICLE_MOVEMENT
+    MC_PARTICLE_MOVEMENT,
+    MC_PARTICLE_MATERIAL,
+    MC_PARTICLE_METADATA
 } mc_particle_cause;
 
 typedef enum mc_particle_throwable {
@@ -29,8 +32,8 @@ typedef enum mc_particle_throwable {
  * initial state is captured immediately before the actual first float call,
  * never derived from its final state or supplied as constructor entropy. */
 typedef struct mc_particle_constructor_random {
-    double math_values[10]; /* XW5, followed by GY3, XN2, QU1 or IM5 when reached. */
-    float own_values[10];   /* XW4, then GY4 or QU6; the existing8 prefix is stable. */
+    double math_values[10]; /* XW5, then concrete particle draws. */
+    float own_values[10];   /* XW4, then concrete particle float draws. */
     size_t math_count, own_count;
     bool own_initial_stored;
     uintptr_t own_identity;
@@ -62,6 +65,8 @@ typedef struct mc_particle_error {
 typedef struct mc_item_particle_tick_error {
     mc_particle_error particle;
     mc_entity_move_error movement;
+    mc_world_material_error material;
+    mc_world_storage_error metadata;
 } mc_item_particle_tick_error;
 
 typedef struct mc_particle_fields {

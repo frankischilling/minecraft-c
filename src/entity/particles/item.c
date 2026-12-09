@@ -240,6 +240,8 @@ void mc_item_particle_tick_error_init(mc_item_particle_tick_error *e) {
         return;
     mc_particle_error_init(&e->particle);
     mc_entity_move_error_init(&e->movement);
+    e->material = (mc_world_material_error){0};
+    e->metadata = (mc_world_storage_error){0};
 }
 
 void mc_particle_movement_exception(mc_particle_error *e, const mc_entity_move_error *m,

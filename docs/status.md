@@ -15,9 +15,16 @@ Iron Door through Wooden Planks. Its scheduled release closed the Door at tick 2
 [Doors](world/doors.md) · [Button circuit](client/iron-door-pulse.md)
 
 The client can now draw Falling Sand encountered in generated terrain. Twelve
-original draws matched all 3,456 vertex words. Thirty original and native Falling Sand ticks also covered source removal, landing, drops and five interrupted call sites. A later walk reached water,
-where creation of a Bubble still stopped the frame.
+original draws matched all 3,456 vertex words. Thirty original and native
+Falling Sand ticks also covered source removal, landing, drops and five
+interrupted call sites.
 [Falling Sand drawing](client/renderer-frames.md#falling-sand) · [Falling Sand ticks](entity/falling-tick.md)
+
+The Player water-entry callback now creates Bubble and Splash particles. A
+native fixture checks publication of all 26 effects, CPU billboard drawing,
+subsequent movement and retirement. Fifteen prepared ticks match Beta 1.7.3
+bit for bit. The longer generated-terrain route still needs a graphical rerun.
+[Water particles](client/particles.md#bubble-and-splash)
 
 Buttons now power adjacent redstone dust from either mouse button,
 release through World ticking and survive save/reselection. The component

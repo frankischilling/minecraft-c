@@ -119,6 +119,13 @@ mc_entity_status mc_redstone_particle_construct_scaled_entered(mc_entity *, mc_w
                                                                mc_particle_error *);
 /* Passive native completion receipt, with no Source phase/field repair. */
 bool mc_particle_constructor_returned(const mc_entity *);
+mc_entity_status mc_water_particle_construct_entered(mc_entity *, mc_entity_class_kind,
+                                                     mc_world_runtime *, mc_math_classes *, double,
+                                                     double, double, double, double, double,
+                                                     mc_math_classes **, mc_particle_error *);
+mc_entity_status mc_water_particle_tick(mc_entity *, mc_registry_classes *,
+                                        const mc_entity_move_limits *,
+                                        mc_item_particle_tick_error *);
 void mc_particle_movement_exception(mc_particle_error *, const mc_entity_move_error *,
                                     mc_registry_classes *);
 

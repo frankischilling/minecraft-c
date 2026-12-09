@@ -17,7 +17,10 @@ _Static_assert(MC_ENTITY_CLASS_KIND_ARROW == 0 && MC_ENTITY_CLASS_KIND_BOAT == 2
                    MC_ENTITY_CLASS_KIND_EXPLOSION_PARTICLE == 35 &&
                    MC_ENTITY_CLASS_KIND_SMOKE_PARTICLE == 36 &&
                    MC_ENTITY_CLASS_KIND_FLAME_PARTICLE == 37 &&
-                   MC_ENTITY_CLASS_KIND_REDSTONE_PARTICLE == 38 && MC_ENTITY_CLASS_KIND_COUNT == 39,
+                   MC_ENTITY_CLASS_KIND_REDSTONE_PARTICLE == 38 &&
+                   MC_ENTITY_CLASS_KIND_BUBBLE_PARTICLE == 39 &&
+                   MC_ENTITY_CLASS_KIND_RAIN_PARTICLE == 40 &&
+                   MC_ENTITY_CLASS_KIND_SPLASH_PARTICLE == 41 && MC_ENTITY_CLASS_KIND_COUNT == 42,
                "existing literal selectors stay stable when appending client particles");
 static unsigned checks;
 #define CHECK(x)                                                                                   \

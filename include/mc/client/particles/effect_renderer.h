@@ -39,10 +39,12 @@ typedef struct mc_effect_renderer_error {
     mc_particle_error particle;
     bool native_policy, source_exception;
     const char *exception_class;
-    /* PB-only entered movement cause, borrowed from the actual pending tick
-     * record until successful tick_cleanup. Legacy EM paths leave this NULL. */
+    /* Reached movement or material/metadata diagnostics borrow the pending
+     * tick record until successful tick_cleanup. */
     const mc_entity_move_error *movement;
     const mc_effect_block_state *block; /* Exact DN-owned hit/destruction work. */
+    const mc_world_material_error *material;
+    const mc_world_storage_error *metadata;
 } mc_effect_renderer_error;
 
 typedef struct mc_effect_renderer_options {

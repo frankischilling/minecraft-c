@@ -417,6 +417,8 @@ mc_entity_status mc_particle_layer(const mc_entity *p, int32_t *out) {
         case MC_ENTITY_CLASS_KIND_SMOKE_PARTICLE:
         case MC_ENTITY_CLASS_KIND_FLAME_PARTICLE:
         case MC_ENTITY_CLASS_KIND_REDSTONE_PARTICLE:
+        case MC_ENTITY_CLASS_KIND_BUBBLE_PARTICLE:
+        case MC_ENTITY_CLASS_KIND_SPLASH_PARTICLE:
             *out = 0;
             break;
         default:
@@ -444,6 +446,10 @@ bool mc_particle_constructor_returned(const mc_entity *p) {
             return pc == 187;
         case MC_ENTITY_CLASS_KIND_REDSTONE_PARTICLE:
             return pc == 17 || pc == 202;
+        case MC_ENTITY_CLASS_KIND_BUBBLE_PARTICLE:
+            return pc == 162;
+        case MC_ENTITY_CLASS_KIND_SPLASH_PARTICLE:
+            return pc == 69;
         default:
             return false;
     }

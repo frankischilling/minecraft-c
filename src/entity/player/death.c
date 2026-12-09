@@ -167,10 +167,10 @@ static bool callback(struct mc_player_death_work *w, mc_entity *source, bool sco
         }
         w->state.child = reached;
     } else {
-        /* All 39 supplied-client literal declarations were inspected. Only GS
+        /* All 42 supplied-client literal declarations were inspected. Only GS
          * overrides SN.c(Entity,int) and SN.a(Living); every other represented
          * concrete receiver resolves to SN's literal return0 bodies. */
-        _Static_assert(MC_ENTITY_CLASS_KIND_COUNT == 39,
+        _Static_assert(MC_ENTITY_CLASS_KIND_COUNT == 42,
                        "Audit death callbacks for new Entity kinds");
         w->state.child =
             (mc_player_site){"sn", score ? "c" : "a", score ? "(Lsn;I)V" : "(Lls;)V", 0};

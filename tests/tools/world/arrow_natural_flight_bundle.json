@@ -97,7 +97,7 @@
     },
     "src/entity/player/death.c": {
       "bytes": 32084,
-      "sha256": "40b862f457380f6371b86dd0a63b6cbaf4faa437cf44b684d53ed31025084b3f"
+      "sha256": "bf960a6ca71e34a1acee20979ae2a2054b80153d3b8299a81bb2d347c2fd879c"
     },
     "src/entity/player/death_execution_internal.h": {
       "bytes": 2898,

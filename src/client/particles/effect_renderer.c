@@ -385,6 +385,9 @@ static mc_entity_status moving_particle_tick(mc_entity *p, mc_registry_classes *
             return mc_flame_particle_tick(p, registry, limits, error);
         case MC_ENTITY_CLASS_KIND_REDSTONE_PARTICLE:
             return mc_redstone_particle_tick(p, registry, limits, error);
+        case MC_ENTITY_CLASS_KIND_BUBBLE_PARTICLE:
+        case MC_ENTITY_CLASS_KIND_SPLASH_PARTICLE:
+            return mc_water_particle_tick(p, registry, limits, error);
         default:
             return mc_item_particle_tick(p, registry, limits, error);
     }
@@ -456,6 +459,10 @@ mc_effect_renderer_status mc_client_effect_renderer_tick_in_context(
                 call->failure.particle = call->item.particle;
                 if (call->item.particle.cause == MC_PARTICLE_MOVEMENT)
                     call->failure.movement = &call->item.movement;
+                if (call->item.particle.cause == MC_PARTICLE_MATERIAL)
+                    call->failure.material = &call->item.material;
+                if (call->item.particle.cause == MC_PARTICLE_METADATA)
+                    call->failure.metadata = &call->item.metadata;
                 if (call->failure.entity != MC_ENTITY_OK) {
                     full_fail(&call->failure, MC_EFFECT_RENDERER_ENTITY_FAILED,
                               "EffectRenderer concrete tick", "a", "()V", 41);
