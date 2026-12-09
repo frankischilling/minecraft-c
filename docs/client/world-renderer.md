@@ -429,9 +429,11 @@ verify that the following draw checks the native unit again.
 
 ### Draw material snapshots
 
-An unlit list draw snapshots its current color and normal. Direct draws,
-lit draws, and replay with pending Mesa material changes use the full
-snapshot and publish it at the existing draw boundary.
+An unlit draw snapshots its current color and normal when no Mesa attribute
+changes are pending. This applies to both immediate draws and display-list
+replay. Lit draws and draws with staged attributes keep the full snapshot
+and publish it at the existing draw boundary. Normal transforms write their
+matrix only when lighting is enabled.
 
 Ten alternating Windows MSVC Release pairs per profile ran the authored
 stationary terrain benchmark on an RTX 3060. Both profiles submitted

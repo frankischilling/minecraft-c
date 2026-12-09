@@ -346,8 +346,8 @@
       "sha256": "88cf0c24f07c5212dfada475c1647a070ae82953e83b324de188e6a2080fe7b7"
     },
     "docs/client/world-renderer.md": {
-      "bytes": 46620,
-      "sha256": "ffe72442a44b0bb76eea2c9098dbf5fe19ce92024b9e538471194fca782af88a"
+      "bytes": 46761,
+      "sha256": "5486979384e8a93e6b24fa619736b54aee95fa5ff18a9e5b6978233026309906"
     },
     "docs/core/java-float-format.md": {
       "bytes": 4461,
@@ -2762,8 +2762,8 @@
       "sha256": "6e61fbe4492e5d349b9c74a437d1c33451828d48ac04f409fe70db21cb958ebc"
     },
     "src/client/display/source_surface.inc": {
-      "bytes": 79725,
-      "sha256": "7de2336c4b07bcb7c42e961027f83ff42e75d104248552d8b5a095c03fba1822"
+      "bytes": 79883,
+      "sha256": "f753559627b13f1177d47478c5862a73eb4c1ac699b177f00a17353228f087b6"
     },
     "src/client/display/source_terrain_lists.inc": {
       "bytes": 22239,
@@ -6479,7 +6479,7 @@
     },
     "tests/reference/client/display_sdk/provenance.json": {
       "bytes": 939145,
-      "sha256": "c509b554d4b1d1eec0cf7233cc8238e5447a3053c89c19c69ad89f52edf50992"
+      "sha256": "8b0d5f390335c82876f1a58956527458a505c7472a45bc1da80e423a141f9549"
     },
     "tests/reference/client/display_sdk/source-pins.json": {
       "bytes": 461785,
@@ -6543,7 +6543,7 @@
     },
     "tests/reference/client/loading_draw/provenance.json": {
       "bytes": 1069714,
-      "sha256": "ccf0fe398afa5e34956e03cd34dda2b9e6f239b273e8b782a2c75a04e4e2ac6d"
+      "sha256": "cdddaeef4f559f0af5632c3472049f98ced426329239b582a1af19a5b8610d83"
     },
     "tests/reference/client/notice/NoticeObservation.java": {
       "bytes": 12573,
@@ -6675,7 +6675,7 @@
     },
     "tests/reference/client/render_resources/provenance.json": {
       "bytes": 935970,
-      "sha256": "0c62127936513d664e19d4064543df2ef02d7861c1719adf484665f6bef4196f"
+      "sha256": "861de6b42b2b457047cc706b829259d89c62826efba5157ed3d96fed4479e241"
     },
     "tests/reference/client/render_resources/source-pins.json": {
       "bytes": 30431,

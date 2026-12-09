@@ -644,9 +644,11 @@ static bool source_execute_batch(mc_client_display *display, mc_client_source_dr
                     "unsupported mode/span/client vertex state", 0);
     if (!source_material_profile_admit(display, false, "source material draw", error))
         return false;
-    /* Unlit replay without pending material changes needs only current attributes. */
-    const bool full_snapshot = !compiled || s->lighting_enabled ||
-                               (source_material_is_staged(s) && s->attribute_staging.flags != 0);
+    /* Unlit draws with no staged changes only consume current color and normal.
+     * Nested source calls are refused, and native texture calls can only flush
+     * attributes already staged. Leave live materials in place on this path. */
+    const bool full_snapshot =
+        s->lighting_enabled || (source_material_is_staged(s) && s->attribute_staging.flags != 0);
     source_draw_state candidate;
     source_material_prepare_draw(s, &candidate, full_snapshot);
     if (!candidate.lighting_enabled && (arrays & color_bit) == 0 && !candidate.color_known)
@@ -698,7 +700,8 @@ static bool source_execute_batch(mc_client_display *display, mc_client_source_dr
     }
     if (!source_fp_admit("source native draw conversion FP after texture query", error))
         return false;
-    float normal_matrix[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+    /* The normal transform fills all elements on success. Unlit paths do not read it. */
+    float normal_matrix[16];
     float normal_scale = 1;
     if (candidate.lighting_enabled &&
         !source_normal_transform(&candidate, normal_matrix, &normal_scale, error))

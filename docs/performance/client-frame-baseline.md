@@ -1169,3 +1169,39 @@ fallback, reentry, sticky errors, list replacement and retirement. A separate
 whole-sky device test using authored textures matched 48 recorded post-call
 states. Six focused tests passed in Windows Release and under WSL Clang
 sanitizers. [Windows measurements and build hashes](../../tests/benchmarks/upper_sky_submission_windows.json)
+
+## Unlit immediate draw snapshots
+
+Cloud and HUD batches can use the same small material snapshot as unlit
+display-list replay. With lighting off and no staged attribute changes,
+the draw copies current color and normal. Lit draws still compute their
+normal matrix and publish any staged attribute changes at the draw boundary.
+
+Eight alternating Windows Release pairs submitted 4,096 immediate batches
+per timed sample through the actual Display API. Both variants produced the
+same framebuffer hash and floating-point flags. Median render-thread cycles
+per draw fell from 16,395 to 16,232 for three vertices and from 21,095 to
+20,592 for 96 vertices. The paired median reductions were 1.51% and 3.53%.
+Four same-binary control pairs showed reductions of 0.23% and 1.09%,
+respectively. GPU completion was outside the timed samples.
+
+Four alternating settled Far pairs changed only the Display object in the
+same linked Windows observer. Each ten-second interval followed 30 seconds
+of warmup at 854 by 480. The RTX 3060 runs matched assets, starting save,
+camera, 784 resident Chunks, 200 World ticks and 5,776,000 Random Block
+samples. Every interval kept focus and recorded zero Chunk loads or
+terrain generation.
+
+| Median of per-run results | Before | After | Improved pairs |
+| --- | ---: | ---: | ---: |
+| FPS | 686.03 | 690.54 | 4 of 4 |
+| Frame interval p95 | 1.766 ms | 1.726 ms | 4 of 4 |
+| Frame interval p99 | 3.977 ms | 3.922 ms | 4 of 4 |
+| Longest frame interval | 6.379 ms | 6.642 ms | 0 of 4 |
+
+The longest trial interval was 8.675 ms. These are stationary scene
+measurements. Eleven focused Windows graphics checks passed, including
+cloud geometry, first-person overlays and material replay. Five WSL
+ASan/UBSan checks passed on Mesa llvmpipe, covering clouds, first-person
+overlays, source fonts, GL startup and display lists.
+[Frame and draw measurements](../../tests/benchmarks/immediate_draw_snapshots_windows.json)
