@@ -343,3 +343,31 @@ including signed zero, nonfinite inputs, all rounding modes and final
 MXCSR flags. NaN payloads were normalized. A public test compares the
 general-grid and scalar samplers where each Y step enters a new cell.
 [Pair timings and output hashes](../../tests/benchmarks/noise_gradient_signs_x64.json)
+
+## Reusing operands at Perlin corners
+
+The general-grid sampler prepares the three coordinate fractions and
+their shifted values once when it reaches a new masked Y cell. Each
+corner selects its signed operands from those six values. When the
+next Y sample stays in the same cell, it uses the same cached corner
+interpolations as before.
+
+Eight alternating Windows Release pairs shared the benchmark objects
+and archives. The instances produced the same output and had the same
+Random states and live allocation counts.
+
+| Workload per process | Baseline median | New median | Paired elapsed reduction | Faster pairs |
+| --- | ---: | ---: | ---: | ---: |
+| 450 16-octave density grids | 39.94 ms | 32.07 ms | 20.7% | 8 of 8 |
+| 160 numerical Chunk generations | 105.10 ms | 99.49 ms | 5.8% | 8 of 8 |
+| 289 native ChunkProvider generations | 240.90 ms | 232.10 ms | 3.7% | 6 of 8 |
+
+The baseline repeats moved by 0.2–1.9% at the paired elapsed median.
+The height-one gravel control moved by 0.5%. The native generations
+matched all five Chunk planes, density, climate buffers, both Random
+continuations and checked retirement of each unpublished Chunk.
+
+The numerical proof compared 1,904,640 values over 12,288 grids. It
+matched finite result bits, signed zeros, infinities, NaN classifications,
+and final floating-point exception flags. The matrix includes all four
+rounding modes and both denormal handling settings.

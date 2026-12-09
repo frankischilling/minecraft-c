@@ -4,6 +4,7 @@
 
 #include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* Original record fields and native reference ownership are independent. */
 struct mc_scheduled_tick {
@@ -99,14 +100,10 @@ mc_scheduled_tick_status mc_scheduled_tick_hash(const mc_scheduled_tick *tick, i
     if (tick == NULL || out == NULL) {
         return MC_SCHEDULED_TICK_INVALID_ARGUMENT;
     }
-    const int32_t scaled_x = mc_java_i32_mul(tick->fields.x, 128);
-    const int32_t scaled_x_again = mc_java_i32_mul(scaled_x, 1024);
-    const int32_t scaled_z = mc_java_i32_mul(tick->fields.z, 128);
-    const int32_t combined_x_z = mc_java_i32_add(scaled_x_again, scaled_z);
-    const int32_t combined_x_y_z = mc_java_i32_add(combined_x_z, tick->fields.y);
-    const int32_t scaled_coordinates = mc_java_i32_mul(combined_x_y_z, 256);
-    const int32_t hash = mc_java_i32_add(scaled_coordinates, tick->fields.block);
-    *out = hash;
+    const uint32_t coordinates = ((uint32_t)tick->fields.x << 17u) +
+                                 ((uint32_t)tick->fields.z << 7u) + (uint32_t)tick->fields.y;
+    const uint32_t bits = (coordinates << 8u) + (uint32_t)tick->fields.block;
+    memcpy(out, &bits, sizeof(bits));
     return MC_SCHEDULED_TICK_OK;
 }
 

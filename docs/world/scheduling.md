@@ -271,3 +271,22 @@ Both collection fixtures use the recorded JDK17 library profile. Raw Comparable
 scheduled records do not make equal-hash collision-tree ordering deterministic;
 the finite linked-bin result does not qualify arbitrary identity-based tree
 histories. See [Fire source bodies](fire.md) for the reached gameplay comparison.
+
+### Scheduled key hashing
+
+Membership computes the existing coordinate and Block hash with unsigned
+32-bit shifts and additions. Those operations preserve the wrapped
+integer value, including collisions and negative keys. Equality
+continues to check the full coordinates and Block ID.
+
+Eight alternating Windows Release pairs timed the fixed hash loop and
+the first 1,000 removals from two authored 1,001-record queues. The queue
+fixtures isolate scheduler work with entries at Y = −100. The direct
+hash median moved from 7.23 to 1.30 ns per key. Paired elapsed medians for
+the sequential-key and mixed-key drains fell by 5.54% and 5.65%,
+respectively. Both drains kept the same removal counts, surviving
+record, collection order and ownership state.
+
+The numerical comparison matched all 327,680 extreme and seeded key
+tuples against the previous wrapped arithmetic. Both implementations also
+passed the same membership, ordered-set and World scheduler controls.

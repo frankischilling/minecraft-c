@@ -528,11 +528,57 @@ cleanup:
     return result;
 }
 
+static int test_hash_wrapped_fields(void) {
+    int result = 1;
+    mc_scheduled_tick *tick = NULL;
+    mc_scheduled_tick_sequence sequence = {INT64_MAX - 2};
+    /* Expected signed results of the integer polynomial modulo 2^32. These
+     * include negative coordinates, discarded high bits and carry into the sign. */
+    static const int32_t cases[][5] = {
+        {-1, 0, 0, 0, -33554432},
+        {-128, 0, 0, 17, 17},
+        {127, 0, 0, 0, -33554432},
+        {INT32_MIN, 0, 0, 0, 0},
+        {0, -1, 0, 0, -256},
+        {0, INT32_MIN, 0, INT32_MAX, INT32_MAX},
+        {0, 16777215, 0, 0, -256},
+        {0, 16777216, 0, 0, 0},
+        {0, 0, -1, 0, -32768},
+        {0, 0, 131072, 17, 17},
+        {INT32_MIN, INT32_MAX, -1, INT32_MIN, 2147450624},
+        {INT32_MAX, INT32_MAX, INT32_MAX, INT32_MAX, 2113896191},
+        {-129, -131073, -16777217, -239, -67142127},
+        {-128, -128, -128, -128, -4227200},
+        {1, 1, 1, 1, 33587457},
+        {INT32_MIN + 1, INT32_MAX - 1, -131073, INT32_MIN + 1, -2113962495},
+    };
+    int32_t sentinel = 777;
+    CHECK(mc_scheduled_tick_hash(NULL, &sentinel) == MC_SCHEDULED_TICK_INVALID_ARGUMENT &&
+          sentinel == 777);
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        const int32_t *input = cases[i];
+        int32_t hash = 777;
+        CHECK(mc_scheduled_tick_create(&sequence, input[0], input[1], input[2], input[3], &tick) ==
+                  MC_SCHEDULED_TICK_OK &&
+              mc_scheduled_tick_hash(tick, &hash) == MC_SCHEDULED_TICK_OK && hash == input[4]);
+        CHECK(mc_scheduled_tick_time_set(tick, INT64_MAX) == MC_SCHEDULED_TICK_OK &&
+              mc_scheduled_tick_time_shift(tick, INT64_MIN) == MC_SCHEDULED_TICK_OK &&
+              mc_scheduled_tick_hash(tick, &hash) == MC_SCHEDULED_TICK_OK && hash == input[4] &&
+              mc_scheduled_tick_hash(tick, NULL) == MC_SCHEDULED_TICK_INVALID_ARGUMENT);
+        mc_scheduled_tick_release(tick);
+        tick = NULL;
+    }
+    result = 0;
+cleanup:
+    mc_scheduled_tick_release(tick);
+    return result;
+}
+
 int main(void) {
     if (test_collisions_identity_shift_and_removal() != 0 ||
         test_growth_and_public_budget_boundaries() != 0 ||
         test_zero_entry_and_invalid_outputs() != 0 || test_readonly_snapshot() != 0 ||
-        test_linked_bucket_order() != 0) {
+        test_linked_bucket_order() != 0 || test_hash_wrapped_fields() != 0) {
         return 1;
     }
     printf("scheduled membership contract checks: %u\n", checks);
