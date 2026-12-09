@@ -247,8 +247,8 @@
       "sha256": "802d97c9a859698efe6d08404edfb1d177d7854631dfd36410a4f42634e8ddc2"
     },
     "src/world/runtime/runtime.c": {
-      "bytes": 81031,
-      "sha256": "1291253f7c7f76d9b9f8e0e6b54795b554264b2331d6df54488488ff8db110d8"
+      "bytes": 81058,
+      "sha256": "ad140e7669b11fbeccdac10fb520c5dcd9b9ef6bdd8f5a7f55cac404fb7a1dad"
     },
     "src/world/runtime/runtime_execution.c": {
       "bytes": 20205,
@@ -415,8 +415,8 @@
       "sha256": "e976c2e84b0b004ec913e8c3444c036a32b14b0726d62c9ff10da9f434ef4719"
     },
     "src/entity/tick/environment.c": {
-      "bytes": 41795,
-      "sha256": "b4128730cc654332f7e57fc5fc25aee6473baea27ea625c96e78fefb2bd8e62f"
+      "bytes": 41867,
+      "sha256": "ce1266b37f8fb5aa3f4141d9630d4a74b346ebccf4d491907978ac3535fc408f"
     },
     "src/entity/movement/environment.c": {
       "bytes": 29826,

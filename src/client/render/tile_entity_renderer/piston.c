@@ -278,7 +278,7 @@ static bool translation(mc_client_tile_renderer_draw_call *c, mc_client_tessella
         const int32_t integer = axis == 0 ? tile.x : axis == 1 ? tile.y : tile.z;
         float translated = mc_piston_float_subtract(coordinate, (float)integer);
         if (moving) {
-            float delta;
+            float delta = 0.0f;
             if (!offset(c, axis, offset_pc[axis], &delta) || !tile_draw_fp(c, add_pc[axis]))
                 return false;
             translated = mc_piston_float_add(translated, delta);

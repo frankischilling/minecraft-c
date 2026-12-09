@@ -626,7 +626,7 @@ bool inv_interaction_close_body(mc_container_interaction_call *c) {
     if (c->host.inventory(c->host.context, c->state.player, &inventory, &c->error) !=
         MC_INVENTORY_OK)
         return false;
-    mc_item_stack *cursor;
+    mc_item_stack *cursor = NULL;
     c->error.site.pc = 6;
     if (!inv_interaction_cursor_get(c, inventory, &cursor))
         return false;

@@ -131,7 +131,7 @@ bool mt_wolf_attack(mc_mob_tick_scope *s, mc_entity *target, float distance) {
         return returned(s);
     mt_fields(s)->ae = 20; /* Source178 occurs before tame184 and target hurt195. */
     at(s, 184);
-    bool tamed;
+    bool tamed = false;
     if (!tame(s, &tamed))
         return false;
     at(s, 195);

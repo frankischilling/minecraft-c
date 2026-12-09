@@ -83,7 +83,7 @@ bool mc_terrain_poll(mc_client_render_global_submit_call *c, int32_t start, int3
         return false;
     for (int32_t index = start; index < end; index = mc_java_i32_add(index, 1)) {
         c->state.index = index;
-        mc_client_source_dk *dk;
+        mc_client_source_dk *dk = NULL;
         if (!cell(c, index, 12, 13, &dk))
             return false;
         if (!dk->fields.y)
@@ -207,7 +207,7 @@ static bool translate(mc_client_render_global_submit_call *c, mc_client_source_d
 static bool issue_range(mc_client_render_global_submit_call *c, int32_t start, int32_t end) {
     for (int32_t index = start; index < end; index = mc_java_i32_add(index, 1)) {
         c->state.index = index;
-        mc_client_source_dk *dk;
+        mc_client_source_dk *dk = NULL;
         bool empty;
         if (!cell(c, index, 502, 503, &dk))
             return false;
@@ -239,7 +239,7 @@ static bool issue_range(mc_client_render_global_submit_call *c, int32_t start, i
             continue;
         if (!cell(c, index, 579, 581, &dk))
             return false;
-        bool scheduled;
+        bool scheduled = false;
         if (!interval(c, dk, index, &scheduled))
             return false;
         if (!scheduled)
@@ -326,7 +326,7 @@ bool mc_terrain_occlusion(mc_client_render_global_submit_call *c, int32_t *out) 
         return false;
     for (int32_t index = start; index < end; index = mc_java_i32_add(index, 1)) {
         c->state.index = index;
-        mc_client_source_dk *dk;
+        mc_client_source_dk *dk = NULL;
         if (!cell(c, index, 377, 379, &dk))
             return false;
         dk->fields.x = true;
@@ -340,7 +340,7 @@ bool mc_terrain_occlusion(mc_client_render_global_submit_call *c, int32_t *out) 
     do {
         start = end;
         end = mc_java_i32_mul(end, 2);
-        int32_t length;
+        int32_t length = 0;
         if (!sorted_length(c, 419, &length))
             return false;
         if (end > length) {

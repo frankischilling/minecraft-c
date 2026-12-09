@@ -92,7 +92,7 @@ bool mt_look(mc_mob_tick_scope *s, mc_entity *target, float yaw_limit, float pit
     mc_entity *p = s->entity;
     const double dx = at_sub(target->base.x, p->base.x), dz = at_sub(target->base.z, p->base.z);
     double dy;
-    float own_eye, other_eye;
+    float own_eye = 0.0f, other_eye = 0.0f;
     s->error->child_site.pc = 40;
     if (!mt_eye(s, p, &own_eye))
         return false;

@@ -350,7 +350,7 @@ static bool text(mc_client_tile_renderer_draw_call *c) {
     tile_draw_sign_call *s = c->sign;
     c->state.sign_text_digest = UINT64_C(14695981039346656037);
     for (int32_t row = 0;; row = mc_java_i32_add(row, 1)) {
-        int32_t count;
+        int32_t count = 0;
         if (!line_count(c, 264, &count))
             return false;
         if (row >= count)

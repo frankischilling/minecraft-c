@@ -153,7 +153,7 @@ bool inv_interaction_damageable(mc_container_interaction_error *e, mc_registry_c
 
 bool inv_interaction_stackable(mc_container_interaction_error *e, mc_registry_classes *classes,
                                mc_item_stack *stack, bool *out) {
-    int32_t maximum;
+    int32_t maximum = 0;
     if (!inv_interaction_max(e, classes, stack, &maximum))
         return false;
     *out = false;

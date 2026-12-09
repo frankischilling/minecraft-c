@@ -104,7 +104,7 @@ static int test_restored_cache(void) {
 
     static mc_chunk_cache_entry entries[CAPACITY], original[CAPACITY];
     static mc_chunk_state *insertions[CAPACITY];
-    mc_chunk_state valid = {.blank = true}, invalid = {0};
+    static mc_chunk_state valid = {.blank = true}, invalid = {0};
     const size_t counts[] = {0u, 1u, 17u, 289u, 511u, 512u, 513u, 1024u, CAPACITY};
     for (size_t pattern = 0; pattern < 3u; ++pattern) {
         for (size_t i = 0; i < CAPACITY; ++i) {

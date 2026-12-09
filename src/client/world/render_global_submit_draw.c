@@ -77,7 +77,7 @@ static bool choose(mc_client_render_global_submit_call *c, int32_t index, int32_
     mc_client_render_global *n = c->state.owner;
     const bool record_statistics = c->state.pass == 0;
     mc_client_source_dk *dk;
-    bool empty;
+    bool empty = false;
     if (record_statistics)
         increment(c, &n->fields.M, 32);
     dk = chunks == NULL ? NULL : chunks[index];
@@ -153,12 +153,12 @@ bool mc_terrain_replay(mc_client_render_global_submit_call *c) {
     if (!mc_terrain_push(c, "n", "a", "(ID)V"))
         return false;
     for (int32_t i = 0;; i = mc_java_i32_add(i, 1)) {
-        int32_t length;
+        int32_t length = 0;
         if (!batch_length(c, 9, &length))
             return false;
         if (i >= length)
             break;
-        mc_client_render_batch *b;
+        mc_client_render_batch *b = NULL;
         if (!batch(c, i, 19, &b))
             return false;
         if (b == NULL)
@@ -202,16 +202,16 @@ bool mc_terrain_subset(mc_client_render_global_submit_call *c, int32_t start, in
         if (!choose(c, i, &count, chunks, s))
             return false;
     }
-    double x, y, z;
+    double x = 0.0, y = 0.0, z = 0.0;
     if (!camera(c, &x, &y, &z))
         return false;
     for (int32_t i = 0;; i = mc_java_i32_add(i, 1)) {
-        int32_t length;
+        int32_t length = 0;
         if (!batch_length(c, 311, &length))
             return false;
         if (i >= length)
             break;
-        mc_client_render_batch *b;
+        mc_client_render_batch *b = NULL;
         if (!batch(c, i, 321, &b))
             return false;
         if (b == NULL)
@@ -232,7 +232,7 @@ bool mc_terrain_subset(mc_client_render_global_submit_call *c, int32_t start, in
         mc_client_source_dk *dk = s->entries[i];
         int32_t chosen = -1;
         for (int32_t j = 0; j < used; ++j) {
-            mc_client_render_batch *b;
+            mc_client_render_batch *b = NULL;
             if (!batch(c, j, 383, &b))
                 return false;
             if (dk == NULL)
@@ -247,7 +247,7 @@ bool mc_terrain_subset(mc_client_render_global_submit_call *c, int32_t start, in
         if (chosen < 0) {
             chosen = used;
             used = mc_java_i32_add(used, 1);
-            mc_client_render_batch *b;
+            mc_client_render_batch *b = NULL;
             if (!batch(c, chosen, 433, &b) || !mc_terrain_dk_receiver(c, dk, 436))
                 return false;
             if (b == NULL)
@@ -261,7 +261,7 @@ bool mc_terrain_subset(mc_client_render_global_submit_call *c, int32_t start, in
                 return false;
             ++c->state.configured_batches;
         }
-        mc_client_render_batch *b;
+        mc_client_render_batch *b = NULL;
         int32_t id;
         if (!batch(c, chosen, 464, &b) || !mc_terrain_dk_receiver(c, dk, 468))
             return false;

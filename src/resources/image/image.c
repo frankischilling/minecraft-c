@@ -243,25 +243,8 @@ static void decode_free(image_decode *state) {
     free(state);
 }
 
-mc_image_status mc_image_decode_png(const uint8_t *encoded, size_t length,
-                                    const mc_image_limits *requested, mc_image **out) {
-    if (out == NULL || (encoded == NULL && length != 0))
-        return MC_IMAGE_INVALID_ARGUMENT;
-    const mc_image_limits limits = requested == NULL ? mc_image_default_limits() : *requested;
-    uint32_t width = 0, height = 0;
-    size_t decoded = 0;
-    mc_image_status status = preflight(encoded, length, &limits, &width, &height, &decoded);
-    if (status != MC_IMAGE_OK)
-        return status;
-    if (limits.max_allocation_bytes < sizeof(image_decode))
-        return MC_IMAGE_LIMIT;
-    image_decode *const state = calloc(1, sizeof(*state));
-    if (state == NULL)
-        return MC_IMAGE_ALLOCATION_FAILED;
-    state->limits = limits;
-    state->live_bytes = sizeof(*state);
-    state->encoded = encoded;
-    state->length = length;
+static mc_image_status decode_png(image_decode *const state, uint32_t width, uint32_t height,
+                                  size_t decoded, mc_image **out) {
     /* Only state has mutable cleanup/error/accounting fields. The const local
      * pointer is never changed between setjmp and a possible longjmp. */
     if (setjmp(state->jump) != 0) {
@@ -283,7 +266,7 @@ mc_image_status mc_image_decode_png(const uint8_t *encoded, size_t length,
         image_error(state->png, "PNG info allocation failed");
     }
     png_set_read_fn(state->png, state, image_read);
-    png_set_user_limits(state->png, limits.max_dimension, limits.max_dimension);
+    png_set_user_limits(state->png, state->limits.max_dimension, state->limits.max_dimension);
     png_set_chunk_cache_max(state->png, 1);
     png_set_chunk_malloc_max(state->png, IMAGE_ANCILLARY_BYTES);
     png_set_crc_action(state->png, PNG_CRC_ERROR_QUIT, PNG_CRC_ERROR_QUIT);
@@ -335,7 +318,7 @@ mc_image_status mc_image_decode_png(const uint8_t *encoded, size_t length,
         for (uint32_t row = 0; row < height; ++row)
             png_read_row(state->png, state->image->pixels + (size_t)row * stride, NULL);
     png_read_end(state->png, NULL);
-    if (state->position != length)
+    if (state->position != state->length)
         image_error(state->png, "PNG input was not consumed");
     if (state->status != MC_IMAGE_OK)
         image_error(state->png, "PNG allocation refusal was recovered internally");
@@ -344,6 +327,28 @@ mc_image_status mc_image_decode_png(const uint8_t *encoded, size_t length,
     decode_free(state);
     *out = image;
     return MC_IMAGE_OK;
+}
+
+mc_image_status mc_image_decode_png(const uint8_t *encoded, size_t length,
+                                    const mc_image_limits *requested, mc_image **out) {
+    if (out == NULL || (encoded == NULL && length != 0))
+        return MC_IMAGE_INVALID_ARGUMENT;
+    const mc_image_limits limits = requested == NULL ? mc_image_default_limits() : *requested;
+    uint32_t width = 0, height = 0;
+    size_t decoded = 0;
+    mc_image_status status = preflight(encoded, length, &limits, &width, &height, &decoded);
+    if (status != MC_IMAGE_OK)
+        return status;
+    if (limits.max_allocation_bytes < sizeof(image_decode))
+        return MC_IMAGE_LIMIT;
+    image_decode *const state = calloc(1, sizeof(*state));
+    if (state == NULL)
+        return MC_IMAGE_ALLOCATION_FAILED;
+    state->limits = limits;
+    state->live_bytes = sizeof(*state);
+    state->encoded = encoded;
+    state->length = length;
+    return decode_png(state, width, height, decoded, out);
 }
 
 bool mc_image_view_get(const mc_image *image, mc_image_view *out) {

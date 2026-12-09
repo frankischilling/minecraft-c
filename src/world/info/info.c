@@ -223,6 +223,14 @@ static mc_world_info_status info_backing_retain(info_backing *backing) {
     return MC_WORLD_INFO_OK;
 }
 
+/* The copied tree has only the base allocation. */
+static void info_tree_backing_release(info_backing *backing) {
+    if (--backing->holds == 0) {
+        mc_nbt_tree_free(backing->tree);
+        free(backing);
+    }
+}
+
 static void info_backing_release(info_backing *backing) {
     if (backing != NULL && --backing->holds == 0) {
         if (backing->tree != NULL)
@@ -313,7 +321,7 @@ mc_world_info_status mc_world_info_player_copy(const mc_nbt_tag *compound,
     }
     mc_world_info_player *player = NULL;
     const mc_world_info_status status = info_player_wrap(backing, mc_nbt_tree_root(tree), &player);
-    info_backing_release(backing);
+    info_tree_backing_release(backing);
     if (status != MC_WORLD_INFO_OK)
         return info_status(error, status, NULL);
     *out = player;
@@ -407,7 +415,7 @@ mc_world_info_status mc_world_info_data_copy(const mc_nbt_tag *data,
     }
     mc_world_info_data *owned = calloc(1, sizeof(*owned));
     if (owned == NULL) {
-        info_backing_release(backing);
+        info_tree_backing_release(backing);
         return info_status(error, MC_WORLD_INFO_ALLOCATION_FAILED, NULL);
     }
     owned->holds = 1;

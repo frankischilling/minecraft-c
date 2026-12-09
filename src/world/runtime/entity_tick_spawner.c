@@ -93,16 +93,18 @@ static bool world_random(wt_scope *s, mc_tile_entity *tile, unsigned int pc, mc_
             s->error.child_error.spawner.exception_class = "java/lang/NullPointerException";
             s->error.spawner_bytecode = pc == 372 ? 368 : pc - 3;
         }
-        return wt_fail(s, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                       "Spawner null World Random field receiver");
+        (void)wt_fail(s, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                      "Spawner null World Random field receiver");
+        return false;
     }
     if (tile->world->fields.r == NULL) {
         if (s->error.child == MC_WORLD_ENTITY_TICK_CHILD_SPAWNER) {
             s->error.child_error.spawner.source_exception = true;
             s->error.child_error.spawner.exception_class = "java/lang/NullPointerException";
         }
-        return wt_fail(s, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                       "Spawner null Random invocation receiver");
+        (void)wt_fail(s, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                      "Spawner null Random invocation receiver");
+        return false;
     }
     *out = tile->world->fields.r;
     return true;

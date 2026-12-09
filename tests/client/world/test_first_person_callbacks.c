@@ -255,7 +255,10 @@ static bool scenario(const char *resources, const char *directory, int which) {
     const bool sleeping = (which >= 2 && which <= 5) || which == 11 || which == 12 || which == 14;
     p->local_player->fields.player.u = sleeping;
     if (sleeping || which == 8 || which == 9 || which == 15) {
-        snprintf(path, sizeof(path), "%s-B", directory);
+        const size_t length = strlen(directory);
+        CHECK(length <= sizeof(path) - sizeof("-B"));
+        memcpy(path, directory, length);
+        memcpy(path + length, "-B", sizeof("-B"));
         CHECK(extra_world(&f, path, &b));
         CHECK(stored_item(&f, 0, 0));
         int32_t air = -1;
@@ -272,7 +275,7 @@ static bool scenario(const char *resources, const char *directory, int which) {
         CHECK(mc_client_application_publish_world(app, b.world) == MC_EFFECT_RENDERER_OK);
         o.action = which == 4 ? 3 : which == 5 || which == 12 ? 4 : 2;
         if (which == 2 || which == 11 || which == 14) {
-            snprintf(path, sizeof(path), "%s-C", directory);
+            path[strlen(path) - 1] = 'C';
             CHECK(extra_world(&f, path, &c) && stored_item(&c, 26, 3));
             o.new_world = c.world;
             if (which == 14)
@@ -463,7 +466,11 @@ int main(int argc, char **argv) {
     const int begin = 0, end = 16;
 #endif
     for (int which = begin; which < end; ++which) {
-        snprintf(path, sizeof(path), "%s-%d", argv[2], which);
+        const int written = snprintf(path, sizeof(path), "%s-%d", argv[2], which);
+        if (written < 0 || (size_t)written >= sizeof(path)) {
+            fputs("Camera callback test directory path is too long\n", stderr);
+            return 2;
+        }
         if (!scenario(argv[1], path, which))
             return 1;
     }

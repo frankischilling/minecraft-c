@@ -348,7 +348,7 @@ mc_world_source_status mc_world_store_source_read_info(mc_world_store *store, mc
     if (out == NULL)
         return source_result(e, MC_WORLD_SOURCE_ARGUMENT, "fm.c native output slot", NULL, NULL,
                              NULL, -1);
-    mc_world_store_source *s;
+    mc_world_store_source *s = NULL;
     mc_world_source_status status =
         source_input_begin(store, MC_WORLD_SOURCE_INPUT_METADATA, &s, e);
     if (status != MC_WORLD_SOURCE_OK)
@@ -368,7 +368,7 @@ mc_world_source_status mc_world_store_source_read_info(mc_world_store *store, mc
 
 mc_world_source_status mc_world_store_source_check_session(mc_world_store *store,
                                                            mc_world_source_error *e) {
-    mc_world_store_source *s;
+    mc_world_store_source *s = NULL;
     mc_world_source_status status = source_input_begin(store, MC_WORLD_SOURCE_INPUT_SESSION, &s, e);
     if (status != MC_WORLD_SOURCE_OK)
         return status;

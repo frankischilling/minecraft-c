@@ -21,10 +21,10 @@ static inline bool source_material_property_tracked(const mc_client_source_fog_s
 }
 
 static inline void source_material_color_property(float destination[4], bool *knowledge,
-                                                  const float rgba[4], bool known) {
-    if (known)
+                                                  const float rgba[4]) {
+    if (rgba != NULL)
         memcpy(destination, rgba, 4 * sizeof(float));
-    *knowledge = known;
+    *knowledge = rgba != NULL;
 }
 
 static inline void source_material_color(mc_client_source_fog_state *state, const float rgba[4],
@@ -32,22 +32,17 @@ static inline void source_material_color(mc_client_source_fog_state *state, cons
     if (!state->color_material)
         return;
     float values[4];
-    if (known)
-        memcpy(values, rgba, sizeof(values));
+    const float *snapshot = known ? memcpy(values, rgba, sizeof(values)) : NULL;
     for (size_t side = 0; side < 2; ++side) {
         mc_client_source_material_state *material = &state->materials[side];
         if (source_material_property_tracked(state, side, 4608))
-            source_material_color_property(material->ambient, &material->ambient_known, values,
-                                           known);
+            source_material_color_property(material->ambient, &material->ambient_known, snapshot);
         if (source_material_property_tracked(state, side, 4609))
-            source_material_color_property(material->diffuse, &material->diffuse_known, values,
-                                           known);
+            source_material_color_property(material->diffuse, &material->diffuse_known, snapshot);
         if (source_material_property_tracked(state, side, 4610))
-            source_material_color_property(material->specular, &material->specular_known, values,
-                                           known);
+            source_material_color_property(material->specular, &material->specular_known, snapshot);
         if (source_material_property_tracked(state, side, 5632))
-            source_material_color_property(material->emission, &material->emission_known, values,
-                                           known);
+            source_material_color_property(material->emission, &material->emission_known, snapshot);
     }
 }
 

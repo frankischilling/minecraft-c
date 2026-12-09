@@ -126,7 +126,7 @@ static bool explosion(mc_mob_tick_scope *s, bool powered) {
 
 bool mt_creeper_attack(mc_mob_tick_scope *s, mc_entity *target, float distance) {
     arguments(s, target, distance, false);
-    bool is_remote;
+    bool is_remote = false;
     if (!remote(s, false, &is_remote))
         return false;
     if (is_remote) {
@@ -185,7 +185,7 @@ bool mt_creeper_attack(mc_mob_tick_scope *s, mc_entity *target, float distance) 
 
 bool mt_creeper_unseen(mc_mob_tick_scope *s, mc_entity *target, float distance) {
     arguments(s, target, distance, true);
-    bool is_remote;
+    bool is_remote = false;
     if (!remote(s, true, &is_remote))
         return false;
     if (is_remote) {

@@ -100,7 +100,7 @@ static bool sleep_prefix(mc_active_scope *s, mc_player_tick_error *e) {
             return mc_active_fail(e, MC_ENTITY_STATE_ERROR, "Sleeping tick null World B receiver");
         if (!p->base.world->fields.B) {
             at(e, 43);
-            bool in_bed;
+            bool in_bed = false;
             if (!bed(s, &in_bed, e))
                 return false;
             if (!in_bed) {

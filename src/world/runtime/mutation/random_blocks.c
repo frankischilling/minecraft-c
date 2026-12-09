@@ -41,10 +41,13 @@ static bool rb_registry(const random_block_frame *f, unsigned int pc,
                         const mc_registry_error *cause) {
     rb_at(f, pc);
     if (f->world != NULL)
-        return mc_world_mutation_registry_fail(f->world, f->error, cause, cause->message);
-    f->error->registry = *cause;
-    return mc_world_mutation_fail(NULL, f->error, mc_world_runtime_registry_status(cause->status),
-                                  cause->message);
+        (void)mc_world_mutation_registry_fail(f->world, f->error, cause, cause->message);
+    else {
+        f->error->registry = *cause;
+        (void)mc_world_mutation_fail(
+            NULL, f->error, mc_world_runtime_registry_status(cause->status), cause->message);
+    }
+    return false;
 }
 
 static bool rb_null(const random_block_frame *f, unsigned int pc, const char *operation) {

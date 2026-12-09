@@ -58,12 +58,16 @@ static bool height_byte(mc_world_chunk *chunk, mc_world_runtime *world, int32_t 
     error->height_bytecode = field_pc;
     const uint8_t *heights = chunk->h;
     error->height_bytecode = access_pc;
-    if (heights == NULL)
-        return mc_world_mutation_fail(world, error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                                      "Chunk incremental height array is null");
-    if (index < 0 || (uint32_t)index >= MC_CHUNK_HEIGHTMAP_BYTES)
-        return mc_world_mutation_fail(world, error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                                      "Chunk incremental height array index");
+    if (heights == NULL) {
+        (void)mc_world_mutation_fail(world, error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                                     "Chunk incremental height array is null");
+        return false;
+    }
+    if (index < 0 || (uint32_t)index >= MC_CHUNK_HEIGHTMAP_BYTES) {
+        (void)mc_world_mutation_fail(world, error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                                     "Chunk incremental height array index");
+        return false;
+    }
     *out = (int32_t)heights[(size_t)index]; /* Source baload followed by &255. */
     return true;
 }
@@ -74,12 +78,16 @@ static bool block_byte(mc_world_chunk *chunk, mc_world_runtime *world, int32_t i
     error->height_bytecode = field_pc;
     const uint8_t *blocks = chunk->data->blocks;
     error->height_bytecode = access_pc;
-    if (blocks == NULL)
-        return mc_world_mutation_fail(world, error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                                      "Chunk incremental block array is null");
-    if (index < 0 || (uint32_t)index >= MC_CHUNK_BLOCKS)
-        return mc_world_mutation_fail(world, error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                                      "Chunk incremental block array index");
+    if (blocks == NULL) {
+        (void)mc_world_mutation_fail(world, error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                                     "Chunk incremental block array is null");
+        return false;
+    }
+    if (index < 0 || (uint32_t)index >= MC_CHUNK_BLOCKS) {
+        (void)mc_world_mutation_fail(world, error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                                     "Chunk incremental block array index");
+        return false;
+    }
     *out = (int32_t)blocks[(size_t)index]; /* Source baload followed by &255. */
     return true;
 }

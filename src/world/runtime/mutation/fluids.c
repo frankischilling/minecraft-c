@@ -66,8 +66,9 @@ static bool fluid_return(const fluid_frame *frame) {
 
 static bool fluid_fail(const fluid_frame *frame, unsigned int pc, const char *operation) {
     fluid_at(frame, pc);
-    return mc_world_mutation_fail(frame->world, frame->error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                                  operation);
+    (void)mc_world_mutation_fail(frame->world, frame->error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                                 operation);
+    return false;
 }
 
 static bool fluid_storage_fail(const fluid_frame *frame, unsigned int pc,
@@ -129,7 +130,8 @@ static bool fluid_child_result(const fluid_frame *frame, unsigned int pc,
 static bool fluid_registry_fail(const fluid_frame *frame, unsigned int pc,
                                 const mc_registry_error *cause, const char *operation) {
     fluid_at(frame, pc);
-    return mc_world_mutation_registry_fail(frame->world, frame->error, cause, operation);
+    (void)mc_world_mutation_registry_fail(frame->world, frame->error, cause, operation);
+    return false;
 }
 
 static mc_material *fluid_material_static(const fluid_frame *frame, mc_material_id id) {

@@ -36,8 +36,9 @@ static bool row(wt_scope *s, mc_world_entity_list_ledger *ledger, size_t index, 
                 mc_entity **out) {
     if (index >= ledger->count || ledger->list->items[index] != ledger->entries[index]) {
         s->error.bytecode = pc;
-        return wt_fail(s, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                       "World reached Entity occurrence provenance");
+        (void)wt_fail(s, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                      "World reached Entity occurrence provenance");
+        return false;
     }
     *out = ledger->entries[index];
     return true;

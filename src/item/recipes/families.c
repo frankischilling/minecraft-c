@@ -91,9 +91,11 @@ static mc_registry_status literal(family_source *source, const char *text, int32
                                   mc_recipe_argument *out) {
     stage(source, pc);
     const mc_registry_string *string = NULL;
-    mc_registry_status status = mc_registry_literal_ascii(source->classes, text, &string);
-    if (status != MC_REGISTRY_OK)
-        return own_error(source);
+    const mc_registry_status status = mc_registry_literal_ascii(source->classes, text, &string);
+    if (status != MC_REGISTRY_OK) {
+        (void)own_error(source);
+        return status;
+    }
     *out = (mc_recipe_argument){.kind = MC_RECIPE_ARGUMENT_STRING, .value.string = string};
     return MC_REGISTRY_OK;
 }

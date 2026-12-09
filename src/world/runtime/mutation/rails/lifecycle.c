@@ -100,7 +100,8 @@ static bool rail_fail(const rail_lifecycle_frame *frame, unsigned int pc,
                       mc_world_storage_status status, const char *operation) {
     rail_at(frame, pc);
     rail_cause(frame);
-    return mc_world_mutation_fail(frame->world, &frame->error->mutation, status, operation);
+    (void)mc_world_mutation_fail(frame->world, &frame->error->mutation, status, operation);
+    return false;
 }
 
 static bool rail_storage(const rail_lifecycle_frame *frame, unsigned int pc,

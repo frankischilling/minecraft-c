@@ -57,7 +57,7 @@ static bool dirty_list_contains(const mc_client_render_list *list, const mc_clie
 
 static bool polls(mc_client_render_global_submit_call *c) {
     mc_client_render_global *n = c->state.owner;
-    int32_t count;
+    int32_t count = 0;
     if (!length(c, false, 21, &count))
         return false;
     if (count == 0)
@@ -72,7 +72,7 @@ static bool polls(mc_client_render_global_submit_call *c) {
         n->fields.R = next;
         mc_terrain_store(c, 23);
         ++c->state.dirty_polls;
-        mc_client_source_dk *dk;
+        mc_client_source_dk *dk = NULL;
         if (!mc_terrain_array(c, false, n->fields.R, 34, &dk) || !mc_terrain_dk_receiver(c, dk, 39))
             return false;
         if (!dk->fields.u)
@@ -201,7 +201,7 @@ static bool body(mc_client_render_global_submit_call *c) {
         if (!mc_terrain_occlusion(c, &result))
             return false;
     } else {
-        int32_t count;
+        int32_t count = 0;
         if (!length(c, true, 885, &count) || !mc_terrain_subset(c, 0, count, 888, &result))
             return false;
     }

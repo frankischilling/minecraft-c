@@ -50,8 +50,8 @@ bool model_runtime_wn_pose(manager_model *model, const float values[6],
     (void)context;
     int32_t index = 0;
     for (;;) {
-        manager_part_array *array;
-        int32_t length;
+        manager_part_array *array = NULL;
+        int32_t length = 0;
         if (!array_read(model, true, false, index, &array, &length, error))
             return false;
         if (index >= length)
@@ -86,8 +86,8 @@ bool model_runtime_wn_render(mc_client_managed_renderer *owner, manager_model *m
         return false;
     int32_t index = 0;
     for (;;) {
-        manager_part_array *array;
-        int32_t length;
+        manager_part_array *array = NULL;
+        int32_t length = 0;
         if (!array_read(model, false, false, index, &array, &length, error))
             return false;
         if (index >= length)

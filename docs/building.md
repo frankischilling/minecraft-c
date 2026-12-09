@@ -53,6 +53,14 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+To build the optimized client with GCC, configure a separate Release directory.
+Project compiler warnings remain errors in this configuration.
+
+```sh
+CC=gcc CXX=g++ cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release --target minecraft-client
+```
+
 Use the Linux filesystem for source and build trees when validating under WSL.
 For configuration stalls, see [WSL configure search paths](#wsl-configure-search-paths).
 

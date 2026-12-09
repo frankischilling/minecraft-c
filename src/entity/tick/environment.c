@@ -224,7 +224,7 @@ static bool splash(mc_entity *entity, mc_registry_classes *classes, mc_entity_ti
     const mc_registry_string *name = NULL;
     if (!literal(entity, classes, "random.splash", &name, e, 158))
         return false;
-    float first, second;
+    float first = 0.0f, second = 0.0f;
     if (!next_float(entity, &first, e, 166) || !next_float(entity, &second, e, 173))
         return false;
     const float pitch = mc_tick_fadd(1.0f, mc_tick_fmul(mc_tick_fsub(first, second), .4f));
@@ -261,7 +261,7 @@ static bool splash(mc_entity *entity, mc_registry_classes *classes, mc_entity_ti
                 break;
             if (!work(e, kind == 0 ? 217u : 329u))
                 return false;
-            float draw;
+            float draw = 0.0f;
             if (!next_float(entity, &draw, e, kind == 0 ? 217u : 329u))
                 return false;
             const float ox =
@@ -396,7 +396,7 @@ static bool base_body(mc_entity *entity, mc_registry_classes *classes, mc_math_c
         entity->base.bv = 0;
     } else
         entity->base.bx = false;
-    bool is_remote;
+    bool is_remote = false;
     base_at(e, 435);
     if (!remote(entity, &is_remote, e, 435, state))
         return false;
@@ -476,7 +476,7 @@ static bool drowning_particles(mc_entity *entity, mc_registry_classes *classes,
         float offsets[3];
         static const unsigned int pcs[] = {152, 159, 168, 175, 184, 191};
         for (size_t i = 0; i < 3; ++i) {
-            float first, second;
+            float first = 0.0f, second = 0.0f;
             if (!next_float(entity, &first, e, pcs[2 * i]) ||
                 !next_float(entity, &second, e, pcs[2 * i + 1]))
                 return false;
@@ -521,7 +521,7 @@ static bool death_particles(mc_entity *entity, mc_registry_classes *classes,
         if (!literal(entity, classes, "explode", &name, e, 412))
             return false;
         const double old_x = entity->base.x;
-        float draw;
+        float draw = 0.0f;
         if (!next_float(entity, &draw, e, 422))
             return false;
         const double x = mc_tick_dsub(
@@ -658,7 +658,7 @@ bool mc_tick_ambient_entered(mc_entity *entity, mc_registry_classes *classes,
                                  mc_entity_is_kind(entity, MC_ENTITY_CLASS_KIND_WOLF)
                              ? .4f
                              : 1.0f;
-    float first, second;
+    float first = 0.0f, second = 0.0f;
     e->ambient_bytecode = 23;
     if (!next_float(entity, &first, e, 23))
         return false;
@@ -723,7 +723,7 @@ static bool living_body(mc_entity *entity, mc_registry_classes *classes, mc_math
     if (entity->base.bC)
         entity->base.bv = 0;
     else {
-        bool is_remote;
+        bool is_remote = false;
         living_at(e, 81);
         if (!remote(entity, &is_remote, e, 81, NULL))
             return false;

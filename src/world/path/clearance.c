@@ -5,11 +5,15 @@ static bool door_id(mc_path_finder *w, const char *name, int32_t pc, int32_t fie
     const mc_block *block;
     pf_at(w, "a", "(Lsn;IIILd;)I", pc);
     if (mc_registry_block_static_get(w->registry, name, &block, &w->error.registry) !=
-        MC_REGISTRY_OK)
-        return pf_registry_fail(w, "Path actual Door static active use");
+        MC_REGISTRY_OK) {
+        (void)pf_registry_fail(w, "Path actual Door static active use");
+        return false;
+    }
     pf_at(w, "a", "(Lsn;IIILd;)I", field_pc);
-    if (block == NULL)
-        return pf_source(w, "java/lang/NullPointerException", "Path null Door static receiver");
+    if (block == NULL) {
+        (void)pf_source(w, "java/lang/NullPointerException", "Path null Door static receiver");
+        return false;
+    }
     *out = block->fields.bn;
     return true;
 }

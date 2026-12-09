@@ -41,14 +41,16 @@ static bool growth_factor(mc_world_runtime *world, const mc_block *block, int32_
             mc_plant_at(&frame, 246);
             if (mc_registry_block_static_get(block->classes, "aB", &farmland, &registry) !=
                 MC_REGISTRY_OK) {
-                return mc_world_mutation_registry_fail(world, error, &registry,
-                                                       "Crop growth farmland static");
+                (void)mc_world_mutation_registry_fail(world, error, &registry,
+                                                      "Crop growth farmland static");
+                return false;
             }
             if (farmland == NULL) {
                 mc_plant_at(&frame, 249);
                 registry.status = MC_REGISTRY_NULL_REFERENCE;
                 registry.message = "Crop growth farmland receiver is null";
-                return mc_world_mutation_registry_fail(world, error, &registry, registry.message);
+                (void)mc_world_mutation_registry_fail(world, error, &registry, registry.message);
+                return false;
             }
             float contribution = 0.0f;
             if (below == farmland->fields.bn) {

@@ -1118,8 +1118,8 @@ acquire_attempt(mc_world_runtime *runtime, int32_t x, int32_t z, mc_chunk_state 
     }
     if (status != MC_CHUNK_ACQUIRE_OK) {
         if (execution != NULL || query_failure != NULL)
-            acquisition_unreached(execution, result, &attempt, status, &cause, query_failure,
-                                  runtime, NULL);
+            acquisition_unreached(execution, result, execution == NULL ? NULL : &attempt, status,
+                                  &cause, query_failure, runtime, NULL);
         if (failure_cause != NULL)
             *failure_cause = cause;
     } else if (execution != NULL)

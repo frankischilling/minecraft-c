@@ -20,7 +20,7 @@ static bool chest_o(mc_cv_context *c, int32_t id, unsigned int getstatic_pc, uns
 
 static bool chest_pair(mc_cv_context *c, int32_t a, int32_t b, int32_t d, int32_t e,
                        unsigned int pc, bool *out) {
-    bool value;
+    bool value = false;
     if (!chest_o(c, a, pc, pc + 5, &value))
         return false;
     if (!value) {
@@ -123,7 +123,7 @@ static bool chest_texture_checked(mc_cv_context *c, const mc_block *b, int32_t x
     const int32_t fronts[4] = {3, 2, 5, 4};
     int32_t front = 3;
     for (unsigned int i = 0; i < 4; ++i) {
-        bool solid;
+        bool solid = false;
         const unsigned int pc = base + i * 21;
         if (!chest_o(c, first[i], pc, pc + 5, &solid))
             return false;

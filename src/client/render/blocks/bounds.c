@@ -76,7 +76,7 @@ static bool moving_tile(mc_cv_context *c, const void *xp, int32_t x, int32_t y, 
 
 static bool moving_bounds(mc_cv_context *c, mc_block *block, const void *xp, int32_t x, int32_t y,
                           int32_t z) {
-    mc_tile_entity *tile;
+    mc_tile_entity *tile = NULL;
     if (!moving_tile(c, xp, x, y, z, &tile))
         return false;
     if (tile == NULL) {

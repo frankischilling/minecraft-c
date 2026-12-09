@@ -86,14 +86,16 @@ static void drop_at(const drop_frame *frame, unsigned int pc) {
 
 static bool drop_fail(const drop_frame *frame, unsigned int pc, const char *operation) {
     drop_at(frame, pc);
-    return mc_world_mutation_fail(frame->world, frame->error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
-                                  operation);
+    (void)mc_world_mutation_fail(frame->world, frame->error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                                 operation);
+    return false;
 }
 
 static bool drop_registry_fail(const drop_frame *frame, unsigned int pc,
                                const mc_registry_error *cause) {
     drop_at(frame, pc);
-    return mc_world_mutation_registry_fail(frame->world, frame->error, cause, cause->message);
+    (void)mc_world_mutation_registry_fail(frame->world, frame->error, cause, cause->message);
+    return false;
 }
 
 static bool drop_null(const drop_frame *frame, unsigned int pc, const char *operation) {
