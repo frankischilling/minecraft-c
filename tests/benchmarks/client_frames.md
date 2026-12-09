@@ -81,6 +81,30 @@ surrounding terrain generates. That mode also requires growth outside the
 authored save before entering the settled interval. A generating run without
 `--expect-settled-terrain` requires growth during measurement.
 
+### Generated-terrain traversal
+
+Use the same observer to hold the forward key through a focused Far route.
+The route starts from the authored save and queues a key press before the
+timed frames and a release afterward. The observer samples the Player's
+position, rotation, and stored water state. The starting save places a
+shallow pool across the path at Z −44 through −37, with a half-block step
+at the exit. The client still generates surrounding terrain as needed.
+[SDL event queue](https://wiki.libsdl.org/SDL3/SDL_PeepEvents)
+
+```powershell
+python -B scripts/benchmarks/client_frames.py --build build-windows --out .local/frame-builds --authored-assets --view-distance far --generate-terrain --forward-seconds 25 --require-water-crossing --artifacts .local/far-traversal --rounds 1
+```
+
+Traversal accepts 10 to 90 seconds. It requires the requested duration,
+native focus, retained rotation, a dry start, released input, and at least
+one block of net travel toward negative Z. With `--require-water-crossing`,
+the Player must enter the pool and return to dry ground. The report records
+the first observed wet and subsequent dry World ticks, and the number of
+wet frames. Brief transitions between frame returns can escape sampling.
+The observer stops if a screen opens or play loses focus and retains the
+interruption and partial trace. Compare the distance, World work and added
+Chunks before attributing a timing change to the executable.
+
 When a native frame fails during setup, warmup or measurement, the observer
 prints the retained failure before cleanup. For a render update, it reports
 the update site and the failing chunk compile site to stderr. The chunk row

@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VIEW_DISTANCES = {'tiny': (3, 8), 'far': (0, 18)}  # Settings value and saved Chunk radius.
 DEFAULT_WARMUP_SECONDS = 2
 MAX_WARMUP_SECONDS = 90
+MAX_FORWARD_SECONDS = 90
 
 
 def observer_executable(value):
@@ -40,6 +41,27 @@ def warmup_seconds(value):
         raise argparse.ArgumentTypeError(
             f'Warmup must be between {DEFAULT_WARMUP_SECONDS} and {MAX_WARMUP_SECONDS} seconds')
     return seconds
+
+
+def forward_seconds(value):
+    seconds = int(value)
+    if not 10 <= seconds <= MAX_FORWARD_SECONDS:
+        raise argparse.ArgumentTypeError(f'Traversal must be between 10 and {MAX_FORWARD_SECONDS} seconds')
+    return seconds
+
+
+def add_traversal_options(parser):
+    parser.add_argument('--forward-seconds', type=forward_seconds, default=0,
+                        help='Hold the native forward key during this many seconds of generated Far frames')
+    parser.add_argument('--require-water-crossing', action='store_true',
+                        help='Require entering the pool and returning to dry ground during traversal')
+
+
+def check_traversal_options(parser, args):
+    if args.forward_seconds and (not args.generate_terrain or args.expect_settled_terrain):
+        parser.error('--forward-seconds requires --generate-terrain without --expect-settled-terrain')
+    if args.require_water_crossing and not args.forward_seconds:
+        parser.error('--require-water-crossing requires --forward-seconds')
 
 
 def module(name, relative):
@@ -186,6 +208,8 @@ def qualify_cohort(profiles):
             p['observation']['summary']['gpu'] == first['summary']['gpu'] and
             p['observation']['summary'].get('requested_warmup_seconds', DEFAULT_WARMUP_SECONDS) ==
             first['summary'].get('requested_warmup_seconds', DEFAULT_WARMUP_SECONDS) and
+            p['observation'].get('forward_seconds', 0) == first.get('forward_seconds', 0) and
+            p['observation'].get('require_water_crossing', False) == first.get('require_water_crossing', False) and
             pose(p['observation']['summary']['camera_receipts'][1]) ==
             pose(first['summary']['camera_receipts'][1]) for p in profiles)
     return {'status': 'PASS' if complete and matched else 'FAIL',
@@ -193,7 +217,7 @@ def qualify_cohort(profiles):
 
 
 def summarize(stdout, expected_view_distance=3, expected_warmup_seconds=DEFAULT_WARMUP_SECONDS,
-              *, include_frame_cadence=False):
+              *, include_frame_cadence=False, expected_forward_seconds=0, require_water_crossing=False):
     """Summarize an observation. Retained reports replay the original summary schema."""
     lines = stdout.splitlines()
     result = [fields(s) for s in lines if s.startswith('PERF_RESULT ')]
@@ -263,7 +287,10 @@ def summarize(stdout, expected_view_distance=3, expected_warmup_seconds=DEFAULT_
                           all(poses[1][key] == poses[2][key] for key in pose_keys))
     ledger = work_ledger(raw, result, row_version,
                          [fields(s) for s in lines if s.startswith('PERF_WORK ')])
-    duration_complete = end - start >= 10 * hz
+    input_policy = context.get('input-policy')
+    moving = expected_forward_seconds > 0
+    requested_seconds = expected_forward_seconds if moving else 10
+    duration_complete = end - start >= requested_seconds * hz
     warmup_request, warmup_qpc = result.get('warmup-seconds'), result.get('warmup-qpc')
     if warmup_request is None and warmup_qpc is None:
         warmup_complete = expected_warmup_seconds == DEFAULT_WARMUP_SECONDS
@@ -271,8 +298,46 @@ def summarize(stdout, expected_view_distance=3, expected_warmup_seconds=DEFAULT_
         warmup_complete = (warmup_request is not None and warmup_qpc is not None and
                            unsigned(warmup_request, 'Requested warmup') == expected_warmup_seconds and
                            unsigned(warmup_qpc, 'Warmup duration') >= expected_warmup_seconds * hz)
-    stationary = context.get('input-policy') == 'fixed-input'
-    pose_valid = not stationary or unsigned(result['pose-invalid'], 'Pose failures') == 0
+    pose_valid = (input_policy not in ('fixed-input', 'authored-forward') or
+                  unsigned(result['pose-invalid'], 'Pose failures') == 0)
+    traversal = [fields(s) for s in lines if s.startswith('PERF_TRAVERSAL ')]
+    route = None
+    if moving:
+        if input_policy != 'authored-forward' or len(traversal) != 1:
+            raise ValueError('Missing authored-forward traversal receipt')
+        row, = traversal
+        seconds = unsigned(row['seconds'], 'Traversal duration')
+        water_frames = unsigned(row['water-frames'], 'Wet frames')
+        entries = unsigned(row['water-entries'], 'Water entries')
+        first_tick = unsigned(row['first-water-tick'], 'First water tick')
+        exits = unsigned(row['water-exits'], 'Water exits')
+        first_exit_tick = unsigned(row['first-exit-tick'], 'First dry tick')
+        ticks = int(result['world-ticks'])
+        if (seconds != expected_forward_seconds or not entries <= water_frames <= len(raw) or
+                row['initially-wet'] not in ('0', '1') or row['key-released'] not in ('0', '1') or
+                (row['initially-wet'] == '0' and
+                 (bool(entries) != bool(water_frames) or exits not in (entries, entries - 1))) or
+                (entries == 0 and first_tick != 0) or
+                (entries and not 1 <= first_tick <= ticks) or
+                (exits == 0 and first_exit_tick != 0) or
+                (exits and not 1 <= first_exit_tick <= ticks) or
+                (row['initially-wet'] == '0' and exits and first_exit_tick <= first_tick)):
+            raise ValueError('Invalid traversal duration or water counters')
+        if all(finite_position(p) for p in poses[1:]):
+            entry_z, end_z = (struct.unpack('>d', bytes.fromhex(p['z']))[0] for p in poses[1:])
+            displacement = entry_z - end_z
+            if math.isfinite(displacement):
+                route = {'seconds': seconds, 'negative_z_distance': displacement,
+                         'started_dry': row['initially-wet'] == '0',
+                         'forward_key_released': row['key-released'] == '1',
+                         'water_frames': water_frames, 'water_entries': entries,
+                         'first_water_world_tick': first_tick if entries else None,
+                         'water_exits': exits, 'first_dry_world_tick': first_exit_tick if exits else None}
+        qualified_pose = (route is not None and route['negative_z_distance'] >= 1.0 and
+                          route['started_dry'] and route['forward_key_released'] and
+                          (not require_water_crossing or exits > 0))
+    else:
+        qualified_pose = (input_policy in (None, 'fixed-input') and not traversal and full_pose_retained)
     view_distance = int(context['view-distance'])
     valid = (result['healthy'] == '1' and result['capacity'] == '0' and
              result['focus-invalid'] == '0' and finish['cleanup'] == '1' and
@@ -290,12 +355,12 @@ def summarize(stdout, expected_view_distance=3, expected_warmup_seconds=DEFAULT_
             'native_foreground_valid': native_foreground_valid,
             'authored_rotation_retained': actual_rotation_valid,
             'full_endpoint_pose_retained': full_pose_retained,
-            'measurement_at_least_ten_seconds': duration_complete,
+            'measurement_at_least_ten_seconds': end - start >= 10 * hz,
             'work_ledger': ledger,
             'comparison_qualified': (valid and duration_complete and warmup_complete and
-                                     full_pose_retained and context_complete and
+                                     qualified_pose and context_complete and
                                      ledger['simulation_advanced']),
-            'valid_focused_Tiny_interval': valid and view_distance == 3,
+            'valid_focused_Tiny_interval': valid and view_distance == 3 and not moving,
             'context': context, 'measurement': result,
             'observation_row_version': row_version,
             'measured_fps': len(raw) * hz / (end - start),
@@ -324,6 +389,11 @@ def summarize(stdout, expected_view_distance=3, expected_warmup_seconds=DEFAULT_
                 if expected_view_distance == 3 else
                 f'Fresh no-export setup, {expected_warmup_seconds}s natural warmup and 10s of normal frames with '
                 'Source pacing, SDK swaps, World ticks and rendering for the stationary Far scene.')}
+    if moving:
+        summary['traversal'] = route
+        summary['measurement_met_requested_duration'] = duration_complete
+        summary['scope'] = (f'Authored forward input for {requested_seconds}s of normal Far frames. '
+                            'Water observations sample the stored Player state after returned frames.')
     if (warmup_request is not None or warmup_qpc is not None or
             expected_warmup_seconds != DEFAULT_WARMUP_SECONDS):
         summary['requested_warmup_seconds'] = expected_warmup_seconds
@@ -387,6 +457,34 @@ def generated_chunk_counts(stdout, cache_receipts, *, expect_settled=False):
     return counts
 
 
+def author_traversal_terrain(world, directory, chunk_radius):
+    region = module('perf_pool_regions', 'tests/tools/client/test_bed_placement.py')
+    grass = region.grass_arrays()
+    # The saved camera starts at x=.5, z=.5 and faces toward negative Z.
+    min_x, max_x, min_z, max_z, water_y = -2, 2, -44, -37, 63
+    exit_z = min_z - 1
+
+    def arrays_for_chunk(chunk_x, chunk_z):
+        xs = range(max(min_x, chunk_x * 16), min(max_x + 1, (chunk_x + 1) * 16))
+        zs = range(max(exit_z, chunk_z * 16), min(max_z + 1, (chunk_z + 1) * 16))
+        if not xs or not zs:
+            return grass
+        blocks, sky = bytearray(grass['Blocks']), bytearray(grass['SkyLight'])
+        for x in xs:
+            for z in zs:
+                index = ((x & 15) << 11) | ((z & 15) << 7) | water_y
+                if z == exit_z:
+                    blocks[index] = 44
+                else:
+                    blocks[index] = 9
+                    sky[index // 2] = (sky[index // 2] & 15) | (12 << 4)
+        return {**grass, 'Blocks': bytes(blocks), 'SkyLight': bytes(sky)}
+
+    region.author_regions(world, directory, arrays_for_chunk, chunk_radius=chunk_radius)
+    return {'min_x': min_x, 'max_x': max_x, 'min_z': min_z, 'max_z': max_z,
+            'water_y': water_y, 'water_block': 9, 'exit_slab_z': exit_z}
+
+
 def settled_terrain_work(stdout, cache_receipts):
     rows = [fields(line) for line in stdout.splitlines() if line.startswith('PERF_TERRAIN ')]
     stages = ['warmup-returned', 'timed-returned']
@@ -446,7 +544,7 @@ def check_observer_exit(returncode, stderr):
     if returncode == 0:
         return
     frontier = [line for line in stderr.decode('utf-8', errors='replace').splitlines()
-                if line.startswith(('PERF_FRONTIER ', 'PERF_FRONTIER_DETAIL '))]
+                if line.startswith(('PERF_FRONTIER ', 'PERF_FRONTIER_DETAIL ', 'PERF_TRAVERSAL_STOP '))]
     detail = '\n'.join(frontier) or 'See stderr.txt for native observer output.'
     raise RuntimeError(f'Native observer exited with status {returncode}.\n{detail}')
 
@@ -460,7 +558,9 @@ def main():
     p.add_argument('--generate-terrain', action='store_true')
     p.add_argument('--expect-settled-terrain', action='store_true')
     p.add_argument('--warmup-seconds', type=warmup_seconds, default=DEFAULT_WARMUP_SECONDS)
+    add_traversal_options(p)
     args = p.parse_args()
+    check_traversal_options(p, args)
     view_distance, chunk_radius = VIEW_DISTANCES[args.view_distance]
     if args.generate_terrain:
         if args.view_distance != 'far':
@@ -492,6 +592,8 @@ def main():
               'monitor': monitor,
               'view_distance': args.view_distance, 'authored_chunk_radius': chunk_radius,
               'warmup_seconds': args.warmup_seconds,
+              'forward_seconds': args.forward_seconds,
+              'require_water_crossing': args.require_water_crossing,
               'expect_settled_terrain': args.expect_settled_terrain,
               'assets_before': asset_before, 'read_only_source_clock_observations': True,
               'audio_backend': 'existing SDK fixture OpenAL null driver; Source sound work unchanged',
@@ -532,12 +634,18 @@ def main():
             (directory / 'preserve-chunk.dat').write_bytes(b'authored unrelated bytes')
         region = saves / 'alpha/region'
         region.mkdir()
-        A.saved_regions(selected, world, region, radius=chunk_radius)
+        if args.forward_seconds:
+            report['authored_traversal_pool'] = author_traversal_terrain(world, region, chunk_radius)
+        else:
+            A.saved_regions(selected, world, region, radius=chunk_radius)
         (region / 'r.9.9.mcr').write_bytes(bytes(8192))
         report['save_before'] = world.snapshot(saves)
         environment = os.environ.copy()
         environment.pop('MC_BENCHMARK_GENERATE_TERRAIN', None)
         environment.pop('MC_BENCHMARK_EXPECT_SETTLED_TERRAIN', None)
+        environment.pop('MC_BENCHMARK_FORWARD_SECONDS', None)
+        if args.forward_seconds:
+            environment['MC_BENCHMARK_FORWARD_SECONDS'] = str(args.forward_seconds)
         if args.expect_settled_terrain:
             environment['MC_BENCHMARK_EXPECT_SETTLED_TERRAIN'] = '1'
         if args.generate_terrain:
@@ -554,7 +662,7 @@ def main():
         report['started_ns'] = time.time_ns()
         # No polling, screenshots, disk hashing or assertions during the child.
         try:
-            timeout = 240 + args.warmup_seconds - DEFAULT_WARMUP_SECONDS
+            timeout = 240 + args.warmup_seconds - DEFAULT_WARMUP_SECONDS + args.forward_seconds
             result = subprocess.run(command, cwd=evidence, env=environment,
                                     capture_output=True, text=False, timeout=timeout, check=False)
         except subprocess.TimeoutExpired as error:
@@ -565,11 +673,18 @@ def main():
         (evidence / 'stderr.txt').write_bytes(result.stderr)
         report['ended_ns'] = time.time_ns()
         report['returncode'] = result.returncode
-        check_observer_exit(result.returncode, result.stderr)
         stdout = result.stdout.decode('utf8', errors='strict')
+        stops = [fields(line) for line in result.stderr.decode('utf8', errors='replace').splitlines()
+                 if line.startswith('PERF_TRAVERSAL_STOP ')]
+        if stops:
+            stop, = stops
+            report['traversal_stop'] = stop
+        check_observer_exit(result.returncode, result.stderr)
         report['summary'] = summarize(stdout, expected_view_distance=view_distance,
                                       expected_warmup_seconds=args.warmup_seconds,
-                                      include_frame_cadence=True)
+                                      include_frame_cadence=True,
+                                      expected_forward_seconds=args.forward_seconds,
+                                      require_water_crossing=args.require_water_crossing)
         report['host_cpu_load'] = host_cpu_load(stdout)
         if args.expect_settled_terrain:
             terrain = settled_terrain_work(stdout, report['summary']['cache_receipts'])
@@ -582,8 +697,9 @@ def main():
                                             expect_settled=args.expect_settled_terrain)
             report['generated_chunks_outside_save'] = counts
             report['timed_added_generated_chunks'] = counts['timed-returned'] - counts['warmup-returned']
-        if report['summary']['context'].get('input-policy') != 'fixed-input':
-            raise ValueError('Use an observer built for the fixed-input workload')
+        policy = 'authored-forward' if args.forward_seconds else 'fixed-input'
+        if report['summary']['context'].get('input-policy') != policy:
+            raise ValueError(f'Use an observer built for the {policy} workload')
         if not report['summary'].get('warmup_qualified', True):
             raise ValueError('Observer did not report completing the requested warmup')
         monitor_rows = [fields(line) for line in stdout.splitlines()
@@ -597,7 +713,7 @@ def main():
         report['save_after'] = world.snapshot(saves)
         report['save_changed_by_normal_source_execution'] = report['save_before'] != report['save_after']
         if not report['summary']['comparison_qualified']:
-            raise RuntimeError('Probe did not return a complete focused fixed-pose interval with World work')
+            raise RuntimeError(f'Probe did not qualify the focused {policy} interval with World work')
         report['status'] = 'PASS'
     except BaseException as error:
         report['error'] = {'type': type(error).__name__, 'message': str(error)}

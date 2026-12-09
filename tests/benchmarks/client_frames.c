@@ -16,7 +16,9 @@ enum {
     PERF_FPS_ROWS = 64,
     PERF_FPS_UNITS = 96,
     PERF_DEFAULT_WARMUP_SECONDS = 2,
-    PERF_MAX_WARMUP_SECONDS = 90
+    PERF_MAX_WARMUP_SECONDS = 90,
+    PERF_DEFAULT_SECONDS = 10,
+    PERF_MAX_FORWARD_SECONDS = 90
 };
 
 typedef struct perf_row {
@@ -88,11 +90,23 @@ static bool perf_read_camera(const fixture *f, perf_camera *pose) {
     return true;
 }
 
-static bool perf_camera_matches(const fixture *f, const perf_camera *expected) {
+static bool perf_camera_matches(const fixture *f, const perf_camera *expected, bool moving) {
     perf_camera actual;
-    return perf_read_camera(f, &actual) && actual.x == expected->x && actual.y == expected->y &&
-           actual.z == expected->z && actual.yaw == expected->yaw &&
-           actual.pitch == expected->pitch;
+    return perf_read_camera(f, &actual) && actual.yaw == expected->yaw &&
+           actual.pitch == expected->pitch &&
+           (moving ||
+            (actual.x == expected->x && actual.y == expected->y && actual.z == expected->z));
+}
+
+static bool perf_forward_key(SDL_Window *window, bool down) {
+    SDL_Event event = {0};
+    event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    event.key.windowID = SDL_GetWindowID(window);
+    event.key.scancode = SDL_SCANCODE_W;
+    event.key.key = SDL_GetKeyFromScancode(SDL_SCANCODE_W, SDL_KMOD_NONE, true);
+    event.key.down = down;
+    /* Queue only this authored input. The filter keeps rejecting desktop input. */
+    return SDL_PeepEvents(&event, 1, SDL_ADDEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST) == 1;
 }
 
 /* The saved Rotation is authored on disk for both candidates. Take passive
@@ -198,6 +212,10 @@ static void perf_frontier(const mc_client_menu_loop_state *state, const char *st
         const mc_mob_tick_error *mob = &error->child_error.mob;
         fprintf(stderr, "PERF_FRONTIER_DETAIL Mob site %s.%s:%u\n",
                 perf_known(mob->site.class_name), perf_known(mob->site.method), mob->site.pc);
+        if (mob->child_site.class_name != NULL)
+            fprintf(stderr, "PERF_FRONTIER_DETAIL Mob child %s.%s%s:%u\n",
+                    mob->child_site.class_name, perf_known(mob->child_site.method),
+                    perf_known(mob->child_site.descriptor), mob->child_site.pc);
     }
 }
 
@@ -338,7 +356,23 @@ static int perf_world_ready(fixture *f) {
     return 1;
 }
 
-static int perf_run(fixture *f, int warmup_seconds) {
+static bool perf_gameplay_frame(const perf_row *row) {
+    return (row->flags & SDL_WINDOW_INPUT_FOCUS) &&
+           !(row->flags & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) && row->source_focus &&
+           row->screen == -1;
+}
+
+static void perf_traversal_stop(const perf_row *row, uint64_t ticks_before) {
+    const char *reason = row->screen == MC_CLIENT_SCREEN_DEATH ? "death-screen"
+                         : row->screen != -1                   ? "opened-screen"
+                                                               : "lost-focus";
+    fprintf(stderr,
+            "PERF_TRAVERSAL_STOP reason=%s world-tick=%" PRIu64 " screen=%" PRId32
+            " source-focus=%d\n",
+            reason, row->world_ticks - ticks_before, row->screen, (int)row->source_focus);
+}
+
+static int perf_run(fixture *f, int warmup_seconds, int forward_seconds) {
     uint32_t frame_id = 0, canvas_id = 0;
     const bool setup = mc_client_menu_loop_create(f->bootstrap, &f->loop) &&
                        mc_client_menu_loop_inspect(f->loop, &f->state) &&
@@ -350,8 +384,7 @@ static int perf_run(fixture *f, int warmup_seconds) {
         f->state.failed)
         perf_frontier(&f->state, "setup");
     CHECK(setup);
-    /* Keep window focus and close events live during the stationary workload.
-     * The observer is a separate process, so this affects only its input queue. */
+    /* Keep window focus and close events live. This filter belongs to the observer. */
     SDL_SetEventFilter(perf_fixed_input, NULL);
     CHECK(perf_cache_receipt(f, "setup-returned") == 0);
     mc_game_settings_state settings;
@@ -361,9 +394,10 @@ static int perf_run(fixture *f, int warmup_seconds) {
     printf("PERF_GPU_VENDOR %s\nPERF_GPU_RENDERER %s\nPERF_GPU_VERSION %s\n", gpu->vendor,
            gpu->renderer, gpu->version);
     printf("PERF_CONTEXT major=%d minor=%d profile=%d swap-zero=%d width=%d height=%d "
-           "view-distance=%d performance-mode=%d input-policy=fixed-input\n",
+           "view-distance=%d performance-mode=%d input-policy=%s\n",
            gpu->gl_major, gpu->gl_minor, gpu->profile, (int)gpu->swap_interval_zero, f->app->d,
-           f->app->e, settings.values.render_distance, settings.values.performance_mode);
+           f->app->e, settings.values.render_distance, settings.values.performance_mode,
+           forward_seconds == 0 ? "fixed-input" : "authored-forward");
     CHECK((settings.values.render_distance == 0 || settings.values.render_distance == 3) &&
           f->app->r == NULL && f->app->N);
     perf_camera pose;
@@ -373,7 +407,8 @@ static int perf_run(fixture *f, int warmup_seconds) {
     perf_fps *fps = calloc(PERF_FPS_ROWS, sizeof(*fps));
     LARGE_INTEGER frequency;
     CHECK(rows != NULL && fps != NULL && QueryPerformanceFrequency(&frequency) &&
-          frequency.QuadPart > 0 && frequency.QuadPart <= INT64_MAX / PERF_MAX_WARMUP_SECONDS);
+          frequency.QuadPart > 0 && frequency.QuadPart <= INT64_MAX / PERF_MAX_WARMUP_SECONDS &&
+          frequency.QuadPart <= INT64_MAX / PERF_MAX_FORWARD_SECONDS);
     /* Fault in observation storage before warmup, not on sampled frames. */
     for (size_t i = 0; i < PERF_ROWS * sizeof(*rows); i += 4096)
         ((volatile unsigned char *)rows)[i] = 0;
@@ -381,7 +416,7 @@ static int perf_run(fixture *f, int warmup_seconds) {
     SDL_Window *window = mc_client_display_window(f->app->display);
     size_t count = 0, fps_count = 0;
     uint64_t warm_frames = 0;
-    bool healthy = true, capacity = false;
+    bool healthy = true, capacity = false, interrupted = false;
     int64_t start, end;
     CHECK(perf_qpc(&start));
     end = start;
@@ -413,6 +448,13 @@ static int perf_run(fixture *f, int warmup_seconds) {
     GetSystemInfo(&processor_info);
     CHECK(GetProcessTimes(GetCurrentProcess(), &pc0, &pe0, &pk0, &pu0));
     CHECK(GetSystemTimes(&si0, &sk0, &su0));
+    const bool moving = forward_seconds != 0;
+    const int seconds = moving ? forward_seconds : PERF_DEFAULT_SECONDS;
+    const bool initially_in_water = moving && f->app->h->base.bx;
+    bool in_water = initially_in_water;
+    size_t water_frames = 0, water_entries = 0, water_exits = 0;
+    uint64_t first_water_tick = 0, first_exit_tick = 0;
+    CHECK(!moving || perf_forward_key(window, true));
     CHECK(perf_qpc(&start));
     end = start;
     uintptr_t last_fps = 0;
@@ -420,7 +462,7 @@ static int perf_run(fixture *f, int warmup_seconds) {
     /* TIMED SECTION: QPC, actual normal frame, shallow scalar observations.
      * No assertions, prints, captures, filesystem checks or fixture callbacks.
      * Inherent Source diagnostics/autosaves/sound/pacing remain ordinary work. */
-    while (end - start < 10 * hz && count < PERF_ROWS) {
+    while (end - start < seconds * hz && count < PERF_ROWS) {
         perf_row *r = &rows[count];
         if (!perf_qpc(&r->begin)) {
             healthy = false;
@@ -456,8 +498,23 @@ static int perf_run(fixture *f, int warmup_seconds) {
         (void)GetWindowThreadProcessId((HWND)r->foreground, &r->foreground_pid);
         r->source_focus = f->app->N;
         r->screen = f->app->r == NULL ? -1 : (int32_t)f->app->r->kind;
-        if (!perf_camera_matches(f, &pose))
+        if (!perf_camera_matches(f, &pose, moving))
             ++pose_invalid;
+        if (moving && r->returned && f->app->h != NULL) {
+            const bool wet = f->app->h->base.bx;
+            if (wet)
+                ++water_frames;
+            if (wet && !in_water) {
+                if (water_entries == 0)
+                    first_water_tick = r->world_ticks - ticks_before;
+                ++water_entries;
+            } else if (!wet && in_water) {
+                if (water_exits == 0)
+                    first_exit_tick = r->world_ticks - ticks_before;
+                ++water_exits;
+            }
+            in_water = wet;
+        }
         const uintptr_t current_fps = (uintptr_t)f->app->K;
         if (current_fps != last_fps && fps_count < PERF_FPS_ROWS) {
             mc_player_string_view text;
@@ -476,13 +533,26 @@ static int perf_run(fixture *f, int warmup_seconds) {
             healthy = false;
             break;
         }
+        if (moving && !perf_gameplay_frame(r)) {
+            interrupted = true;
+            break;
+        }
     }
     /* END TIMED SECTION. Final inspection/disk/provenance work is external. */
     if (!healthy && mc_client_menu_loop_inspect(f->loop, &f->state))
         perf_frontier(&f->state, "timed");
     CHECK(GetSystemTimes(&si1, &sk1, &su1));
-    capacity = count == PERF_ROWS && end - start < 10 * hz;
+    capacity = count == PERF_ROWS && end - start < seconds * hz;
     CHECK(GetProcessTimes(GetCurrentProcess(), &pc1, &pe1, &pk1, &pu1));
+    const bool key_released = !moving || (perf_forward_key(window, false) && gameplay_poll(f) == 0);
+    if (interrupted)
+        perf_traversal_stop(&rows[count - 1], ticks_before);
+    if (moving)
+        printf("PERF_TRAVERSAL seconds=%d initially-wet=%d key-released=%d water-frames=%zu "
+               "water-entries=%zu first-water-tick=%" PRIu64
+               " water-exits=%zu first-exit-tick=%" PRIu64 "\n",
+               seconds, (int)initially_in_water, (int)key_released, water_frames, water_entries,
+               first_water_tick, water_exits, first_exit_tick);
     CHECK(perf_cache_receipt(f, "timed-returned") == 0);
     if (observe_terrain) {
         CHECK(f->app->active_world == timed_world);
@@ -500,9 +570,7 @@ static int perf_run(fixture *f, int warmup_seconds) {
            (unsigned long)processor_info.dwNumberOfProcessors);
     size_t focus_invalid = 0;
     for (size_t i = 0; i < count; ++i)
-        if (!(rows[i].flags & SDL_WINDOW_INPUT_FOCUS) ||
-            (rows[i].flags & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) || !rows[i].source_focus ||
-            rows[i].screen != -1)
+        if (!perf_gameplay_frame(&rows[i]))
             ++focus_invalid;
     printf(
         "PERF_RESULT row-version=2 qpc-hz=%" PRId64 " start=%" PRId64 " end=%" PRId64
@@ -537,7 +605,10 @@ static int perf_run(fixture *f, int warmup_seconds) {
     free(fps);
     free(rows);
     fflush(stdout);
-    return healthy && !capacity && focus_invalid == 0 && pose_invalid == 0 && count > 0 ? 0 : 1;
+    return healthy && !capacity && focus_invalid == 0 && pose_invalid == 0 && key_released &&
+                   count > 0
+               ? 0
+               : 1;
 }
 
 static int perf_quit(fixture *f, uint32_t frame_id) {
@@ -572,6 +643,14 @@ int main(int argc, char **argv) {
               warmup_seconds >= PERF_DEFAULT_WARMUP_SECONDS &&
               warmup_seconds <= PERF_MAX_WARMUP_SECONDS);
     }
+    long forward_seconds = 0;
+    const char *forward_option = SDL_getenv("MC_BENCHMARK_FORWARD_SECONDS");
+    if (forward_option != NULL) {
+        char *end;
+        forward_seconds = strtol(forward_option, &end, 10);
+        CHECK(end != forward_option && *end == '\0' && forward_seconds >= PERF_DEFAULT_SECONDS &&
+              forward_seconds <= PERF_MAX_FORWARD_SECONDS);
+    }
     fixture *f = calloc(1, sizeof(*f));
     workbench = calloc(1, sizeof(*workbench));
     automatic = calloc(1, sizeof(*automatic));
@@ -601,7 +680,7 @@ int main(int argc, char **argv) {
         probe.motion.windowID = canvas_id;
         probe.motion.xrel = 1.0f;
         if (!SDL_PushEvent(&probe))
-            result = perf_run(f, (int)warmup_seconds);
+            result = perf_run(f, (int)warmup_seconds, (int)forward_seconds);
         SDL_SetEventFilter(NULL, NULL);
     }
     if (perf_quit(f, frame_id) != 0)

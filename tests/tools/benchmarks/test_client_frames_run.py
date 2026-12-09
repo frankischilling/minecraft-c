@@ -129,6 +129,66 @@ class FrameWorkObservations(unittest.TestCase):
         self.assertFalse(FRAMES.summarize(wire.replace('pose-invalid=0', 'pose-invalid=1'))[
             'comparison_qualified'])
 
+    def test_traversal_requires_displacement_focus_and_requested_water_crossing(self):
+        def second_tick(rows):
+            rows[1][6:8] = [1, 1]
+            rows[1][13:15] = [3, 3]
+        wire = edit_rows(receipt().replace('world-ticks=1', 'world-ticks=2'), second_tick)
+        dry = (work_receipt(wire)
+               .replace('view-distance=3', 'view-distance=0')
+               .replace('performance-mode=1', 'performance-mode=1 input-policy=authored-forward')
+               .replace('focus-invalid=0', 'focus-invalid=0 pose-invalid=0')
+               .replace('PERF_POSE stage=timed-returned x=3fe0000000000000 '
+                        'y=405067ae147ae148 z=3fe0000000000000',
+                        'PERF_POSE stage=timed-returned x=3fe0000000000000 '
+                        'y=405067ae147ae148 z=c045400000000000'))
+        dry += ('\nPERF_TRAVERSAL seconds=10 initially-wet=0 key-released=1 '
+                'water-frames=0 water-entries=0 first-water-tick=0 water-exits=0 first-exit-tick=0')
+        wet = dry.replace('water-frames=0 water-entries=0 first-water-tick=0',
+                          'water-frames=1 water-entries=1 first-water-tick=1')
+        crossed = wet.replace('water-exits=0 first-exit-tick=0', 'water-exits=1 first-exit-tick=2')
+        options = {'expected_view_distance': 0, 'expected_forward_seconds': 10}
+        self.assertTrue(FRAMES.summarize(dry, **options)['comparison_qualified'])
+        for incomplete in (dry, wet):
+            self.assertFalse(FRAMES.summarize(
+                incomplete, require_water_crossing=True, **options)['comparison_qualified'])
+        result = FRAMES.summarize(crossed, require_water_crossing=True, **options)
+        self.assertTrue(result['comparison_qualified'])
+        self.assertEqual(result['traversal']['negative_z_distance'], 43.0)
+        self.assertEqual(result['traversal']['first_water_world_tick'], 1)
+        self.assertEqual(result['traversal']['first_dry_world_tick'], 2)
+        self.assertFalse(result['full_endpoint_pose_retained'])
+        for bad in (wet.replace('z=c045400000000000', 'z=3fe0000000000000'),
+                    wet.replace('initially-wet=0', 'initially-wet=1'),
+                    wet.replace('key-released=1', 'key-released=0'),
+                    wet.replace('pose-invalid=0', 'pose-invalid=1'),
+                    wet.replace('focus-invalid=0', 'focus-invalid=1')):
+            self.assertFalse(FRAMES.summarize(bad, **options)['comparison_qualified'])
+        with self.assertRaisesRegex(ValueError, 'Invalid traversal duration or water counters'):
+            FRAMES.summarize(crossed.replace('first-water-tick=1', 'first-water-tick=2'), **options)
+        with self.assertRaisesRegex(ValueError, 'Invalid traversal duration or water counters'):
+            FRAMES.summarize(wet.replace('seconds=10', 'seconds=11'), **options)
+        self.assertFalse(FRAMES.summarize(wet, expected_view_distance=0)['comparison_qualified'])
+
+    def test_authored_pool_crosses_the_forward_path(self):
+        world = FRAMES.module('frame_pool_world', 'tests/tools/client/test_world_selection_loop.py')
+        regions = FRAMES.module('frame_pool_region_reader', 'tests/tools/client/test_bed_respawn.py')
+        nbt = FRAMES.module('frame_pool_nbt', 'tests/tools/world/test_source_saving.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            pool = FRAMES.author_traversal_terrain(world, directory, 3)
+            records = regions.region_records(directory)
+            self.assertEqual(len(records), 49)
+            for x, z, expected in ((0, 0, 2), (0, -46, 2), (0, -45, 44), (0, -44, 9), (-2, -41, 9),
+                                   (2, -37, 9), (3, -37, 2), (0, -36, 2)):
+                with self.subTest(x=x, z=z):
+                    record = records[x >> 4, z >> 4]
+                    level = nbt.Nbt(regions.record_raw(record)).root()['Level'][1]
+                    index = ((x & 15) << 11) | ((z & 15) << 7) | pool['water_y']
+                    self.assertEqual(level['Blocks'][1][index], expected)
+                    self.assertEqual(level['Blocks'][1][index + 1], 0)
+                    self.assertEqual(level['Data'][1][index // 2] >> 4, 0)
+
     def test_independent_work_checkpoints_qualify(self):
         summary = FRAMES.summarize(work_receipt())
         self.assertTrue(summary['comparison_qualified'])
@@ -344,6 +404,11 @@ class FrameObservations(unittest.TestCase):
                          'PERF_FRONTIER Minecraft.k:1216 World Entity tick (stage=timed)\n'
                          'PERF_FRONTIER_DETAIL Entity Spider.w_ status=3 Creature Path request')
         self.assertIsNone(FRAMES.check_observer_exit(0, stderr))
+
+    def test_traversal_death_is_retained_as_an_interruption(self):
+        stop = b'PERF_TRAVERSAL_STOP reason=death-screen world-tick=710 screen=7 source-focus=0'
+        with self.assertRaisesRegex(RuntimeError, stop.decode()):
+            FRAMES.check_observer_exit(1, b'Optional texture\n' + stop + b'\n')
 
     def test_native_failure_preserves_chunk_and_block_sites(self):
         lines = (

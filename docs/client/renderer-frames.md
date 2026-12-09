@@ -419,6 +419,28 @@ controls completed forward movement, pickup and two save and reload cycles.
 The independent ten-epoch world-selection fixture passed save readback and
 terminal ownership checks.
 
+### Forward water crossing with live terrain generation
+
+The Windows frame observer can hold the forward key through a shallow,
+authored pool with a half-block exit. In the 25-second Far-view run at
+854 × 480, the Player entered water at World tick 172, left it at tick 244
+and traveled 99.21 blocks. The client completed 500 World ticks and
+added 298 resident Chunks during the interval.
+
+The run averaged 57.36 FPS. Frame interval p99 was 31.53 ms and the
+longest interval was 81.54 ms. That frame spent 18.51 ms in the tick batch
+and 62.80 ms before the HUD. A separate frame with zero World ticks spent
+47.05 ms before the HUD. The pre-HUD span includes lighting, rendering
+and presentation.
+
+A 75-second attempt crossed the pool and stopped after 563 World ticks.
+The native trace reached the unimplemented Spider attack child
+`cn.a(Lsn;F)V:0` from `ii.f_:97`. The observer released the input and
+completed cleanup. An earlier attempt reached the death screen after
+crossing. The benchmark retains interrupted runs as failures and excludes
+them from timing comparisons.
+[Commands and qualification](../../tests/benchmarks/client_frames.md#generated-terrain-traversal) · [Measurements](../../tests/benchmarks/client_traversal_windows.json)
+
 ### Falling Sand
 
 A Falling Sand Entity stopped the client during a walk from a new spawn. The

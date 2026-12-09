@@ -27,7 +27,8 @@ import sys
 import tempfile
 
 from client_frames_build import build_observer
-from client_frames_run import (DEFAULT_WARMUP_SECONDS, VIEW_DISTANCES, module, observer_executable,
+from client_frames_run import (DEFAULT_WARMUP_SECONDS, VIEW_DISTANCES, add_traversal_options,
+                               check_traversal_options, module, observer_executable,
                                qualify_cohort, warmup_seconds)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,9 +68,11 @@ def main():
     parser.add_argument('--expect-settled-terrain', action='store_true',
                         help='Require the same resident Chunks and no new load or generation attempts during sampling')
     parser.add_argument('--warmup-seconds', type=warmup_seconds, default=DEFAULT_WARMUP_SECONDS)
+    add_traversal_options(parser)
     parser.add_argument('--artifacts', type=Path, help='Parent directory for retained run evidence')
     parser.add_argument('--rounds', type=int, default=3)
     options = parser.parse_args()
+    check_traversal_options(parser, options)
     if options.generate_terrain and options.view_distance != 'far':
         parser.error('--generate-terrain requires --view-distance far')
     if os.name != 'nt':
@@ -117,8 +120,10 @@ def main():
               'generate_terrain': options.generate_terrain,
               'expect_settled_terrain': options.expect_settled_terrain,
               'warmup_seconds': options.warmup_seconds,
+              'forward_seconds': options.forward_seconds,
+              'require_water_crossing': options.require_water_crossing,
               'qualification': 'Only complete focused screen-free intervals support this finite scene comparison. No failed attempt is discarded.'}
-    timeout = 300 + options.warmup_seconds - DEFAULT_WARMUP_SECONDS
+    timeout = 300 + options.warmup_seconds - DEFAULT_WARMUP_SECONDS + options.forward_seconds
     for round_index in range(options.rounds):
         order = list(executables)
         if round_index & 1:
@@ -133,6 +138,10 @@ def main():
                 command.append('--generate-terrain')
             if options.expect_settled_terrain:
                 command.append('--expect-settled-terrain')
+            if options.forward_seconds:
+                command.extend(('--forward-seconds', str(options.forward_seconds)))
+            if options.require_water_crossing:
+                command.append('--require-water-crossing')
             result = subprocess.run(command, capture_output=True, timeout=timeout)
             (output / f'{round_index}-{label}.stdout').write_bytes(result.stdout)
             (output / f'{round_index}-{label}.stderr').write_bytes(result.stderr)
