@@ -1,0 +1,2212 @@
+{
+  "baseline_commit": "c68c6c32b24e28cb23f5c2a3d654feec9b96c386",
+  "platform": "Windows x86-64, Intel Core i9-10900F, MSVC 19.51 Release",
+  "method": {
+    "groups": 6,
+    "warmup_samples": 2,
+    "measured_samples": 6,
+    "quads_per_short_trial_sample": 12288,
+    "quads_per_final_sample": 786432,
+    "same_binary_control": true,
+    "cpu_affinity": 19,
+    "scope": "No-draw canonical buffer emission with a counted scene hold. The final workload repeats each complete 12288-quad sequence 64 times per interval.",
+    "identity_checks": "8 MiB raw word hash and exact final counters, FP flags, empty diagnostic, inactive receiver and unchanged scene/class ownership."
+  },
+  "sources": {
+    "src/client/render_engine/nw.c": "fab1a36ef39ff5af52faf1022143b3c596885635370a96e31b5ae77717b97841",
+    "src/client/render_engine/nw_internal.h": "13348ebb76a4b112bcdd28c3d17f27defcec67240ef8e5d6eeb3ec97d337c07e",
+    "src/client/world/render_global_clouds.c": "85454ec032da910a89b5d2b6289003fc3fdcda6cdf4566370bf08b2609f0d94d",
+    "tests/client/world/test_render_global_cpu.c": "c4ca2766bc6bd53b21da48d83e0439023cd4aa0959bad648bfb6be896e73e379"
+  },
+  "short_trial": {
+    "build": {
+      "arms": {
+        "baseline": {
+          "executable_sha256": "7b008dbec4a3d288efe2da1c05408bfe376291a0b8b9377feef381fbcf49e696",
+          "object_sha256": "495bc9961cc7322db46639be25a979bcce984cc285b385d0618b54d5c4ae3846",
+          "source_sha256": "316d365b704e428cc8b23047bd8b610ab917d7c9cb233a8f081ce24d1e5173d1",
+          "response_sha256": "2c36e7033bd2d7bb9950900ac650f5d3448801506120405e1bd72622582ad33e",
+          "map_owners": {
+            "mc_client_nw_normal": "quad.obj",
+            "main": "quad.obj"
+          }
+        },
+        "batched": {
+          "executable_sha256": "e5fffa0e49ea07e6d3f0b440b19efa67bdfb6ea931c2b94db19d3c13fbdd50bd",
+          "object_sha256": "e83558f80279a5ebb4c73799eb6b2f50803532938bdfa3ac87718fee37a2e7a4",
+          "source_sha256": "6e58862508372531b65d6e945cde66c305529ebca430f4bca07bb98f6ea4e112",
+          "response_sha256": "3ea84ec938c80336dbf3311225d46047ac9f79ca8af95c66062f040cdacd8176",
+          "map_owners": {
+            "mc_client_nw_normal": "quad.obj",
+            "main": "quad.obj"
+          }
+        },
+        "bounded": {
+          "executable_sha256": "4fa094b820e7787be95bf04ee18d6a78bb6867b045b411f7b3b7639750a5d101",
+          "object_sha256": "e61f826d61f36ba2140f7fceed5df70805ffe2f089e0a179a6a124c1c9e125b9",
+          "source_sha256": "7d33b91262edef0cbf3275a971ff4a23cf0d96b5ea8fd748ca2d8ba4462e44e1",
+          "response_sha256": "23de6323c092a1be5d325b90e57ec2ceba7e1a71799875df740683059cc54d20",
+          "map_owners": {
+            "mc_client_nw_normal": "quad.obj",
+            "main": "quad.obj"
+          }
+        }
+      },
+      "probe": "10a194d31283979d277df2e6a6cffff3becc664f9497702d5464c5f09deb6f43",
+      "archives": {
+        "mc_client_runtime.lib": "a575ad3bbe6336a6c1a2561bc3909ee7e1b46131090d693cc8fae49a6f5576a9",
+        "mc_client_saves.lib": "d82a6a79202bb5bdf07631a013dd6c1d8150c4458c236f5b131736bb14b7cd9e",
+        "mc_client_source_screen_drawing.lib": "57250438ec58620b4c356ffe0314955f7d6d0bddbf8b12ad1adb2a5b8007a1d1",
+        "mc_client_gui_main_menu.lib": "d926ec1a1c8e82d031b9825750de31b8efeea9ec33f1bc2de36a24f5a7204188",
+        "mc_client_assets.lib": "505759644d83b6e4c58fb40d04b131c280ba542034a9ffa5c688a51eb57d0f2e",
+        "mc_client_source_screen_events.lib": "01d6e87ffecb26b55b9e0f387992ed1b9aeee38d29665bb2dd3b2684e446474a",
+        "mc_client_screen_transitions.lib": "96017aae1e188f4fa6d9276bea4a9f4692e66aa77b82cb78816b87fb10c635ce",
+        "mc_client_world_load.lib": "1774c28c3ff2fa9d784b203c907ecf05b09f1171c1f09584b6387b78cfea6b6d",
+        "mc_client_application_startup.lib": "555e321ab1e01c15a04d10639c62aa411122141eccc568697c43a10a78ba282e",
+        "mc_client_application_constructor.lib": "b5a29b6ce3148516588591a31b4a2d249e6e15f5622eeac078cc8160f141f957",
+        "mc_client_timer_construction.lib": "f9b4ab699761ce07650c26f3801a84ad8439b77289e9df8e463bf16908b548cb",
+        "mc_client_timer.lib": "4e9972eec9715f829135b6deddce029623f7fab32f529e224d24327422d3bed8",
+        "mc_client_directory_inputs.lib": "cb22d5913b8d4e998eb6903f9c52d0bd122e2222fc131d30c3cd284bc36b738e",
+        "mc_client_render_manager_hands.lib": "f4ab7d05cc5df5b174c73cec3b0b6d1c3bb3661549c4689eeb44ad583de30b09",
+        "mc_client_gl_diagnostics.lib": "3a3edb7546610d7dd1baac303fbb5f27b8e8f316318e8624483731083d823614",
+        "mc_client_entity_renderer.lib": "ebd700720c13bd1dad9111a156dc7f0769a381f48d2f95908391460f77a4407e",
+        "mc_client_render_global.lib": "3561af4bd556e4372dcbfb248939bccdb7be77f92f37da0eb66048da05872e57",
+        "mc_client_tile_renderer_draw.lib": "34762c9534d2b7facc1c36079f9c24601ef2932245ef24d9e7f011fd13a61484",
+        "mc_client_particles_draw.lib": "43e4eadf18071cbd3b34ad085a37eff32f57eb8fb6f4422f648b0903d42c5d2e",
+        "mc_client_cx.lib": "aea4b9f52bda25359efce64ef00bf119254cf25139c03125891bd78ddd0e1e1d",
+        "mc_client_render_manager_cpu.lib": "86d2199c2c9fa2f744e1e19ca3607a99cd94dac52d7fcd16c15d73d4e7021d84",
+        "mc_client_source_screens.lib": "e3b471d917bf5cfede2852b054c256c12d3dcbf1ecd9c4f36a7326ca10aebc32",
+        "mc_client_startup_input.lib": "d2cf6580ab52412648d4653ffa3959fd80c28973cd98d1cb474d2b867592c9e6",
+        "mc_platform_date_format.lib": "57d2382c627bde1b5602e8f5c48feffe6fa8cc9a5e4ea3c57e0fa57ff53160f6",
+        "mc_client_resource_download.lib": "4255b2f8f7c07d63b1b06f06f40ab7d4d49b753eedf437424c4ec50098e4f27a",
+        "mc_client_application_owner.lib": "166682221b31e2abee4609cba0eaf9f47af48daf5ed853d84e314e80f793ae96",
+        "mc_client_cx_cpu.lib": "0949ec66feaca318c35d996a01a269f1063d36ebdf08ac3a333ffad8932a50e6",
+        "mc_client_screen_classes.lib": "7ec9751303f200d05706d724cb48f0d6b8b5d87e8a37081d5916c5f2ea902c6d",
+        "mc_java_xml_documents.lib": "d83dac0fd54151d4fb3f16c9c6f334b343262614a3310965217b2574a5906273",
+        "_deps\\mc_resource_expat-build\\libexpatMD.lib": "fe402c0579d1a5a7ff1aafc3970b57bef7f26913a119f3bb327b0f9dd8ac1faa",
+        "mc_client_singleplayer_controller.lib": "1f2cdf326a2b1d263347ad6ef1a3b2b51effee84b6aa58dcdcce0ddc6e089e9c",
+        "mc_item_use.lib": "6595b7fc798d3db885eea7fb59b336291dc93da4853fb7a4125d015896447a35",
+        "mc_client_texture_effects.lib": "8f974dd24b6f019ddeb916daa77397a0feb7b095fb84e60eb5329fa192dbd780",
+        "mc_sound_backend.lib": "4e5939cd2f55275e591b5f6b3dfcb76b4f8b1c4c90b531f509f4831f4933c5d9",
+        "mc_sound_decoder.lib": "6ec986fab699f4b99c01ab7696e6242a92ed040d489f516e5394a76ad052a022",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbisfile.lib": "f551223820c053d072934e55242ea616f2446dc7a5f64c2cb81acce204d4baf3",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbis.lib": "ce668d5bcbd8547593e9f613bd2170ac70ce94f9660522cbcf8d7d348a371f17",
+        "_deps\\mc_ogg-build\\build\\ogg.lib": "38c2dcfa85d11b0c7b8417c3a84e9e2877ef8e2124999fe2846121ddfa11032d",
+        "mc_sound_wav.lib": "8b6f84b6312e97bd1f8522a2fca88c8a1f1b176c05118bdac4536b0483069382",
+        "_deps\\mc_openal-build\\build\\OpenAL32.lib": "d8dfef5a0679fdcfabcd171d2cb3317e879ee3fd97b4febb239abbafd6f539dd",
+        "mc_client_tile_renderer_cpu.lib": "2822745c814e6b0d09c72d0e97f1111f7cd57cbc6151048b1fcc8edb82d421d6",
+        "mc_client_source_resources.lib": "d5192b90c990ffe184e4b498a05ac51705b4c9b8c7fa31760c1b1bb54c493cfc",
+        "mc_client_gui_ingame.lib": "6df60a9e0c8a08c94e789e557e3a876b47223cf922ce3681c251f4e167e5a983",
+        "mc_client_gui.lib": "c6d5307147ee0c7f6bb6428417763e38c7dc9f6a0c3649e5145dab3dc4c2526c",
+        "mc_client_image_downloads.lib": "5621a889e008aa8546c252444ef5dd006020db8941e641c2145384dd449efe0b",
+        "mc_client_render_textures.lib": "89d7ef901cb3ace2065893aad19aea7d8b3a9c55d46aaf03404bff6d8c0d1b15",
+        "mc_client_display.lib": "2550bd4992bbbc3caf50e4164d0104c08397e72c14baadd7213d59d8594d7a53",
+        "mc_image.lib": "3f283bf42394b3af5b2e56c393d95561630dbdb2eeb39a208b09545fd00caa50",
+        "_deps\\mc_libpng-build\\libpng16_static.lib": "221f6a7c4bdc9c510151e74e0973140db7d95ebed9f07292c0699a2808e8dd16",
+        "mc_client_sdk_runtime.lib": "c7fde6b228ce23bda6d0e075ebf86228ddbebc558dc324bd7f2450e4e4315c2c",
+        "mc_client_canvas.lib": "b82c9fe299bd1cc6d322330d8416654c45c8cfdbe3e74f75df99eec209d3bd2e",
+        "mc_client_event_transport.lib": "fac041566ba57a6b07515df85ddbc62020f4227e478e14e227ee5b2a690354e8",
+        "_deps\\mc_sdl3-build\\SDL3-static.lib": "ea0a81cef06bfa4d202fd78699876b5470713fdf9e7ca17db1fb2ffa93c25251",
+        "mc_client_sdk_queue.lib": "e3436ebe85eb67f39115f73d932ef281702914e7e0f194efb89dfb8b240067ed",
+        "mc_client_sdk_icons.lib": "273c2f20c6483c3328744c7d1c321e9af3fe08a0b95b146d04fb1cfd76e45ecc",
+        "mc_client_texture_packs.lib": "9d76f5d7d4b266b98b54ceda87ddac3d8c52f0bc14f75b093bb24a7e7952f32d",
+        "mc_client_image_io.lib": "75225642795fe0655d24d47237a58aada39e584958fac069db3df0f6db0b245d",
+        "mc_resources.lib": "b25e07bb0ef050ff9e5ec26b56fe23192f0a48873090b0d14de1fc99915c6c29",
+        "mc_client_render_engine.lib": "5718d23fc68cd3384481bfc0f9a82a60914c0b52d4f7496fe0e084d9a22b491b",
+        "mc_client_default_font.lib": "cc24778f60958a0e418b3a5dcf61f91fb50e442c6d7b71c9e2650f41a2ec8d88",
+        "_deps\\mc_freetype-build\\freetype.lib": "be2aedfe12adf3484d28260e97ce525ca3a3f6bf423ab62a2cb29992faf493ff",
+        "mc_simulation.lib": "e1537aef0d715e43edb12f659db31aea716d28fadcd69e9f4ee1924c3c2abf81",
+        "mc_math_classes.lib": "27ea1ca02da9871695fdc48e6bbd547942e37cbfc3230aaad4c7677adca74666",
+        "mc_client_notice.lib": "80715149542f0ec2db5bb0348d8019c882a253c44197068e696d443dfcb1a831",
+        "mc_inventory.lib": "c9b525c613f1d603e694eda8d0929c9a77ab76ec5c6dc3063fb0baf103a8fcde",
+        "mc_registry.lib": "881430e204a05b24bd7f025aa22a9221a84a92e2f28bcb50096c9c4f39bac4c0",
+        "mc_block.lib": "cab2dcc8c65a7b499659268ca4c95d8e563593529b90a4e992d169ab0de48b8d",
+        "mc_client_game_directory.lib": "f0061ce2198a49dbf3074f5df63ed1ec68f8457651922ae0a969ce77919f58a7",
+        "mc_client_directory_native.lib": "5967bae1c4450594dd1d51b0221da01fcb0559b05110388d098724edf84770fd",
+        "mc_world_saved_data.lib": "c385e65949db7b0fa7ed66cc2a853b62283feb523fcabf72d713c31658acb7c5",
+        "mc_persistence.lib": "7933c28750302684cfc1bb5325240befb7b34ce8716f2940b0c73322a93f9d37",
+        "mc_gzip_input.lib": "5081374c61171f68e58e77bc5a93277dd8175dc19ad2a362237c33e96f5fe186",
+        "mc_world.lib": "63b604b32882e4f3e4c8ddea22320764b8cd207c09be93cd447f48d6a991282b",
+        "mc_entity_classes.lib": "c610f8164d20ee71f673fcd0484a83b9912091551f4c7ae319084bcb689f9454",
+        "mc_compressed_output.lib": "02f7c541be5a1730a963d9e1d390d9ca908894e65fa84451bdb245662620d322",
+        "mc_item.lib": "e7a7bd3fad2fb5d39da63d341a5b3ebe8a0b6983639707dd34eb74d70bce078c",
+        "mc_movement_input.lib": "59a019182842628b6eae1431746f1a0105e72ad21170141a7e4c88758ae37cc6",
+        "mc_game_settings.lib": "c06f3568b430524813ef48c2da104afbc0d5ff0bd5bec46cb7d4fe787ff5fa84",
+        "mc_client_sound_pool.lib": "c3e619925026f67c109116f7a755ac4b5218f9b523a08e83104eb80e277297a2",
+        "mc_client_sound_files.lib": "ca41a604aac9f0188415a90a0b9607e6623402cc4e2bf77d01bd5423922c63bf",
+        "mc_java_file_writers.lib": "5385d413366cba0d150a1ac02f134e8702e85df4787f81b627becc1f16417624",
+        "mc_java_outputs.lib": "6c84a4b47b9e0426e1d20b073460bff265e2a8d54de289190762af8c6b5bb064",
+        "mc_java_http_inputs.lib": "63c7466875b1418440556ae5b5a95494e2d966d8c88582814be482ee226eb6e2",
+        "mc_java_file_urls.lib": "5d2054e67a84f20593f115e7aa2f953f35504726858918493dc7118567546c2e",
+        "mc_java_files.lib": "9e29c178c7229b28e5152c09569165a004d146472c9e8330cb9b6100ec5e93e2",
+        "mc_world_info.lib": "a6bc5bbca4458b2a89c4f0978ac2ee9e981cfbddf0f7a6144bad9a10cf257e53",
+        "mc_storage.lib": "f03f207741cd9dd2ee5273e4f728246271ea9268e903b6143a15e35a06003593",
+        "_deps\\mc_zlib-build\\zs.lib": "2348046670bf61f752101085f19a3821ca7f4269ab29bc8107528806b97e7dbe",
+        "mc_core.lib": "32ce1f8bfabdb9fd67b57d644e9a1a86c06f88b53ac4f698892a98deea789e37",
+        "mc_platform_time.lib": "dc6df7556ad44337e8fe99257e37bb4ec269468a9bb590263b2446c09b87b789",
+        "mc_platform_text.lib": "6e8536331b65d8f8fad274ef6553ed37b0e45049b21d9c1f31db8749f8d9bc28",
+        "mc_platform_files.lib": "445afae1b6533f269ba54c2cc594bc0df5699bf08e17b7086c15bac25831b46b",
+        "_deps\\mc_resource_curl-build\\lib\\libcurl.lib": "f78e9870f5a04ebc9cc2035caf9dcd607a8cdb8663288494ab529784d6406202"
+      }
+    },
+    "summary": {
+      "batched": {
+        "median_cycles": 191.09454345703125,
+        "baseline_median": 351.07568359375,
+        "paired_reduction_percent": 41.722680159611826,
+        "pairs": [
+          38.31625844763234,
+          26.821048939982028,
+          33.966514180022344,
+          45.12910187159132,
+          55.664745375103685,
+          52.5930254369495
+        ]
+      },
+      "bounded": {
+        "median_cycles": 172.00260416666669,
+        "baseline_median": 351.07568359375,
+        "paired_reduction_percent": 52.07469164315546,
+        "pairs": [
+          54.54617839548139,
+          44.93644634401742,
+          63.72516787095391,
+          53.87448174838803,
+          50.2749015379229,
+          49.46035147456056
+        ]
+      },
+      "control": {
+        "median_cycles": 362.4493408203125,
+        "baseline_median": 351.07568359375,
+        "paired_reduction_percent": -0.3539644233594208,
+        "pairs": [
+          0.5081127434607646,
+          24.04145117719424,
+          -13.93122763701571,
+          -35.71999372212558,
+          -1.2160415901796062,
+          1.1599522656701278
+        ]
+      }
+    },
+    "same_state": [
+      [
+        1001656819418084133,
+        49152,
+        73728,
+        8096
+      ],
+      [
+        1001656819418084133,
+        -2147434500,
+        -2147409923,
+        8096
+      ],
+      [
+        1001656819418084133,
+        49152,
+        73728,
+        8096
+      ],
+      [
+        1001656819418084133,
+        -2147434500,
+        -2147409923,
+        8096
+      ],
+      [
+        1001656819418084133,
+        49152,
+        73728,
+        8096
+      ],
+      [
+        1001656819418084133,
+        -2147434500,
+        -2147409923,
+        8096
+      ],
+      [
+        1001656819418084133,
+        49152,
+        73728,
+        8096
+      ],
+      [
+        1001656819418084133,
+        -2147434500,
+        -2147409923,
+        8096
+      ]
+    ],
+    "processes": [
+      {
+        "pair": 0,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            5238854,
+            18728
+          ],
+          [
+            6122431,
+            21918
+          ],
+          [
+            3793844,
+            14285
+          ],
+          [
+            6236991,
+            22389
+          ],
+          [
+            5105205,
+            18225
+          ],
+          [
+            4394693,
+            24593
+          ],
+          [
+            3099050,
+            11071
+          ],
+          [
+            2886133,
+            10364
+          ]
+        ],
+        "median_cycles": 333.1924235026042
+      },
+      {
+        "pair": 0,
+        "arm": "batched",
+        "cpu": 19,
+        "timings": [
+          [
+            1720875,
+            6187
+          ],
+          [
+            1947165,
+            6966
+          ],
+          [
+            2144479,
+            7672
+          ],
+          [
+            2543752,
+            9093
+          ],
+          [
+            3144107,
+            11234
+          ],
+          [
+            2507244,
+            8965
+          ],
+          [
+            2973092,
+            10988
+          ],
+          [
+            1722730,
+            6154
+          ]
+        ],
+        "median_cycles": 205.52555338541666
+      },
+      {
+        "pair": 0,
+        "arm": "bounded",
+        "cpu": 19,
+        "timings": [
+          [
+            1326553,
+            4775
+          ],
+          [
+            2258247,
+            8089
+          ],
+          [
+            1142057,
+            4090
+          ],
+          [
+            2369038,
+            8489
+          ],
+          [
+            1940874,
+            6972
+          ],
+          [
+            2176054,
+            7843
+          ],
+          [
+            1186055,
+            4243
+          ],
+          [
+            1781129,
+            10375
+          ]
+        ],
+        "median_cycles": 151.44868977864584
+      },
+      {
+        "pair": 0,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            2790945,
+            10001
+          ],
+          [
+            4049758,
+            15242
+          ],
+          [
+            5041278,
+            18001
+          ],
+          [
+            2926687,
+            10462
+          ],
+          [
+            3105652,
+            11082
+          ],
+          [
+            2842561,
+            10336
+          ],
+          [
+            5668647,
+            20215
+          ],
+          [
+            5726074,
+            20438
+          ]
+        ],
+        "median_cycles": 331.4994303385417
+      },
+      {
+        "pair": 1,
+        "arm": "batched",
+        "cpu": 19,
+        "timings": [
+          [
+            1994719,
+            7185
+          ],
+          [
+            1843427,
+            6589
+          ],
+          [
+            2285298,
+            8168
+          ],
+          [
+            4352729,
+            15542
+          ],
+          [
+            3333600,
+            11904
+          ],
+          [
+            3301927,
+            11784
+          ],
+          [
+            5248335,
+            18739
+          ],
+          [
+            2149968,
+            7696
+          ]
+        ],
+        "median_cycles": 270.0002848307292
+      },
+      {
+        "pair": 1,
+        "arm": "bounded",
+        "cpu": 19,
+        "timings": [
+          [
+            3516725,
+            12616
+          ],
+          [
+            2582162,
+            9338
+          ],
+          [
+            5030399,
+            20783
+          ],
+          [
+            2499598,
+            8935
+          ],
+          [
+            2493309,
+            8920
+          ],
+          [
+            2390465,
+            8545
+          ],
+          [
+            3656950,
+            14613
+          ],
+          [
+            2231281,
+            7987
+          ]
+        ],
+        "median_cycles": 203.16190592447916
+      },
+      {
+        "pair": 1,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            2975447,
+            10642
+          ],
+          [
+            5985374,
+            22054
+          ],
+          [
+            3763606,
+            13457
+          ],
+          [
+            2766737,
+            9884
+          ],
+          [
+            3076754,
+            10982
+          ],
+          [
+            6298829,
+            31776
+          ],
+          [
+            4058350,
+            14477
+          ],
+          [
+            3123962,
+            11163
+          ]
+        ],
+        "median_cycles": 280.255859375
+      },
+      {
+        "pair": 1,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            4015519,
+            14377
+          ],
+          [
+            5505823,
+            49969
+          ],
+          [
+            5556061,
+            19829
+          ],
+          [
+            4223231,
+            15094
+          ],
+          [
+            3684653,
+            13167
+          ],
+          [
+            6638750,
+            48030
+          ],
+          [
+            4047633,
+            14445
+          ],
+          [
+            4844304,
+            17339
+          ]
+        ],
+        "median_cycles": 368.9589436848958
+      },
+      {
+        "pair": 2,
+        "arm": "bounded",
+        "cpu": 19,
+        "timings": [
+          [
+            2254408,
+            8102
+          ],
+          [
+            1248834,
+            4474
+          ],
+          [
+            1080897,
+            3869
+          ],
+          [
+            1364039,
+            4886
+          ],
+          [
+            3153152,
+            11560
+          ],
+          [
+            1436569,
+            5157
+          ],
+          [
+            1242814,
+            4469
+          ],
+          [
+            1336948,
+            8867
+          ]
+        ],
+        "median_cycles": 109.9034423828125
+      },
+      {
+        "pair": 2,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            6638414,
+            23725
+          ],
+          [
+            6527710,
+            23276
+          ],
+          [
+            3289052,
+            11755
+          ],
+          [
+            6477651,
+            23349
+          ],
+          [
+            2749288,
+            9816
+          ],
+          [
+            3771498,
+            13464
+          ],
+          [
+            4711705,
+            16805
+          ],
+          [
+            6365898,
+            22713
+          ]
+        ],
+        "median_cycles": 345.1824137369792
+      },
+      {
+        "pair": 2,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            5641922,
+            20169
+          ],
+          [
+            4085417,
+            14610
+          ],
+          [
+            2862239,
+            10229
+          ],
+          [
+            4328494,
+            15462
+          ],
+          [
+            4214182,
+            15062
+          ],
+          [
+            3147265,
+            11237
+          ],
+          [
+            3231716,
+            11553
+          ],
+          [
+            5678531,
+            20291
+          ]
+        ],
+        "median_cycles": 302.974365234375
+      },
+      {
+        "pair": 2,
+        "arm": "batched",
+        "cpu": 19,
+        "timings": [
+          [
+            2537899,
+            9105
+          ],
+          [
+            4346356,
+            15531
+          ],
+          [
+            2560006,
+            9157
+          ],
+          [
+            2886498,
+            10317
+          ],
+          [
+            2356780,
+            8447
+          ],
+          [
+            2228541,
+            7961
+          ],
+          [
+            2348694,
+            8394
+          ],
+          [
+            2742348,
+            9803
+          ]
+        ],
+        "median_cycles": 200.06453450520834
+      },
+      {
+        "pair": 3,
+        "arm": "bounded",
+        "cpu": 19,
+        "timings": [
+          [
+            2454206,
+            8833
+          ],
+          [
+            1122517,
+            4016
+          ],
+          [
+            2945640,
+            10545
+          ],
+          [
+            3004499,
+            12346
+          ],
+          [
+            1107795,
+            3972
+          ],
+          [
+            1134698,
+            4069
+          ],
+          [
+            1180084,
+            4227
+          ],
+          [
+            2346627,
+            8393
+          ]
+        ],
+        "median_cycles": 143.50223795572916
+      },
+      {
+        "pair": 3,
+        "arm": "batched",
+        "cpu": 19,
+        "timings": [
+          [
+            1797962,
+            6445
+          ],
+          [
+            2875114,
+            10274
+          ],
+          [
+            3205759,
+            11454
+          ],
+          [
+            2110711,
+            7541
+          ],
+          [
+            1702032,
+            6081
+          ],
+          [
+            2684219,
+            9598
+          ],
+          [
+            2084663,
+            7462
+          ],
+          [
+            1951711,
+            9998
+          ]
+        ],
+        "median_cycles": 170.710205078125
+      },
+      {
+        "pair": 3,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            5284321,
+            18892
+          ],
+          [
+            5480623,
+            19565
+          ],
+          [
+            5186057,
+            18596
+          ],
+          [
+            2867629,
+            10243
+          ],
+          [
+            2852956,
+            10180
+          ],
+          [
+            3970457,
+            14190
+          ],
+          [
+            3861897,
+            13798
+          ],
+          [
+            3784003,
+            13535
+          ]
+        ],
+        "median_cycles": 311.1124674479167
+      },
+      {
+        "pair": 3,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            3206855,
+            11513
+          ],
+          [
+            5192074,
+            18533
+          ],
+          [
+            3155234,
+            11269
+          ],
+          [
+            5004730,
+            17877
+          ],
+          [
+            5777386,
+            20690
+          ],
+          [
+            3034272,
+            10834
+          ],
+          [
+            5372285,
+            24289
+          ],
+          [
+            5585344,
+            19962
+          ]
+        ],
+        "median_cycles": 422.2418212890625
+      },
+      {
+        "pair": 4,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            5408835,
+            19658
+          ],
+          [
+            5164110,
+            18437
+          ],
+          [
+            2839747,
+            10152
+          ],
+          [
+            6038106,
+            21547
+          ],
+          [
+            3855583,
+            13936
+          ],
+          [
+            2767141,
+            12450
+          ],
+          [
+            5777008,
+            20614
+          ],
+          [
+            5885378,
+            21175
+          ]
+        ],
+        "median_cycles": 391.9511311848958
+      },
+      {
+        "pair": 4,
+        "arm": "bounded",
+        "cpu": 19,
+        "timings": [
+          [
+            2137378,
+            7678
+          ],
+          [
+            2364285,
+            8527
+          ],
+          [
+            1330958,
+            4753
+          ],
+          [
+            3182049,
+            11378
+          ],
+          [
+            3101651,
+            11385
+          ],
+          [
+            2585788,
+            9258
+          ],
+          [
+            1352456,
+            4849
+          ],
+          [
+            2146481,
+            7678
+          ]
+        ],
+        "median_cycles": 192.5565185546875
+      },
+      {
+        "pair": 4,
+        "arm": "batched",
+        "cpu": 19,
+        "timings": [
+          [
+            2842391,
+            10176
+          ],
+          [
+            3155201,
+            11281
+          ],
+          [
+            2872599,
+            10287
+          ],
+          [
+            2424359,
+            8663
+          ],
+          [
+            1722414,
+            6152
+          ],
+          [
+            2698087,
+            9855
+          ],
+          [
+            1794966,
+            6411
+          ],
+          [
+            1665287,
+            5942
+          ]
+        ],
+        "median_cycles": 171.68477376302084
+      },
+      {
+        "pair": 4,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            6085846,
+            21754
+          ],
+          [
+            4971252,
+            17740
+          ],
+          [
+            5744046,
+            22786
+          ],
+          [
+            5446159,
+            19786
+          ],
+          [
+            3572614,
+            12780
+          ],
+          [
+            6035105,
+            21538
+          ],
+          [
+            3334482,
+            11924
+          ],
+          [
+            4070703,
+            14636
+          ]
+        ],
+        "median_cycles": 387.2421061197917
+      },
+      {
+        "pair": 5,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            5095429,
+            18497
+          ],
+          [
+            3295581,
+            11772
+          ],
+          [
+            2945560,
+            10525
+          ],
+          [
+            6654717,
+            24058
+          ],
+          [
+            4093611,
+            14623
+          ],
+          [
+            3483675,
+            12443
+          ],
+          [
+            6572391,
+            24498
+          ],
+          [
+            5347812,
+            19076
+          ]
+        ],
+        "median_cycles": 384.1724853515625
+      },
+      {
+        "pair": 5,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            5588676,
+            20023
+          ],
+          [
+            3398136,
+            12132
+          ],
+          [
+            4352283,
+            15538
+          ],
+          [
+            5222611,
+            18648
+          ],
+          [
+            4154426,
+            14847
+          ],
+          [
+            6610053,
+            34703
+          ],
+          [
+            2756349,
+            9855
+          ],
+          [
+            4979624,
+            17787
+          ]
+        ],
+        "median_cycles": 379.7162679036458
+      },
+      {
+        "pair": 5,
+        "arm": "bounded",
+        "cpu": 19,
+        "timings": [
+          [
+            2506308,
+            9004
+          ],
+          [
+            2771338,
+            9917
+          ],
+          [
+            1516786,
+            5439
+          ],
+          [
+            1242752,
+            4451
+          ],
+          [
+            3174880,
+            11355
+          ],
+          [
+            2284700,
+            8150
+          ],
+          [
+            2486962,
+            8888
+          ],
+          [
+            4933442,
+            17650
+          ]
+        ],
+        "median_cycles": 194.159423828125
+      },
+      {
+        "pair": 5,
+        "arm": "batched",
+        "cpu": 19,
+        "timings": [
+          [
+            4171027,
+            15193
+          ],
+          [
+            2391694,
+            8557
+          ],
+          [
+            1988441,
+            7120
+          ],
+          [
+            3424520,
+            12410
+          ],
+          [
+            1887601,
+            6750
+          ],
+          [
+            3777492,
+            13519
+          ],
+          [
+            2419782,
+            11756
+          ],
+          [
+            2056111,
+            7348
+          ]
+        ],
+        "median_cycles": 182.12455240885416
+      }
+    ]
+  },
+  "fixed_production": {
+    "build": {
+      "arms": {
+        "baseline": {
+          "executable_sha256": "8c74665ea4151d0a486dc2f4fc862104cb7864dda733fb81adc7fde1ba7ca012",
+          "object_sha256": "2f4892c96b030444f85195090648ecfefed11b5cf502710f71848b7099e6ab74",
+          "source_sha256": "316d365b704e428cc8b23047bd8b610ab917d7c9cb233a8f081ce24d1e5173d1",
+          "response_sha256": "37ec08a1ef1984b6deedbce7a14c5435eedc7f61787c84de87867ee2518f98cb",
+          "map_owners": {
+            "mc_client_nw_normal": "quad.obj",
+            "main": "quad.obj"
+          }
+        },
+        "candidate": {
+          "executable_sha256": "b6c0461d9cf142df082202db07bb882eeb921ba648c59f3eb720f968abfc083c",
+          "object_sha256": "1b2adb48992fa2a85a650b7ccccb8572a077f91c71b1f7adc24dedd3aa9fe9c5",
+          "source_sha256": "fab1a36ef39ff5af52faf1022143b3c596885635370a96e31b5ae77717b97841",
+          "response_sha256": "5e67d3314ba7df4b74ec2046dbad373a0c9831ebbef08be86f1487fb422c7d3a",
+          "map_owners": {
+            "mc_client_nw_normal": "quad.obj",
+            "main": "quad.obj"
+          }
+        }
+      },
+      "probe": "c98abf4c5903cff8659f1023535c28599403d4ea0ec21c02b10d8481375c5a38",
+      "archives": {
+        "mc_client_runtime.lib": "a575ad3bbe6336a6c1a2561bc3909ee7e1b46131090d693cc8fae49a6f5576a9",
+        "mc_client_saves.lib": "d82a6a79202bb5bdf07631a013dd6c1d8150c4458c236f5b131736bb14b7cd9e",
+        "mc_client_source_screen_drawing.lib": "57250438ec58620b4c356ffe0314955f7d6d0bddbf8b12ad1adb2a5b8007a1d1",
+        "mc_client_gui_main_menu.lib": "d926ec1a1c8e82d031b9825750de31b8efeea9ec33f1bc2de36a24f5a7204188",
+        "mc_client_assets.lib": "505759644d83b6e4c58fb40d04b131c280ba542034a9ffa5c688a51eb57d0f2e",
+        "mc_client_source_screen_events.lib": "01d6e87ffecb26b55b9e0f387992ed1b9aeee38d29665bb2dd3b2684e446474a",
+        "mc_client_screen_transitions.lib": "96017aae1e188f4fa6d9276bea4a9f4692e66aa77b82cb78816b87fb10c635ce",
+        "mc_client_world_load.lib": "1774c28c3ff2fa9d784b203c907ecf05b09f1171c1f09584b6387b78cfea6b6d",
+        "mc_client_application_startup.lib": "555e321ab1e01c15a04d10639c62aa411122141eccc568697c43a10a78ba282e",
+        "mc_client_application_constructor.lib": "b5a29b6ce3148516588591a31b4a2d249e6e15f5622eeac078cc8160f141f957",
+        "mc_client_timer_construction.lib": "f9b4ab699761ce07650c26f3801a84ad8439b77289e9df8e463bf16908b548cb",
+        "mc_client_timer.lib": "4e9972eec9715f829135b6deddce029623f7fab32f529e224d24327422d3bed8",
+        "mc_client_directory_inputs.lib": "cb22d5913b8d4e998eb6903f9c52d0bd122e2222fc131d30c3cd284bc36b738e",
+        "mc_client_render_manager_hands.lib": "f4ab7d05cc5df5b174c73cec3b0b6d1c3bb3661549c4689eeb44ad583de30b09",
+        "mc_client_gl_diagnostics.lib": "3a3edb7546610d7dd1baac303fbb5f27b8e8f316318e8624483731083d823614",
+        "mc_client_entity_renderer.lib": "ebd700720c13bd1dad9111a156dc7f0769a381f48d2f95908391460f77a4407e",
+        "mc_client_render_global.lib": "3561af4bd556e4372dcbfb248939bccdb7be77f92f37da0eb66048da05872e57",
+        "mc_client_tile_renderer_draw.lib": "34762c9534d2b7facc1c36079f9c24601ef2932245ef24d9e7f011fd13a61484",
+        "mc_client_particles_draw.lib": "43e4eadf18071cbd3b34ad085a37eff32f57eb8fb6f4422f648b0903d42c5d2e",
+        "mc_client_cx.lib": "aea4b9f52bda25359efce64ef00bf119254cf25139c03125891bd78ddd0e1e1d",
+        "mc_client_render_manager_cpu.lib": "86d2199c2c9fa2f744e1e19ca3607a99cd94dac52d7fcd16c15d73d4e7021d84",
+        "mc_client_source_screens.lib": "e3b471d917bf5cfede2852b054c256c12d3dcbf1ecd9c4f36a7326ca10aebc32",
+        "mc_client_startup_input.lib": "d2cf6580ab52412648d4653ffa3959fd80c28973cd98d1cb474d2b867592c9e6",
+        "mc_platform_date_format.lib": "57d2382c627bde1b5602e8f5c48feffe6fa8cc9a5e4ea3c57e0fa57ff53160f6",
+        "mc_client_resource_download.lib": "4255b2f8f7c07d63b1b06f06f40ab7d4d49b753eedf437424c4ec50098e4f27a",
+        "mc_client_application_owner.lib": "166682221b31e2abee4609cba0eaf9f47af48daf5ed853d84e314e80f793ae96",
+        "mc_client_cx_cpu.lib": "0949ec66feaca318c35d996a01a269f1063d36ebdf08ac3a333ffad8932a50e6",
+        "mc_client_screen_classes.lib": "7ec9751303f200d05706d724cb48f0d6b8b5d87e8a37081d5916c5f2ea902c6d",
+        "mc_java_xml_documents.lib": "d83dac0fd54151d4fb3f16c9c6f334b343262614a3310965217b2574a5906273",
+        "_deps\\mc_resource_expat-build\\libexpatMD.lib": "fe402c0579d1a5a7ff1aafc3970b57bef7f26913a119f3bb327b0f9dd8ac1faa",
+        "mc_client_singleplayer_controller.lib": "1f2cdf326a2b1d263347ad6ef1a3b2b51effee84b6aa58dcdcce0ddc6e089e9c",
+        "mc_item_use.lib": "6595b7fc798d3db885eea7fb59b336291dc93da4853fb7a4125d015896447a35",
+        "mc_client_texture_effects.lib": "8f974dd24b6f019ddeb916daa77397a0feb7b095fb84e60eb5329fa192dbd780",
+        "mc_sound_backend.lib": "4e5939cd2f55275e591b5f6b3dfcb76b4f8b1c4c90b531f509f4831f4933c5d9",
+        "mc_sound_decoder.lib": "6ec986fab699f4b99c01ab7696e6242a92ed040d489f516e5394a76ad052a022",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbisfile.lib": "f551223820c053d072934e55242ea616f2446dc7a5f64c2cb81acce204d4baf3",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbis.lib": "ce668d5bcbd8547593e9f613bd2170ac70ce94f9660522cbcf8d7d348a371f17",
+        "_deps\\mc_ogg-build\\build\\ogg.lib": "38c2dcfa85d11b0c7b8417c3a84e9e2877ef8e2124999fe2846121ddfa11032d",
+        "mc_sound_wav.lib": "8b6f84b6312e97bd1f8522a2fca88c8a1f1b176c05118bdac4536b0483069382",
+        "_deps\\mc_openal-build\\build\\OpenAL32.lib": "d8dfef5a0679fdcfabcd171d2cb3317e879ee3fd97b4febb239abbafd6f539dd",
+        "mc_client_tile_renderer_cpu.lib": "2822745c814e6b0d09c72d0e97f1111f7cd57cbc6151048b1fcc8edb82d421d6",
+        "mc_client_source_resources.lib": "d5192b90c990ffe184e4b498a05ac51705b4c9b8c7fa31760c1b1bb54c493cfc",
+        "mc_client_gui_ingame.lib": "6df60a9e0c8a08c94e789e557e3a876b47223cf922ce3681c251f4e167e5a983",
+        "mc_client_gui.lib": "c6d5307147ee0c7f6bb6428417763e38c7dc9f6a0c3649e5145dab3dc4c2526c",
+        "mc_client_image_downloads.lib": "5621a889e008aa8546c252444ef5dd006020db8941e641c2145384dd449efe0b",
+        "mc_client_render_textures.lib": "89d7ef901cb3ace2065893aad19aea7d8b3a9c55d46aaf03404bff6d8c0d1b15",
+        "mc_client_display.lib": "2550bd4992bbbc3caf50e4164d0104c08397e72c14baadd7213d59d8594d7a53",
+        "mc_image.lib": "3f283bf42394b3af5b2e56c393d95561630dbdb2eeb39a208b09545fd00caa50",
+        "_deps\\mc_libpng-build\\libpng16_static.lib": "221f6a7c4bdc9c510151e74e0973140db7d95ebed9f07292c0699a2808e8dd16",
+        "mc_client_sdk_runtime.lib": "c7fde6b228ce23bda6d0e075ebf86228ddbebc558dc324bd7f2450e4e4315c2c",
+        "mc_client_canvas.lib": "b82c9fe299bd1cc6d322330d8416654c45c8cfdbe3e74f75df99eec209d3bd2e",
+        "mc_client_event_transport.lib": "fac041566ba57a6b07515df85ddbc62020f4227e478e14e227ee5b2a690354e8",
+        "_deps\\mc_sdl3-build\\SDL3-static.lib": "ea0a81cef06bfa4d202fd78699876b5470713fdf9e7ca17db1fb2ffa93c25251",
+        "mc_client_sdk_queue.lib": "e3436ebe85eb67f39115f73d932ef281702914e7e0f194efb89dfb8b240067ed",
+        "mc_client_sdk_icons.lib": "273c2f20c6483c3328744c7d1c321e9af3fe08a0b95b146d04fb1cfd76e45ecc",
+        "mc_client_texture_packs.lib": "9d76f5d7d4b266b98b54ceda87ddac3d8c52f0bc14f75b093bb24a7e7952f32d",
+        "mc_client_image_io.lib": "75225642795fe0655d24d47237a58aada39e584958fac069db3df0f6db0b245d",
+        "mc_resources.lib": "b25e07bb0ef050ff9e5ec26b56fe23192f0a48873090b0d14de1fc99915c6c29",
+        "mc_client_render_engine.lib": "5718d23fc68cd3384481bfc0f9a82a60914c0b52d4f7496fe0e084d9a22b491b",
+        "mc_client_default_font.lib": "cc24778f60958a0e418b3a5dcf61f91fb50e442c6d7b71c9e2650f41a2ec8d88",
+        "_deps\\mc_freetype-build\\freetype.lib": "be2aedfe12adf3484d28260e97ce525ca3a3f6bf423ab62a2cb29992faf493ff",
+        "mc_simulation.lib": "e1537aef0d715e43edb12f659db31aea716d28fadcd69e9f4ee1924c3c2abf81",
+        "mc_math_classes.lib": "27ea1ca02da9871695fdc48e6bbd547942e37cbfc3230aaad4c7677adca74666",
+        "mc_client_notice.lib": "80715149542f0ec2db5bb0348d8019c882a253c44197068e696d443dfcb1a831",
+        "mc_inventory.lib": "c9b525c613f1d603e694eda8d0929c9a77ab76ec5c6dc3063fb0baf103a8fcde",
+        "mc_registry.lib": "881430e204a05b24bd7f025aa22a9221a84a92e2f28bcb50096c9c4f39bac4c0",
+        "mc_block.lib": "cab2dcc8c65a7b499659268ca4c95d8e563593529b90a4e992d169ab0de48b8d",
+        "mc_client_game_directory.lib": "f0061ce2198a49dbf3074f5df63ed1ec68f8457651922ae0a969ce77919f58a7",
+        "mc_client_directory_native.lib": "5967bae1c4450594dd1d51b0221da01fcb0559b05110388d098724edf84770fd",
+        "mc_world_saved_data.lib": "c385e65949db7b0fa7ed66cc2a853b62283feb523fcabf72d713c31658acb7c5",
+        "mc_persistence.lib": "7933c28750302684cfc1bb5325240befb7b34ce8716f2940b0c73322a93f9d37",
+        "mc_gzip_input.lib": "5081374c61171f68e58e77bc5a93277dd8175dc19ad2a362237c33e96f5fe186",
+        "mc_world.lib": "63b604b32882e4f3e4c8ddea22320764b8cd207c09be93cd447f48d6a991282b",
+        "mc_entity_classes.lib": "c610f8164d20ee71f673fcd0484a83b9912091551f4c7ae319084bcb689f9454",
+        "mc_compressed_output.lib": "02f7c541be5a1730a963d9e1d390d9ca908894e65fa84451bdb245662620d322",
+        "mc_item.lib": "e7a7bd3fad2fb5d39da63d341a5b3ebe8a0b6983639707dd34eb74d70bce078c",
+        "mc_movement_input.lib": "59a019182842628b6eae1431746f1a0105e72ad21170141a7e4c88758ae37cc6",
+        "mc_game_settings.lib": "c06f3568b430524813ef48c2da104afbc0d5ff0bd5bec46cb7d4fe787ff5fa84",
+        "mc_client_sound_pool.lib": "c3e619925026f67c109116f7a755ac4b5218f9b523a08e83104eb80e277297a2",
+        "mc_client_sound_files.lib": "ca41a604aac9f0188415a90a0b9607e6623402cc4e2bf77d01bd5423922c63bf",
+        "mc_java_file_writers.lib": "5385d413366cba0d150a1ac02f134e8702e85df4787f81b627becc1f16417624",
+        "mc_java_outputs.lib": "6c84a4b47b9e0426e1d20b073460bff265e2a8d54de289190762af8c6b5bb064",
+        "mc_java_http_inputs.lib": "63c7466875b1418440556ae5b5a95494e2d966d8c88582814be482ee226eb6e2",
+        "mc_java_file_urls.lib": "5d2054e67a84f20593f115e7aa2f953f35504726858918493dc7118567546c2e",
+        "mc_java_files.lib": "9e29c178c7229b28e5152c09569165a004d146472c9e8330cb9b6100ec5e93e2",
+        "mc_world_info.lib": "a6bc5bbca4458b2a89c4f0978ac2ee9e981cfbddf0f7a6144bad9a10cf257e53",
+        "mc_storage.lib": "f03f207741cd9dd2ee5273e4f728246271ea9268e903b6143a15e35a06003593",
+        "_deps\\mc_zlib-build\\zs.lib": "2348046670bf61f752101085f19a3821ca7f4269ab29bc8107528806b97e7dbe",
+        "mc_core.lib": "32ce1f8bfabdb9fd67b57d644e9a1a86c06f88b53ac4f698892a98deea789e37",
+        "mc_platform_time.lib": "dc6df7556ad44337e8fe99257e37bb4ec269468a9bb590263b2446c09b87b789",
+        "mc_platform_text.lib": "6e8536331b65d8f8fad274ef6553ed37b0e45049b21d9c1f31db8749f8d9bc28",
+        "mc_platform_files.lib": "445afae1b6533f269ba54c2cc594bc0df5699bf08e17b7086c15bac25831b46b",
+        "_deps\\mc_resource_curl-build\\lib\\libcurl.lib": "f78e9870f5a04ebc9cc2035caf9dcd607a8cdb8663288494ab529784d6406202"
+      }
+    },
+    "summary": {
+      "candidate": {
+        "median_cycles": 78.54921499888101,
+        "baseline_median": 218.00533835093182,
+        "paired_reduction_percent": 64.38268087016701,
+        "pairs": [
+          63.78205872959981,
+          65.4270029701644,
+          63.259061442467335,
+          66.82813421425739,
+          62.371429217753196,
+          64.98330301073419
+        ]
+      },
+      "control": {
+        "median_cycles": 208.98683802286783,
+        "baseline_median": 218.00533835093182,
+        "paired_reduction_percent": 2.705614149262592,
+        "pairs": [
+          -3.4751164901587916,
+          5.046460974282585,
+          9.350522735847399,
+          17.40598200438903,
+          0.3647673242425986,
+          -16.862314824105738
+        ]
+      }
+    },
+    "same_state": [
+      [
+        1001656819418084133,
+        49152,
+        73728,
+        8096
+      ],
+      [
+        1001656819418084133,
+        -2147434500,
+        -2147409923,
+        8096
+      ],
+      [
+        1001656819418084133,
+        49152,
+        73728,
+        8096
+      ],
+      [
+        1001656819418084133,
+        -2147434500,
+        -2147409923,
+        8096
+      ],
+      [
+        1001656819418084133,
+        49152,
+        73728,
+        8096
+      ],
+      [
+        1001656819418084133,
+        -2147434500,
+        -2147409923,
+        8096
+      ],
+      [
+        1001656819418084133,
+        49152,
+        73728,
+        8096
+      ],
+      [
+        1001656819418084133,
+        -2147434500,
+        -2147409923,
+        8096
+      ]
+    ],
+    "processes": [
+      {
+        "pair": 0,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            164075518,
+            592792
+          ],
+          [
+            183535405,
+            662347
+          ],
+          [
+            203259748,
+            725929
+          ],
+          [
+            173043346,
+            617292
+          ],
+          [
+            168232264,
+            601278
+          ],
+          [
+            194600327,
+            694175
+          ],
+          [
+            161810118,
+            577514
+          ],
+          [
+            164002682,
+            585259
+          ]
+        ],
+        "median_cycles": 216.97718938191733
+      },
+      {
+        "pair": 0,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            58177295,
+            207536
+          ],
+          [
+            65026823,
+            236482
+          ],
+          [
+            63606664,
+            227748
+          ],
+          [
+            59909742,
+            215061
+          ],
+          [
+            61355337,
+            219104
+          ],
+          [
+            58939717,
+            210415
+          ],
+          [
+            62247663,
+            221994
+          ],
+          [
+            68074922,
+            243035
+          ]
+        ],
+        "median_cycles": 78.58467102050781
+      },
+      {
+        "pair": 0,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            175084549,
+            629870
+          ],
+          [
+            228569609,
+            816429
+          ],
+          [
+            163946097,
+            584669
+          ],
+          [
+            195771346,
+            699685
+          ],
+          [
+            173605801,
+            619608
+          ],
+          [
+            179529534,
+            640827
+          ],
+          [
+            166473008,
+            594988
+          ],
+          [
+            191618580,
+            683985
+          ]
+        ],
+        "median_cycles": 224.51739947001138
+      },
+      {
+        "pair": 1,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            58152845,
+            207557
+          ],
+          [
+            70050271,
+            253503
+          ],
+          [
+            59864963,
+            213975
+          ],
+          [
+            67780282,
+            243194
+          ],
+          [
+            60220862,
+            214933
+          ],
+          [
+            59242430,
+            211246
+          ],
+          [
+            58785647,
+            209754
+          ],
+          [
+            57130312,
+            203718
+          ]
+        ],
+        "median_cycles": 75.72644106547038
+      },
+      {
+        "pair": 1,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            166377262,
+            596429
+          ],
+          [
+            171302528,
+            613033
+          ],
+          [
+            167793647,
+            598552
+          ],
+          [
+            164359036,
+            586165
+          ],
+          [
+            162765294,
+            580275
+          ],
+          [
+            159872555,
+            570796
+          ],
+          [
+            171425324,
+            610913
+          ],
+          [
+            160884893,
+            573707
+          ]
+        ],
+        "median_cycles": 207.98004786173502
+      },
+      {
+        "pair": 1,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            164702064,
+            597407
+          ],
+          [
+            163718695,
+            586887
+          ],
+          [
+            176505409,
+            629223
+          ],
+          [
+            168004478,
+            599196
+          ],
+          [
+            178486893,
+            636629
+          ],
+          [
+            159701256,
+            569697
+          ],
+          [
+            182087215,
+            649020
+          ],
+          [
+            162968660,
+            581116
+          ]
+        ],
+        "median_cycles": 219.0334873199463
+      },
+      {
+        "pair": 2,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            155978833,
+            559154
+          ],
+          [
+            163348400,
+            590156
+          ],
+          [
+            169957582,
+            605908
+          ],
+          [
+            160333836,
+            571864
+          ],
+          [
+            156378306,
+            557732
+          ],
+          [
+            158046399,
+            564138
+          ],
+          [
+            190771274,
+            680121
+          ],
+          [
+            174262999,
+            622354
+          ]
+        ],
+        "median_cycles": 209.99362818400064
+      },
+      {
+        "pair": 2,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            159229997,
+            570834
+          ],
+          [
+            156836603,
+            560845
+          ],
+          [
+            234483270,
+            1064185
+          ],
+          [
+            211431607,
+            756078
+          ],
+          [
+            174812258,
+            623474
+          ],
+          [
+            189548826,
+            679763
+          ],
+          [
+            165931851,
+            592244
+          ],
+          [
+            161467715,
+            576022
+          ]
+        ],
+        "median_cycles": 231.6545384724935
+      },
+      {
+        "pair": 2,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            59400754,
+            211987
+          ],
+          [
+            60823555,
+            219765
+          ],
+          [
+            69181632,
+            247465
+          ],
+          [
+            63309506,
+            228077
+          ],
+          [
+            62287881,
+            222398
+          ],
+          [
+            78154803,
+            278694
+          ],
+          [
+            83338906,
+            297473
+          ],
+          [
+            64688050,
+            230887
+          ]
+        ],
+        "median_cycles": 85.11205164591472
+      },
+      {
+        "pair": 3,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            226161407,
+            969522
+          ],
+          [
+            203088610,
+            927929
+          ],
+          [
+            162270568,
+            578785
+          ],
+          [
+            162734601,
+            580434
+          ],
+          [
+            162616175,
+            579772
+          ],
+          [
+            165907494,
+            592189
+          ],
+          [
+            174129948,
+            621345
+          ],
+          [
+            163616216,
+            583339
+          ]
+        ],
+        "median_cycles": 207.4882615407308
+      },
+      {
+        "pair": 3,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            88475567,
+            319167
+          ],
+          [
+            95860272,
+            342538
+          ],
+          [
+            67089203,
+            241492
+          ],
+          [
+            63311289,
+            226297
+          ],
+          [
+            62921414,
+            224552
+          ],
+          [
+            63981615,
+            228164
+          ],
+          [
+            87167380,
+            311027
+          ],
+          [
+            95531700,
+            340729
+          ]
+        ],
+        "median_cycles": 83.332581837972
+      },
+      {
+        "pair": 3,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            244842191,
+            878933
+          ],
+          [
+            174655717,
+            626171
+          ],
+          [
+            175942671,
+            627751
+          ],
+          [
+            188199900,
+            673434
+          ],
+          [
+            206926557,
+            741478
+          ],
+          [
+            270287680,
+            963942
+          ],
+          [
+            223346640,
+            819796
+          ],
+          [
+            168568671,
+            601237
+          ]
+        ],
+        "median_cycles": 251.21463584899902
+      },
+      {
+        "pair": 4,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            161084542,
+            578306
+          ],
+          [
+            165838182,
+            593551
+          ],
+          [
+            164384581,
+            587035
+          ],
+          [
+            183528630,
+            654374
+          ],
+          [
+            156805955,
+            559164
+          ],
+          [
+            163800791,
+            586159
+          ],
+          [
+            161835247,
+            577352
+          ],
+          [
+            173911376,
+            619990
+          ]
+        ],
+        "median_cycles": 208.6546401977539
+      },
+      {
+        "pair": 4,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            160825907,
+            576167
+          ],
+          [
+            175197747,
+            627660
+          ],
+          [
+            167072528,
+            596027
+          ],
+          [
+            170477240,
+            608305
+          ],
+          [
+            159915731,
+            570218
+          ],
+          [
+            158504750,
+            565234
+          ],
+          [
+            181156407,
+            646122
+          ],
+          [
+            159779931,
+            569725
+          ]
+        ],
+        "median_cycles": 207.89353624979654
+      },
+      {
+        "pair": 4,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            59177369,
+            211232
+          ],
+          [
+            59913148,
+            216817
+          ],
+          [
+            60796147,
+            218170
+          ],
+          [
+            60604375,
+            217685
+          ],
+          [
+            57414412,
+            204934
+          ],
+          [
+            64104390,
+            228880
+          ],
+          [
+            63421531,
+            226230
+          ],
+          [
+            62695318,
+            223453
+          ]
+        ],
+        "median_cycles": 78.51375897725423
+      },
+      {
+        "pair": 5,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            61375550,
+            219400
+          ],
+          [
+            58871880,
+            212554
+          ],
+          [
+            57561177,
+            205836
+          ],
+          [
+            58015219,
+            208544
+          ],
+          [
+            58992152,
+            210373
+          ],
+          [
+            59248003,
+            211280
+          ],
+          [
+            61024813,
+            217590
+          ],
+          [
+            57563531,
+            205496
+          ]
+        ],
+        "median_cycles": 74.39128303527832
+      },
+      {
+        "pair": 5,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            173549334,
+            624080
+          ],
+          [
+            169887507,
+            608981
+          ],
+          [
+            161427542,
+            576144
+          ],
+          [
+            174468197,
+            622461
+          ],
+          [
+            171193593,
+            610582
+          ],
+          [
+            227465951,
+            811209
+          ],
+          [
+            153645217,
+            547971
+          ],
+          [
+            162953774,
+            581318
+          ]
+        ],
+        "median_cycles": 212.44517453511557
+      },
+      {
+        "pair": 5,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            162865026,
+            583638
+          ],
+          [
+            174390949,
+            624834
+          ],
+          [
+            193895736,
+            692244
+          ],
+          [
+            165886546,
+            593018
+          ],
+          [
+            207812925,
+            741445
+          ],
+          [
+            272890503,
+            973232
+          ],
+          [
+            196596612,
+            701291
+          ],
+          [
+            174777575,
+            627456
+          ]
+        ],
+        "median_cycles": 248.26834869384766
+      }
+    ]
+  },
+  "frame_observer": {
+    "executable_sha256": "10584d13908b5fe25133ab3f1bfe4db59527a0f3351796df16140c35de753680",
+    "baseline_executable_sha256": "a2c95310ff6b04cb2dab1b738f2220b98c26fcfc3a9a9797f4399e8ec157ab60",
+    "response_sha256": "cd8a081611c621342547a1b3e8e25b61b0d234a6db21d60c6b480d10bd30806c",
+    "changed_archives": {
+      "mc_client_render_global.lib": {
+        "before": "3561af4bd556e4372dcbfb248939bccdb7be77f92f37da0eb66048da05872e57",
+        "after": "562d6499f0c983e159491e4a6a184947b6e613f57bc7c490fc67f797020a72e0"
+      },
+      "mc_client_render_textures.lib": {
+        "before": "89d7ef901cb3ace2065893aad19aea7d8b3a9c55d46aaf03404bff6d8c0d1b15",
+        "after": "af1f75c106f7c38c8049db9aa4e8358871cf32bba4234c8daf58777385ead0b6"
+      }
+    },
+    "same_libraries": 91,
+    "bindings": {
+      "mc_client_nw_quad_uv_append": "mc_client_render_textures:nw.c.obj",
+      "mc_client_render_global_clouds_begin": "mc_client_render_global:render_global_clouds.c.obj"
+    },
+    "recompiled_archives": {
+      "mc_client_application_startup.lib": {
+        "before": 18,
+        "after": 18,
+        "replaced": 0
+      },
+      "mc_client_entity_renderer.lib": {
+        "before": 54,
+        "after": 54,
+        "replaced": 0
+      },
+      "mc_client_render_global.lib": {
+        "before": 43,
+        "after": 43,
+        "replaced": 1
+      },
+      "mc_client_particles_draw.lib": {
+        "before": 3,
+        "after": 3,
+        "replaced": 0
+      },
+      "mc_client_startup_input.lib": {
+        "before": 3,
+        "after": 3,
+        "replaced": 0
+      },
+      "mc_client_texture_effects.lib": {
+        "before": 11,
+        "after": 11,
+        "replaced": 0
+      },
+      "mc_client_image_downloads.lib": {
+        "before": 1,
+        "after": 1,
+        "replaced": 0
+      },
+      "mc_client_render_textures.lib": {
+        "before": 11,
+        "after": 11,
+        "replaced": 1
+      },
+      "mc_client_render_engine.lib": {
+        "before": 10,
+        "after": 10,
+        "replaced": 0
+      },
+      "mc_simulation.lib": {
+        "before": 297,
+        "after": 297,
+        "replaced": 0
+      }
+    }
+  },
+  "focused_tests": {
+    "inventory": [
+      "client.render_global_cpu",
+      "client.render_global_clouds",
+      "client.source_lists_device",
+      "client.render_source_fp",
+      "client.source_vertex_cache_cpu"
+    ],
+    "windows": "2d566c2ff100c487bb34fa586d4a3b6c3c7bfce18cee93bb33edb4a1b1dbee4a",
+    "windows_cloud_report": "3e417a35843c9c69f025897f1a02624d555e53742e631aa93081cfad2bc14008",
+    "wsl_sanitizers": "72afcc09ec98b51159b29dcedb7c55e404d91f92fad013c38f0552d814565d7b"
+  }
+}

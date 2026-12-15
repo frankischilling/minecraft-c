@@ -1,5 +1,12 @@
 # Raw NBT storage
 
+[`tree.h`](../../include/mc/storage/nbt/tree.h) supplies independent immutable
+source copies for owners such as [ItemStack](../item/stack.md). It preserves raw
+payload bits and meaningful names without inspecting decoded-document layouts.
+List-child names, which the format ignores, become empty. The allocation ceiling
+covers either validation scratch or the new complete tree allocation; callers
+deduct their other simultaneous live allocations before composing operations.
+
 The `mc_storage` library exposes the original Beta tag format through
 [`nbt.h`](../../include/mc/storage/nbt/nbt.h). It depends on `mc_core`, with no
 graphics, audio, Java, assets, sockets, compression or file initialization.
@@ -12,8 +19,26 @@ implemented codec scope. Complete world compatibility remains a separate task.
 compound root, matching the original utility's separate validation boundary.
 Both report consumed input bytes, so callers decide whether trailing data is
 allowed. A successful document owns copies of every retained name, payload and
-child; input bytes can be released after decoding. Views remain valid until
-`mc_nbt_document_free`. Treat decoded trees as immutable.
+child and returns one caller hold. Input bytes can be released after decoding.
+Keep that document hold while using borrowed tag views;
+`mc_nbt_document_free` releases it.
+
+[`array.h`](../../include/mc/storage/nbt/array.h) supplies shared mutable byte-array
+handles. Acquiring a decoded handle checks the exact reachable ByteArray tag
+pointer before inspecting it and retains its actual payload without copying.
+Repeated acquisition returns the same handle while held. Different empty tags
+have distinct nonnull handles even when their payload pointers are NULL; a
+NULL handle represents a null array. Each live decoded handle keeps its
+supplying document and payload alive after the caller releases the document.
+The wrapper uses that document's remaining allocation budget and releases the
+charge with its final hold.
+
+Mutate bytes only under a live array hold with exclusive access. No const
+reader or codec may use the same document, tags or bytes during mutation. Tag
+descriptors, lengths and ownership stay unchanged. Immutable source trees from
+`tree.h` retain their separate contract. [MapData](../world/saved-data.md#named-values-and-mapdata)
+uses these shared handles for colors, including decoded arrays retained after
+the caller releases its document hold.
 
 ```c
 mc_nbt_document *document = NULL;
@@ -84,7 +109,56 @@ also return errors. Caller-constructed heterogeneous lists are rejected rather
 than reproducing the original object's malformed serialization. These choices
 do not change normal valid NBT data.
 
-The codec does not open, overwrite or convert worlds. Gzip streams, region
-compression/addressing, world fields, recovery and both save round-trip
-directions require further implementation and original comparisons before a
-save writer can be supported.
+The codec performs no filesystem operations. [Compression](compression.md),
+[region records](region.md), [World storage](../world/storage.md) and
+[GAME saving](../world/saving.md) define the separate container, ownership and
+write paths and their finite verification scopes. Complete World compatibility,
+recovery and gameplay restart remain acceptance work.
+
+## Small allocation blocks
+
+The NBT arena packs small objects into zero-initialized blocks no larger
+than 2 KiB. Larger arrays keep their own allocation. Each request still
+pays the existing logical charge, and actual native bytes stay within
+that accumulated charge. Parsed objects keep their addresses until the
+document is released. Partially read arrays still expose zero bytes
+beyond the bytes returned by the input.
+
+Eight alternating Windows Release pairs parsed and released 423 saved
+Chunk records and 24 authored records with many small tags. The memory
+port exercises the streaming parser without an inflater. The zlib port
+uses the native inflater and streaming parser. The table gives median
+paired reductions in client-thread cycles.
+
+| Corpus | Contiguous input | Memory port | Zlib port |
+| --- | ---: | ---: | ---: |
+| Saved Chunks | 15.3% | 18.8% | 4.1% |
+| Authored many-tag records | 78.8% | 67.2% | 41.7% |
+
+Twelve pairs also loaded 511 saved Chunks through the native World and
+ChunkProvider. The paired median thread-cycle reduction was 2.8%, and
+all twelve pairs used fewer cycles. Saved files and loaded Block
+fingerprints matched. Elapsed time improved in seven pairs, while the
+median per-run time rose from 326.07 to 345.70 ms.
+
+The parse comparisons matched serialized trees and streaming read
+counts. Failure controls matched across 8,192 allocation limits for each
+input mode, as well as truncated-stream cases covering the published
+tags, arrays and read positions.
+[Per-pair measurements](../../tests/benchmarks/nbt_arena_windows.json)
+
+### Compound name validation
+
+Validation reuses a small stack buffer for compound name indexes. Each
+compound keeps its own entries while its children are checked. Siblings
+reuse released slots, and larger indexes use the heap arena. Every index
+still pays the same allocation charge. A native test checks sibling reuse,
+the exact budget boundary and a duplicate name reached after a nested
+compound.
+
+Ten alternating Windows Release pairs each measured 57,600 validations
+per sample over 300 retained Chunk records. Median sample time moved from
+22.83 to 18.74 ms. The paired median fell 18.2%, with ten faster pairs.
+A separate Region replay over the same records moved from 35.94 to
+35.65 ms at the median. The paired median fell 0.65%, with seven faster
+pairs. All Region bytes outside the timestamp sectors matched.

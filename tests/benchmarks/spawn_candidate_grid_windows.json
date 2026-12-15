@@ -1,0 +1,319 @@
+{
+  "baseline_source": "085ae9b9cdf078b23bd2a1d45e8971f7d72333f3",
+  "decision": "Keep the existing scheduler lookup and add authored coordinate coverage.",
+  "platform": "Windows x64 Release, MSVC 19.51.36260.0",
+  "trial": "Decode the low 15 bits of each packed coordinate relative to the first grid entry. Bounds-check the slot and verify the complete key before reading the stored coordinates. Scan the ledger if the slot cannot supply the key.",
+  "spawn_phase": {
+    "method": "Measure wall time and thread cycles around spawn_categories in the World tick test. Run eight alternating process pairs. Compare per-process group medians.",
+    "qualification": "Every process passed the native runner. Spawning work counters and other deterministic trace rows matched. Later random-tick rows were verified by each run against its own initial state.",
+    "resident": {
+      "before": {
+        "cycles": 1820197.5,
+        "ms": 0.6508
+      },
+      "trial": {
+        "cycles": 1793758.0,
+        "ms": 0.6465000000000001
+      },
+      "paired_ms": [
+        [
+          0.6533,
+          0.6259
+        ],
+        [
+          0.6451,
+          0.6527
+        ],
+        [
+          0.6584,
+          0.6276
+        ],
+        [
+          0.6472,
+          0.6662
+        ],
+        [
+          0.6446,
+          0.6349
+        ],
+        [
+          0.6528,
+          0.6614
+        ],
+        [
+          0.677,
+          0.6441
+        ],
+        [
+          0.6488,
+          0.6489
+        ]
+      ],
+      "paired_cycles": [
+        [
+          1815381,
+          1757728
+        ],
+        [
+          1812306,
+          1832947
+        ],
+        [
+          1843676,
+          1762653
+        ],
+        [
+          1818240,
+          1853351
+        ],
+        [
+          1810331,
+          1782894
+        ],
+        [
+          1834136,
+          1846882
+        ],
+        [
+          1904773,
+          1798857
+        ],
+        [
+          1822155,
+          1788659
+        ]
+      ],
+      "samples_per_process": 5
+    },
+    "publication": {
+      "before": {
+        "cycles": 148949921.5,
+        "ms": 53.106700000000004
+      },
+      "trial": {
+        "cycles": 149887999.0,
+        "ms": 53.5769
+      },
+      "paired_ms": [
+        [
+          52.74035,
+          53.78785
+        ],
+        [
+          53.55345,
+          53.56635
+        ],
+        [
+          52.86305,
+          52.6102
+        ],
+        [
+          53.41405,
+          54.4084
+        ],
+        [
+          52.839650000000006,
+          53.422200000000004
+        ],
+        [
+          53.350350000000006,
+          53.587450000000004
+        ],
+        [
+          53.754949999999994,
+          53.775949999999995
+        ],
+        [
+          52.411950000000004,
+          53.482749999999996
+        ]
+      ],
+      "paired_cycles": [
+        [
+          147607740.5,
+          150373524.0
+        ],
+        [
+          150245740.0,
+          150274142.0
+        ],
+        [
+          148055160.5,
+          147611628.0
+        ],
+        [
+          149773212.0,
+          152672511.5
+        ],
+        [
+          148247613.5,
+          149834247.5
+        ],
+        [
+          149652229.5,
+          149941750.5
+        ],
+        [
+          150783941.0,
+          148855190.0
+        ],
+        [
+          147036028.0,
+          149761426.0
+        ]
+      ],
+      "samples_per_process": 4
+    },
+    "linked_products": {
+      "before": {
+        "executable_sha256": "3d50b05b90fb9cc36a46d324d8f7c0429a16ecf5ec9d1629bcad03c58fd8222e",
+        "instrumented_object_sha256": "2570d38ebf2d908fb36e49b424a68ae7f65be3f95026e3afdc6581f1572cec1d"
+      },
+      "trial": {
+        "executable_sha256": "5a1ecb4b2b6e047a43497e508878b81cc987f00b8878106baf3e652f68375f94",
+        "instrumented_object_sha256": "f6e0aa97c83bd5dfb008544be6611b7444bb029674dc784e2302f24dc43d4829"
+      }
+    },
+    "raw_timings_sha256": "2dd0b260df20aa9ee7f1ad09752ed0ddcc0633bf5b87e6d0dcb3dd93c5e9846b"
+  },
+  "window_scene": {
+    "asset_fixture": "authored",
+    "view_distance": "far",
+    "warmup_seconds": 30,
+    "context": {
+      "major": "3",
+      "minor": "3",
+      "profile": "1",
+      "swap-zero": "1",
+      "width": "854",
+      "height": "480",
+      "view-distance": "0",
+      "performance-mode": "1",
+      "input-policy": "fixed-input"
+    },
+    "graphics": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+      "version": "3.3.0 NVIDIA 581.42"
+    },
+    "scene_work_per_run": {
+      "random-samples": 5776000,
+      "display-samples": 200000,
+      "main-ticks": 200,
+      "display-random": 1200000,
+      "world-ticks": 200,
+      "random-calls": 200,
+      "display-calls": 200,
+      "resident_chunks": 784,
+      "chunk_loads": 0,
+      "terrain_generations": 0
+    },
+    "observer_source_sha256": "26d30960f601d6815f5ba7837dd7178219afaeb45a579f0411082f2790bc8b39",
+    "before_executable_sha256": "51fb0bac495636721a1f3b4caef2b88b24419a2dd7c11812e10a434146a79a0f",
+    "trial_executable_sha256": "b1ccace86ce33fd341231953d6ccdae52694ad44dc1a194884da302fc51ec3fa",
+    "trial_world_tick_object_sha256": "a704253f2d4b8ad82c7034c9c54c6054c512fbed51acfa9bcd8b935176d8d9a1",
+    "raw_report_sha256": "37e30bd3d0f37f9ec1e635c1470807f66df56b398e8f1230c109ebba184e3587",
+    "runs_in_order": [
+      {
+        "pair": 1,
+        "variant": "before",
+        "frames": 6857,
+        "fps": 685.6703173319627,
+        "frame_interval_p95_ms": 1.7017,
+        "frame_interval_p99_ms": 3.9549,
+        "longest_frame_interval_ms": 6.4716,
+        "tick_bearing_host_frame_p99_ms": 5.9668,
+        "source_tick_batch_p99_ms": 2.432001,
+        "raw_report_sha256": "a0effdd944a3f865361e80e0a9e86b95417c7479eca56b2c5d07fd16ac5dff4f"
+      },
+      {
+        "pair": 1,
+        "variant": "trial",
+        "frames": 6845,
+        "fps": 684.4356219853961,
+        "frame_interval_p95_ms": 1.7584,
+        "frame_interval_p99_ms": 3.9778,
+        "longest_frame_interval_ms": 6.6638,
+        "tick_bearing_host_frame_p99_ms": 5.9996,
+        "source_tick_batch_p99_ms": 2.4133,
+        "raw_report_sha256": "d727f7de0c0a63113448baf39df780394f96d47cf67712c08b7a63dc7a4b8ca4"
+      },
+      {
+        "pair": 2,
+        "variant": "trial",
+        "frames": 6806,
+        "fps": 680.5217944353835,
+        "frame_interval_p95_ms": 1.7631,
+        "frame_interval_p99_ms": 3.9491,
+        "longest_frame_interval_ms": 6.5868,
+        "tick_bearing_host_frame_p99_ms": 6.1355,
+        "source_tick_batch_p99_ms": 2.4062,
+        "raw_report_sha256": "ea4eab2ce69f5787287f96bc659529aaa81d090106db5eb90239e663beae5a03"
+      },
+      {
+        "pair": 2,
+        "variant": "before",
+        "frames": 6781,
+        "fps": 678.0486784955247,
+        "frame_interval_p95_ms": 1.8253,
+        "frame_interval_p99_ms": 3.9995,
+        "longest_frame_interval_ms": 7.9346,
+        "tick_bearing_host_frame_p99_ms": 6.9795,
+        "source_tick_batch_p99_ms": 2.465301,
+        "raw_report_sha256": "97ec1560221dc0073d0957295aeba4a97f5e14cb4d01c295dc2332c094d0f87a"
+      },
+      {
+        "pair": 3,
+        "variant": "before",
+        "frames": 6922,
+        "fps": 692.1783763475229,
+        "frame_interval_p95_ms": 1.7329,
+        "frame_interval_p99_ms": 3.8928,
+        "longest_frame_interval_ms": 6.7652,
+        "tick_bearing_host_frame_p99_ms": 6.1287,
+        "source_tick_batch_p99_ms": 2.4261,
+        "raw_report_sha256": "6237ee1bd451ffd03a0840c0a72bd40f2903a58253eea6b3a647fbe63154eab5"
+      },
+      {
+        "pair": 3,
+        "variant": "trial",
+        "frames": 6840,
+        "fps": 683.9976402081413,
+        "frame_interval_p95_ms": 1.8136,
+        "frame_interval_p99_ms": 3.9249,
+        "longest_frame_interval_ms": 6.9755,
+        "tick_bearing_host_frame_p99_ms": 6.3894,
+        "source_tick_batch_p99_ms": 2.4413,
+        "raw_report_sha256": "1b45a989a979d45e89cda756196f5b393adcc0b5157b91170fedee00ece72eff"
+      },
+      {
+        "pair": 4,
+        "variant": "trial",
+        "frames": 6828,
+        "fps": 682.7852859770871,
+        "frame_interval_p95_ms": 1.7082,
+        "frame_interval_p99_ms": 4.1066,
+        "longest_frame_interval_ms": 6.6644,
+        "tick_bearing_host_frame_p99_ms": 6.4553,
+        "source_tick_batch_p99_ms": 2.494699,
+        "raw_report_sha256": "fc7d7496014a52a568bf4f48eaf22043790c1d5ee9de8d037e332d10c7d0b449"
+      },
+      {
+        "pair": 4,
+        "variant": "before",
+        "frames": 6749,
+        "fps": 674.8193523392019,
+        "frame_interval_p95_ms": 1.8642,
+        "frame_interval_p99_ms": 3.9978,
+        "longest_frame_interval_ms": 6.4869,
+        "tick_bearing_host_frame_p99_ms": 6.2699,
+        "source_tick_batch_p99_ms": 2.4979,
+        "raw_report_sha256": "e223581552617b9614c2ceec59c964fbf445b9fb5a7a9178ff5df50ca4e706fa"
+      }
+    ]
+  },
+  "final_fixture": {
+    "native_replays": 3,
+    "matched_stdout_sha256": "88d4e73b6f3df60dc5267eed7d00588a8dbe6af357587279d8c9b969953cc756"
+  }
+}

@@ -1,0 +1,389 @@
+{
+  "schema": 1,
+  "timestamp_utc": "2026-12-02T15:49:05.688740+00:00",
+  "baseline_commit": "a0291b2facf1c98eadb18d486b3195fc1c04dcdf",
+  "host": "Windows-10-10.0.19045-SP0",
+  "cpu": "Intel Core i9-10900F",
+  "compiler": "MSVC19.51.36231",
+  "flags": "/O2 /Ob2 /DNDEBUG /MD /std:c17 /fp:strict /W4 /WX",
+  "comparison": "same benchmark object and all libraries, baseline injects pre-change noise object",
+  "samples": [
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1328641700,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "before",
+      "round": 0
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1203654400,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "after",
+      "round": 0
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1431148200,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "before",
+      "round": 0
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1414396500,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "after",
+      "round": 0
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1200397700,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "after",
+      "round": 1
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1273287500,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "before",
+      "round": 1
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1429436000,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "after",
+      "round": 1
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1468036000,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "before",
+      "round": 1
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1299192400,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "before",
+      "round": 2
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1205398200,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "after",
+      "round": 2
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1438422500,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "before",
+      "round": 2
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1374066800,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "after",
+      "round": 2
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1214007500,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "after",
+      "round": 3
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1422370800,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "before",
+      "round": 3
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1387816900,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "after",
+      "round": 3
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1458980600,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "before",
+      "round": 3
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1254964900,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "before",
+      "round": 4
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1203743000,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "after",
+      "round": 4
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1513338100,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "before",
+      "round": 4
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1395051200,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "after",
+      "round": 4
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1223878500,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "after",
+      "round": 5
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1367156300,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "before",
+      "round": 5
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1365124000,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "after",
+      "round": 5
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1423380400,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "before",
+      "round": 5
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1280425100,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "before",
+      "round": 6
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1213651300,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "after",
+      "round": 6
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1492487400,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "before",
+      "round": 6
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1414077700,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "after",
+      "round": 6
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1239525900,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "after",
+      "round": 7
+    },
+    {
+      "workload": "noise",
+      "iterations": 2000,
+      "elapsed_ns": 1303921800,
+      "hash": "a8152a58c3c902d2",
+      "generator_state": 41216629573382,
+      "cave_state": 0,
+      "live_bytes": 0,
+      "label": "before",
+      "round": 7
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1394743100,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "after",
+      "round": 7
+    },
+    {
+      "workload": "terrain",
+      "iterations": 500,
+      "elapsed_ns": 1438686900,
+      "hash": "52b145628c7edb91",
+      "generator_state": 1523425997744,
+      "cave_state": 176203845199898,
+      "live_bytes": 7328,
+      "label": "before",
+      "round": 7
+    }
+  ],
+  "sources": {
+    "src/world/noise/noise.c": "264fde179a793d55c6b1f87d445887a999c2b3b6af1a89417f53dc8eafce1b37",
+    "tests/benchmarks/noise_axes.c": "2fa74f31f6c98bf3542ca995fd1dd20ffd85a3110e6d54d3a1b0eaf31fbe361a",
+    "scripts/reference/noise/fixtures.py": "dac95b83cce0f1f161ee1a55f0f39fcefab67db51d96652b16d8f3364b064c85"
+  },
+  "summary": {
+    "noise": {
+      "before": 0.6507785500000001,
+      "after": 0.604762375
+    },
+    "terrain": {
+      "before": 2.8976675,
+      "after": 2.7897943
+    }
+  },
+  "summary_units": "milliseconds per call",
+  "rounds": 8,
+  "baseline_source": "src/world/noise/noise.c at baseline_commit",
+  "executables": {
+    "before": "b570d4f326e11717d52a5c0510b96500ae3c1133dd62a9919b0e2132a45be24f",
+    "after": "746dcda07fb891a4a867d0b1b8c952296daecc06701c68d6409668103f2f5e7f"
+  },
+  "validation_source_sha256": {
+    "tests/world/noise/test_noise.c": "30a00260dca71607f8d70950423ba2a87cd566bfe783af7e344d328dd3574a1c"
+  }
+}

@@ -1,0 +1,117 @@
+diff --git a/src/client/render/blocks/ambient_occlusion.c b/src/client/render/blocks/ambient_occlusion.c
+index cf51e139..5fbd3fc8 100644
+--- a/src/client/render/blocks/ambient_occlusion.c
++++ b/src/client/render/blocks/ambient_occlusion.c
+@@ -1,6 +1,8 @@
+ #include "internal.h"
+
++#include "../../../block/registry/registry_internal.h"
+ #include "../../../entity/player/tick_math_internal.h"
++#include "../../../world/runtime/chunk_cache_internal.h"
+ #include <string.h>
+
+ /* Actual CV storage offsets, in declaration order. The immutable programs
+@@ -333,20 +335,47 @@ bool mc_source_cv_ambient_occlusion(mc_cv_context *c, const mc_block *block, int
+                    {F_ad, -1, 1, 0}, {F_al, -1, -1, 0}, {F_af, -1, 0, -1}, {F_ah, -1, 0, 1},
+                    {F_ae, 0, 1, 1},  {F_ab, 0, 1, -1},  {F_am, 0, -1, 1},  {F_aj, 0, -1, -1}};
+
+-    for (unsigned int i = 0; i < 12; ++i) {
+-        bool value;
+-        const unsigned int pc = 175u + i * 25u;
+-        const int32_t nx = coordinates.x[flags[i].dx + 1];
+-        const int32_t ny = coordinates.y[flags[i].dy + 1];
+-        const int32_t nz = coordinates.z[flags[i].dz + 1];
+-        const bool read =
+-            held_cache && i != 0
+-                ? mc_cv_ao_flag_repeated(c, nx, ny, nz, pc, pc + 15u, pc + 20u, &value)
+-                : mc_cv_ao_flag(c, nx, ny, nz, pc, pc + 15u, pc + 20u, &value);
+-        if (!read)
+-            return false;
+-        c->fields->ab_to_am[flags[i].slot] = value;
+-        mc_cv_store(c, pc + 21u);
++    bool first;
++    if (!mc_cv_ao_flag(c, coordinates.x[2], coordinates.y[2], coordinates.z[1], 175, 190, 195,
++                       &first))
++        return false;
++    c->fields->ab_to_am[F_ac] = first;
++    mc_cv_store(c, 196);
++
++    /* The first flag performs active use and can change the live bindings.
++     * Recheck after it returns. A ready Registry and interior Chunk span
++     * let the remaining flags complete without callbacks or failed reads. */
++    const bool *registry_flags = NULL;
++    const uint8_t *blocks = NULL;
++    if (held_cache && c->fields->c == c->cache &&
++        mc_registry_block_statics_available(c->registry)) {
++        registry_flags = c->registry->blocks.r;
++        if (registry_flags != NULL)
++            blocks = mc_client_chunk_cache_block_neighborhood(c->cache, x, y, z);
++    }
++    if (blocks != NULL) {
++        for (unsigned int i = 1; i < 12; ++i) {
++            const int32_t offset =
++                (flags[i].dx * (int32_t)MC_CHUNK_WIDTH + flags[i].dz) * (int32_t)MC_CHUNK_HEIGHT +
++                flags[i].dy;
++            c->fields->ab_to_am[flags[i].slot] = registry_flags[blocks[offset]];
++        }
++        mc_cv_store(c, 471);
++    } else {
++        for (unsigned int i = 1; i < 12; ++i) {
++            bool value;
++            const unsigned int pc = 175u + i * 25u;
++            const int32_t nx = coordinates.x[flags[i].dx + 1];
++            const int32_t ny = coordinates.y[flags[i].dy + 1];
++            const int32_t nz = coordinates.z[flags[i].dz + 1];
++            const bool read =
++                held_cache ? mc_cv_ao_flag_repeated(c, nx, ny, nz, pc, pc + 15u, pc + 20u, &value)
++                           : mc_cv_ao_flag(c, nx, ny, nz, pc, pc + 15u, pc + 20u, &value);
++            if (!read)
++                return false;
++            c->fields->ab_to_am[flags[i].slot] = value;
++            mc_cv_store(c, pc + 21u);
++        }
+     }
+     const mc_block_fields *fields;
+     if (!mc_cv_fields(c, block, 475, &fields))
+diff --git a/src/world/runtime/chunk_cache.c b/src/world/runtime/chunk_cache.c
+index 224cd193..c64e8f27 100644
+--- a/src/world/runtime/chunk_cache.c
++++ b/src/world/runtime/chunk_cache.c
+@@ -552,6 +552,20 @@ static inline block_read block_value(mc_client_chunk_cache *c, int32_t x, int32_
+     return block_value_at(c, x, y, z, out, NULL);
+ }
+
++const uint8_t *mc_client_chunk_cache_block_neighborhood(mc_client_chunk_cache *c, int32_t x,
++                                                        int32_t y, int32_t z) {
++    const uint32_t local_x = (uint32_t)x & (MC_CHUNK_WIDTH - 1u);
++    const uint32_t local_z = (uint32_t)z & (MC_CHUNK_WIDTH - 1u);
++    if (c == NULL || c->state.active || c->state.retiring || local_x - 1u >= MC_CHUNK_WIDTH - 2u ||
++        local_z - 1u >= MC_CHUNK_WIDTH - 2u || (uint32_t)y - 1u >= MC_CHUNK_HEIGHT - 2u)
++        return NULL;
++    const mc_chunk_data *data;
++    if (block_data(c, x, z, &data, NULL) != BLOCK_READ_ARRAY ||
++        data->blocks_capacity < MC_CHUNK_BLOCKS)
++        return NULL;
++    return data->blocks + block_index(x, y, z);
++}
++
+ static MC_CHUNK_CACHE_INLINE bool block_child(mc_client_chunk_cache *c, int32_t x, int32_t y,
+                                               int32_t z, int32_t *out, const char *method,
+                                               const char *descriptor, unsigned int pc,
+diff --git a/src/world/runtime/chunk_cache_internal.h b/src/world/runtime/chunk_cache_internal.h
+index ccbaf2b4..3c72cf49 100644
+--- a/src/world/runtime/chunk_cache_internal.h
++++ b/src/world/runtime/chunk_cache_internal.h
+@@ -28,6 +28,12 @@ mc_client_chunk_cache_status mc_client_chunk_cache_block_failure(mc_client_chunk
+                                                                  int32_t, int32_t, int32_t *,
+                                                                  mc_client_chunk_cache_error *);
+
++/* Borrow the live center byte when all radius-one neighbors are in the same
++ * complete Block array. The caller holds the cache and makes no callbacks
++ * while reading the span. NULL leaves the individual accesses to the caller. */
++const uint8_t *mc_client_chunk_cache_block_neighborhood(mc_client_chunk_cache *, int32_t x,
++                                                        int32_t y, int32_t z);
++
+ /* Walk [*x,end_x) at a fixed y and z without calling back into the caller.
+  * On return, *x is the first non-air coordinate, the end, or the failed read.
+  * *out keeps the last successful Block ID. When x and out alias, the shared

@@ -1,0 +1,1533 @@
+{
+  "head": "b1f8c8a29c627f4f7e3b70e81a4e6bbcae9bf1ee",
+  "host": "Core i9-10900F, WSL2 Ubuntu, GCC Release",
+  "window": [
+    854,
+    480
+  ],
+  "setting": "Tiny view, peaceful authored scene, swap interval 0",
+  "worker_affinity": "first six available logical CPUs, two Mesa worker threads",
+  "protocol": {
+    "cohorts": 8,
+    "executions": 24,
+    "warmup_frames": 120,
+    "sample_frames": 180,
+    "control": "stock uses the pinned upstream inffast object, repeat runs the same stock executable again",
+    "order": "stock/native/repeat on even rows, repeat/native/stock on odd rows",
+    "sample": "SDK world selection, natural first draw, Save and Quit, SDK reload, natural first draw, 120 warmup frames, 180 ordinary frames, second Save and Quit",
+    "timing": "CLOCK_MONOTONIC around mc_client_menu_loop_frame with separate thread CPU clock; frame intervals use consecutive starts",
+    "save_validation": "Authored fixture, 289 initial saved Chunk loads per transition, no generation, two independent save snapshots, same Player data and circuit readback",
+    "scope": "The client runs on llvmpipe under Xvfb. Wall-clock work differs with the Timer. Fixture comparison keeps steady frame and load results separate."
+  },
+  "device": [
+    "Mesa",
+    "llvmpipe (LLVM 22.1.2, 256 bits)",
+    "4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1",
+    "4",
+    "6",
+    "1",
+    "0",
+    "854",
+    "480"
+  ],
+  "observer_build_recipe_sha256": "ad7ffc1ba079ec7509e3c102e07c9a3d20578fd9428f320479b94a4d2d5edd27",
+  "link_variants": {
+    "stock": "49c6aa5077404425803faf0a249a0262e7b6811d7d81c7eca5564ad2e29a0ec7",
+    "native": "11eee9d3a312a435f3a8de2475c9cdf369028af5d0da00dcc1cfad75f3fe4e46"
+  },
+  "rows": [
+    {
+      "pair": 0,
+      "stock": {
+        "loading": {
+          "first_world_ms": 376.199,
+          "first_world_cpu_ms": 356.373,
+          "longest_ms": 376.199,
+          "window_ms": 679.238,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 67.418,
+          "first_world_cpu_ms": 47.707,
+          "longest_ms": 67.418,
+          "window_ms": 327.051,
+          "frames": 48,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 84.758,
+          "loads": 0,
+          "ticks": 42,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.323,
+            "p95": 13.475,
+            "p99": 14.344,
+            "max": 17.363
+          },
+          "frame_ms": {
+            "median": 10.2,
+            "p95": 12.366,
+            "p99": 13.232,
+            "max": 16.29
+          },
+          "cpu_ms": {
+            "median": 4.128,
+            "p95": 6.24,
+            "p99": 6.749,
+            "max": 8.698
+          }
+        }
+      },
+      "native": {
+        "loading": {
+          "first_world_ms": 351.246,
+          "first_world_cpu_ms": 333.214,
+          "longest_ms": 351.246,
+          "window_ms": 654.923,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 55.076,
+          "first_world_cpu_ms": 38.658,
+          "longest_ms": 55.076,
+          "window_ms": 317.771,
+          "frames": 49,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 85.866,
+          "loads": 0,
+          "ticks": 42,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.3,
+            "p95": 13.407,
+            "p99": 13.677,
+            "max": 14.527
+          },
+          "frame_ms": {
+            "median": 10.168,
+            "p95": 12.235,
+            "p99": 12.575,
+            "max": 13.421
+          },
+          "cpu_ms": {
+            "median": 4.161,
+            "p95": 6.222,
+            "p99": 6.417,
+            "max": 7.141
+          }
+        }
+      },
+      "repeat": {
+        "loading": {
+          "first_world_ms": 362.219,
+          "first_world_cpu_ms": 341.014,
+          "longest_ms": 362.219,
+          "window_ms": 663.046,
+          "frames": 40,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 68.278,
+          "first_world_cpu_ms": 47.568,
+          "longest_ms": 68.278,
+          "window_ms": 343.654,
+          "frames": 51,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 85.998,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.211,
+            "p95": 13.608,
+            "p99": 14.573,
+            "max": 16.689
+          },
+          "frame_ms": {
+            "median": 10.109,
+            "p95": 12.41,
+            "p99": 13.464,
+            "max": 15.596
+          },
+          "cpu_ms": {
+            "median": 4.074,
+            "p95": 6.379,
+            "p99": 6.978,
+            "max": 8.861
+          }
+        }
+      }
+    },
+    {
+      "pair": 1,
+      "repeat": {
+        "loading": {
+          "first_world_ms": 367.747,
+          "first_world_cpu_ms": 346.683,
+          "longest_ms": 367.747,
+          "window_ms": 669.219,
+          "frames": 40,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 67.218,
+          "first_world_cpu_ms": 48.113,
+          "longest_ms": 67.218,
+          "window_ms": 321.253,
+          "frames": 46,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 87.46,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.023,
+            "p95": 13.489,
+            "p99": 14.104,
+            "max": 14.301
+          },
+          "frame_ms": {
+            "median": 9.88,
+            "p95": 12.402,
+            "p99": 12.909,
+            "max": 13.193
+          },
+          "cpu_ms": {
+            "median": 4.005,
+            "p95": 6.324,
+            "p99": 6.849,
+            "max": 7.3
+          }
+        }
+      },
+      "native": {
+        "loading": {
+          "first_world_ms": 349.118,
+          "first_world_cpu_ms": 330.453,
+          "longest_ms": 349.118,
+          "window_ms": 653.761,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 55.823,
+          "first_world_cpu_ms": 38.516,
+          "longest_ms": 55.823,
+          "window_ms": 341.542,
+          "frames": 54,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 86.524,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.144,
+            "p95": 13.321,
+            "p99": 13.709,
+            "max": 14.009
+          },
+          "frame_ms": {
+            "median": 10.012,
+            "p95": 12.198,
+            "p99": 12.531,
+            "max": 12.9
+          },
+          "cpu_ms": {
+            "median": 4.132,
+            "p95": 6.282,
+            "p99": 6.466,
+            "max": 6.642
+          }
+        }
+      },
+      "stock": {
+        "loading": {
+          "first_world_ms": 363.321,
+          "first_world_cpu_ms": 342.176,
+          "longest_ms": 363.321,
+          "window_ms": 666.966,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 70.398,
+          "first_world_cpu_ms": 50.155,
+          "longest_ms": 70.398,
+          "window_ms": 353.86,
+          "frames": 51,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 85.299,
+          "loads": 0,
+          "ticks": 42,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.29,
+            "p95": 14.018,
+            "p99": 14.54,
+            "max": 15.278
+          },
+          "frame_ms": {
+            "median": 10.188,
+            "p95": 12.885,
+            "p99": 13.432,
+            "max": 14.166
+          },
+          "cpu_ms": {
+            "median": 4.186,
+            "p95": 6.581,
+            "p99": 7.016,
+            "max": 7.506
+          }
+        }
+      }
+    },
+    {
+      "pair": 2,
+      "stock": {
+        "loading": {
+          "first_world_ms": 365.666,
+          "first_world_cpu_ms": 344.907,
+          "longest_ms": 365.666,
+          "window_ms": 667.1,
+          "frames": 40,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 69.418,
+          "first_world_cpu_ms": 48.702,
+          "longest_ms": 69.418,
+          "window_ms": 333.679,
+          "frames": 50,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 83.727,
+          "loads": 0,
+          "ticks": 43,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.511,
+            "p95": 14.135,
+            "p99": 14.379,
+            "max": 14.481
+          },
+          "frame_ms": {
+            "median": 10.401,
+            "p95": 13.032,
+            "p99": 13.273,
+            "max": 13.366
+          },
+          "cpu_ms": {
+            "median": 4.292,
+            "p95": 6.596,
+            "p99": 7.283,
+            "max": 7.384
+          }
+        }
+      },
+      "native": {
+        "loading": {
+          "first_world_ms": 355.411,
+          "first_world_cpu_ms": 336.687,
+          "longest_ms": 355.411,
+          "window_ms": 661.447,
+          "frames": 42,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 55.959,
+          "first_world_cpu_ms": 38.016,
+          "longest_ms": 55.959,
+          "window_ms": 309.126,
+          "frames": 46,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 86.286,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.184,
+            "p95": 13.453,
+            "p99": 13.862,
+            "max": 14.605
+          },
+          "frame_ms": {
+            "median": 10.063,
+            "p95": 12.369,
+            "p99": 12.787,
+            "max": 13.527
+          },
+          "cpu_ms": {
+            "median": 4.021,
+            "p95": 6.211,
+            "p99": 6.524,
+            "max": 6.729
+          }
+        }
+      },
+      "repeat": {
+        "loading": {
+          "first_world_ms": 370.586,
+          "first_world_cpu_ms": 350.965,
+          "longest_ms": 370.586,
+          "window_ms": 675.245,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 65.801,
+          "first_world_cpu_ms": 48.166,
+          "longest_ms": 65.801,
+          "window_ms": 323.332,
+          "frames": 47,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 85.682,
+          "loads": 0,
+          "ticks": 42,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.258,
+            "p95": 13.42,
+            "p99": 13.992,
+            "max": 14.982
+          },
+          "frame_ms": {
+            "median": 10.149,
+            "p95": 12.287,
+            "p99": 12.799,
+            "max": 13.745
+          },
+          "cpu_ms": {
+            "median": 4.191,
+            "p95": 6.264,
+            "p99": 6.538,
+            "max": 7.109
+          }
+        }
+      }
+    },
+    {
+      "pair": 3,
+      "repeat": {
+        "loading": {
+          "first_world_ms": 397.482,
+          "first_world_cpu_ms": 375.878,
+          "longest_ms": 397.482,
+          "window_ms": 702.039,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 70.808,
+          "first_world_cpu_ms": 49.67,
+          "longest_ms": 70.808,
+          "window_ms": 348.648,
+          "frames": 52,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 84.275,
+          "loads": 0,
+          "ticks": 42,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.463,
+            "p95": 13.655,
+            "p99": 14.189,
+            "max": 14.495
+          },
+          "frame_ms": {
+            "median": 10.334,
+            "p95": 12.565,
+            "p99": 13.077,
+            "max": 13.442
+          },
+          "cpu_ms": {
+            "median": 4.223,
+            "p95": 6.387,
+            "p99": 6.868,
+            "max": 6.958
+          }
+        }
+      },
+      "native": {
+        "loading": {
+          "first_world_ms": 360.926,
+          "first_world_cpu_ms": 342.214,
+          "longest_ms": 360.926,
+          "window_ms": 662.864,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 56.115,
+          "first_world_cpu_ms": 38.831,
+          "longest_ms": 56.115,
+          "window_ms": 315.738,
+          "frames": 48,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 87.982,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 10.971,
+            "p95": 13.131,
+            "p99": 13.485,
+            "max": 13.993
+          },
+          "frame_ms": {
+            "median": 9.807,
+            "p95": 11.999,
+            "p99": 12.369,
+            "max": 12.915
+          },
+          "cpu_ms": {
+            "median": 3.917,
+            "p95": 6.008,
+            "p99": 6.308,
+            "max": 7.034
+          }
+        }
+      },
+      "stock": {
+        "loading": {
+          "first_world_ms": 361.411,
+          "first_world_cpu_ms": 341.278,
+          "longest_ms": 361.411,
+          "window_ms": 664.583,
+          "frames": 40,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 70.012,
+          "first_world_cpu_ms": 48.378,
+          "longest_ms": 70.012,
+          "window_ms": 344.25,
+          "frames": 51,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 85.832,
+          "loads": 0,
+          "ticks": 42,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.211,
+            "p95": 13.518,
+            "p99": 14.199,
+            "max": 15.942
+          },
+          "frame_ms": {
+            "median": 10.102,
+            "p95": 12.445,
+            "p99": 13.418,
+            "max": 14.869
+          },
+          "cpu_ms": {
+            "median": 4.131,
+            "p95": 6.472,
+            "p99": 6.806,
+            "max": 8.13
+          }
+        }
+      }
+    },
+    {
+      "pair": 4,
+      "stock": {
+        "loading": {
+          "first_world_ms": 367.46,
+          "first_world_cpu_ms": 347.032,
+          "longest_ms": 367.46,
+          "window_ms": 668.58,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 69.354,
+          "first_world_cpu_ms": 48.55,
+          "longest_ms": 69.354,
+          "window_ms": 339.838,
+          "frames": 50,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 86.326,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.187,
+            "p95": 13.431,
+            "p99": 13.776,
+            "max": 14.32
+          },
+          "frame_ms": {
+            "median": 10.074,
+            "p95": 12.239,
+            "p99": 12.661,
+            "max": 13.209
+          },
+          "cpu_ms": {
+            "median": 4.175,
+            "p95": 6.286,
+            "p99": 6.568,
+            "max": 6.983
+          }
+        }
+      },
+      "native": {
+        "loading": {
+          "first_world_ms": 365.871,
+          "first_world_cpu_ms": 347.169,
+          "longest_ms": 365.871,
+          "window_ms": 667.828,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 58.932,
+          "first_world_cpu_ms": 40.797,
+          "longest_ms": 58.932,
+          "window_ms": 331.105,
+          "frames": 51,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 86.669,
+          "loads": 0,
+          "ticks": 42,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.162,
+            "p95": 13.41,
+            "p99": 14.013,
+            "max": 14.354
+          },
+          "frame_ms": {
+            "median": 10.026,
+            "p95": 12.382,
+            "p99": 12.866,
+            "max": 13.2
+          },
+          "cpu_ms": {
+            "median": 3.993,
+            "p95": 6.283,
+            "p99": 6.443,
+            "max": 6.941
+          }
+        }
+      },
+      "repeat": {
+        "loading": {
+          "first_world_ms": 362.852,
+          "first_world_cpu_ms": 343.05,
+          "longest_ms": 362.852,
+          "window_ms": 667.416,
+          "frames": 42,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 64.457,
+          "first_world_cpu_ms": 47.024,
+          "longest_ms": 64.457,
+          "window_ms": 350.827,
+          "frames": 55,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 87.215,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.037,
+            "p95": 13.497,
+            "p99": 13.833,
+            "max": 13.888
+          },
+          "frame_ms": {
+            "median": 9.899,
+            "p95": 12.328,
+            "p99": 12.72,
+            "max": 12.849
+          },
+          "cpu_ms": {
+            "median": 3.995,
+            "p95": 6.27,
+            "p99": 6.566,
+            "max": 6.87
+          }
+        }
+      }
+    },
+    {
+      "pair": 5,
+      "repeat": {
+        "loading": {
+          "first_world_ms": 374.486,
+          "first_world_cpu_ms": 353.186,
+          "longest_ms": 374.486,
+          "window_ms": 679.359,
+          "frames": 40,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 69.38,
+          "first_world_cpu_ms": 49.312,
+          "longest_ms": 69.38,
+          "window_ms": 334.333,
+          "frames": 49,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 86.769,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.146,
+            "p95": 13.439,
+            "p99": 14.274,
+            "max": 14.591
+          },
+          "frame_ms": {
+            "median": 9.981,
+            "p95": 12.252,
+            "p99": 13.201,
+            "max": 13.519
+          },
+          "cpu_ms": {
+            "median": 4.042,
+            "p95": 6.268,
+            "p99": 7.19,
+            "max": 7.536
+          }
+        }
+      },
+      "native": {
+        "loading": {
+          "first_world_ms": 350.05,
+          "first_world_cpu_ms": 331.327,
+          "longest_ms": 350.05,
+          "window_ms": 653.017,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 57.67,
+          "first_world_cpu_ms": 39.602,
+          "longest_ms": 57.67,
+          "window_ms": 344.143,
+          "frames": 55,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 87.78,
+          "loads": 0,
+          "ticks": 40,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.04,
+            "p95": 13.068,
+            "p99": 13.251,
+            "max": 13.47
+          },
+          "frame_ms": {
+            "median": 9.878,
+            "p95": 11.907,
+            "p99": 12.101,
+            "max": 12.362
+          },
+          "cpu_ms": {
+            "median": 3.965,
+            "p95": 6.02,
+            "p99": 6.141,
+            "max": 6.241
+          }
+        }
+      },
+      "stock": {
+        "loading": {
+          "first_world_ms": 360.757,
+          "first_world_cpu_ms": 341.842,
+          "longest_ms": 360.757,
+          "window_ms": 662.858,
+          "frames": 42,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 68.689,
+          "first_world_cpu_ms": 48.577,
+          "longest_ms": 68.689,
+          "window_ms": 323.195,
+          "frames": 46,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 85.996,
+          "loads": 1,
+          "ticks": 42,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.206,
+            "p95": 13.457,
+            "p99": 14.112,
+            "max": 14.824
+          },
+          "frame_ms": {
+            "median": 10.085,
+            "p95": 12.337,
+            "p99": 12.991,
+            "max": 13.667
+          },
+          "cpu_ms": {
+            "median": 4.102,
+            "p95": 6.289,
+            "p99": 7.097,
+            "max": 7.589
+          }
+        }
+      }
+    },
+    {
+      "pair": 6,
+      "stock": {
+        "loading": {
+          "first_world_ms": 368.067,
+          "first_world_cpu_ms": 347.819,
+          "longest_ms": 368.067,
+          "window_ms": 670.031,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 68.442,
+          "first_world_cpu_ms": 47.733,
+          "longest_ms": 68.442,
+          "window_ms": 346.047,
+          "frames": 52,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 88.21,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 10.947,
+            "p95": 13.248,
+            "p99": 14.344,
+            "max": 14.388
+          },
+          "frame_ms": {
+            "median": 9.815,
+            "p95": 12.073,
+            "p99": 13.23,
+            "max": 13.274
+          },
+          "cpu_ms": {
+            "median": 3.863,
+            "p95": 6.103,
+            "p99": 6.41,
+            "max": 7.095
+          }
+        }
+      },
+      "native": {
+        "loading": {
+          "first_world_ms": 353.09,
+          "first_world_cpu_ms": 334.463,
+          "longest_ms": 353.09,
+          "window_ms": 656.666,
+          "frames": 40,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 56.546,
+          "first_world_cpu_ms": 38.996,
+          "longest_ms": 56.546,
+          "window_ms": 340.733,
+          "frames": 54,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 87.594,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 10.973,
+            "p95": 13.385,
+            "p99": 13.853,
+            "max": 14.224
+          },
+          "frame_ms": {
+            "median": 9.825,
+            "p95": 12.205,
+            "p99": 12.719,
+            "max": 13.149
+          },
+          "cpu_ms": {
+            "median": 3.913,
+            "p95": 6.152,
+            "p99": 6.616,
+            "max": 7.011
+          }
+        }
+      },
+      "repeat": {
+        "loading": {
+          "first_world_ms": 365.327,
+          "first_world_cpu_ms": 343.917,
+          "longest_ms": 365.327,
+          "window_ms": 668.664,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 69.805,
+          "first_world_cpu_ms": 49.501,
+          "longest_ms": 69.805,
+          "window_ms": 335.596,
+          "frames": 48,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 87.144,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.082,
+            "p95": 13.238,
+            "p99": 14.177,
+            "max": 14.624
+          },
+          "frame_ms": {
+            "median": 9.937,
+            "p95": 12.128,
+            "p99": 13.067,
+            "max": 13.542
+          },
+          "cpu_ms": {
+            "median": 3.985,
+            "p95": 6.174,
+            "p99": 6.591,
+            "max": 7.176
+          }
+        }
+      }
+    },
+    {
+      "pair": 7,
+      "repeat": {
+        "loading": {
+          "first_world_ms": 367.999,
+          "first_world_cpu_ms": 346.245,
+          "longest_ms": 367.999,
+          "window_ms": 670.553,
+          "frames": 39,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 67.229,
+          "first_world_cpu_ms": 47.868,
+          "longest_ms": 67.229,
+          "window_ms": 329.632,
+          "frames": 48,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 87.597,
+          "loads": 0,
+          "ticks": 40,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 10.954,
+            "p95": 13.255,
+            "p99": 13.496,
+            "max": 13.651
+          },
+          "frame_ms": {
+            "median": 9.807,
+            "p95": 12.125,
+            "p99": 12.358,
+            "max": 12.51
+          },
+          "cpu_ms": {
+            "median": 3.943,
+            "p95": 6.146,
+            "p99": 6.377,
+            "max": 6.524
+          }
+        }
+      },
+      "native": {
+        "loading": {
+          "first_world_ms": 353.131,
+          "first_world_cpu_ms": 335.658,
+          "longest_ms": 353.131,
+          "window_ms": 656.748,
+          "frames": 41,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 57.934,
+          "first_world_cpu_ms": 39.769,
+          "longest_ms": 57.934,
+          "window_ms": 327.357,
+          "frames": 50,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 86.655,
+          "loads": 0,
+          "ticks": 42,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.112,
+            "p95": 13.281,
+            "p99": 13.935,
+            "max": 14.41
+          },
+          "frame_ms": {
+            "median": 9.955,
+            "p95": 12.168,
+            "p99": 12.86,
+            "max": 13.194
+          },
+          "cpu_ms": {
+            "median": 3.96,
+            "p95": 6.085,
+            "p99": 6.528,
+            "max": 7.156
+          }
+        }
+      },
+      "stock": {
+        "loading": {
+          "first_world_ms": 365.242,
+          "first_world_cpu_ms": 344.648,
+          "longest_ms": 365.242,
+          "window_ms": 670.565,
+          "frames": 42,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "reloading": {
+          "first_world_ms": 64.745,
+          "first_world_cpu_ms": 46.798,
+          "longest_ms": 64.745,
+          "window_ms": 336.027,
+          "frames": 51,
+          "ticks": 6,
+          "first_loads": 289,
+          "generations": 0
+        },
+        "play": {
+          "fps": 87.289,
+          "loads": 0,
+          "ticks": 41,
+          "terrain_lists": 5220,
+          "updates": 180,
+          "interval_ms": {
+            "median": 11.029,
+            "p95": 13.404,
+            "p99": 13.907,
+            "max": 15.11
+          },
+          "frame_ms": {
+            "median": 9.892,
+            "p95": 12.295,
+            "p99": 12.767,
+            "max": 13.895
+          },
+          "cpu_ms": {
+            "median": 3.985,
+            "p95": 6.285,
+            "p99": 6.697,
+            "max": 7.068
+          }
+        }
+      }
+    }
+  ],
+  "phase_attribution": {
+    "scope": "Wall-clock sums across the complete phase. The play phase contains 180 frames.",
+    "columns": [
+      "retirement",
+      "tick",
+      "light",
+      "swap",
+      "render",
+      "terrain_progress",
+      "terrain_chunk",
+      "terrain_light",
+      "terrain_maintenance"
+    ],
+    "units": "milliseconds summed over each phase",
+    "rows": [
+      {
+        "pair": 0,
+        "stock": {
+          "loading": [
+            0.0648,
+            167.993,
+            0.0032,
+            140.038,
+            313.249401,
+            11.8603,
+            32.2426,
+            0.0821,
+            0.0108
+          ],
+          "reloading": [
+            0.1502,
+            59.486998,
+            0.0037,
+            167.612294,
+            46.5613,
+            11.7357,
+            31.320098,
+            0.09,
+            0.0114
+          ],
+          "play": [
+            2.8693,
+            295.106587,
+            0.1318,
+            845.614175,
+            661.415176,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "native": {
+          "loading": [
+            0.0903,
+            156.020494,
+            0.0041,
+            144.332495,
+            307.335289,
+            8.2901,
+            23.335299,
+            0.0913,
+            0.0109
+          ],
+          "reloading": [
+            0.0698,
+            48.456698,
+            0.0043,
+            171.500793,
+            49.261498,
+            8.5488,
+            23.212999,
+            0.0925,
+            0.0128
+          ],
+          "play": [
+            3.1998,
+            305.787496,
+            0.1802,
+            850.704989,
+            684.291896,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "repeat": {
+          "loading": [
+            0.0986,
+            167.577198,
+            0.0039,
+            141.207799,
+            309.839896,
+            11.894499,
+            32.1205,
+            0.0898,
+            0.0145
+          ],
+          "reloading": [
+            0.2091,
+            60.4198,
+            0.0053,
+            183.110697,
+            51.323899,
+            12.2405,
+            31.0098,
+            0.0836,
+            0.0137
+          ],
+          "play": [
+            2.8728,
+            315.812147,
+            0.1616,
+            841.940967,
+            695.738901,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "pair": 1,
+        "repeat": {
+          "loading": [
+            0.0918,
+            174.245874,
+            0.003,
+            137.50688,
+            314.58005,
+            13.162399,
+            32.730094,
+            0.0976,
+            0.0132
+          ],
+          "reloading": [
+            0.1525,
+            61.322591,
+            0.0036,
+            176.221473,
+            48.735594,
+            13.118399,
+            31.940495,
+            0.0839,
+            0.0159
+          ],
+          "play": [
+            3.0492,
+            303.757896,
+            0.1545,
+            842.692387,
+            673.526585,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "native": {
+          "loading": [
+            0.0736,
+            154.860397,
+            0.0027,
+            139.166098,
+            311.327093,
+            9.258,
+            21.997799,
+            0.0782,
+            0.0136
+          ],
+          "reloading": [
+            0.1332,
+            47.672299,
+            0.004,
+            179.174398,
+            50.088499,
+            8.26,
+            23.4651,
+            0.1267,
+            0.012
+          ],
+          "play": [
+            2.9065,
+            307.191396,
+            0.1442,
+            855.752993,
+            675.330394,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "stock": {
+          "loading": [
+            0.0863,
+            166.0184,
+            0.003,
+            140.272,
+            310.103698,
+            11.5372,
+            31.7188,
+            0.0809,
+            0.0157
+          ],
+          "reloading": [
+            0.0966,
+            59.357299,
+            0.0036,
+            184.9757,
+            50.0097,
+            11.6059,
+            31.3181,
+            0.0857,
+            0.0195
+          ],
+          "play": [
+            3.119502,
+            304.095895,
+            0.1437,
+            842.672152,
+            686.387313,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "pair": 2,
+        "stock": {
+          "loading": [
+            0.1164,
+            166.776969,
+            0.0025,
+            136.816591,
+            314.344476,
+            11.3565,
+            32.339099,
+            0.0786,
+            0.0094
+          ],
+          "reloading": [
+            0.0831,
+            59.918,
+            0.0033,
+            177.5592,
+            50.2455,
+            12.6078,
+            30.5996,
+            0.0803,
+            0.0192
+          ],
+          "play": [
+            3.3794,
+            316.291503,
+            0.1528,
+            850.929711,
+            710.232008,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "native": {
+          "loading": [
+            0.0798,
+            156.944112,
+            0.0038,
+            139.127211,
+            313.238823,
+            9.8271,
+            22.416702,
+            0.08,
+            0.0167
+          ],
+          "reloading": [
+            0.1215,
+            49.952203,
+            0.0044,
+            173.661112,
+            49.002806,
+            9.8113,
+            22.285202,
+            0.0867,
+            0.0172
+          ],
+          "play": [
+            3.103,
+            317.87012,
+            0.1431,
+            859.189958,
+            715.079476,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "repeat": {
+          "loading": [
+            0.0817,
+            168.735794,
+            0.003,
+            141.791892,
+            309.053491,
+            12.803999,
+            30.935499,
+            0.0799,
+            0.0107
+          ],
+          "reloading": [
+            0.1474,
+            61.466698,
+            0.0034,
+            182.583791,
+            48.725599,
+            12.156898,
+            32.926,
+            0.0839,
+            0.0138
+          ],
+          "play": [
+            3.1269,
+            309.95869,
+            0.1698,
+            851.836365,
+            670.664778,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ]
+  }
+}

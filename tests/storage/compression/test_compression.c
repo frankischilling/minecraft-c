@@ -1,5 +1,7 @@
 #include "mc/storage/compression/compression.h"
 
+#include "../../../src/storage/compression/zlib_match_x64.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,8 +29,7 @@ static const char gzip_optional_hex[] =
     "1f8b081e0000000000ff0300007fff66697874757265006f7074696f6e616c206669656c647300afc8"
     "63a86ff85f5c925f94989eca00005adb852f0c000000";
 
-static size_t decode_hex(const char *hex, uint8_t *bytes)
-{
+static size_t decode_hex(const char *hex, uint8_t *bytes) {
     size_t length = strlen(hex) / 2u;
     for (size_t i = 0; i < length; ++i) {
         unsigned int value = 0;
@@ -50,8 +51,7 @@ static size_t decode_hex(const char *hex, uint8_t *bytes)
 
 static int expect_decoded(mc_compression_format format, const uint8_t *bytes, size_t length,
                           const uint8_t *expected, size_t expected_length, size_t expected_consumed,
-                          const mc_compression_limits *limits)
-{
+                          const mc_compression_limits *limits) {
     mc_compression_buffer output = {0};
     size_t consumed = SIZE_MAX;
     CHECK(mc_compression_decode(format, bytes, length, limits, &output, &consumed) ==
@@ -69,8 +69,7 @@ static int expect_decoded(mc_compression_format format, const uint8_t *bytes, si
 
 static int expect_decode_failure(mc_compression_format format, const uint8_t *bytes, size_t length,
                                  const mc_compression_limits *limits,
-                                 mc_compression_status expected)
-{
+                                 mc_compression_status expected) {
     uint8_t sentinel[] = {1, 2, 3, 4};
     mc_compression_buffer output = {sentinel, sizeof(sentinel)};
     size_t consumed = 98765;
@@ -86,8 +85,7 @@ static int expect_decode_failure(mc_compression_format format, const uint8_t *by
 
 static int expect_encode_failure(mc_compression_format format, const uint8_t *bytes, size_t length,
                                  const mc_compression_limits *limits,
-                                 mc_compression_status expected)
-{
+                                 mc_compression_status expected) {
     uint8_t sentinel[] = {1, 2, 3, 4};
     mc_compression_buffer output = {sentinel, sizeof(sentinel)};
     mc_compression_status status = mc_compression_encode(format, bytes, length, limits, &output);
@@ -99,8 +97,7 @@ static int expect_encode_failure(mc_compression_format format, const uint8_t *by
     return 0;
 }
 
-static int test_fixed_fixtures(void)
-{
+static int test_fixed_fixtures(void) {
     static const struct {
         mc_compression_format format;
         const char *hex;
@@ -110,6 +107,7 @@ static int test_fixed_fixtures(void)
         {MC_COMPRESSION_GZIP, gzip_optional_hex, 0}, {MC_COMPRESSION_GZIP, gzip_empty_hex, 1},
         {MC_COMPRESSION_ZLIB, zlib_empty_hex, 1},
     };
+
     for (size_t i = 0; i < sizeof(fixtures) / sizeof(fixtures[0]); ++i) {
         uint8_t bytes[128];
         size_t length = decode_hex(fixtures[i].hex, bytes);
@@ -123,8 +121,38 @@ static int test_fixed_fixtures(void)
     return 0;
 }
 
-static int test_large_roundtrip_and_ownership(void)
-{
+static int test_inflate_match_copies(void) {
+    /* Hand-authored fixed Huffman block with distance-one lengths 15, 16,
+     * 17 and 258, disjoint matches, and an overlapping distance-two match.
+     * Python zlib independently decoded the complete expected payload. */
+    static const char hex[] =
+        "7801fb8c06d0010618050c8c4ccc2cac6cec1c9c5cdc3cbc7cfc028242c222a262e2129252d232b272"
+        "f20a8a4aca2aaa6aea1a9a5ada3aba7afa068646c626a666e6169656d636b676f668fad18dc3309e52"
+        "fb1a1a09c092a2c4cc9cd422dd94c49244003d8549ec";
+    static const size_t runs[] = {64, 15, 16, 17, 64};
+    static const char tail[] = "trailer-data";
+    uint8_t bytes[sizeof(hex) / 2], expected[528];
+    const size_t length = decode_hex(hex, bytes);
+    memset(expected, 0xf3, 307);
+    size_t offset = 307;
+    for (size_t run = 0; run < sizeof(runs) / sizeof(runs[0]); ++run) {
+        for (size_t i = 0; i < runs[run]; ++i)
+            expected[offset++] = (uint8_t)i;
+    }
+    for (size_t i = 0; i < 33; ++i)
+        expected[offset++] = (uint8_t)(0x80u + (i & 1u));
+    CHECK(offset + sizeof(tail) - 1 == sizeof(expected));
+    memcpy(expected + offset, tail, sizeof(tail) - 1);
+    CHECK(expect_decoded(MC_COMPRESSION_ZLIB, bytes, length, expected, sizeof(expected), length,
+                         NULL) == 0);
+    mc_compression_limits limits = mc_compression_default_limits();
+    limits.max_output_bytes = sizeof(expected) - 1;
+    CHECK(expect_decode_failure(MC_COMPRESSION_ZLIB, bytes, length, &limits,
+                                MC_COMPRESSION_LIMIT) == 0);
+    return 0;
+}
+
+static int test_large_roundtrip_and_ownership(void) {
     const size_t length = 262161;
     uint8_t *expected = malloc(length);
     CHECK(expected != NULL);
@@ -171,8 +199,7 @@ static int test_large_roundtrip_and_ownership(void)
     return 0;
 }
 
-static int test_concatenation_and_trailing(void)
-{
+static int test_concatenation_and_trailing(void) {
     uint8_t bytes[512];
     size_t first = decode_hex("1f8b08000000000002ffcb48cdc9c9070086a6103605000000", bytes);
     size_t second =
@@ -225,8 +252,7 @@ static int test_concatenation_and_trailing(void)
     return 0;
 }
 
-static int test_malformed_and_truncated(void)
-{
+static int test_malformed_and_truncated(void) {
     static const struct {
         mc_compression_format format;
         const char *hex;
@@ -235,6 +261,7 @@ static int test_malformed_and_truncated(void)
                     {MC_COMPRESSION_ZLIB, zlib_hex},
                     {MC_COMPRESSION_GZIP, gzip_empty_hex},
                     {MC_COMPRESSION_ZLIB, zlib_empty_hex}};
+
     for (size_t i = 0; i < sizeof(fixtures) / sizeof(fixtures[0]); ++i) {
         uint8_t bytes[128];
         size_t length = decode_hex(fixtures[i].hex, bytes);
@@ -292,8 +319,7 @@ static int test_malformed_and_truncated(void)
     return 0;
 }
 
-static int test_byte_limits(void)
-{
+static int test_byte_limits(void) {
     for (int selected = 0; selected < 2; ++selected) {
         mc_compression_format format = selected == 0 ? MC_COMPRESSION_GZIP : MC_COMPRESSION_ZLIB;
         uint8_t bytes[128];
@@ -340,8 +366,7 @@ static int test_byte_limits(void)
     return 0;
 }
 
-static int test_allocation_limits(void)
-{
+static int test_allocation_limits(void) {
     for (int selected = 0; selected < 2; ++selected) {
         mc_compression_format format = selected == 0 ? MC_COMPRESSION_GZIP : MC_COMPRESSION_ZLIB;
         uint8_t bytes[128];
@@ -394,8 +419,7 @@ static int test_allocation_limits(void)
     return 0;
 }
 
-static int test_invalid_arguments(void)
-{
+static int test_invalid_arguments(void) {
     mc_compression_limits limits = mc_compression_default_limits();
     CHECK(limits.max_input_bytes == 64u * 1024u * 1024u);
     CHECK(limits.max_output_bytes == 64u * 1024u * 1024u);
@@ -424,8 +448,7 @@ static int test_invalid_arguments(void)
     return 0;
 }
 
-static int test_allocation_growth(void)
-{
+static int test_allocation_growth(void) {
     const size_t length = 131073;
     uint8_t *payload = malloc(length);
     CHECK(payload != NULL);
@@ -470,8 +493,7 @@ static int test_allocation_growth(void)
     return 0;
 }
 
-static int test_bounded_mutations(void)
-{
+static int test_bounded_mutations(void) {
     static const struct {
         mc_compression_format format;
         const char *hex;
@@ -480,6 +502,7 @@ static int test_bounded_mutations(void)
                  {MC_COMPRESSION_GZIP, gzip_empty_hex},
                  {MC_COMPRESSION_ZLIB, zlib_hex},
                  {MC_COMPRESSION_ZLIB, zlib_empty_hex}};
+
     static const uint8_t masks[] = {1, 0x80, 0xff};
     mc_compression_limits limits = mc_compression_default_limits();
     limits.max_input_bytes = 128;
@@ -523,12 +546,120 @@ static int test_bounded_mutations(void)
     return 0;
 }
 
-int main(void)
-{
-    if (test_fixed_fixtures() || test_large_roundtrip_and_ownership() ||
-        test_concatenation_and_trailing() || test_malformed_and_truncated() || test_byte_limits() ||
-        test_allocation_limits() || test_invalid_arguments() || test_allocation_growth() ||
-        test_bounded_mutations())
+static int test_native_match_prefix(void) {
+#ifdef MC_ZLIB_MATCH_X64
+    uint8_t scan_storage[258 + 15], match_storage[258 + 15];
+    for (unsigned int alignment = 0; alignment < 16; ++alignment) {
+        uint8_t *scan = scan_storage + alignment;
+        uint8_t *match = match_storage + (15u - alignment);
+        for (unsigned int i = 0; i < 258; ++i)
+            scan[i] = (uint8_t)(i * 113u);
+        memcpy(match, scan, 258);
+        CHECK(mc_zlib_match_x64(scan, match) == 258);
+        for (unsigned int i = 2; i < 258; ++i) {
+            match[i] ^= 0x80u;
+            CHECK(mc_zlib_match_x64(scan, match) == i);
+            match[i] = scan[i];
+        }
+    }
+#endif
+    return 0;
+}
+
+static int test_native_repeat_links(void) {
+#ifdef MC_ZLIB_MATCH_X64
+    enum { window = 512 };
+
+    static const unsigned int starts[] = {1, 7, 8, 505, 508, 510, 511, 512, 32767, 32768, 65020};
+    static const unsigned int counts[] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,
+                                          10, 11, 12, 13, 14, 15, 16, 17, 254};
+    for (size_t a = 0; a < sizeof(starts) / sizeof(starts[0]); ++a) {
+        for (size_t b = 0; b < sizeof(counts) / sizeof(counts[0]); ++b) {
+            unsigned short expected[window], actual[window];
+            for (size_t i = 0; i < window; ++i)
+                actual[i] = expected[i] = (unsigned short)(i * 113u);
+            const unsigned int start = starts[a], count = counts[b];
+            for (unsigned int i = 0; i < count; ++i)
+                expected[(start + i) & (window - 1u)] = (unsigned short)(start + i - 1u);
+            mc_zlib_repeat_links_x64(actual, start, count, window - 1u);
+            CHECK(memcmp(actual, expected, sizeof(actual)) == 0);
+        }
+    }
+#endif
+    return 0;
+}
+
+static int test_native_constant_prefix(void) {
+#ifdef MC_ZLIB_MATCH_X64
+    static const unsigned int lengths[] = {1, 4, 15, 16, 17, 18, 31, 32, 33, 257, 258};
+    for (unsigned int alignment = 0; alignment < 16; ++alignment) {
+        for (size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); ++i) {
+            const unsigned int length = lengths[i];
+            uint8_t *storage = malloc(alignment + length);
+            CHECK(storage != NULL);
+            uint8_t *input = storage + alignment;
+            const uint8_t repeated = (uint8_t)(0x80u + alignment);
+            memset(input, repeated, length);
+            CHECK(mc_zlib_constant_prefix_x64(input, length) == length);
+            for (unsigned int mismatch = 1; mismatch < length; ++mismatch) {
+                input[mismatch] ^= 1u;
+                CHECK(mc_zlib_constant_prefix_x64(input, length) == mismatch);
+                input[mismatch] = repeated;
+            }
+            free(storage);
+        }
+    }
+#endif
+    return 0;
+}
+
+static int test_zlib_checksum(void) {
+    static const size_t lengths[] = {63,  64,  65,   127,  128,  129, 191,
+                                     192, 193, 2047, 2048, 2049, 8193};
+    uint8_t bytes[8193 + 16];
+    for (unsigned int pattern = 0; pattern < 4; ++pattern) {
+        memset(bytes, pattern == 0 ? 255 : 0, sizeof(bytes));
+        if (pattern == 1) {
+            for (size_t i = 0; i < sizeof(bytes); ++i)
+                bytes[i] = (uint8_t)(i * 113u + i / 7u);
+        } else if (pattern == 3) {
+            for (size_t i = 151; i < sizeof(bytes); i += 193)
+                bytes[i] = 255;
+        }
+        for (size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); ++i) {
+            const uint8_t *input = bytes + i + 1;
+            const size_t length = lengths[i];
+            uint32_t s1 = 1, s2 = 0;
+            for (size_t j = 0; j < length; ++j) {
+                s1 = (s1 + input[j]) % 65521u;
+                s2 = (s2 + s1) % 65521u;
+            }
+            const uint8_t expected[] = {(uint8_t)(s2 >> 8), (uint8_t)s2, (uint8_t)(s1 >> 8),
+                                        (uint8_t)s1};
+            mc_compression_buffer stream = {0};
+            CHECK(mc_compression_encode(MC_COMPRESSION_ZLIB, input, length, NULL, &stream) ==
+                  MC_COMPRESSION_OK);
+            CHECK(stream.length >= sizeof(expected) &&
+                  memcmp(stream.data + stream.length - sizeof(expected), expected,
+                         sizeof(expected)) == 0);
+            CHECK(expect_decoded(MC_COMPRESSION_ZLIB, stream.data, stream.length, input, length,
+                                 stream.length, NULL) == 0);
+            stream.data[stream.length - 1] ^= 1u;
+            CHECK(expect_decode_failure(MC_COMPRESSION_ZLIB, stream.data, stream.length, NULL,
+                                        MC_COMPRESSION_INVALID_STREAM) == 0);
+            mc_compression_buffer_free(&stream);
+        }
+    }
+    return 0;
+}
+
+int main(void) {
+    if (test_fixed_fixtures() || test_inflate_match_copies() ||
+        test_large_roundtrip_and_ownership() || test_concatenation_and_trailing() ||
+        test_malformed_and_truncated() || test_byte_limits() || test_allocation_limits() ||
+        test_invalid_arguments() || test_allocation_growth() || test_bounded_mutations() ||
+        test_native_match_prefix() || test_native_repeat_links() || test_native_constant_prefix() ||
+        test_zlib_checksum())
         return 1;
     printf("Compression: %u checks passed\n", checks);
     return 0;

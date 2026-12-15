@@ -1,0 +1,566 @@
+{
+  "schema": 1,
+  "reference_commit": "e0b0cc752834418262527ed20ae185dd80430339",
+  "comparison": "The baseline and candidate share the new observer and terrain counters. The candidate adds idle native client maintenance. All 92 other linked archives are the same frozen inputs.",
+  "environment": "Windows x64 MSVC 19.51 Release; i9-10900F; RTX 3060. Native client uses the authored scene, 854 by 480 window and Far view, with ordinary frames and no GPU timestamp query.",
+  "source_lf_sha256": {
+    "scripts/benchmarks/client_frames.py": "1ee2b68c53a0761e06ec591ac12c151e7f8e091cf171336d469067c9b2114bb7",
+    "scripts/benchmarks/client_frames_run.py": "6b8045aac8589e8842bc9a836cd047e7ac54b0fdb0ad828ace3fc402cc679b70",
+    "src/world/runtime/chunk_provider.c": "69ee56da351356fcbb039a6e57f3268cc08303d6826f7eaba0c6ee52d5ed8a68",
+    "src/world/runtime/chunk_provider_internal.h": "add2723757e205453e4c7d95461786814e45f930668d2c15cb98407a10970e06",
+    "src/world/runtime/chunk_provider_owned.inc": "0dcb5a013259015d1d143966cf66c885b63d4a0d6dd42a5038e6c180d2bd0407",
+    "src/world/runtime/generation/generation.c": "41deef971e2ba649f9660c4ded905984608ac91e038cedf110c60c354c7db2df",
+    "src/world/runtime/loading/loading.c": "d50be1090e1e27684de9acf734aa8ec2aeffc267a0fb81c64e9f2cbd7a4e4a58",
+    "src/world/runtime/runtime.c": "1291253f7c7f76d9b9f8e0e6b54795b554264b2331d6df54488488ff8db110d8",
+    "src/world/runtime/runtime_internal.h": "255a06ef400c203510b7abd132d7d6f5c042807af75e7b167a93347511fc19a3",
+    "src/world/runtime/world_tick.c": "d80013985dc1493a032f06f2fdf24a35f590d67eaefc20d9f7d06f16de0f5ceb",
+    "tests/benchmarks/client_frames.c": "26d30960f601d6815f5ba7837dd7178219afaeb45a579f0411082f2790bc8b39"
+  },
+  "observations": {
+    "early_saved": {
+      "qualification": "FAIL",
+      "raw_joined_sha256": "a3ab618b4890126575b3f65dad753d6989aec459d5dfc8a3660083cd117f0b8e",
+      "attempts": [
+        {
+          "label": "baseline",
+          "round": 0,
+          "observer_sha256": "6750fea3b3b66be8f119866f27508851a700fe3bef245a5216d53d22a6927ff1",
+          "warmup_seconds": 2,
+          "world_ticks": 200,
+          "resident_chunks_before": 386,
+          "resident_chunks_after": 563,
+          "resident_keys_sha256": "e14065f6cd15858f971ac2b60accf312d2f5374c1e00f32f0401beff29d50640",
+          "same_resident_keys": false,
+          "timed_deltas": {
+            "map-count": 177,
+            "insertion-count": 177,
+            "misses": 177,
+            "loads": 177,
+            "generations": 0
+          },
+          "timed_cache_rebuilds": 382,
+          "fps": 74.43,
+          "frame_interval_p99_ms": 20.2201,
+          "host_cpu_percent": 39.17
+        }
+      ]
+    },
+    "settled_saved_same_binary": {
+      "qualification": "PASS",
+      "raw_joined_sha256": "301482e42dcbc65b8c33df932525f0a3d6a1ef6bfd343828d4b92e1c0719859a",
+      "attempts": [
+        {
+          "label": "baseline",
+          "round": 0,
+          "observer_sha256": "6750fea3b3b66be8f119866f27508851a700fe3bef245a5216d53d22a6927ff1",
+          "warmup_seconds": 65,
+          "world_ticks": 200,
+          "resident_chunks_before": 784,
+          "resident_chunks_after": 784,
+          "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+          "same_resident_keys": true,
+          "timed_deltas": {
+            "map-count": 0,
+            "insertion-count": 0,
+            "misses": 0,
+            "loads": 0,
+            "generations": 0
+          },
+          "timed_cache_rebuilds": 205,
+          "fps": 340.05,
+          "frame_interval_p99_ms": 8.4458,
+          "host_cpu_percent": 30.91
+        },
+        {
+          "label": "baseline",
+          "round": 1,
+          "observer_sha256": "6750fea3b3b66be8f119866f27508851a700fe3bef245a5216d53d22a6927ff1",
+          "warmup_seconds": 65,
+          "world_ticks": 200,
+          "resident_chunks_before": 784,
+          "resident_chunks_after": 784,
+          "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+          "same_resident_keys": true,
+          "timed_deltas": {
+            "map-count": 0,
+            "insertion-count": 0,
+            "misses": 0,
+            "loads": 0,
+            "generations": 0
+          },
+          "timed_cache_rebuilds": 205,
+          "fps": 261.89,
+          "frame_interval_p99_ms": 10.7009,
+          "host_cpu_percent": 47.36
+        }
+      ]
+    },
+    "settled_generated_same_binary": {
+      "qualification": "PASS",
+      "raw_joined_sha256": "bee3371bb35adbeec5638e7cf8277647e16ea1556672c4938d0ea35beb250df9",
+      "attempts": [
+        {
+          "label": "baseline",
+          "round": 0,
+          "observer_sha256": "6750fea3b3b66be8f119866f27508851a700fe3bef245a5216d53d22a6927ff1",
+          "warmup_seconds": 90,
+          "world_ticks": 200,
+          "resident_chunks_before": 784,
+          "resident_chunks_after": 784,
+          "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+          "same_resident_keys": true,
+          "timed_deltas": {
+            "map-count": 0,
+            "insertion-count": 0,
+            "misses": 0,
+            "loads": 0,
+            "generations": 0
+          },
+          "timed_cache_rebuilds": 205,
+          "fps": 197.87,
+          "frame_interval_p99_ms": 16.9149,
+          "host_cpu_percent": 37.37
+        }
+      ]
+    },
+    "settled_saved_maintenance_pair": {
+      "qualification": "PASS",
+      "raw_joined_sha256": "5416789d7bd3ebc4023366ebf2ceb7ad12c94ab578f67d914c8b4c3faa8261fc",
+      "attempts": [
+        {
+          "label": "baseline",
+          "round": 0,
+          "observer_sha256": "6750fea3b3b66be8f119866f27508851a700fe3bef245a5216d53d22a6927ff1",
+          "warmup_seconds": 65,
+          "world_ticks": 200,
+          "resident_chunks_before": 784,
+          "resident_chunks_after": 784,
+          "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+          "same_resident_keys": true,
+          "timed_deltas": {
+            "map-count": 0,
+            "insertion-count": 0,
+            "misses": 0,
+            "loads": 0,
+            "generations": 0
+          },
+          "timed_cache_rebuilds": 205,
+          "fps": 274.98,
+          "frame_interval_p99_ms": 10.4145,
+          "host_cpu_percent": 41.73
+        },
+        {
+          "label": "candidate",
+          "round": 0,
+          "observer_sha256": "63c7031161fe4e80a785274a6d7292f905174c56a1f83f777cbf0f71c7ccec64",
+          "warmup_seconds": 65,
+          "world_ticks": 201,
+          "resident_chunks_before": 784,
+          "resident_chunks_after": 784,
+          "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+          "same_resident_keys": true,
+          "timed_deltas": {
+            "map-count": 0,
+            "insertion-count": 0,
+            "misses": 0,
+            "loads": 0,
+            "generations": 0
+          },
+          "timed_cache_rebuilds": 5,
+          "fps": 257.61,
+          "frame_interval_p99_ms": 11.8016,
+          "host_cpu_percent": 60.19
+        }
+      ]
+    }
+  },
+  "live_binary_link": {
+    "executable_sha256": "63c7031161fe4e80a785274a6d7292f905174c56a1f83f777cbf0f71c7ccec64",
+    "baseline_executable_sha256": "6750fea3b3b66be8f119866f27508851a700fe3bef245a5216d53d22a6927ff1",
+    "response_sha256": "e28345c60dda1ec78ed98caf24b77ddeb4f1132a907ed91d5bc4fd9e476daea9",
+    "baseline_archive_sha256": "48cdfe24667cb511bccd4e2fd33c8808e728faeafa9db64c5436831895239a47",
+    "candidate_archive_sha256": "dcc0d8a3fbb7bc8c0869cd9bf0ff6d5a1e7b308a1973c9a767e0ded535e13d5c",
+    "same_libraries": 92,
+    "bindings": {
+      "mc_world_runtime_maintain_tick": "mc_simulation:runtime.c.obj",
+      "mc_chunk_provider_cache_current": "mc_simulation:chunk_provider.c.obj"
+    },
+    "recompiled_archives": {
+      "mc_client_runtime.lib": {
+        "before": 7,
+        "after": 7,
+        "replaced": 0
+      },
+      "mc_client_world_load.lib": {
+        "before": 2,
+        "after": 2,
+        "replaced": 0
+      },
+      "mc_client_entity_renderer.lib": {
+        "before": 54,
+        "after": 54,
+        "replaced": 0
+      },
+      "mc_client_render_global.lib": {
+        "before": 43,
+        "after": 43,
+        "replaced": 0
+      },
+      "mc_client_tile_renderer_draw.lib": {
+        "before": 4,
+        "after": 4,
+        "replaced": 0
+      },
+      "mc_client_render_manager_cpu.lib": {
+        "before": 8,
+        "after": 8,
+        "replaced": 0
+      },
+      "mc_client_source_screens.lib": {
+        "before": 19,
+        "after": 19,
+        "replaced": 0
+      },
+      "mc_client_singleplayer_controller.lib": {
+        "before": 6,
+        "after": 6,
+        "replaced": 0
+      },
+      "mc_item_use.lib": {
+        "before": 1,
+        "after": 1,
+        "replaced": 0
+      },
+      "mc_client_tile_renderer_cpu.lib": {
+        "before": 5,
+        "after": 5,
+        "replaced": 0
+      },
+      "mc_simulation.lib": {
+        "before": 297,
+        "after": 297,
+        "replaced": 3
+      }
+    }
+  },
+  "fixed_empty_client_maintenance": {
+    "fixture": "289 authored saved Chunks on a centered 17 by 17 grid",
+    "checks": [
+      "same Chunk identities and active flags",
+      "balanced World holds and cache ownership",
+      "zero cold reads, generation or cache acquires during measurement"
+    ],
+    "sampling": "Windows QueryThreadCycleTime on one logical processor. Six rotated baseline/candidate/control groups. Each process runs seven 2,000-call samples and excludes its first sample from the statistic. Control invokes the baseline executable again.",
+    "runner_sha256": "596454fba2fd9fa0735cd6236fc775909780e25b113fed5aba6f2cef2d8b2966",
+    "measured_entry_points": {
+      "baseline": "mc_world_runtime_maintain_detailed",
+      "candidate": "mc_world_runtime_maintain_tick"
+    },
+    "linked_binaries": {
+      "baseline": {
+        "simulation_sha256": "48cdfe24667cb511bccd4e2fd33c8808e728faeafa9db64c5436831895239a47",
+        "executable_sha256": "45857255a63c30f3b71a96545d5ef0b4fe657ff2367332001b2d6934e7c1383e",
+        "response_sha256": "e00b470107c5a477e6f10dde52336c6a6125b5acb3177aa9da189a8b9aecd7b4",
+        "bindings": {
+          "mc_world_runtime_get_detailed": "mc_simulation:runtime.c.obj",
+          "mc_world_runtime_maintain_detailed": "mc_simulation:runtime.c.obj"
+        }
+      },
+      "candidate": {
+        "simulation_sha256": "dcc0d8a3fbb7bc8c0869cd9bf0ff6d5a1e7b308a1973c9a767e0ded535e13d5c",
+        "executable_sha256": "e92922a1445fab30045ac729c652d3bfc00a29092a1e6f93653d5a81759e8479",
+        "response_sha256": "c6e53849c089ad837713470b7ce3e1c15a0d51fb430028756022998926c1b1ac",
+        "bindings": {
+          "mc_world_runtime_get_detailed": "mc_simulation:runtime.c.obj",
+          "mc_world_runtime_maintain_tick": "mc_simulation:runtime.c.obj"
+        }
+      }
+    },
+    "samples": [
+      {
+        "label": "baseline",
+        "round": 0,
+        "cycles": [
+          35141986,
+          33363403,
+          33466367,
+          34308607,
+          34487318,
+          33718789,
+          33515305
+        ],
+        "post_warmup_median_cycles": 33617047.0,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "candidate",
+        "round": 0,
+        "cycles": [
+          18413338,
+          18125152,
+          18398115,
+          18505107,
+          18220762,
+          18837560,
+          18271822
+        ],
+        "post_warmup_median_cycles": 18334968.5,
+        "cache_rebuilds": 0
+      },
+      {
+        "label": "control",
+        "round": 0,
+        "cycles": [
+          37649483,
+          37620219,
+          37522916,
+          37548021,
+          37711740,
+          38237667,
+          38023725
+        ],
+        "post_warmup_median_cycles": 37665979.5,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "candidate",
+        "round": 1,
+        "cycles": [
+          21261885,
+          22058225,
+          21121061,
+          21557672,
+          21022001,
+          21982820,
+          21207800
+        ],
+        "post_warmup_median_cycles": 21382736.0,
+        "cache_rebuilds": 0
+      },
+      {
+        "label": "control",
+        "round": 1,
+        "cycles": [
+          38564385,
+          38728046,
+          39091886,
+          38915578,
+          41191936,
+          39270708,
+          42364767
+        ],
+        "post_warmup_median_cycles": 39181297.0,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "baseline",
+        "round": 1,
+        "cycles": [
+          43216826,
+          41650958,
+          39829936,
+          40435052,
+          50463882,
+          38732286,
+          37774225
+        ],
+        "post_warmup_median_cycles": 40132494.0,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "control",
+        "round": 2,
+        "cycles": [
+          36889604,
+          36753431,
+          37448061,
+          36368252,
+          36367119,
+          36077696,
+          36296046
+        ],
+        "post_warmup_median_cycles": 36367685.5,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "baseline",
+        "round": 2,
+        "cycles": [
+          36375089,
+          37047730,
+          37955962,
+          37515465,
+          37211534,
+          36915343,
+          36712189
+        ],
+        "post_warmup_median_cycles": 37129632.0,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "candidate",
+        "round": 2,
+        "cycles": [
+          20049116,
+          20100567,
+          20013238,
+          20041714,
+          23334270,
+          22553712,
+          27541791
+        ],
+        "post_warmup_median_cycles": 21327139.5,
+        "cache_rebuilds": 0
+      },
+      {
+        "label": "control",
+        "round": 3,
+        "cycles": [
+          38113736,
+          38948938,
+          37942353,
+          38012022,
+          38419524,
+          38383636,
+          37953920
+        ],
+        "post_warmup_median_cycles": 38197829.0,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "candidate",
+        "round": 3,
+        "cycles": [
+          20653335,
+          19994640,
+          20032176,
+          19568008,
+          20118461,
+          19858209,
+          23813582
+        ],
+        "post_warmup_median_cycles": 20013408.0,
+        "cache_rebuilds": 0
+      },
+      {
+        "label": "baseline",
+        "round": 3,
+        "cycles": [
+          36166301,
+          36299772,
+          37460536,
+          36821822,
+          35909148,
+          35632778,
+          35541465
+        ],
+        "post_warmup_median_cycles": 36104460.0,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "baseline",
+        "round": 4,
+        "cycles": [
+          37356685,
+          35684713,
+          35437525,
+          36303469,
+          35473707,
+          35208712,
+          35251523
+        ],
+        "post_warmup_median_cycles": 35455616.0,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "control",
+        "round": 4,
+        "cycles": [
+          35866597,
+          35716573,
+          35497335,
+          35362618,
+          35784200,
+          35782934,
+          35885060
+        ],
+        "post_warmup_median_cycles": 35749753.5,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "candidate",
+        "round": 4,
+        "cycles": [
+          19125576,
+          19589117,
+          20066972,
+          20530987,
+          19719846,
+          19956002,
+          19864748
+        ],
+        "post_warmup_median_cycles": 19910375.0,
+        "cache_rebuilds": 0
+      },
+      {
+        "label": "candidate",
+        "round": 5,
+        "cycles": [
+          21257523,
+          21770269,
+          21536780,
+          21006120,
+          21494573,
+          20984718,
+          21581672
+        ],
+        "post_warmup_median_cycles": 21515676.5,
+        "cache_rebuilds": 0
+      },
+      {
+        "label": "baseline",
+        "round": 5,
+        "cycles": [
+          37785511,
+          37361994,
+          37594968,
+          37600471,
+          37102498,
+          37188941,
+          37731140
+        ],
+        "post_warmup_median_cycles": 37478481.0,
+        "cache_rebuilds": 14000
+      },
+      {
+        "label": "control",
+        "round": 5,
+        "cycles": [
+          36914393,
+          36056933,
+          35499770,
+          35547717,
+          36079758,
+          35866590,
+          36240031
+        ],
+        "post_warmup_median_cycles": 35961761.5,
+        "cache_rebuilds": 14000
+      }
+    ],
+    "results": {
+      "candidate": {
+        "baseline_cycles": 36617046.0,
+        "candidate_cycles": 20670273.75,
+        "paired_median_reduction_percent": 44.206136361778775,
+        "faster_pairs": 6
+      },
+      "control": {
+        "baseline_cycles": 36617046.0,
+        "candidate_cycles": 37016832.5,
+        "paired_median_reduction_percent": 0.6112657828131196,
+        "faster_pairs": 3
+      }
+    }
+  }
+}

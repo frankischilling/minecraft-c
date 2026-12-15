@@ -1,0 +1,1879 @@
+{
+  "baseline_commit": "6474ac6f4b84b804317b2a928f74439a33756ff6",
+  "source_sha256": {
+    "before": "16aca0017216949d3dbe0a7f89d1661bf2bbc76b0e230210af8c958026e0f6d3",
+    "after": "0d91ebcb9c14a66de52a5372267f776405e9853b8d1af18c51ee491f957fdb6c"
+  },
+  "control_source_sha256": "1d25a5e7a70e999028019a1c4900a7a37d7dbf602a3a9ad93d2446d8238a56d8",
+  "fixed_cpu": {
+    "workload_sha256": "a830768a1b7159bc42f14c281e9d8d402e25e009dc55f4981620c485498ac27f",
+    "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "compiler_options": [
+      "-std=c17",
+      "-O3",
+      "-DNDEBUG",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Wconversion",
+      "-Wshadow",
+      "-Werror",
+      "-fno-fast-math",
+      "-ffp-contract=off",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-Wl,--gc-sections",
+      "-lm"
+    ],
+    "affinity_logical_cpu": 0,
+    "scope": "Production cache occupancy, touch and victim selection over deterministic requests. No GPU, game ticks or driver timings.",
+    "warmup_pairs": 2,
+    "samples": [
+      {
+        "before": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 6359800,
+            "wall_ns": 6686600,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 7956800,
+            "wall_ns": 7960000,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 10773500,
+            "wall_ns": 10779501,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 9285200,
+            "wall_ns": 9288601,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 12985000,
+            "wall_ns": 12988201,
+            "digest": "7a30f16302ecbf24"
+          }
+        },
+        "after": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 6173700,
+            "wall_ns": 6448301,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 7918300,
+            "wall_ns": 7936201,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 5567700,
+            "wall_ns": 5570000,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 7424700,
+            "wall_ns": 7427001,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 13799500,
+            "wall_ns": 13801401,
+            "digest": "7a30f16302ecbf24"
+          }
+        }
+      },
+      {
+        "after": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 6620300,
+            "wall_ns": 6821701,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 9304600,
+            "wall_ns": 9307601,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 5674300,
+            "wall_ns": 5676200,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 7324300,
+            "wall_ns": 7327801,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 13690500,
+            "wall_ns": 13692801,
+            "digest": "7a30f16302ecbf24"
+          }
+        },
+        "before": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 5941700,
+            "wall_ns": 6059601,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 8146000,
+            "wall_ns": 8150701,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 11391800,
+            "wall_ns": 11393600,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 9377900,
+            "wall_ns": 9379900,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 14454800,
+            "wall_ns": 14458300,
+            "digest": "7a30f16302ecbf24"
+          }
+        }
+      },
+      {
+        "before": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 5970400,
+            "wall_ns": 6101500,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 8170000,
+            "wall_ns": 8173201,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 11530400,
+            "wall_ns": 11532701,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 10694600,
+            "wall_ns": 10696701,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 13277700,
+            "wall_ns": 13279601,
+            "digest": "7a30f16302ecbf24"
+          }
+        },
+        "after": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 5504100,
+            "wall_ns": 5681701,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 7327400,
+            "wall_ns": 7329700,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 5453500,
+            "wall_ns": 5455801,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 8115200,
+            "wall_ns": 8120501,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 14993600,
+            "wall_ns": 14995301,
+            "digest": "7a30f16302ecbf24"
+          }
+        }
+      },
+      {
+        "after": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 8175600,
+            "wall_ns": 8503201,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 7716200,
+            "wall_ns": 7720201,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 6166300,
+            "wall_ns": 6169100,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 7548300,
+            "wall_ns": 7550501,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 14385100,
+            "wall_ns": 14387501,
+            "digest": "7a30f16302ecbf24"
+          }
+        },
+        "before": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 7583100,
+            "wall_ns": 8091400,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 8638200,
+            "wall_ns": 8641401,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 11837600,
+            "wall_ns": 11840201,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 10142800,
+            "wall_ns": 10145301,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 17510400,
+            "wall_ns": 17512301,
+            "digest": "7a30f16302ecbf24"
+          }
+        }
+      },
+      {
+        "before": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 6365800,
+            "wall_ns": 6487501,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 8342800,
+            "wall_ns": 8345601,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 12530000,
+            "wall_ns": 12532501,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 9615500,
+            "wall_ns": 9620001,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 16269100,
+            "wall_ns": 16272201,
+            "digest": "7a30f16302ecbf24"
+          }
+        },
+        "after": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 5081200,
+            "wall_ns": 5184401,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 7267300,
+            "wall_ns": 7271200,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 6200000,
+            "wall_ns": 6204301,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 7472000,
+            "wall_ns": 7476601,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 14941400,
+            "wall_ns": 14945101,
+            "digest": "7a30f16302ecbf24"
+          }
+        }
+      },
+      {
+        "after": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 5746800,
+            "wall_ns": 6181100,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 7445700,
+            "wall_ns": 7448300,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 5767700,
+            "wall_ns": 5770601,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 7750800,
+            "wall_ns": 7754501,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 13705500,
+            "wall_ns": 13707101,
+            "digest": "7a30f16302ecbf24"
+          }
+        },
+        "before": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 7562300,
+            "wall_ns": 7752001,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 10613500,
+            "wall_ns": 10617501,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 12324900,
+            "wall_ns": 12329801,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 9558300,
+            "wall_ns": 9561300,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 16003900,
+            "wall_ns": 16010101,
+            "digest": "7a30f16302ecbf24"
+          }
+        }
+      },
+      {
+        "before": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 6757600,
+            "wall_ns": 7079201,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 7827000,
+            "wall_ns": 7828900,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 10396900,
+            "wall_ns": 10403400,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 10401200,
+            "wall_ns": 10408600,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 15128500,
+            "wall_ns": 15133101,
+            "digest": "7a30f16302ecbf24"
+          }
+        },
+        "after": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 6851000,
+            "wall_ns": 7093900,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 8782100,
+            "wall_ns": 8784700,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 8172500,
+            "wall_ns": 8175000,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 8761500,
+            "wall_ns": 8765301,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 16265800,
+            "wall_ns": 16269401,
+            "digest": "7a30f16302ecbf24"
+          }
+        }
+      },
+      {
+        "after": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 6981100,
+            "wall_ns": 7224000,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 10266300,
+            "wall_ns": 10307301,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 6216900,
+            "wall_ns": 6219901,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 7932100,
+            "wall_ns": 7937800,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 14222800,
+            "wall_ns": 14227901,
+            "digest": "7a30f16302ecbf24"
+          }
+        },
+        "before": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 6717100,
+            "wall_ns": 6897100,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 7613900,
+            "wall_ns": 7617700,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 10224300,
+            "wall_ns": 10227001,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 9218400,
+            "wall_ns": 9221201,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 11821700,
+            "wall_ns": 11823901,
+            "digest": "7a30f16302ecbf24"
+          }
+        }
+      },
+      {
+        "before": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 6175700,
+            "wall_ns": 6308701,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 8212600,
+            "wall_ns": 8215200,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 9815200,
+            "wall_ns": 9817401,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 9499100,
+            "wall_ns": 9503401,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 13528100,
+            "wall_ns": 13530301,
+            "digest": "7a30f16302ecbf24"
+          }
+        },
+        "after": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 5392100,
+            "wall_ns": 5648401,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 7466900,
+            "wall_ns": 7472000,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 6192900,
+            "wall_ns": 6196400,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 7249000,
+            "wall_ns": 7251501,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 13754700,
+            "wall_ns": 13756401,
+            "digest": "7a30f16302ecbf24"
+          }
+        }
+      },
+      {
+        "after": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 5769500,
+            "wall_ns": 5891901,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 14997100,
+            "wall_ns": 15000801,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 11506000,
+            "wall_ns": 12121301,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 10456700,
+            "wall_ns": 10462701,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 26721600,
+            "wall_ns": 26727202,
+            "digest": "7a30f16302ecbf24"
+          }
+        },
+        "before": {
+          "dense": {
+            "count": 180000,
+            "thread_ns": 11531900,
+            "wall_ns": 11838200,
+            "digest": "550bf9448337448e"
+          },
+          "sparse": {
+            "count": 180000,
+            "thread_ns": 9305800,
+            "wall_ns": 9309900,
+            "digest": "936c1cc0e4fd4f05"
+          },
+          "dense-mixed": {
+            "count": 180000,
+            "thread_ns": 10980000,
+            "wall_ns": 10983200,
+            "digest": "44aada63470bf610"
+          },
+          "sparse-mixed": {
+            "count": 180000,
+            "thread_ns": 10722700,
+            "wall_ns": 10728700,
+            "digest": "eeda62e730ba1384"
+          },
+          "touch-only": {
+            "count": 4194304,
+            "thread_ns": 22173300,
+            "wall_ns": 22181101,
+            "digest": "7a30f16302ecbf24"
+          }
+        }
+      }
+    ],
+    "measured_thread_medians_ns": {
+      "dense": {
+        "before": 6737350.0,
+        "after": 5758150.0
+      },
+      "sparse": {
+        "before": 8277700.0,
+        "after": 7591550.0
+      },
+      "dense-mixed": {
+        "before": 11255200.0,
+        "after": 6196450.0
+      },
+      "sparse-mixed": {
+        "before": 9879150.0,
+        "after": 7841450.0
+      },
+      "touch-only": {
+        "before": 15566200.0,
+        "after": 14663250.0
+      }
+    }
+  },
+  "hardware": {
+    "scope": "Authored terrain sections. Wall time from entry through glFinish. No live World ticks.",
+    "driver": "NVIDIA Corporation | NVIDIA GeForce RTX 3060/PCIe/SSE2 | 3.3.0 NVIDIA 581.42",
+    "ordinary_profiles": {
+      "small-mixed": {
+        "arguments": [
+          "33",
+          "0",
+          "7",
+          "1",
+          "2"
+        ],
+        "device_and_proof": [
+          "DEVICE NVIDIA Corporation | NVIDIA GeForce RTX 3060/PCIe/SSE2 | 3.3.0 NVIDIA 581.42",
+          "PROOF 8712 2178 8064079981301799925 8064079981301799925 25344 25344 8303290697100876157 12773489918009492424"
+        ],
+        "median_ms": {
+          "before": 1.276475,
+          "after": 1.3272
+        },
+        "p95_ms": {
+          "before": 3.5263999999999998,
+          "after": 3.72145
+        },
+        "pairs": [
+          {
+            "warmup": true,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.84505,
+              "p95_ms": 9.5847
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.5183,
+              "p95_ms": 3.496
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.19455,
+              "p95_ms": 3.2388
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.45465,
+              "p95_ms": 4.1419
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.25205,
+              "p95_ms": 4.1453
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.55705,
+              "p95_ms": 4.337
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.86165,
+              "p95_ms": 4.4654
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.1702,
+              "p95_ms": 3.4867
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.1622,
+              "p95_ms": 3.1199
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.34525,
+              "p95_ms": 3.9253
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.3272,
+              "p95_ms": 3.5631
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.30915,
+              "p95_ms": 3.3776
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.3009,
+              "p95_ms": 3.4897
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.1504500000000002,
+              "p95_ms": 3.5176
+            }
+          }
+        ]
+      },
+      "fixed-regular": {
+        "arguments": [
+          "33",
+          "0",
+          "7",
+          "16",
+          "3"
+        ],
+        "device_and_proof": [
+          "DEVICE NVIDIA Corporation | NVIDIA GeForce RTX 3060/PCIe/SSE2 | 3.3.0 NVIDIA 581.42",
+          "PROOF 8712 2178 12754018786311350253 12754018786311350253 78336 78336 8303290697100876157 12773489918009492424"
+        ],
+        "median_ms": {
+          "before": 1.428125,
+          "after": 1.4148
+        },
+        "p95_ms": {
+          "before": 3.8825,
+          "after": 3.4839
+        },
+        "pairs": [
+          {
+            "warmup": true,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.38345,
+              "p95_ms": 4.1088
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.2252999999999998,
+              "p95_ms": 3.2453
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.32955,
+              "p95_ms": 3.788
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.90985,
+              "p95_ms": 6.0761
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.1924,
+              "p95_ms": 3.4602
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.2091,
+              "p95_ms": 3.0482
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.5110999999999999,
+              "p95_ms": 3.9465
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.4397,
+              "p95_ms": 4.0434
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.56585,
+              "p95_ms": 4.173
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.2005,
+              "p95_ms": 3.349
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.39535,
+              "p95_ms": 4.326
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.4043,
+              "p95_ms": 3.301
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 1.4609,
+              "p95_ms": 3.8185
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 1.4253,
+              "p95_ms": 3.6188
+            }
+          }
+        ]
+      },
+      "moving-large": {
+        "arguments": [
+          "33",
+          "1",
+          "7",
+          "64",
+          "2"
+        ],
+        "device_and_proof": [
+          "DEVICE NVIDIA Corporation | NVIDIA GeForce RTX 3060/PCIe/SSE2 | 3.3.0 NVIDIA 581.42",
+          "PROOF 8712 2178 10027490137601627229 10027490137601627229 78336 78336 2506116099688507257 12773489918009492424"
+        ],
+        "median_ms": {
+          "before": 2.1750249999999998,
+          "after": 2.2106500000000002
+        },
+        "p95_ms": {
+          "before": 4.8342,
+          "after": 5.84865
+        },
+        "pairs": [
+          {
+            "warmup": true,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 2.8884999999999996,
+              "p95_ms": 9.1521
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 3.107,
+              "p95_ms": 7.0242
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 2.3112000000000004,
+              "p95_ms": 5.9274
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 2.0862,
+              "p95_ms": 5.2507
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 2.0802,
+              "p95_ms": 4.9739
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 2.79195,
+              "p95_ms": 6.8927
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 2.0445,
+              "p95_ms": 4.5669
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 2.0659,
+              "p95_ms": 4.9227
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 2.7899000000000003,
+              "p95_ms": 8.3432
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 3.23405,
+              "p95_ms": 8.212
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 2.1666,
+              "p95_ms": 4.6922
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 2.08765,
+              "p95_ms": 5.0617
+            }
+          },
+          {
+            "warmup": false,
+            "before": {
+              "exe_sha256": "ee3ae9996d1870f499339a6a2b5371acb772bad0badf9f1fd73b385e67ec5c9b",
+              "median_ms": 2.1834499999999997,
+              "p95_ms": 4.6945
+            },
+            "after": {
+              "exe_sha256": "cd9f24d1c554fbb7478c13309eece8333e75d9c5e71c5a8f561439de0a2009ef",
+              "median_ms": 2.33365,
+              "p95_ms": 6.4466
+            }
+          }
+        ]
+      }
+    },
+    "pressure": {
+      "scope": "Enlarged authored scene. Both executables count completed budget evictions. The number of evictions varied between processes.",
+      "arguments": [
+        "33",
+        "0",
+        "15",
+        "128",
+        "2"
+      ],
+      "scene_source_sha256": "10a4d9ddfdad4961fc87213711fcc26f16cc07f998ba80b1ababa93069510ed0",
+      "frame_and_work_proof": "PROOF 8712 2178 7056883532626972853 7056883532626972853 78336 78336 8303290697100876157 15841310121613235848",
+      "warmup_pairs": 1,
+      "pairs": [
+        {
+          "pair": 1,
+          "warmup": false,
+          "after": {
+            "warm_pressure": 19718,
+            "timed_pressure": 57184,
+            "times_ms": [
+              83.4647,
+              72.2951,
+              66.0601,
+              70.9329,
+              73.5666,
+              73.7805,
+              72.3533,
+              79.2515,
+              74.0302,
+              72.7109,
+              71.6254,
+              79.5311,
+              70.1656,
+              71.4928,
+              71.022,
+              68.5927,
+              73.1342,
+              74.8605,
+              75.7849,
+              77.5282,
+              71.5638,
+              75.0285,
+              73.8113,
+              79.8247,
+              67.6526,
+              78.6204,
+              70.9682,
+              76.1142,
+              79.8924,
+              66.4436,
+              71.1473,
+              89.2526
+            ],
+            "median_ms": 73.35040000000001,
+            "p95_ms": 83.4647
+          },
+          "before": {
+            "warm_pressure": 20190,
+            "timed_pressure": 58528,
+            "times_ms": [
+              74.711,
+              83.6491,
+              75.4383,
+              67.4917,
+              75.4117,
+              69.5981,
+              67.9445,
+              84.4569,
+              74.9582,
+              76.0441,
+              69.2202,
+              74.6461,
+              81.379,
+              68.1123,
+              75.5416,
+              91.1023,
+              78.2373,
+              75.5908,
+              75.293,
+              89.5896,
+              85.5927,
+              98.0535,
+              116.0934,
+              79.7842,
+              74.6879,
+              93.51,
+              76.4855,
+              81.3268,
+              79.8366,
+              76.8914,
+              78.5441,
+              85.4277
+            ],
+            "median_ms": 76.68845,
+            "p95_ms": 98.0535
+          }
+        },
+        {
+          "pair": 2,
+          "warmup": false,
+          "before": {
+            "warm_pressure": 18749,
+            "timed_pressure": 54432,
+            "times_ms": [
+              81.4994,
+              101.8642,
+              104.7146,
+              80.7945,
+              72.032,
+              78.7838,
+              70.4797,
+              68.7079,
+              74.7983,
+              77.1007,
+              72.7718,
+              82.0185,
+              77.4955,
+              67.2732,
+              76.2348,
+              84.0548,
+              71.4242,
+              74.6282,
+              72.1885,
+              77.194,
+              75.981,
+              74.9061,
+              79.3122,
+              79.5595,
+              79.3721,
+              76.0524,
+              77.042,
+              75.7642,
+              73.8893,
+              78.4681,
+              75.872,
+              75.6106
+            ],
+            "median_ms": 76.1436,
+            "p95_ms": 101.8642
+          },
+          "after": {
+            "warm_pressure": 19252,
+            "timed_pressure": 55872,
+            "times_ms": [
+              74.6423,
+              86.8923,
+              84.9017,
+              75.1125,
+              68.361,
+              72.9583,
+              71.4563,
+              66.6356,
+              72.232,
+              69.8047,
+              74.698,
+              70.8034,
+              66.8696,
+              79.6253,
+              70.5654,
+              71.9186,
+              77.7434,
+              68.8548,
+              69.14,
+              67.3854,
+              74.2224,
+              69.5908,
+              69.167,
+              71.2223,
+              79.2941,
+              84.0668,
+              79.4814,
+              87.2854,
+              92.8443,
+              103.6835,
+              88.6251,
+              69.7067
+            ],
+            "median_ms": 72.59514999999999,
+            "p95_ms": 92.8443
+          }
+        },
+        {
+          "pair": 3,
+          "warmup": false,
+          "after": {
+            "warm_pressure": 19535,
+            "timed_pressure": 56672,
+            "times_ms": [
+              68.7914,
+              76.6401,
+              78.6412,
+              89.1125,
+              67.1458,
+              79.7684,
+              70.2598,
+              71.8397,
+              67.7901,
+              65.1431,
+              64.8744,
+              66.4913,
+              81.3326,
+              75.2856,
+              77.3073,
+              82.5193,
+              75.6865,
+              76.0479,
+              74.7601,
+              71.0252,
+              79.2408,
+              73.5823,
+              77.3724,
+              70.1362,
+              77.3598,
+              71.9464,
+              70.6705,
+              70.9107,
+              64.838,
+              79.6066,
+              67.5227,
+              78.0544
+            ],
+            "median_ms": 74.1712,
+            "p95_ms": 82.5193
+          },
+          "before": {
+            "warm_pressure": 19570,
+            "timed_pressure": 56768,
+            "times_ms": [
+              71.4381,
+              83.3516,
+              83.9826,
+              78.0651,
+              69.9291,
+              79.4863,
+              88.9143,
+              68.3058,
+              71.6859,
+              72.7782,
+              70.5722,
+              76.7568,
+              69.1442,
+              72.4498,
+              73.0686,
+              78.3233,
+              70.2009,
+              70.5616,
+              80.5489,
+              78.8639,
+              77.4315,
+              77.7101,
+              73.7605,
+              72.9985,
+              73.076,
+              68.6475,
+              71.7529,
+              81.5307,
+              75.5052,
+              70.9025,
+              80.1329,
+              75.5482
+            ],
+            "median_ms": 73.41825,
+            "p95_ms": 83.9826
+          }
+        },
+        {
+          "pair": 4,
+          "warmup": false,
+          "before": {
+            "warm_pressure": 19625,
+            "timed_pressure": 56928,
+            "times_ms": [
+              70.3911,
+              82.5586,
+              80.3342,
+              75.8476,
+              78.4362,
+              79.7409,
+              87.9925,
+              75.9032,
+              71.1912,
+              82.048,
+              78.4055,
+              70.1706,
+              67.4398,
+              81.7346,
+              78.7948,
+              77.5354,
+              78.1853,
+              69.4491,
+              85.1386,
+              83.5658,
+              102.7577,
+              91.9996,
+              94.9019,
+              76.6102,
+              78.322,
+              93.9107,
+              95.6127,
+              82.9254,
+              86.2266,
+              86.6666,
+              102.6017,
+              88.4311
+            ],
+            "median_ms": 81.0344,
+            "p95_ms": 102.6017
+          },
+          "after": {
+            "warm_pressure": 19558,
+            "timed_pressure": 56736,
+            "times_ms": [
+              70.6436,
+              65.8915,
+              68.0736,
+              75.1201,
+              85.1813,
+              116.3927,
+              72.9615,
+              76.8537,
+              69.671,
+              71.4786,
+              76.3611,
+              83.2618,
+              80.0622,
+              69.2656,
+              66.9164,
+              73.9201,
+              71.6461,
+              70.7943,
+              65.6471,
+              72.2607,
+              77.9863,
+              67.6955,
+              76.257,
+              76.5676,
+              83.9121,
+              77.8587,
+              69.7708,
+              70.8419,
+              74.2859,
+              74.3946,
+              68.0548,
+              75.5319
+            ],
+            "median_ms": 73.4408,
+            "p95_ms": 85.1813
+          }
+        },
+        {
+          "pair": 5,
+          "warmup": false,
+          "after": {
+            "warm_pressure": 18736,
+            "timed_pressure": 54400,
+            "times_ms": [
+              103.8338,
+              157.1602,
+              107.8874,
+              68.5123,
+              69.3185,
+              69.5966,
+              77.0509,
+              64.5837,
+              68.3639,
+              67.4852,
+              68.5342,
+              76.206,
+              84.5033,
+              87.1628,
+              75.5988,
+              72.8431,
+              82.2115,
+              79.5443,
+              73.4179,
+              72.5598,
+              81.1733,
+              78.5793,
+              86.8528,
+              67.1019,
+              115.2148,
+              79.383,
+              71.1891,
+              67.7174,
+              78.5702,
+              68.6101,
+              65.0214,
+              76.4131
+            ],
+            "median_ms": 75.9024,
+            "p95_ms": 115.2148
+          },
+          "before": {
+            "warm_pressure": 19609,
+            "timed_pressure": 56864,
+            "times_ms": [
+              104.8706,
+              295.4897,
+              92.958,
+              79.7541,
+              85.886,
+              70.3307,
+              98.6695,
+              85.0685,
+              82.7919,
+              81.3472,
+              105.1024,
+              100.811,
+              99.6623,
+              117.0878,
+              91.0544,
+              91.9412,
+              104.8678,
+              91.5421,
+              94.4095,
+              71.7926,
+              86.383,
+              77.1665,
+              89.3507,
+              74.4641,
+              82.577,
+              73.4312,
+              72.3737,
+              109.4888,
+              154.4417,
+              86.2698,
+              92.7147,
+              69.2546
+            ],
+            "median_ms": 90.20255,
+            "p95_ms": 154.4417
+          }
+        },
+        {
+          "pair": 6,
+          "warmup": false,
+          "before": {
+            "warm_pressure": 19885,
+            "timed_pressure": 57664,
+            "times_ms": [
+              73.3014,
+              86.2564,
+              80.7248,
+              76.091,
+              76.5234,
+              73.4869,
+              78.896,
+              72.9085,
+              77.4867,
+              70.2315,
+              77.2094,
+              77.7992,
+              75.9883,
+              83.673,
+              72.7766,
+              82.1537,
+              80.8633,
+              93.7512,
+              210.3941,
+              111.1858,
+              78.5731,
+              84.301,
+              93.7964,
+              92.1869,
+              99.7237,
+              97.5913,
+              84.9731,
+              82.4499,
+              79.2095,
+              77.6204,
+              75.6454,
+              80.1608
+            ],
+            "median_ms": 79.68515,
+            "p95_ms": 111.1858
+          },
+          "after": {
+            "warm_pressure": 19770,
+            "timed_pressure": 57344,
+            "times_ms": [
+              68.2327,
+              72.6227,
+              76.4707,
+              70.0309,
+              70.6752,
+              71.585,
+              71.2394,
+              66.0357,
+              68.5439,
+              76.5919,
+              77.1461,
+              79.6439,
+              86.5391,
+              82.5037,
+              85.0003,
+              76.6611,
+              68.4766,
+              82.5503,
+              72.017,
+              67.3917,
+              77.3614,
+              63.927,
+              88.2438,
+              95.5298,
+              169.6084,
+              83.1371,
+              100.3792,
+              81.7265,
+              82.7777,
+              90.1836,
+              81.143,
+              74.3702
+            ],
+            "median_ms": 76.90360000000001,
+            "p95_ms": 100.3792
+          }
+        },
+        {
+          "pair": 7,
+          "warmup": false,
+          "after": {
+            "warm_pressure": 19796,
+            "timed_pressure": 57408,
+            "times_ms": [
+              89.5774,
+              71.0923,
+              66.9889,
+              65.344,
+              72.6605,
+              72.5652,
+              68.2562,
+              66.3581,
+              88.5272,
+              65.4991,
+              78.8006,
+              73.8607,
+              92.1311,
+              68.6216,
+              81.7379,
+              70.2957,
+              77.7472,
+              131.4892,
+              136.3956,
+              88.0342,
+              89.3126,
+              111.561,
+              80.0318,
+              78.7505,
+              73.6245,
+              73.6435,
+              124.9774,
+              159.3683,
+              72.7916,
+              83.3519,
+              67.6658,
+              76.6208
+            ],
+            "median_ms": 77.184,
+            "p95_ms": 136.3956
+          },
+          "before": {
+            "warm_pressure": 19142,
+            "timed_pressure": 55552,
+            "times_ms": [
+              72.5889,
+              69.7032,
+              75.1363,
+              76.5179,
+              74.8139,
+              74.3847,
+              80.3009,
+              71.4434,
+              73.9639,
+              71.5934,
+              67.3542,
+              82.8736,
+              77.0674,
+              77.7007,
+              75.1095,
+              72.9056,
+              79.229,
+              97.248,
+              93.032,
+              97.351,
+              89.2588,
+              74.4736,
+              82.0088,
+              72.0298,
+              82.1916,
+              73.3377,
+              73.9715,
+              78.0065,
+              76.4166,
+              76.6918,
+              69.1829,
+              84.1094
+            ],
+            "median_ms": 75.77645000000001,
+            "p95_ms": 97.248
+          }
+        },
+        {
+          "pair": 8,
+          "warmup": false,
+          "before": {
+            "warm_pressure": 19377,
+            "timed_pressure": 56224,
+            "times_ms": [
+              71.1387,
+              69.4941,
+              81.8575,
+              76.5404,
+              86.6051,
+              76.5892,
+              116.0489,
+              148.8854,
+              75.1355,
+              75.7738,
+              71.7851,
+              80.384,
+              93.9524,
+              71.3177,
+              80.3585,
+              89.0218,
+              96.1215,
+              87.9865,
+              77.8676,
+              77.4159,
+              80.5456,
+              83.1475,
+              93.6244,
+              83.602,
+              82.774,
+              73.2909,
+              75.6676,
+              73.3892,
+              77.5328,
+              77.5917,
+              74.9055,
+              80.9017
+            ],
+            "median_ms": 79.11305,
+            "p95_ms": 116.0489
+          },
+          "after": {
+            "warm_pressure": 18752,
+            "timed_pressure": 54432,
+            "times_ms": [
+              80.2015,
+              68.5957,
+              67.7446,
+              75.6867,
+              74.7201,
+              70.946,
+              62.5608,
+              77.0912,
+              77.0722,
+              76.6021,
+              75.1312,
+              71.7271,
+              71.7461,
+              74.8727,
+              85.4139,
+              83.1633,
+              102.3213,
+              85.384,
+              74.011,
+              72.2833,
+              83.5079,
+              70.7443,
+              72.5982,
+              69.5315,
+              68.6687,
+              79.5621,
+              68.376,
+              70.1495,
+              84.7345,
+              72.6014,
+              74.7677,
+              67.8713
+            ],
+            "median_ms": 74.36555,
+            "p95_ms": 85.4139
+          }
+        }
+      ],
+      "warmup": {
+        "pair": 0,
+        "warmup": true,
+        "before": {
+          "warm_pressure": 19908,
+          "timed_pressure": 57728,
+          "times_ms": [
+            114.9426,
+            80.7056,
+            80.1424,
+            74.831,
+            70.8973,
+            71.2839,
+            82.48,
+            76.7406,
+            71.813,
+            93.0169,
+            71.7882,
+            74.3976,
+            73.3712,
+            78.5223,
+            83.6831,
+            86.6965,
+            80.316,
+            70.9368,
+            77.4379,
+            78.838,
+            74.4037,
+            75.0563,
+            78.1051,
+            87.9956,
+            73.9839,
+            74.7167,
+            81.1989,
+            81.5436,
+            77.7069,
+            77.7419,
+            78.0619,
+            78.7658
+          ],
+          "median_ms": 77.9019,
+          "p95_ms": 93.0169
+        },
+        "after": {
+          "warm_pressure": 19311,
+          "timed_pressure": 56032,
+          "times_ms": [
+            82.7401,
+            74.1133,
+            74.9234,
+            66.9453,
+            80.8782,
+            68.7843,
+            69.1871,
+            69.4075,
+            69.4248,
+            66.8479,
+            75.5005,
+            74.0022,
+            78.7182,
+            84.01,
+            123.0767,
+            102.1691,
+            174.2902,
+            200.2861,
+            85.043,
+            89.82,
+            77.002,
+            72.7891,
+            87.2587,
+            74.8558,
+            73.2404,
+            74.9487,
+            68.0221,
+            81.2905,
+            67.9414,
+            68.307,
+            74.0489,
+            67.7278
+          ],
+          "median_ms": 74.8896,
+          "p95_ms": 174.2902
+        }
+      },
+      "measured_medians": {
+        "before": {
+          "median_ms": 77.90075,
+          "p95_ms": 102.23294999999999,
+          "timed_pressure": 56816.0
+        },
+        "after": {
+          "median_ms": 74.26837499999999,
+          "p95_ms": 89.1291,
+          "timed_pressure": 56704.0
+        }
+      },
+      "faster_pairs": {
+        "median_ms": 6,
+        "p95_ms": 7
+      }
+    }
+  },
+  "controls": {
+    "windows_release": {
+      "before-cpu": {
+        "exit": 0,
+        "stdout_sha256": "4b1647d15d93b0ab571eea2a0a9fb9555eb99e015a8d51dfb047b0306fda3306",
+        "exe_sha256": "630bd0f8f7de550a9f1be8218451d33d52c426bb68b7175eb05a92568ac1c947"
+      },
+      "after-cpu": {
+        "exit": 0,
+        "stdout_sha256": "cd5892b44d05ca7504db16d4691cbacafbd42d9ac9d827274c32fafa479cfb7d",
+        "exe_sha256": "4aadbf26f485a5a816793e6143bae8804732ba55c2a0273cd8cf99aee2eba3fe"
+      },
+      "before-device": {
+        "exit": 0,
+        "stdout_sha256": "d164f57649d2417e1b1fd6e691a23dac95b730c7dcf4e2d22944a0abbcb01ced",
+        "exe_sha256": "630bd0f8f7de550a9f1be8218451d33d52c426bb68b7175eb05a92568ac1c947"
+      },
+      "after-device": {
+        "exit": 0,
+        "stdout_sha256": "d164f57649d2417e1b1fd6e691a23dac95b730c7dcf4e2d22944a0abbcb01ced",
+        "exe_sha256": "4aadbf26f485a5a816793e6143bae8804732ba55c2a0273cd8cf99aee2eba3fe"
+      }
+    },
+    "linux_clang_asan_ubsan": {
+      "cpu": "Vertex cache eviction: 52 checks",
+      "device": "Source list replacement and BW bounds: 32786 checks"
+    }
+  }
+}

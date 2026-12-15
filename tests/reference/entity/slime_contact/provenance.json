@@ -1,0 +1,77 @@
+{
+  "schema": "SLIME_CONTACT_PROVENANCE_V1",
+  "status": "PASS_ORIGINAL_CPU_COMPONENTS_ONLY",
+  "archive_sha256": "af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c",
+  "finite_sha256": "995a14d0a1165443ea93faf53311162f4cb793786eaef1967ee8daa558723bf2",
+  "public_source_sha256": {
+    "SlimeContactObservation.java": "aac1b891f26d2bd6dc6268e3086f88352601a43d9c9c2e22ed579fe43cd63836",
+    "capture_reference.py": "087734f4db05e3003bb16ee44ce17af63d377ed1d572f5efc0c8e4192a463f41",
+    "packet.py": "aa81e6c8b7ce099548752e22f425043aa8e849b9934df276895437b918f405e4",
+    "profiles.tsv": "7df2dcf7bdc72f794fc86878366469f687dd8cbc8d79f5a8fb5f532b0b2e1de0",
+    "source-pins.json": "9ac0bebd198c3b2082f586c47108128e1d108c717af0096a94c93711ef6d78ae"
+  },
+  "support_sha256": {
+    "capture.py": "57897f22c1a1f9b6a9c9ee80f96168f782a80e1e5c7578c5d1281768f92f702e",
+    "classfile.py": "4411375a115dabb7104e82e9970aa3139bb0cc4cc0b5f169d56496e81c4bec60",
+    "ConstructorJson.java": "9ed002149ed9782c5deb4b833be9ed97ad2319ed6291af526b02baf58f62ceb3"
+  },
+  "binary_sha256": {
+    "client": "af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c",
+    "java": "974fd93b1279f87db5c86e15469dc5f76e708c3a341847523170c532118c8841",
+    "javac": "cb8056d3878c2bd252e0f6316e009cdf8a140ef7cb38878c62b8aa2c75fbd5f3",
+    "org/lwjgl/lwjgl/lwjgl/2.9.0/lwjgl-2.9.0.jar": "c5fb453896fb511a7f949090795c79773f6d6c92e4d13d1f3100f4b2e331471a",
+    "org/lwjgl/lwjgl/lwjgl_util/2.9.0/lwjgl_util-2.9.0.jar": "474c2ca620f4147c72db9fa582993688d3c9bca5aed9d9e937ec4fa89b3c2fad",
+    "net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar": "79b5a4f5829e1a49a415711f7fb8eb5b9ad22defa72929fda2da96ec30d3f018",
+    "net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar": "c3334ff39cf0ab3b54925619101054c90098b7c733b1e7834c7b75e4c41e84a5"
+  },
+  "helper_sha256": {
+    "ConstructorJson.class": "1c13bbd4aa1dc7928a37d158835f81cb977a33d3699d34d45a73e9cbacdd462a",
+    "SlimeContactObservation$Guard.class": "455e06eef4ad093e8b1bdce5614a84cc991c07a42c784a03a2ff864d4715b660",
+    "SlimeContactObservation$Observer.class": "179306ee77cf1786abd5cfd2ebdbaed424a320823104b435668a5ca8fb1b5664",
+    "SlimeContactObservation.class": "371247ad455da7abd09373d205fa36ebd3337ef16ae1c6961b5ba9f620229cbc"
+  },
+  "original": [
+    {
+      "exit": 0,
+      "timeout_seconds": 120,
+      "timed_out": false,
+      "pipe_capture_complete": true,
+      "reader_errors": {},
+      "output_overflow": false,
+      "stdout_file": "original-0.stdout",
+      "stderr_file": "original-0.stderr",
+      "stdout_bytes": 88490,
+      "stderr_bytes": 399,
+      "stdout_sha256": "e1c08961f8013712dfda7348a7e387275b593ffe6ec9a292ffd76c0dde4d46bd",
+      "stderr_sha256": "873c7f47ea19f6ec81a815f6a8eebb48d95aeff919495168351d49b06dd4122d",
+      "stdout_limit": 4194304,
+      "stderr_limit": 1048576
+    },
+    {
+      "exit": 0,
+      "timeout_seconds": 120,
+      "timed_out": false,
+      "pipe_capture_complete": true,
+      "reader_errors": {},
+      "output_overflow": false,
+      "stdout_file": "original-1.stdout",
+      "stderr_file": "original-1.stderr",
+      "stdout_bytes": 88490,
+      "stderr_bytes": 399,
+      "stdout_sha256": "e1c08961f8013712dfda7348a7e387275b593ffe6ec9a292ffd76c0dde4d46bd",
+      "stderr_sha256": "873c7f47ea19f6ec81a815f6a8eebb48d95aeff919495168351d49b06dd4122d",
+      "stdout_limit": 4194304,
+      "stderr_limit": 1048576
+    }
+  ],
+  "vm_modes": [
+    "interpreter",
+    "default"
+  ],
+  "rows_per_vm": 32,
+  "returns_per_vm": 24,
+  "exceptions_per_vm": 8,
+  "selected_scalars_per_vm": 4368,
+  "input_unchanged": true,
+  "helpers_unchanged": true
+}

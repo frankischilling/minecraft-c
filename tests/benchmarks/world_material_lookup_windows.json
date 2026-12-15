@@ -1,0 +1,1404 @@
+{
+  "schema": 1,
+  "reference_commit": "7a661dd9eb04a4778c80061683274c8eabf23eae",
+  "fixture": {
+    "loaded_saved_chunks": 289,
+    "query_coordinates": 1024,
+    "material_sample_calls": 262144,
+    "biome_sample_calls": 65536,
+    "samples_per_process": 8,
+    "warm_samples_excluded": 2,
+    "paired_rounds": 6,
+    "fixture_region_sha256": {
+      "level.dat": "c4930f867ea6fc9bc9e4acbe6ad464d291ad16238f5cd83abbe3c3e81182ca6e",
+      "region/r.-1.-1.mcr": "d9514f6495dbb0f11e803483394b9cd6c8755b71204d911679fe68818b33dbc4",
+      "region/r.-1.0.mcr": "295efd2c52d8f95d308d42278677966c0ae1bd6f0d6f369fce2cbcc114a6a589",
+      "region/r.0.-1.mcr": "ee5daad830c53f9443eec2bbaba0ffe981d225269c1e5290583f345f5b5dfc8d",
+      "region/r.0.0.mcr": "53e9538afb218d9c01a5d1609d103f598aaf687cb92b9b719b7cd9e703e04eba"
+    }
+  },
+  "workload_note": "Fixed World owner and identical material identities, live diagnostics and cache/Random state checks. The timed loops perform the actual material or biome getter. Baseline repeats use the same executable.",
+  "environment": "Windows x64 MSVC Release, recorded CCS and actual link inputs. Fixed cases inherit one logical CPU. Live Far-view authored observer at 854 by 480 with 65 seconds of warmup.",
+  "source_lf_sha256": {
+    "src/world/runtime/registry.c": "162410b957a54690c319d29f2bca8e896500e706cc5f9d52f606e6990ae11619",
+    "tests/world/runtime/test_queries.c": "a0f8d6d271b1339dd0c2e58c3d556feee1fa65cc4d49e6d5eac54a8e7e8da13b"
+  },
+  "lookup_link_receipt": {
+    "workload_sha256": "76169d5d234eefccf70cc05ff530263ca0898e283d63bc2a0b20eb7ce8a59a00",
+    "frozen": {
+      "mc_simulation.lib": "68d61370ce9b7ad91452dbb2bf9b7c2c28214bee0019998820db316514e9ca8f",
+      "mc_persistence.lib": "e89016e2bb92f2e58ae35c29576b134d7277f0149cda7d51483f667afbdad62a",
+      "mc_world_saved_data.lib": "2c7b0ced5ad345d735ccbe5c7cb73c8ba36c59d91c782076839892efcaf453e9",
+      "mc_gzip_input.lib": "9c7915d6abc4a69bfffbe1481174dbf43e230f9ea2c7f419909f7752a5ed8cdf",
+      "mc_compressed_output.lib": "ac9c594661b37257dbc8b81d2eb35d1b35b3b6449aa9e037c4100ca7267f312d",
+      "mc_inventory.lib": "54d234141ba52a62d433fcd682c220e67929b459179c608dd46f917615fc4934",
+      "mc_movement_input.lib": "9dd2efbe273bf20ba5a7879ac4900edbc437b7bbcff11ae60cd1147663384e8a",
+      "mc_math_classes.lib": "047cc397721a77cb6f6556ebce223040300cfd23a0a247f960a184a44329587c",
+      "mc_client_notice.lib": "432f339e17d1b0ffac674d44e1ea9351ae24b3f10ff448d15fe850e71a638092",
+      "mc_registry.lib": "459aaa40c958b3846dc2d3c547bcbe443e5de07411b4e6acf40a08dae64e8916",
+      "mc_item.lib": "fb4ebc23df72bbf538f72424d03de424c67ecd93b511f8d79950d1dd6a183901",
+      "mc_world.lib": "84942ff08f86925605993802ebad0b9c9f6349d5c87deeee1b3706398dafc765",
+      "mc_block.lib": "3dd235ab53a3c8661297f78dffe047073843109b955fc4fb1726081a1a9312df",
+      "mc_entity_classes.lib": "7db84554eb0c544b5d4e77b51752d4c408349d38aaa54630d35946c1aaf84e12",
+      "mc_game_settings.lib": "ac6acf329d4811c34cc6df77c51cb57c68d5742390672c7d425c4fef55c0355a",
+      "mc_client_sound_pool.lib": "0b5950bbbbf4aca5306c86302e61e6e5659d1fa8497b0e5758c7060362c0c27c",
+      "mc_client_sound_files.lib": "c6fa878db8f06f56c6be287f43bfb9a62f86fbc47de2db28dca06a236341315c",
+      "mc_java_file_urls.lib": "68cc70309daa4fc52f710f759d16d3b79e5de3b684d3cdca55b596adc0e361d8",
+      "mc_client_game_directory.lib": "bddea124593dd3da16765e6b0a591e10b01240fe11cb0967c0cf7d10923bd4bf",
+      "mc_client_directory_native.lib": "4485d83204329bc85aca817f9162244c500b48c2b75f558d3cfab9cedafc8fd7",
+      "mc_java_file_writers.lib": "abc793de802a538f776774d4f827c91ee5c2c831e0d03b346bad3d277320a4c1",
+      "mc_java_outputs.lib": "fe8c34eaf612d566108c76919d4ba47be9a46337da35270f7ecf75c3001cfeb2",
+      "mc_java_files.lib": "201f42541d1d4d37085635323e7081508d450a9887632a05c08b3d452adb62a3",
+      "mc_world_info.lib": "8937401859b83bc20776405be9fe9bdcb9d788dfab465b822aca722d34dd39b4",
+      "mc_storage.lib": "de14ef50f6e60a12163559690b634231dea9d5d2f591d9247dc006d7fcf227a9",
+      "zs.lib": "7043c20c8140218bc85908c60d449600772de622aa7351d8c0b5488f12a8128e",
+      "mc_core.lib": "c955702803948f0cd9814a97541f0e9e8a495791b5565f3fedb55bfb56304d1b",
+      "mc_platform_time.lib": "5d0dd726ce02efe89d63e6f6bd90f3062f7cf9e2cb9fe12a644f6aeada9a5434",
+      "mc_platform_text.lib": "d918f81bca8ec6f7512a8689a88374c4d4df865dc2f43978c0f9e7c0afec44c6",
+      "mc_platform_files.lib": "a07cb4e3f4371f428010b7e03a3c6da1aa5e671efe7423b33a684abd97c31519"
+    },
+    "arms": {
+      "baseline": {
+        "executable_sha256": "8cc560b43739245ab9d0a84683be020558091028fbcad1e40f198b6610585ad2",
+        "rsp_sha256": "e030b64cb1ebd640aa1e4f197e0657e2a97b06f107e3ae2279fda1650559f233",
+        "owners": {
+          "mc_world_runtime_material_get_detailed": "mc_simulation:registry.c.obj",
+          "mc_world_chunk_manager_chunk": "mc_simulation:world_provider.c.obj"
+        },
+        "simulation_sha256": "68d61370ce9b7ad91452dbb2bf9b7c2c28214bee0019998820db316514e9ca8f"
+      },
+      "candidate": {
+        "executable_sha256": "90ba7608b6fdf51d9ee670f423030728d9220d52578e5d5ddc2d410dbc1b41be",
+        "rsp_sha256": "a145b6a9ea4e66dd6bcf7e7a151564aa9296088eca02bf453d3367ddaf6f227f",
+        "owners": {
+          "mc_world_runtime_material_get_detailed": "mc_simulation:registry.c.obj",
+          "mc_world_chunk_manager_chunk": "mc_simulation:world_provider.c.obj"
+        },
+        "simulation_sha256": "b29c51a3d7744d9c75f15aa707612003a4ef9dbc59b1f3551b90d9fb3ee18418"
+      }
+    }
+  },
+  "observer_link_receipt": {
+    "executable_sha256": "8fb7683c071de1f8128209be1809d1f1fe988fe0f04f8197b6f5b8ed9d5894fe",
+    "baseline_executable_sha256": "c3b59c70f67201642a3471b02fb042b671a0c1596feea36aaf9b473753c267cb",
+    "response_sha256": "b2c0235c806687173cf57524690925e52fb2d5eae1576ebe4a40792c93d8d258",
+    "baseline_archive_sha256": "68d61370ce9b7ad91452dbb2bf9b7c2c28214bee0019998820db316514e9ca8f",
+    "candidate_archive_sha256": "b29c51a3d7744d9c75f15aa707612003a4ef9dbc59b1f3551b90d9fb3ee18418",
+    "same_libraries": 92,
+    "bindings": {
+      "mc_world_runtime_material_get_detailed": "mc_simulation:registry.c.obj"
+    },
+    "recompiled_archives": {
+      "mc_simulation.lib": {
+        "before": 297,
+        "after": 297,
+        "replaced": 1
+      }
+    }
+  },
+  "fixed_lookups": {
+    "trial": {
+      "cpu": 19,
+      "results": {
+        "air": {
+          "candidate": {
+            "baseline_median_cycles": 549.1659030914307,
+            "median_cycles": 523.2433795928955,
+            "paired_reduction_percent": 6.155302098859372,
+            "faster_pairs": 5
+          },
+          "control": {
+            "baseline_median_cycles": 549.1659030914307,
+            "median_cycles": 529.2321262359619,
+            "paired_reduction_percent": 1.752182580527284,
+            "faster_pairs": 5
+          }
+        },
+        "stone": {
+          "candidate": {
+            "baseline_median_cycles": 622.2687616348267,
+            "median_cycles": 532.9007606506348,
+            "paired_reduction_percent": 13.896028678392202,
+            "faster_pairs": 5
+          },
+          "control": {
+            "baseline_median_cycles": 622.2687616348267,
+            "median_cycles": 637.2599182128906,
+            "paired_reduction_percent": -2.9439787987241783,
+            "faster_pairs": 2
+          }
+        },
+        "mixed": {
+          "candidate": {
+            "baseline_median_cycles": 618.4809494018555,
+            "median_cycles": 556.1564245223999,
+            "paired_reduction_percent": 8.15939962026055,
+            "faster_pairs": 6
+          },
+          "control": {
+            "baseline_median_cycles": 618.4809494018555,
+            "median_cycles": 578.2126350402832,
+            "paired_reduction_percent": -0.25011964918036345,
+            "faster_pairs": 3
+          }
+        },
+        "biome": {
+          "candidate": {
+            "baseline_median_cycles": 1894.1228561401367,
+            "median_cycles": 1894.493740081787,
+            "paired_reduction_percent": -0.9974406452800233,
+            "faster_pairs": 3
+          },
+          "control": {
+            "baseline_median_cycles": 1894.1228561401367,
+            "median_cycles": 1869.9637336730957,
+            "paired_reduction_percent": 2.4165012347293016,
+            "faster_pairs": 3
+          }
+        }
+      },
+      "process_medians": [
+        {
+          "round": 0,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 619.695104598999
+        },
+        {
+          "round": 0,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 527.2620944976807
+        },
+        {
+          "round": 0,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 614.3244209289551
+        },
+        {
+          "round": 0,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 624.2280578613281
+        },
+        {
+          "round": 0,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 675.1571025848389
+        },
+        {
+          "round": 0,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 651.9967155456543
+        },
+        {
+          "round": 0,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 590.5243320465088
+        },
+        {
+          "round": 0,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 615.5656585693359
+        },
+        {
+          "round": 0,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 561.4284820556641
+        },
+        {
+          "round": 0,
+          "kind": "biome",
+          "label": "baseline",
+          "cycles_per_call": 1818.9500427246094
+        },
+        {
+          "round": 0,
+          "kind": "biome",
+          "label": "candidate",
+          "cycles_per_call": 1900.6776504516602
+        },
+        {
+          "round": 0,
+          "kind": "biome",
+          "label": "control",
+          "cycles_per_call": 1826.5707244873047
+        },
+        {
+          "round": 1,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 542.7384948730469
+        },
+        {
+          "round": 1,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 484.53930473327637
+        },
+        {
+          "round": 1,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 543.4335861206055
+        },
+        {
+          "round": 1,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 622.3319034576416
+        },
+        {
+          "round": 1,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 589.3333587646484
+        },
+        {
+          "round": 1,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 512.6229209899902
+        },
+        {
+          "round": 1,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 494.95518684387207
+        },
+        {
+          "round": 1,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 465.7751979827881
+        },
+        {
+          "round": 1,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 558.7914714813232
+        },
+        {
+          "round": 1,
+          "kind": "biome",
+          "label": "candidate",
+          "cycles_per_call": 1820.821029663086
+        },
+        {
+          "round": 1,
+          "kind": "biome",
+          "label": "control",
+          "cycles_per_call": 1559.1089477539062
+        },
+        {
+          "round": 1,
+          "kind": "biome",
+          "label": "baseline",
+          "cycles_per_call": 1900.661636352539
+        },
+        {
+          "round": 2,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 486.8058891296387
+        },
+        {
+          "round": 2,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 505.2139492034912
+        },
+        {
+          "round": 2,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 475.4984893798828
+        },
+        {
+          "round": 2,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 577.9481754302979
+        },
+        {
+          "round": 2,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 592.6297187805176
+        },
+        {
+          "round": 2,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 652.1879329681396
+        },
+        {
+          "round": 2,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 568.1231117248535
+        },
+        {
+          "round": 2,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 565.9009380340576
+        },
+        {
+          "round": 2,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 638.8296756744385
+        },
+        {
+          "round": 2,
+          "kind": "biome",
+          "label": "control",
+          "cycles_per_call": 1889.5667724609375
+        },
+        {
+          "round": 2,
+          "kind": "biome",
+          "label": "baseline",
+          "cycles_per_call": 1887.5840759277344
+        },
+        {
+          "round": 2,
+          "kind": "biome",
+          "label": "candidate",
+          "cycles_per_call": 2113.1504974365234
+        },
+        {
+          "round": 3,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 554.5977172851562
+        },
+        {
+          "round": 3,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 518.9287910461426
+        },
+        {
+          "round": 3,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 569.622652053833
+        },
+        {
+          "round": 3,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 718.9143238067627
+        },
+        {
+          "round": 3,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 606.676305770874
+        },
+        {
+          "round": 3,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 548.3058242797852
+        },
+        {
+          "round": 3,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 547.7827033996582
+        },
+        {
+          "round": 3,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 621.8700656890869
+        },
+        {
+          "round": 3,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 551.0326690673828
+        },
+        {
+          "round": 3,
+          "kind": "biome",
+          "label": "control",
+          "cycles_per_call": 1901.4776916503906
+        },
+        {
+          "round": 3,
+          "kind": "biome",
+          "label": "candidate",
+          "cycles_per_call": 1888.309829711914
+        },
+        {
+          "round": 3,
+          "kind": "biome",
+          "label": "baseline",
+          "cycles_per_call": 2000.2509078979492
+        },
+        {
+          "round": 4,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 496.75481033325195
+        },
+        {
+          "round": 4,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 508.15050506591797
+        },
+        {
+          "round": 4,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 545.3332805633545
+        },
+        {
+          "round": 4,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 517.4956970214844
+        },
+        {
+          "round": 4,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 607.2152824401855
+        },
+        {
+          "round": 4,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 600.1929798126221
+        },
+        {
+          "round": 4,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 649.783224105835
+        },
+        {
+          "round": 4,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 574.6417942047119
+        },
+        {
+          "round": 4,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 621.396240234375
+        },
+        {
+          "round": 4,
+          "kind": "biome",
+          "label": "baseline",
+          "cycles_per_call": 2037.2067489624023
+        },
+        {
+          "round": 4,
+          "kind": "biome",
+          "label": "control",
+          "cycles_per_call": 1931.044776916504
+        },
+        {
+          "round": 4,
+          "kind": "biome",
+          "label": "candidate",
+          "cycles_per_call": 1986.3124618530273
+        },
+        {
+          "round": 5,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 519.2246646881104
+        },
+        {
+          "round": 5,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 554.8982200622559
+        },
+        {
+          "round": 5,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 550.3137474060059
+        },
+        {
+          "round": 5,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 652.2083873748779
+        },
+        {
+          "round": 5,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 499.9173107147217
+        },
+        {
+          "round": 5,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 637.3222408294678
+        },
+        {
+          "round": 5,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 556.1793785095215
+        },
+        {
+          "round": 5,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 637.0342426300049
+        },
+        {
+          "round": 5,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 550.8843669891357
+        },
+        {
+          "round": 5,
+          "kind": "biome",
+          "label": "candidate",
+          "cycles_per_call": 1880.6001205444336
+        },
+        {
+          "round": 5,
+          "kind": "biome",
+          "label": "baseline",
+          "cycles_per_call": 1720.1712036132812
+        },
+        {
+          "round": 5,
+          "kind": "biome",
+          "label": "control",
+          "cycles_per_call": 1850.360694885254
+        }
+      ],
+      "receipt_sha256": "ded6c7090580459c6cf9eb257523f1751186fb68a219d73635376b2f2dc73ba5"
+    },
+    "deferred": {
+      "cpu": 19,
+      "results": {
+        "air": {
+          "candidate": {
+            "baseline_median_cycles": 517.999062538147,
+            "median_cycles": 395.28775119781494,
+            "paired_reduction_percent": 14.794484670443826,
+            "faster_pairs": 6
+          },
+          "control": {
+            "baseline_median_cycles": 517.999062538147,
+            "median_cycles": 479.9053325653076,
+            "paired_reduction_percent": 5.6127276241337345,
+            "faster_pairs": 4
+          }
+        },
+        "stone": {
+          "candidate": {
+            "baseline_median_cycles": 583.25390625,
+            "median_cycles": 445.37393283843994,
+            "paired_reduction_percent": 21.81388545896587,
+            "faster_pairs": 6
+          },
+          "control": {
+            "baseline_median_cycles": 583.25390625,
+            "median_cycles": 618.0464792251587,
+            "paired_reduction_percent": -3.6708804437539766,
+            "faster_pairs": 1
+          }
+        },
+        "mixed": {
+          "candidate": {
+            "baseline_median_cycles": 558.7378664016724,
+            "median_cycles": 442.69757080078125,
+            "paired_reduction_percent": 20.225668892296532,
+            "faster_pairs": 6
+          },
+          "control": {
+            "baseline_median_cycles": 558.7378664016724,
+            "median_cycles": 582.6000938415527,
+            "paired_reduction_percent": -5.031649788945125,
+            "faster_pairs": 2
+          }
+        }
+      },
+      "process_medians": [
+        {
+          "round": 0,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 570.9842796325684
+        },
+        {
+          "round": 0,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 482.8161563873291
+        },
+        {
+          "round": 0,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 520.3686599731445
+        },
+        {
+          "round": 0,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 499.3786144256592
+        },
+        {
+          "round": 0,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 640.5676784515381
+        },
+        {
+          "round": 0,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 613.74635887146
+        },
+        {
+          "round": 0,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 564.5038070678711
+        },
+        {
+          "round": 0,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 607.568567276001
+        },
+        {
+          "round": 0,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 445.7923069000244
+        },
+        {
+          "round": 1,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 460.2217426300049
+        },
+        {
+          "round": 1,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 467.6956386566162
+        },
+        {
+          "round": 1,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 536.0612297058105
+        },
+        {
+          "round": 1,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 646.1315860748291
+        },
+        {
+          "round": 1,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 585.4941272735596
+        },
+        {
+          "round": 1,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 457.70761489868164
+        },
+        {
+          "round": 1,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 530.263017654419
+        },
+        {
+          "round": 1,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 439.6028347015381
+        },
+        {
+          "round": 1,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 567.1071624755859
+        },
+        {
+          "round": 2,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 422.0632209777832
+        },
+        {
+          "round": 2,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 408.78141593933105
+        },
+        {
+          "round": 2,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 388.0387325286865
+        },
+        {
+          "round": 2,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 581.0136852264404
+        },
+        {
+          "round": 2,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 395.6682662963867
+        },
+        {
+          "round": 2,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 583.2060699462891
+        },
+        {
+          "round": 2,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 455.1328010559082
+        },
+        {
+          "round": 2,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 586.5038814544678
+        },
+        {
+          "round": 2,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 530.4309577941895
+        },
+        {
+          "round": 3,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 516.360689163208
+        },
+        {
+          "round": 3,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 376.29607009887695
+        },
+        {
+          "round": 3,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 538.5692901611328
+        },
+        {
+          "round": 3,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 574.0410995483398
+        },
+        {
+          "round": 3,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 561.5929145812988
+        },
+        {
+          "round": 3,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 433.04025077819824
+        },
+        {
+          "round": 3,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 406.35522651672363
+        },
+        {
+          "round": 3,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 602.9566383361816
+        },
+        {
+          "round": 3,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 578.6963062286377
+        },
+        {
+          "round": 4,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 442.67270278930664
+        },
+        {
+          "round": 4,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 492.115026473999
+        },
+        {
+          "round": 4,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 387.91057777404785
+        },
+        {
+          "round": 4,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 429.32180404663086
+        },
+        {
+          "round": 4,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 549.0214176177979
+        },
+        {
+          "round": 4,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 628.0793514251709
+        },
+        {
+          "round": 4,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 587.6246032714844
+        },
+        {
+          "round": 4,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 436.7840824127197
+        },
+        {
+          "round": 4,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 569.8729343414307
+        },
+        {
+          "round": 5,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 402.53676986694336
+        },
+        {
+          "round": 5,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 499.9368953704834
+        },
+        {
+          "round": 5,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 464.43224716186523
+        },
+        {
+          "round": 5,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 608.0136070251465
+        },
+        {
+          "round": 5,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 514.173225402832
+        },
+        {
+          "round": 5,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 590.4669227600098
+        },
+        {
+          "round": 5,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 547.6027984619141
+        },
+        {
+          "round": 5,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 623.4885158538818
+        },
+        {
+          "round": 5,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 545.8770866394043
+        }
+      ],
+      "receipt_sha256": "a36b516b969755eb5dda232bc782d21c5af236f379d05b235cde4a2995c60f12"
+    },
+    "production": {
+      "cpu": 19,
+      "results": {
+        "air": {
+          "candidate": {
+            "baseline_median_cycles": 447.4235010147095,
+            "median_cycles": 383.47561264038086,
+            "paired_reduction_percent": 16.52470618592473,
+            "faster_pairs": 6
+          },
+          "control": {
+            "baseline_median_cycles": 447.4235010147095,
+            "median_cycles": 461.7137451171875,
+            "paired_reduction_percent": -1.8418979525063994,
+            "faster_pairs": 1
+          }
+        },
+        "stone": {
+          "candidate": {
+            "baseline_median_cycles": 556.7557325363159,
+            "median_cycles": 419.536039352417,
+            "paired_reduction_percent": 25.182647474835136,
+            "faster_pairs": 6
+          },
+          "control": {
+            "baseline_median_cycles": 556.7557325363159,
+            "median_cycles": 558.189398765564,
+            "paired_reduction_percent": -1.3121030268259504,
+            "faster_pairs": 2
+          }
+        },
+        "mixed": {
+          "candidate": {
+            "baseline_median_cycles": 535.1301412582397,
+            "median_cycles": 432.35986137390137,
+            "paired_reduction_percent": 18.24383423637643,
+            "faster_pairs": 6
+          },
+          "control": {
+            "baseline_median_cycles": 535.1301412582397,
+            "median_cycles": 533.1499643325806,
+            "paired_reduction_percent": -0.7056828279181915,
+            "faster_pairs": 3
+          }
+        }
+      },
+      "process_medians": [
+        {
+          "round": 0,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 571.6088542938232
+        },
+        {
+          "round": 0,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 440.27827072143555
+        },
+        {
+          "round": 0,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 463.3897342681885
+        },
+        {
+          "round": 0,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 430.8782444000244
+        },
+        {
+          "round": 0,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 565.8241558074951
+        },
+        {
+          "round": 0,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 551.4509468078613
+        },
+        {
+          "round": 0,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 558.4641571044922
+        },
+        {
+          "round": 0,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 542.051118850708
+        },
+        {
+          "round": 0,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 438.8431568145752
+        },
+        {
+          "round": 1,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 410.3090343475342
+        },
+        {
+          "round": 1,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 446.7422523498535
+        },
+        {
+          "round": 1,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 439.35361099243164
+        },
+        {
+          "round": 1,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 533.5066299438477
+        },
+        {
+          "round": 1,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 568.2298450469971
+        },
+        {
+          "round": 1,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 406.280553817749
+        },
+        {
+          "round": 1,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 528.2091636657715
+        },
+        {
+          "round": 1,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 466.9150924682617
+        },
+        {
+          "round": 1,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 507.2360591888428
+        },
+        {
+          "round": 2,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 494.9146137237549
+        },
+        {
+          "round": 2,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 485.2004699707031
+        },
+        {
+          "round": 2,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 381.6907196044922
+        },
+        {
+          "round": 2,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 562.0605182647705
+        },
+        {
+          "round": 2,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 401.80140113830566
+        },
+        {
+          "round": 2,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 617.7020149230957
+        },
+        {
+          "round": 2,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 446.5230712890625
+        },
+        {
+          "round": 2,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 540.3303985595703
+        },
+        {
+          "round": 2,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 526.3676242828369
+        },
+        {
+          "round": 3,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 459.73892402648926
+        },
+        {
+          "round": 3,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 385.26050567626953
+        },
+        {
+          "round": 3,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 454.67933464050293
+        },
+        {
+          "round": 3,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 533.1254005432129
+        },
+        {
+          "round": 3,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 617.0105895996094
+        },
+        {
+          "round": 3,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 442.1941089630127
+        },
+        {
+          "round": 3,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 405.517484664917
+        },
+        {
+          "round": 3,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 584.0230159759521
+        },
+        {
+          "round": 3,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 523.744255065918
+        },
+        {
+          "round": 4,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 416.63752365112305
+        },
+        {
+          "round": 4,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 473.9143943786621
+        },
+        {
+          "round": 4,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 368.1209030151367
+        },
+        {
+          "round": 4,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 441.9879341125488
+        },
+        {
+          "round": 4,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 531.8176460266113
+        },
+        {
+          "round": 4,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 531.9121570587158
+        },
+        {
+          "round": 4,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 525.9695301055908
+        },
+        {
+          "round": 4,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 425.87656593322754
+        },
+        {
+          "round": 4,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 515.8851337432861
+        },
+        {
+          "round": 5,
+          "kind": "air",
+          "label": "candidate",
+          "cycles_per_call": 361.89807891845703
+        },
+        {
+          "round": 5,
+          "kind": "air",
+          "label": "baseline",
+          "cycles_per_call": 440.167667388916
+        },
+        {
+          "round": 5,
+          "kind": "air",
+          "label": "control",
+          "cycles_per_call": 460.0377559661865
+        },
+        {
+          "round": 5,
+          "kind": "stone",
+          "label": "control",
+          "cycles_per_call": 550.5546417236328
+        },
+        {
+          "round": 5,
+          "kind": "stone",
+          "label": "candidate",
+          "cycles_per_call": 408.19383430480957
+        },
+        {
+          "round": 5,
+          "kind": "stone",
+          "label": "baseline",
+          "cycles_per_call": 578.2578773498535
+        },
+        {
+          "round": 5,
+          "kind": "mixed",
+          "label": "baseline",
+          "cycles_per_call": 548.5286159515381
+        },
+        {
+          "round": 5,
+          "kind": "mixed",
+          "label": "control",
+          "cycles_per_call": 545.5478572845459
+        },
+        {
+          "round": 5,
+          "kind": "mixed",
+          "label": "candidate",
+          "cycles_per_call": 394.0329418182373
+        }
+      ],
+      "receipt_sha256": "50dcdd8a804b5748cac8e71c3181b302898373ea74f85715529cc62fee93929e"
+    }
+  },
+  "settled_far": {
+    "attempts": {
+      "baseline": {
+        "observer_sha256": "c3b59c70f67201642a3471b02fb042b671a0c1596feea36aaf9b473753c267cb",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "resident_chunks": 784,
+        "terrain_work_delta": {
+          "map-count": 0,
+          "insertion-count": 0,
+          "misses": 0,
+          "loads": 0,
+          "generations": 0
+        },
+        "work": {
+          "random-samples": 5776000,
+          "display-calls": 200,
+          "world-ticks": 200,
+          "main-ticks": 200,
+          "random-calls": 200,
+          "display-random": 1200000,
+          "display-samples": 200000,
+          "world-draws": 2408
+        },
+        "host_cpu_percent": 57.281,
+        "fps": 240.77,
+        "frame_p99_ms": 10.5162,
+        "tick_frame_p99_ms": 12.7855,
+        "zero_tick_frame_p99_ms": 6.1721
+      },
+      "candidate": {
+        "observer_sha256": "8fb7683c071de1f8128209be1809d1f1fe988fe0f04f8197b6f5b8ed9d5894fe",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "resident_chunks": 784,
+        "terrain_work_delta": {
+          "map-count": 0,
+          "insertion-count": 0,
+          "misses": 0,
+          "loads": 0,
+          "generations": 0
+        },
+        "work": {
+          "random-samples": 5776000,
+          "world-ticks": 200,
+          "random-calls": 200,
+          "main-ticks": 200,
+          "display-calls": 200,
+          "display-random": 1200000,
+          "world-draws": 1937,
+          "display-samples": 200000
+        },
+        "host_cpu_percent": 74.275,
+        "fps": 193.63,
+        "frame_p99_ms": 11.8923,
+        "tick_frame_p99_ms": 14.5014,
+        "zero_tick_frame_p99_ms": 6.7138
+      }
+    },
+    "joined_sha256": "b68386e0436a5e5d6338b533d79831b4724667d4f76ab8fed0a1fca71e849993"
+  }
+}

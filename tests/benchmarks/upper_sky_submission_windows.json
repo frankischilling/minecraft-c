@@ -1,0 +1,322 @@
+{
+  "baseline_source": "5a20ade3c7c126e65ae301c1dd1df3c60621dcec",
+  "candidate_source_sha256": {
+    "src/client/display/display.c": "478fb2bcd24f541c4abb5d6bdd6a72ce3012ca72ffd7de8b4a168851d3d8953d",
+    "src/client/display/source_surface.h": "1bfbd54ffee77a414868268c4d70330ea4f19c160b5c7f3a6ce79e5d004cef45",
+    "src/client/display/source_surface.inc": "b9d76ae6c141a1f0fc3771bee894280db7f260b3879abf4a631a692f970c8258",
+    "src/client/world/render_global_sky_draw.c": "7c9444eba98d83732fb2294f07baaadb7d87f58e0314fa3427a3f6c3b13081b5",
+    "tests/client/display/test_source_lists.c": "6c622447c0bbe5688a13550b65c4397f8965a8165200fa0617befe92658da726"
+  },
+  "windows_release_link": {
+    "baseline_executable_sha256": "c007f92fd412ade8d1a70cd00a83084827c8b9da5f0c179d2cdbf8a393363343",
+    "executable_sha256": "5ed9c66fd240bf2bd6b4437c7a237197bed95c72c1808d5146fe089e0c15a8df",
+    "response_sha256": "421bf77da566bc0824e6db3aeb48f9c8046132cb6944558e2094a68a737210a2",
+    "archive_pairs": {
+      "mc_client_display.lib": {
+        "before": "0c0580135fc3b003c022c99533b3f4e136a67f5f032e0b1ed0ea14fa5d088aa5",
+        "after": "bee36a73a6b17fe9c9a747f2682c169aed32b4ed65b7fe1d2b275a1b80e6cf65",
+        "replaced": 1
+      },
+      "mc_client_render_global.lib": {
+        "before": "7b7c469c24538529895425116e728135a191b79a65dc7f42c0ffee1dc8559f79",
+        "after": "51a8625c0077ba7c17a756089dc90e4bc30f13fe278a3e96ae0c705ae08a2132",
+        "replaced": 1
+      }
+    },
+    "same_libraries": 91,
+    "bindings": {
+      "mc_client_display_list_call_upper_sky": "mc_client_display:display.c.obj",
+      "mc_client_render_global_sky_begin": "mc_client_render_global:render_global_sky_draw.c.obj"
+    }
+  },
+  "settled_far_scene": {
+    "assets": "authored",
+    "view_distance": "far",
+    "warmup_seconds": 65,
+    "measurement_seconds_minimum": 10,
+    "resident_chunks": 784,
+    "world_ticks": 200,
+    "random_block_samples": 5776000,
+    "renderer": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+      "version": "3.3.0 NVIDIA 581.42"
+    },
+    "context": {
+      "major": "3",
+      "minor": "3",
+      "profile": "1",
+      "swap-zero": "1",
+      "width": "854",
+      "height": "480",
+      "view-distance": "0",
+      "performance-mode": "1",
+      "input-policy": "fixed-input"
+    }
+  },
+  "separate_draw_observations": {
+    "baseline": {
+      "report_sha256": "ddd11d61c509a457310b25add8720da2727a79c5d823817f4902623b23091991",
+      "observer_sha256": "fd64162af872e08151a0f3a56449280144768ae7f68c8adc04d4331749bdae28",
+      "frames": 2269,
+      "ticks": 200,
+      "native_draw_counts": {
+        "immediate": 238245,
+        "compiled": 907600,
+        "gui": 0,
+        "mesh": 0,
+        "upper_sky": 383461,
+        "total": 1145845
+      },
+      "draws_per_frame": {
+        "immediate": 105.0,
+        "compiled": 400.0,
+        "gui": 0.0,
+        "mesh": 0.0,
+        "upper_sky": 169.0,
+        "total": 505.0
+      }
+    },
+    "batched": {
+      "report_sha256": "d3f9bc6b49c5d0c85abcba266c7304efddefe7ddc4a70a83860913f4c4eabe3c",
+      "observer_sha256": "73e1789e2761ce0c5b00dac81ec98a42fbe8d86ae4c24b0d8801fed8d7dee75d",
+      "frames": 1544,
+      "ticks": 200,
+      "native_draw_counts": {
+        "immediate": 162120,
+        "compiled": 359752,
+        "gui": 0,
+        "mesh": 0,
+        "upper_sky": 3088,
+        "total": 521872
+      },
+      "draws_per_frame": {
+        "immediate": 105.0,
+        "compiled": 233.0,
+        "gui": 0.0,
+        "mesh": 0.0,
+        "upper_sky": 2.0,
+        "total": 338.0
+      }
+    }
+  },
+  "same_process_far_switch": {
+    "report_sha256": "45f03e9d0a5f83e932d12e7ed0e533d7768787d97407626a63f9d407ba346050",
+    "observer_sha256": "06e063c6718cb950a00846fdb83ac2637ab04ea3101a22edbecddb5708707ae8",
+    "scope": "single qualified Far process; CPU elapsed time including GL driver calls, with whole host frame as a separate measure",
+    "frames": 2750,
+    "world_ticks": 200,
+    "frames_per_block": 8,
+    "discarded_at_start_of_each_block": 2,
+    "block_order": [
+      "ordinary",
+      "batched",
+      "batched",
+      "ordinary"
+    ],
+    "timed_no_world_tick_frames": [
+      950,
+      941
+    ],
+    "complete_groups": 85,
+    "paired_timings": {
+      "upper_sky_call": {
+        "ordinary_median_ms": 0.16,
+        "batched_median_ms": 0.0169,
+        "paired_median_reduction_percent": 89.4375,
+        "batched_faster_groups": 85
+      },
+      "host_frame": {
+        "ordinary_median_ms": 3.0169,
+        "batched_median_ms": 2.862,
+        "paired_median_reduction_percent": 4.27525391701441,
+        "batched_faster_groups": 52
+      }
+    },
+    "link": {
+      "executable_sha256": "06e063c6718cb950a00846fdb83ac2637ab04ea3101a22edbecddb5708707ae8",
+      "reused_production_response_sha256": "421bf77da566bc0824e6db3aeb48f9c8046132cb6944558e2094a68a737210a2",
+      "observational_objects": {
+        "observer-count.obj": "c70851d13cac5b8016e42a4da20859a0d575e6dc35514c1a70822d4e2f234c58",
+        "sky-switch.obj": "1cec9c43349ef2abaca10658111d4330a6ecbbfefc5feb46ae5edf9d2d07ca1a"
+      },
+      "other_link_inputs": 97
+    }
+  },
+  "uninstrumented_windows_release_frames": {
+    "joined_report_sha256": "c34f10e70d0349b7367772bea71afc17eeabbe3d1028b10942f69b2ea878a54c",
+    "processes": [
+      {
+        "round": 0,
+        "label": "baseline",
+        "fps": 339.86631584943615,
+        "p99_all_ms": 7.8323,
+        "p99_tick_ms": 11.6413,
+        "p99_zero_tick_ms": 5.5139,
+        "host_cpu_percent": 34.666770841471994,
+        "world_ticks": 200,
+        "observer_sha256": "c007f92fd412ade8d1a70cd00a83084827c8b9da5f0c179d2cdbf8a393363343",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.96875,
+        "host_busy_seconds": 69.328125,
+        "logical_processors": 20,
+        "render_and_update_median_ms": 2.4811
+      },
+      {
+        "round": 0,
+        "label": "candidate",
+        "fps": 277.35888986534417,
+        "p99_all_ms": 10.1827,
+        "p99_tick_ms": 12.8916,
+        "p99_zero_tick_ms": 6.7831,
+        "host_cpu_percent": 55.6015625,
+        "world_ticks": 200,
+        "observer_sha256": "5ed9c66fd240bf2bd6b4437c7a237197bed95c72c1808d5146fe089e0c15a8df",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.921875,
+        "host_busy_seconds": 111.203125,
+        "logical_processors": 20,
+        "render_and_update_median_ms": 2.9519
+      },
+      {
+        "round": 1,
+        "label": "candidate",
+        "fps": 277.25191897221185,
+        "p99_all_ms": 9.9775,
+        "p99_tick_ms": 13.7271,
+        "p99_zero_tick_ms": 6.2509,
+        "host_cpu_percent": 52.5,
+        "world_ticks": 200,
+        "observer_sha256": "5ed9c66fd240bf2bd6b4437c7a237197bed95c72c1808d5146fe089e0c15a8df",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 9.9375,
+        "host_busy_seconds": 105.0,
+        "logical_processors": 20,
+        "render_and_update_median_ms": 3.0051
+      },
+      {
+        "round": 1,
+        "label": "baseline",
+        "fps": 246.99194312281534,
+        "p99_all_ms": 10.6506,
+        "p99_tick_ms": 14.0836,
+        "p99_zero_tick_ms": 6.4101,
+        "host_cpu_percent": 66.6875,
+        "world_ticks": 200,
+        "observer_sha256": "c007f92fd412ade8d1a70cd00a83084827c8b9da5f0c179d2cdbf8a393363343",
+        "resident_keys_sha256": "19d996ecef1a714f162e02b111ba195899098347e31dd0b84cce209a51affc1b",
+        "process_cpu_seconds": 10.0,
+        "host_busy_seconds": 133.375,
+        "logical_processors": 20,
+        "render_and_update_median_ms": 3.507
+      }
+    ],
+    "repeat_medians": {
+      "fps": {
+        "baseline": 293.42912948612576,
+        "candidate": 277.30540441877804,
+        "paired_delta": [
+          -62.50742598409198,
+          30.25997584939651
+        ]
+      },
+      "p99_all_ms": {
+        "baseline": 9.24145,
+        "candidate": 10.0801,
+        "paired_delta": [
+          2.3504000000000005,
+          -0.6731000000000016
+        ]
+      },
+      "p99_tick_ms": {
+        "baseline": 12.862449999999999,
+        "candidate": 13.30935,
+        "paired_delta": [
+          1.250300000000001,
+          -0.3565000000000005
+        ]
+      },
+      "p99_zero_tick_ms": {
+        "baseline": 5.962,
+        "candidate": 6.5169999999999995,
+        "paired_delta": [
+          1.2692000000000005,
+          -0.15920000000000023
+        ]
+      },
+      "host_cpu_percent": {
+        "baseline": 50.67713542073599,
+        "candidate": 54.05078125,
+        "paired_delta": [
+          20.934791658528006,
+          -14.1875
+        ]
+      }
+    }
+  },
+  "authored_upper_sky_cpu": {
+    "calls_per_sample": 256,
+    "groups": 6,
+    "source_draws_per_list": 169,
+    "scope": "Windows current-thread cycles through native list submission, with GPU completion outside timing",
+    "observer_inputs": {
+      "sky_cpu.exe": "63878415de6ed56e0170362a1db3440bd6ca77c5346601ec7f109585a77b6573",
+      "sky_cpu.obj": "53817b55e7df7d864ea3014fc02b1d64604bb4b973559f82cd64fceca624f67a",
+      "sky_cpu.c": "c1023cec70936abf1bf3042d6d84d17a272ef0cd37f7c270b60683cb26897ff5"
+    },
+    "workloads": {
+      "fixed_color": {
+        "baseline_cycles": [
+          359297503,
+          339964145,
+          360286095,
+          345643950,
+          344033157,
+          348797064
+        ],
+        "grouped_cycles": [
+          8230713,
+          6445170,
+          8859626,
+          6715531,
+          7307773,
+          7046721
+        ],
+        "baseline_median_cycles_per_call": 1356330.10546875,
+        "grouped_median_cycles_per_call": 28036.12109375,
+        "paired_median_reduction_percent": 97.92777980072181,
+        "grouped_faster_pairs": 6
+      },
+      "varying_color": {
+        "baseline_cycles": [
+          494948369,
+          228155391,
+          158694094,
+          181287210,
+          154035286,
+          153614897
+        ],
+        "grouped_cycles": [
+          26117554,
+          31031638,
+          15968640,
+          14196302,
+          9840209,
+          10823115
+        ],
+        "baseline_median_cycles_per_call": 664025.984375,
+        "grouped_median_cycles_per_call": 58915.90234375,
+        "paired_median_reduction_percent": 92.56177482814809,
+        "grouped_faster_pairs": 6
+      }
+    }
+  },
+  "authored_whole_sky_device": {
+    "state_rows": 48,
+    "retained_report_sha256": "c44e205ef4f884047509feb9f6d38bcb766370e95c716bfaf6f0c0b7eb68a194"
+  },
+  "focused_ctest_output_sha256": {
+    "windows-tests.log": "a3ac52dd1422f43966f7120cf48c0cc59f63e0751bdfd1efcffed036182a988e",
+    "wsl-candidate-tests.log": "e7fc357e9b08dad8d25f4e32e43ae9fe64aae88301eea6b8616beb375b3da394"
+  }
+}

@@ -1,0 +1,3459 @@
+{
+  "baseline_commit": "b8d4e8897c649152205dc960f922806dd48f643b",
+  "toolchain": "Windows x64 MSVC 19.51.36231 Release",
+  "variants": {
+    "base": "pinned zlib 1.3.2 with the existing deflate match and slide path",
+    "columns": "same archive with the SSE2 Adler-32 object replacing the scalar object"
+  },
+  "measured_sources_sha256": {
+    "sse2_header": "1eabfb9bd9ad71a457eb6c97c70f18b3d2eb94615461c155404cbaf5fb898ca6",
+    "adler_source": "e675d4135ee8295ef99b912d8b7fe4a5614c5b66d0eff8798033fd33e23bd8bb",
+    "codec_workload": "9fbfae06f853334240e67b4946d04777677cd44ba6cef47a6ac4ceabfff7c43e",
+    "save_workload": "c99ece670820e17b84f7b6ce61c68ccc21d9f66f1525ea0e51d7d37319181de0",
+    "checksum_controls": "0cadb9e239e0af735fcb24223c4831758ce7696b2b9d45ff7b0b185bb6449580"
+  },
+  "fixed_codec": {
+    "affinity_mask": 524288,
+    "warmup_rounds": 1,
+    "corpora": {
+      "settled": {
+        "sha256": "25d298a9de287444260b4d6911815e1e356d3a192cdd22f2904badd1d35f893d",
+        "records": 423,
+        "modes": {
+          "checksum": {
+            "digest": "5a8a6c8e",
+            "rounds": [
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      18.162,
+                      18.368,
+                      17.714,
+                      17.447,
+                      17.443,
+                      20.902
+                    ],
+                    "median_ms": 17.714
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      6.677,
+                      5.826,
+                      5.976,
+                      5.768,
+                      5.027,
+                      5.716
+                    ],
+                    "median_ms": 5.768
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      6.864,
+                      7.157,
+                      6.565,
+                      7.196,
+                      6.175,
+                      7.062
+                    ],
+                    "median_ms": 7.062
+                  },
+                  "base": {
+                    "passes_ms": [
+                      18.259,
+                      41.098,
+                      27.589,
+                      36.406,
+                      26.959,
+                      19.351
+                    ],
+                    "median_ms": 27.589
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      5.884,
+                      6.349,
+                      6.412,
+                      4.155,
+                      6.627,
+                      5.267
+                    ],
+                    "median_ms": 6.349
+                  },
+                  "base": {
+                    "passes_ms": [
+                      20.664,
+                      18.928,
+                      19.71,
+                      20.477,
+                      19.6,
+                      19.054
+                    ],
+                    "median_ms": 19.6
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      19.857,
+                      19.888,
+                      20.086,
+                      19.515,
+                      18.704,
+                      22.407
+                    ],
+                    "median_ms": 19.888
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      6.551,
+                      8.276,
+                      7.358,
+                      6.412,
+                      7.004,
+                      4.947
+                    ],
+                    "median_ms": 7.004
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      20.303,
+                      20.98,
+                      19.917,
+                      25.848,
+                      24.187,
+                      21.709
+                    ],
+                    "median_ms": 21.709
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      7.554,
+                      6.552,
+                      7.247,
+                      6.618,
+                      5.617,
+                      6.247
+                    ],
+                    "median_ms": 6.552
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      4.868,
+                      4.122,
+                      7.215,
+                      5.666,
+                      6.39,
+                      5.167
+                    ],
+                    "median_ms": 5.666
+                  },
+                  "base": {
+                    "passes_ms": [
+                      20.544,
+                      17.742,
+                      20.332,
+                      18.118,
+                      18.16,
+                      19.519
+                    ],
+                    "median_ms": 18.16
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      5.141,
+                      6.05,
+                      4.929,
+                      5.274,
+                      6.723,
+                      5.389
+                    ],
+                    "median_ms": 5.389
+                  },
+                  "base": {
+                    "passes_ms": [
+                      17.35,
+                      19.629,
+                      20.395,
+                      18.767,
+                      17.732,
+                      22.039
+                    ],
+                    "median_ms": 19.629
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      18.939,
+                      20.511,
+                      20.377,
+                      18.987,
+                      21.003,
+                      17.761
+                    ],
+                    "median_ms": 20.377
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      7.312,
+                      5.417,
+                      5.91,
+                      5.559,
+                      4.211,
+                      5.653
+                    ],
+                    "median_ms": 5.559
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      17.008,
+                      17.925,
+                      18.042,
+                      18.311,
+                      17.824,
+                      17.958
+                    ],
+                    "median_ms": 17.958
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      6.872,
+                      5.029,
+                      7.979,
+                      6.501,
+                      6.069,
+                      7.725
+                    ],
+                    "median_ms": 6.501
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      7.616,
+                      6.353,
+                      5.881,
+                      5.121,
+                      5.633,
+                      6.352
+                    ],
+                    "median_ms": 5.881
+                  },
+                  "base": {
+                    "passes_ms": [
+                      19.36,
+                      17.61,
+                      18.612,
+                      18.585,
+                      18.111,
+                      20.713
+                    ],
+                    "median_ms": 18.585
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      5.933,
+                      6.2,
+                      5.897,
+                      5.014,
+                      6.052,
+                      4.741
+                    ],
+                    "median_ms": 5.897
+                  },
+                  "base": {
+                    "passes_ms": [
+                      19.513,
+                      18.426,
+                      17.303,
+                      17.26,
+                      17.555,
+                      19.383
+                    ],
+                    "median_ms": 17.555
+                  }
+                }
+              }
+            ],
+            "median_paired_reduction_percent": {
+              "columns": 68.5778803544614
+            }
+          },
+          "decode": {
+            "digest": "d4ea4b51",
+            "rounds": [
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      53.056,
+                      55.675,
+                      58.177,
+                      52.339,
+                      51.08,
+                      60.064
+                    ],
+                    "median_ms": 55.675
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      42.533,
+                      55.955,
+                      45.048,
+                      52.726,
+                      46.128,
+                      45.339
+                    ],
+                    "median_ms": 46.128
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      46.703,
+                      39.892,
+                      42.704,
+                      41.554,
+                      39.261,
+                      54.361
+                    ],
+                    "median_ms": 41.554
+                  },
+                  "base": {
+                    "passes_ms": [
+                      49.436,
+                      58.85,
+                      50.953,
+                      51.785,
+                      57.038,
+                      64.433
+                    ],
+                    "median_ms": 57.038
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      48.228,
+                      52.083,
+                      49.974,
+                      48.788,
+                      44.389,
+                      49.347
+                    ],
+                    "median_ms": 49.347
+                  },
+                  "base": {
+                    "passes_ms": [
+                      62.201,
+                      60.756,
+                      55.245,
+                      71.902,
+                      54.354,
+                      57.934
+                    ],
+                    "median_ms": 57.934
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      54.996,
+                      57.95,
+                      63.93,
+                      55.722,
+                      53.718,
+                      57.524
+                    ],
+                    "median_ms": 57.524
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      40.984,
+                      45.321,
+                      45.458,
+                      43.603,
+                      42.27,
+                      41.806
+                    ],
+                    "median_ms": 43.603
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      58.106,
+                      61.321,
+                      66.597,
+                      55.137,
+                      60.776,
+                      57.018
+                    ],
+                    "median_ms": 60.776
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      41.631,
+                      38.837,
+                      41.915,
+                      41.73,
+                      58.318,
+                      45.118
+                    ],
+                    "median_ms": 41.915
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      58.615,
+                      38.767,
+                      37.899,
+                      46.83,
+                      42.391,
+                      39.902
+                    ],
+                    "median_ms": 39.902
+                  },
+                  "base": {
+                    "passes_ms": [
+                      67.051,
+                      56.321,
+                      53.72,
+                      56.296,
+                      52.282,
+                      55.9
+                    ],
+                    "median_ms": 55.9
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      44.414,
+                      43.505,
+                      47.192,
+                      47.641,
+                      45.41,
+                      47.027
+                    ],
+                    "median_ms": 47.027
+                  },
+                  "base": {
+                    "passes_ms": [
+                      64.991,
+                      60.138,
+                      63.018,
+                      101.785,
+                      98.068,
+                      109.742
+                    ],
+                    "median_ms": 98.068
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      52.728,
+                      62.639,
+                      77.119,
+                      71.847,
+                      71.581,
+                      52.189
+                    ],
+                    "median_ms": 71.581
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      60.598,
+                      46.601,
+                      46.684,
+                      49.064,
+                      67.35,
+                      54.531
+                    ],
+                    "median_ms": 49.064
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      64.508,
+                      54.238,
+                      57.119,
+                      55.9,
+                      59.39,
+                      60.234
+                    ],
+                    "median_ms": 57.119
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      50.691,
+                      50.378,
+                      57.798,
+                      54.488,
+                      40.606,
+                      40.927
+                    ],
+                    "median_ms": 50.378
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      41.011,
+                      43.317,
+                      46.39,
+                      45.326,
+                      50.278,
+                      40.959
+                    ],
+                    "median_ms": 45.326
+                  },
+                  "base": {
+                    "passes_ms": [
+                      83.244,
+                      74.211,
+                      57.247,
+                      62.003,
+                      60.459,
+                      48.696
+                    ],
+                    "median_ms": 60.459
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      40.563,
+                      40.188,
+                      43.479,
+                      48.955,
+                      44.375,
+                      57.305
+                    ],
+                    "median_ms": 44.375
+                  },
+                  "base": {
+                    "passes_ms": [
+                      50.755,
+                      51.324,
+                      55.905,
+                      61.484,
+                      60.624,
+                      65.377
+                    ],
+                    "median_ms": 60.624
+                  }
+                }
+              }
+            ],
+            "median_paired_reduction_percent": {
+              "columns": 26.974865370598224
+            }
+          },
+          "bench": {
+            "digest": "d4ea4b51",
+            "rounds": [
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      270.809,
+                      285.488,
+                      233.187,
+                      233.352,
+                      231.523,
+                      251.693
+                    ],
+                    "median_ms": 233.352
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      262.181,
+                      253.001,
+                      259.504,
+                      223.731,
+                      222.001,
+                      256.655
+                    ],
+                    "median_ms": 253.001
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      483.532,
+                      270.446,
+                      243.658,
+                      268.047,
+                      241.788,
+                      241.933
+                    ],
+                    "median_ms": 243.658
+                  },
+                  "base": {
+                    "passes_ms": [
+                      279.83,
+                      243.138,
+                      281.148,
+                      267.901,
+                      449.55,
+                      323.219
+                    ],
+                    "median_ms": 281.148
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      306.498,
+                      285.806,
+                      282.728,
+                      266.859,
+                      300.311,
+                      272.534
+                    ],
+                    "median_ms": 282.728
+                  },
+                  "base": {
+                    "passes_ms": [
+                      277.12,
+                      332.913,
+                      353.495,
+                      380.868,
+                      460.53,
+                      363.184
+                    ],
+                    "median_ms": 363.184
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      329.673,
+                      407.394,
+                      406.733,
+                      362.698,
+                      313.452,
+                      366.897
+                    ],
+                    "median_ms": 366.897
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      308.355,
+                      276.193,
+                      271.839,
+                      287.86,
+                      298.238,
+                      269.182
+                    ],
+                    "median_ms": 276.193
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      299.272,
+                      316.444,
+                      279.523,
+                      306.396,
+                      266.11,
+                      275.751
+                    ],
+                    "median_ms": 279.523
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      318.492,
+                      302.36,
+                      287.276,
+                      254.407,
+                      267.987,
+                      269.883
+                    ],
+                    "median_ms": 269.883
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      232.444,
+                      242.729,
+                      266.998,
+                      303.681,
+                      291.472,
+                      260.659
+                    ],
+                    "median_ms": 266.998
+                  },
+                  "base": {
+                    "passes_ms": [
+                      269.355,
+                      275.611,
+                      266.895,
+                      261.291,
+                      299.345,
+                      274.383
+                    ],
+                    "median_ms": 274.383
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      260.13,
+                      262.507,
+                      277.74,
+                      251.22,
+                      240.205,
+                      316.168
+                    ],
+                    "median_ms": 262.507
+                  },
+                  "base": {
+                    "passes_ms": [
+                      277.786,
+                      262.916,
+                      287.168,
+                      266.623,
+                      258.735,
+                      260.484
+                    ],
+                    "median_ms": 262.916
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      280.613,
+                      280.908,
+                      282.645,
+                      353.316,
+                      306.641,
+                      297.346
+                    ],
+                    "median_ms": 297.346
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      269.852,
+                      291.205,
+                      383.298,
+                      318.522,
+                      292.259,
+                      278.588
+                    ],
+                    "median_ms": 292.259
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      282.068,
+                      287.718,
+                      289.009,
+                      294.329,
+                      323.944,
+                      320.289
+                    ],
+                    "median_ms": 294.329
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      270.49,
+                      283.233,
+                      284.08,
+                      357.027,
+                      266.211,
+                      363.54
+                    ],
+                    "median_ms": 284.08
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      345.926,
+                      352.316,
+                      310.747,
+                      276.043,
+                      265.224,
+                      305.479
+                    ],
+                    "median_ms": 305.479
+                  },
+                  "base": {
+                    "passes_ms": [
+                      278.448,
+                      262.035,
+                      267.578,
+                      281.209,
+                      273.703,
+                      264.195
+                    ],
+                    "median_ms": 267.578
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      251.336,
+                      254.233,
+                      251.002,
+                      207.8,
+                      232.706,
+                      226.546
+                    ],
+                    "median_ms": 232.706
+                  },
+                  "base": {
+                    "passes_ms": [
+                      264.072,
+                      246.605,
+                      234.081,
+                      246.811,
+                      233.47,
+                      220.647
+                    ],
+                    "median_ms": 234.081
+                  }
+                }
+              }
+            ],
+            "median_paired_reduction_percent": {
+              "columns": 3.070112791160473
+            }
+          }
+        }
+      },
+      "generated": {
+        "sha256": "527453105923714100526e2746efa3f48126842416c3b595ce378849fb980439",
+        "records": 256,
+        "modes": {
+          "checksum": {
+            "digest": "d1da75f8",
+            "rounds": [
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      9.938,
+                      10.18,
+                      9.79,
+                      9.56,
+                      10.253,
+                      9.775
+                    ],
+                    "median_ms": 9.79
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      3.601,
+                      3.18,
+                      3.101,
+                      4.772,
+                      3.997,
+                      3.213
+                    ],
+                    "median_ms": 3.213
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      2.723,
+                      2.158,
+                      3.36,
+                      3.812,
+                      3.224,
+                      2.205
+                    ],
+                    "median_ms": 3.224
+                  },
+                  "base": {
+                    "passes_ms": [
+                      11.858,
+                      10.762,
+                      9.992,
+                      9.85,
+                      9.426,
+                      10.628
+                    ],
+                    "median_ms": 9.992
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      3.844,
+                      2.562,
+                      2.733,
+                      2.406,
+                      3.576,
+                      3.576
+                    ],
+                    "median_ms": 2.733
+                  },
+                  "base": {
+                    "passes_ms": [
+                      12.317,
+                      11.857,
+                      11.471,
+                      10.296,
+                      9.543,
+                      11.441
+                    ],
+                    "median_ms": 11.441
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      11.633,
+                      11.027,
+                      10.471,
+                      10.332,
+                      10.533,
+                      9.645
+                    ],
+                    "median_ms": 10.471
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      3.198,
+                      2.593,
+                      2.395,
+                      3.133,
+                      3.504,
+                      3.261
+                    ],
+                    "median_ms": 3.133
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      10.723,
+                      12.061,
+                      10.375,
+                      10.216,
+                      9.882,
+                      11.386
+                    ],
+                    "median_ms": 10.375
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      3.301,
+                      3.559,
+                      4.322,
+                      3.327,
+                      3.282,
+                      3.724
+                    ],
+                    "median_ms": 3.559
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      3.428,
+                      2.927,
+                      3.08,
+                      3.093,
+                      3.045,
+                      2.689
+                    ],
+                    "median_ms": 3.045
+                  },
+                  "base": {
+                    "passes_ms": [
+                      9.554,
+                      9.423,
+                      10.501,
+                      9.969,
+                      9.73,
+                      11.853
+                    ],
+                    "median_ms": 9.969
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      2.768,
+                      3.409,
+                      3.535,
+                      2.993,
+                      3.22,
+                      3.199
+                    ],
+                    "median_ms": 3.22
+                  },
+                  "base": {
+                    "passes_ms": [
+                      9.895,
+                      11.296,
+                      9.784,
+                      10.007,
+                      11.079,
+                      10.323
+                    ],
+                    "median_ms": 10.323
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      12.361,
+                      18.186,
+                      12.334,
+                      10.295,
+                      11.675,
+                      10.671
+                    ],
+                    "median_ms": 11.675
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      4.783,
+                      3.98,
+                      3.871,
+                      3.499,
+                      3.59,
+                      3.753
+                    ],
+                    "median_ms": 3.753
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      12.054,
+                      10.626,
+                      11.713,
+                      12.256,
+                      13.014,
+                      11.432
+                    ],
+                    "median_ms": 11.713
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      3.032,
+                      2.784,
+                      2.662,
+                      3.352,
+                      3.624,
+                      2.766
+                    ],
+                    "median_ms": 2.784
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      2.415,
+                      3.943,
+                      4.176,
+                      3.383,
+                      2.772,
+                      4.236
+                    ],
+                    "median_ms": 3.943
+                  },
+                  "base": {
+                    "passes_ms": [
+                      12.471,
+                      13.04,
+                      11.929,
+                      12.363,
+                      11.367,
+                      12.611
+                    ],
+                    "median_ms": 12.363
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      3.159,
+                      3.216,
+                      4.65,
+                      4.118,
+                      3.352,
+                      2.574
+                    ],
+                    "median_ms": 3.352
+                  },
+                  "base": {
+                    "passes_ms": [
+                      11.181,
+                      12.328,
+                      11.097,
+                      10.055,
+                      9.803,
+                      9.676
+                    ],
+                    "median_ms": 10.055
+                  }
+                }
+              }
+            ],
+            "median_paired_reduction_percent": {
+              "columns": 68.45698192497827
+            }
+          },
+          "decode": {
+            "digest": "cab7e8cc",
+            "rounds": [
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      29.823,
+                      27.99,
+                      28.068,
+                      31.272,
+                      29.382,
+                      27.591
+                    ],
+                    "median_ms": 28.068
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      21.662,
+                      21.046,
+                      21.452,
+                      20.067,
+                      20.666,
+                      20.589
+                    ],
+                    "median_ms": 20.666
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      24.279,
+                      20.733,
+                      22.206,
+                      21.657,
+                      25.791,
+                      27.199
+                    ],
+                    "median_ms": 22.206
+                  },
+                  "base": {
+                    "passes_ms": [
+                      26.772,
+                      27.675,
+                      29.028,
+                      26.773,
+                      29.427,
+                      31.773
+                    ],
+                    "median_ms": 29.028
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      21.518,
+                      20.708,
+                      23.326,
+                      20.035,
+                      22.801,
+                      21.939
+                    ],
+                    "median_ms": 21.939
+                  },
+                  "base": {
+                    "passes_ms": [
+                      26.394,
+                      28.618,
+                      28.318,
+                      28.208,
+                      28.68,
+                      29.363
+                    ],
+                    "median_ms": 28.618
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      29.539,
+                      27.93,
+                      31.852,
+                      27.2,
+                      28.552,
+                      28.354
+                    ],
+                    "median_ms": 28.354
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      24.047,
+                      32.536,
+                      25.866,
+                      24.015,
+                      113.658,
+                      93.422
+                    ],
+                    "median_ms": 32.536
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      30.094,
+                      26.422,
+                      27.916,
+                      29.407,
+                      29.865,
+                      29.836
+                    ],
+                    "median_ms": 29.407
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      24.223,
+                      21.966,
+                      23.431,
+                      23.04,
+                      23.523,
+                      20.683
+                    ],
+                    "median_ms": 23.04
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      25.984,
+                      24.096,
+                      25.523,
+                      24.104,
+                      23.577,
+                      20.254
+                    ],
+                    "median_ms": 24.096
+                  },
+                  "base": {
+                    "passes_ms": [
+                      30.268,
+                      30.847,
+                      33.805,
+                      27.522,
+                      32.294,
+                      29.709
+                    ],
+                    "median_ms": 30.847
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      21.398,
+                      20.859,
+                      19.734,
+                      23.227,
+                      22.713,
+                      21.387
+                    ],
+                    "median_ms": 21.387
+                  },
+                  "base": {
+                    "passes_ms": [
+                      28.166,
+                      29.106,
+                      30.017,
+                      28.746,
+                      32.037,
+                      33.624
+                    ],
+                    "median_ms": 30.017
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      29.318,
+                      33.987,
+                      33.503,
+                      29.06,
+                      29.105,
+                      32.515
+                    ],
+                    "median_ms": 32.515
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      25.036,
+                      23.841,
+                      30.944,
+                      26.701,
+                      24.382,
+                      24.519
+                    ],
+                    "median_ms": 24.519
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      36.996,
+                      39.115,
+                      36.03,
+                      30.561,
+                      30.095,
+                      30.741
+                    ],
+                    "median_ms": 30.741
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      21.932,
+                      22.614,
+                      25.48,
+                      28.006,
+                      26.057,
+                      29.602
+                    ],
+                    "median_ms": 26.057
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      26.912,
+                      28.624,
+                      23.35,
+                      23.88,
+                      21.789,
+                      24.019
+                    ],
+                    "median_ms": 23.88
+                  },
+                  "base": {
+                    "passes_ms": [
+                      30.454,
+                      29.182,
+                      31.479,
+                      32.31,
+                      30.725,
+                      37.892
+                    ],
+                    "median_ms": 31.479
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      22.514,
+                      40.08,
+                      27.351,
+                      26.276,
+                      23.185,
+                      23.337
+                    ],
+                    "median_ms": 26.276
+                  },
+                  "base": {
+                    "passes_ms": [
+                      32.906,
+                      31.319,
+                      29.212,
+                      32.762,
+                      34.549,
+                      32.933
+                    ],
+                    "median_ms": 32.762
+                  }
+                }
+              }
+            ],
+            "median_paired_reduction_percent": {
+              "columns": 22.61194643854451
+            }
+          },
+          "bench": {
+            "digest": "cab7e8cc",
+            "rounds": [
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      116.939,
+                      120.085,
+                      120.29,
+                      118.207,
+                      124.096,
+                      110.324
+                    ],
+                    "median_ms": 120.085
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      121.307,
+                      127.675,
+                      127.708,
+                      114.206,
+                      144.178,
+                      122.362
+                    ],
+                    "median_ms": 127.675
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      133.518,
+                      122.684,
+                      109.162,
+                      117.244,
+                      124.412,
+                      135.692
+                    ],
+                    "median_ms": 122.684
+                  },
+                  "base": {
+                    "passes_ms": [
+                      144.368,
+                      124.712,
+                      147.608,
+                      125.314,
+                      155.126,
+                      143.871
+                    ],
+                    "median_ms": 143.871
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      145.228,
+                      142.563,
+                      144.415,
+                      154.35,
+                      138.147,
+                      147.619
+                    ],
+                    "median_ms": 144.415
+                  },
+                  "base": {
+                    "passes_ms": [
+                      139.582,
+                      145.004,
+                      136.683,
+                      134.081,
+                      141.264,
+                      133.873
+                    ],
+                    "median_ms": 136.683
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      162.719,
+                      188.12,
+                      159.169,
+                      144.262,
+                      154.72,
+                      138.655
+                    ],
+                    "median_ms": 154.72
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      121.884,
+                      131.259,
+                      119.363,
+                      127.453,
+                      127.038,
+                      122.624
+                    ],
+                    "median_ms": 127.038
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      192.102,
+                      199.837,
+                      187.269,
+                      168.886,
+                      127.573,
+                      135.719
+                    ],
+                    "median_ms": 168.886
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      119.459,
+                      138.636,
+                      139.046,
+                      139.232,
+                      122.5,
+                      128.65
+                    ],
+                    "median_ms": 138.636
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      126.253,
+                      151.349,
+                      142.873,
+                      143.122,
+                      149.712,
+                      167.721
+                    ],
+                    "median_ms": 149.712
+                  },
+                  "base": {
+                    "passes_ms": [
+                      179.899,
+                      132.37,
+                      136.477,
+                      151.531,
+                      136.343,
+                      144.968
+                    ],
+                    "median_ms": 136.477
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      131.349,
+                      117.476,
+                      128.364,
+                      118.74,
+                      112.752,
+                      104.405
+                    ],
+                    "median_ms": 117.476
+                  },
+                  "base": {
+                    "passes_ms": [
+                      129.897,
+                      119.679,
+                      130.306,
+                      141.756,
+                      130.551,
+                      142.68
+                    ],
+                    "median_ms": 130.551
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      154.635,
+                      149.432,
+                      125.312,
+                      119.162,
+                      120.843,
+                      127.941
+                    ],
+                    "median_ms": 125.312
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      111.743,
+                      103.536,
+                      104.776,
+                      119.67,
+                      123.793,
+                      101.859
+                    ],
+                    "median_ms": 104.776
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      143.163,
+                      122.419,
+                      116.445,
+                      131.171,
+                      125.281,
+                      116.891
+                    ],
+                    "median_ms": 122.419
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      128.536,
+                      107.962,
+                      141.165,
+                      121.415,
+                      112.265,
+                      127.441
+                    ],
+                    "median_ms": 121.415
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      115.836,
+                      108.09,
+                      136.493,
+                      116.444,
+                      118.096,
+                      114.87
+                    ],
+                    "median_ms": 116.444
+                  },
+                  "base": {
+                    "passes_ms": [
+                      130.661,
+                      134.085,
+                      131.846,
+                      120.105,
+                      125.527,
+                      129.569
+                    ],
+                    "median_ms": 129.569
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      119.166,
+                      121.075,
+                      120.39,
+                      122.075,
+                      117.349,
+                      136.585
+                    ],
+                    "median_ms": 121.075
+                  },
+                  "base": {
+                    "passes_ms": [
+                      138.912,
+                      154.503,
+                      145.698,
+                      136.52,
+                      151.444,
+                      145.508
+                    ],
+                    "median_ms": 145.698
+                  }
+                }
+              }
+            ],
+            "median_paired_reduction_percent": {
+              "columns": 12.428062327869544
+            }
+          }
+        }
+      },
+      "authored": {
+        "sha256": "20e95c3f97e3d9a3881061303ff46396f482287e26a18994219ea0e4956b666b",
+        "records": 128,
+        "modes": {
+          "checksum": {
+            "digest": "1fa1dc50",
+            "rounds": [
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      6.569,
+                      5.632,
+                      6.61,
+                      6.731,
+                      6.151,
+                      5.575
+                    ],
+                    "median_ms": 6.151
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      1.755,
+                      1.522,
+                      1.1,
+                      1.464,
+                      1.464,
+                      1.887
+                    ],
+                    "median_ms": 1.464
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      2.431,
+                      1.268,
+                      1.754,
+                      1.594,
+                      1.557,
+                      1.693
+                    ],
+                    "median_ms": 1.594
+                  },
+                  "base": {
+                    "passes_ms": [
+                      5.863,
+                      5.353,
+                      5.786,
+                      7.235,
+                      6.863,
+                      5.753
+                    ],
+                    "median_ms": 5.786
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      1.399,
+                      1.533,
+                      1.389,
+                      1.434,
+                      1.278,
+                      1.328
+                    ],
+                    "median_ms": 1.389
+                  },
+                  "base": {
+                    "passes_ms": [
+                      5.048,
+                      6.102,
+                      6.293,
+                      6.235,
+                      6.049,
+                      5.663
+                    ],
+                    "median_ms": 6.102
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      5.37,
+                      7.575,
+                      5.471,
+                      6.203,
+                      6.212,
+                      6.127
+                    ],
+                    "median_ms": 6.203
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      1.818,
+                      1.706,
+                      1.937,
+                      2.934,
+                      2.759,
+                      1.816
+                    ],
+                    "median_ms": 1.937
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      6.17,
+                      6.112,
+                      5.974,
+                      5.623,
+                      5.977,
+                      5.393
+                    ],
+                    "median_ms": 5.974
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      1.528,
+                      1.549,
+                      1.372,
+                      1.554,
+                      1.769,
+                      1.618
+                    ],
+                    "median_ms": 1.554
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      1.765,
+                      2.152,
+                      2.372,
+                      2.464,
+                      1.367,
+                      1.172
+                    ],
+                    "median_ms": 2.152
+                  },
+                  "base": {
+                    "passes_ms": [
+                      5.435,
+                      6.284,
+                      6.085,
+                      7.134,
+                      5.404,
+                      5.878
+                    ],
+                    "median_ms": 6.085
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      2.105,
+                      2.394,
+                      2.558,
+                      1.801,
+                      1.664,
+                      1.209
+                    ],
+                    "median_ms": 1.801
+                  },
+                  "base": {
+                    "passes_ms": [
+                      5.652,
+                      5.413,
+                      5.622,
+                      5.633,
+                      6.188,
+                      5.721
+                    ],
+                    "median_ms": 5.633
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      6.03,
+                      5.961,
+                      5.404,
+                      6.345,
+                      5.297,
+                      5.805
+                    ],
+                    "median_ms": 5.805
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      1.652,
+                      1.687,
+                      1.712,
+                      1.41,
+                      1.332,
+                      1.92
+                    ],
+                    "median_ms": 1.687
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      5.816,
+                      5.499,
+                      6.022,
+                      6.413,
+                      6.033,
+                      6.569
+                    ],
+                    "median_ms": 6.033
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      1.7,
+                      2.19,
+                      2.752,
+                      1.419,
+                      2.142,
+                      1.59
+                    ],
+                    "median_ms": 2.142
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      2.335,
+                      2.369,
+                      2.271,
+                      1.768,
+                      1.641,
+                      1.154
+                    ],
+                    "median_ms": 1.768
+                  },
+                  "base": {
+                    "passes_ms": [
+                      6.371,
+                      4.935,
+                      6.066,
+                      6.269,
+                      6.095,
+                      6.514
+                    ],
+                    "median_ms": 6.095
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      1.993,
+                      2.474,
+                      2.02,
+                      1.832,
+                      1.54,
+                      1.731
+                    ],
+                    "median_ms": 1.832
+                  },
+                  "base": {
+                    "passes_ms": [
+                      6.084,
+                      5.945,
+                      5.965,
+                      6.156,
+                      6.1,
+                      6.003
+                    ],
+                    "median_ms": 6.003
+                  }
+                }
+              }
+            ],
+            "median_paired_reduction_percent": {
+              "columns": 70.21038576319074
+            }
+          },
+          "decode": {
+            "digest": "9cd9ce8a",
+            "rounds": [
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      18.178,
+                      17.992,
+                      17.01,
+                      22.716,
+                      19.713,
+                      23.626
+                    ],
+                    "median_ms": 19.713
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      19.433,
+                      22.014,
+                      22.455,
+                      18.256,
+                      17.334,
+                      16.689
+                    ],
+                    "median_ms": 18.256
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      18.363,
+                      17.75,
+                      14.752,
+                      15.672,
+                      14.188,
+                      15.231
+                    ],
+                    "median_ms": 15.231
+                  },
+                  "base": {
+                    "passes_ms": [
+                      21.737,
+                      24.327,
+                      20.939,
+                      22.406,
+                      23.839,
+                      29.366
+                    ],
+                    "median_ms": 23.839
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      13.559,
+                      17.547,
+                      13.897,
+                      16.118,
+                      14.697,
+                      25.213
+                    ],
+                    "median_ms": 16.118
+                  },
+                  "base": {
+                    "passes_ms": [
+                      19.079,
+                      22.126,
+                      18.57,
+                      21.662,
+                      25.754,
+                      19.689
+                    ],
+                    "median_ms": 21.662
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      17.228,
+                      18.134,
+                      18.909,
+                      21.548,
+                      16.209,
+                      17.288
+                    ],
+                    "median_ms": 18.134
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      16.563,
+                      14.096,
+                      17.731,
+                      21.882,
+                      32.949,
+                      25.355
+                    ],
+                    "median_ms": 21.882
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      25.1,
+                      27.703,
+                      34.923,
+                      36.23,
+                      26.786,
+                      25.147
+                    ],
+                    "median_ms": 27.703
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      19.767,
+                      25.954,
+                      20.497,
+                      15.226,
+                      16.679,
+                      22.409
+                    ],
+                    "median_ms": 20.497
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      13.262,
+                      13.26,
+                      14.838,
+                      13.514,
+                      18.291,
+                      14.928
+                    ],
+                    "median_ms": 14.838
+                  },
+                  "base": {
+                    "passes_ms": [
+                      19.682,
+                      20.358,
+                      19.588,
+                      22.451,
+                      18.882,
+                      18.015
+                    ],
+                    "median_ms": 19.588
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      13.828,
+                      14.873,
+                      12.679,
+                      13.393,
+                      17.87,
+                      12.664
+                    ],
+                    "median_ms": 13.393
+                  },
+                  "base": {
+                    "passes_ms": [
+                      18.068,
+                      17.865,
+                      19.776,
+                      18.297,
+                      21.694,
+                      19.859
+                    ],
+                    "median_ms": 19.776
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      16.808,
+                      16.988,
+                      17.879,
+                      17.734,
+                      21.568,
+                      19.342
+                    ],
+                    "median_ms": 17.879
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      14.125,
+                      13.656,
+                      12.871,
+                      14.367,
+                      12.505,
+                      16.895
+                    ],
+                    "median_ms": 13.656
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      21.181,
+                      18.26,
+                      20.376,
+                      20.749,
+                      23.154,
+                      17.877
+                    ],
+                    "median_ms": 20.376
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      15.379,
+                      19.312,
+                      12.73,
+                      13.528,
+                      13.59,
+                      14.883
+                    ],
+                    "median_ms": 13.59
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      13.415,
+                      14.369,
+                      13.347,
+                      15.056,
+                      15.478,
+                      17.122
+                    ],
+                    "median_ms": 15.056
+                  },
+                  "base": {
+                    "passes_ms": [
+                      18.321,
+                      18.915,
+                      16.56,
+                      21.099,
+                      17.838,
+                      17.568
+                    ],
+                    "median_ms": 17.838
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      14.421,
+                      12.57,
+                      15.76,
+                      15.911,
+                      13.604,
+                      12.903
+                    ],
+                    "median_ms": 13.604
+                  },
+                  "base": {
+                    "passes_ms": [
+                      20.655,
+                      22.334,
+                      18.449,
+                      19.488,
+                      17.842,
+                      21.2
+                    ],
+                    "median_ms": 19.488
+                  }
+                }
+              }
+            ],
+            "median_paired_reduction_percent": {
+              "columns": 25.80241399006869
+            }
+          },
+          "bench": {
+            "digest": "9cd9ce8a",
+            "rounds": [
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      64.911,
+                      66.309,
+                      73.251,
+                      69.991,
+                      81.164,
+                      80.804
+                    ],
+                    "median_ms": 73.251
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      72.23,
+                      63.282,
+                      67.193,
+                      70.666,
+                      124.273,
+                      72.29
+                    ],
+                    "median_ms": 70.666
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      60.374,
+                      73.668,
+                      82.263,
+                      91.252,
+                      81.148,
+                      86.053
+                    ],
+                    "median_ms": 82.263
+                  },
+                  "base": {
+                    "passes_ms": [
+                      69.135,
+                      79.758,
+                      72.594,
+                      90.195,
+                      80.55,
+                      87.364
+                    ],
+                    "median_ms": 80.55
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      72.738,
+                      69.046,
+                      59.246,
+                      68.483,
+                      64.516,
+                      64.456
+                    ],
+                    "median_ms": 64.516
+                  },
+                  "base": {
+                    "passes_ms": [
+                      63.991,
+                      75.2,
+                      72.187,
+                      63.11,
+                      68.293,
+                      68.767
+                    ],
+                    "median_ms": 68.767
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      67.248,
+                      56.919,
+                      62.855,
+                      66.109,
+                      57.851,
+                      57.78
+                    ],
+                    "median_ms": 57.851
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      58.868,
+                      59.694,
+                      55.35,
+                      57.89,
+                      65.953,
+                      66.311
+                    ],
+                    "median_ms": 59.694
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      63.802,
+                      66.554,
+                      61.737,
+                      59.226,
+                      65.911,
+                      69.31
+                    ],
+                    "median_ms": 65.911
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      64.222,
+                      54.482,
+                      64.001,
+                      63.356,
+                      61.382,
+                      59.172
+                    ],
+                    "median_ms": 61.382
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      62.569,
+                      62.685,
+                      59.386,
+                      50.062,
+                      53.914,
+                      55.491
+                    ],
+                    "median_ms": 55.491
+                  },
+                  "base": {
+                    "passes_ms": [
+                      75.044,
+                      62.168,
+                      62.982,
+                      66.566,
+                      64.088,
+                      61.849
+                    ],
+                    "median_ms": 62.982
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      55.544,
+                      69.747,
+                      72.858,
+                      61.796,
+                      52.702,
+                      57.719
+                    ],
+                    "median_ms": 61.796
+                  },
+                  "base": {
+                    "passes_ms": [
+                      59.698,
+                      62.422,
+                      66.124,
+                      75.806,
+                      72.446,
+                      67.799
+                    ],
+                    "median_ms": 67.799
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      66.234,
+                      60.689,
+                      66.187,
+                      66.16,
+                      66.144,
+                      59.73
+                    ],
+                    "median_ms": 66.144
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      68.027,
+                      59.442,
+                      79.447,
+                      66.412,
+                      63.894,
+                      62.546
+                    ],
+                    "median_ms": 63.894
+                  }
+                }
+              },
+              {
+                "order": [
+                  "base",
+                  "columns"
+                ],
+                "samples": {
+                  "base": {
+                    "passes_ms": [
+                      72.545,
+                      77.661,
+                      78.88,
+                      68.789,
+                      64.082,
+                      58.745
+                    ],
+                    "median_ms": 68.789
+                  },
+                  "columns": {
+                    "passes_ms": [
+                      51.478,
+                      55.076,
+                      57.218,
+                      57.652,
+                      66.674,
+                      61.285
+                    ],
+                    "median_ms": 57.652
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      63.104,
+                      60.027,
+                      61.221,
+                      71.015,
+                      60.445,
+                      54.489
+                    ],
+                    "median_ms": 60.445
+                  },
+                  "base": {
+                    "passes_ms": [
+                      63.791,
+                      64.795,
+                      59.247,
+                      61.864,
+                      64.309,
+                      65.157
+                    ],
+                    "median_ms": 64.309
+                  }
+                }
+              },
+              {
+                "order": [
+                  "columns",
+                  "base"
+                ],
+                "samples": {
+                  "columns": {
+                    "passes_ms": [
+                      62.415,
+                      78.712,
+                      70.404,
+                      68.373,
+                      72.815,
+                      66.091
+                    ],
+                    "median_ms": 70.404
+                  },
+                  "base": {
+                    "passes_ms": [
+                      68.276,
+                      77.76,
+                      133.383,
+                      73.033,
+                      67.764,
+                      68.113
+                    ],
+                    "median_ms": 73.033
+                  }
+                }
+              }
+            ],
+            "median_paired_reduction_percent": {
+              "columns": 6.095117204255263
+            }
+          }
+        }
+      }
+    }
+  },
+  "full_save": {
+    "cpu_mask": 524288,
+    "runs": [
+      {
+        "pair": 0,
+        "side": "base",
+        "ms": {
+          "0": 557.852,
+          "1": 619.9105,
+          "2": 433.4223
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 0,
+        "side": "columns",
+        "ms": {
+          "0": 431.8717,
+          "1": 400.4305,
+          "2": 408.7964
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 1,
+        "side": "columns",
+        "ms": {
+          "0": 489.2314,
+          "1": 441.9943,
+          "2": 420.2833
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 1,
+        "side": "base",
+        "ms": {
+          "0": 488.7382,
+          "1": 453.5446,
+          "2": 490.4325
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 2,
+        "side": "base",
+        "ms": {
+          "0": 513.7738,
+          "1": 444.2118,
+          "2": 481.5259
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 2,
+        "side": "columns",
+        "ms": {
+          "0": 489.3061,
+          "1": 452.9374,
+          "2": 464.3762
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 3,
+        "side": "columns",
+        "ms": {
+          "0": 526.5729,
+          "1": 482.6318,
+          "2": 493.7503
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 3,
+        "side": "base",
+        "ms": {
+          "0": 551.4493,
+          "1": 622.3965,
+          "2": 546.7627
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 4,
+        "side": "base",
+        "ms": {
+          "0": 604.1648,
+          "1": 634.0765,
+          "2": 478.6912
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 4,
+        "side": "columns",
+        "ms": {
+          "0": 444.3768,
+          "1": 391.2253,
+          "2": 393.0728
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 5,
+        "side": "columns",
+        "ms": {
+          "0": 413.072,
+          "1": 397.5334,
+          "2": 395.035
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 5,
+        "side": "base",
+        "ms": {
+          "0": 435.6728,
+          "1": 420.4696,
+          "2": 407.909
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 6,
+        "side": "base",
+        "ms": {
+          "0": 457.3589,
+          "1": 410.6698,
+          "2": 405.1407
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 6,
+        "side": "columns",
+        "ms": {
+          "0": 440.9034,
+          "1": 415.5615,
+          "2": 381.1284
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 7,
+        "side": "columns",
+        "ms": {
+          "0": 489.0974,
+          "1": 434.1863,
+          "2": 438.405
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 7,
+        "side": "base",
+        "ms": {
+          "0": 485.9631,
+          "1": 410.5501,
+          "2": 440.6604
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 8,
+        "side": "base",
+        "ms": {
+          "0": 498.8987,
+          "1": 535.9541,
+          "2": 463.3035
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 8,
+        "side": "columns",
+        "ms": {
+          "0": 455.4882,
+          "1": 427.7493,
+          "2": 524.1215
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 9,
+        "side": "columns",
+        "ms": {
+          "0": 457.8028,
+          "1": 432.1844,
+          "2": 421.6285
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 9,
+        "side": "base",
+        "ms": {
+          "0": 484.0368,
+          "1": 449.9327,
+          "2": 426.8073
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 10,
+        "side": "base",
+        "ms": {
+          "0": 486.6418,
+          "1": 484.3599,
+          "2": 509.0411
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      },
+      {
+        "pair": 10,
+        "side": "columns",
+        "ms": {
+          "0": 509.3999,
+          "1": 423.691,
+          "2": 482.6515
+        },
+        "growth": [
+          2232320,
+          0,
+          0
+        ]
+      }
+    ],
+    "regions": {
+      "r.0.0.mcr": "f8525a6c64b1c7745f31cb9474c88f74418f48db32c5614bef0ec5358c5503f5",
+      "r.1.-1.mcr": "e06c7742b8578289562c2fd3440f8101d36cad41b016ad518261229e37a0047a",
+      "r.10.-1.mcr": "93185f8bdc7871d82b283f221c63ac4c7b99d3169bdc769cce63b5b1c72babb8",
+      "r.11.-1.mcr": "3e5d9fe517db51e37b5c35da93ae740b2f34e598ecacc39a3d0c4791e841d184",
+      "r.12.-1.mcr": "521b03d38bffc7e88dc2e0a76f3ffc2591af86bc917c3ff8b9dc4bf0e0dddcf1",
+      "r.13.-1.mcr": "c45da50341f046eb80a937015150c9591b626de837fcd583831e6cc26d0e4c21",
+      "r.14.-1.mcr": "4f81b0c07086cb0704287e69b288f2972ab9a4d3889fa674071b772948bb29b2",
+      "r.15.-1.mcr": "07fd7e8456826c7c39e863bb5d3d8ade8c121016ac0c05eebe2314d9ca53154c",
+      "r.16.-1.mcr": "991ec04d229ae29db903c36feb57a245bb5107c9232e351defa7afb5ab522d1e",
+      "r.17.-1.mcr": "270530b9c4819631ed4a3fbfbd8104835d286a95a4b0393eba391c390671a360",
+      "r.2.-1.mcr": "2111fe224607335fc80954f30d902f352e1718d280a431020095fdee306e995a",
+      "r.3.-1.mcr": "45a5bc2b78a99794f696cabfc49f3f1212c81c283ebbdf95a211e0979cddb31c",
+      "r.4.-1.mcr": "ce7b17203db3e11aca96c9d1ecc45667e5f501d7117d0f8f147d38befefb6811",
+      "r.5.-1.mcr": "51dd356ced86cf4f506eefd0094d963e6b7f180584c9214a535097ee8acb4688",
+      "r.6.-1.mcr": "2445108a2b63286c76914e453cffcebc6fdd4c4234be0408aef53e120da8d17b",
+      "r.7.-1.mcr": "38c19ad9afe69a29ef976ea670c8c420e12f89460724414c16cb60f0fd03243d",
+      "r.8.-1.mcr": "26d8aeeda84f7586b53c7c50d3b9cd3c37fdbceddf27296556761b038ff74ba0",
+      "r.9.-1.mcr": "a2d8c475932921030bf511f8a56edf6f23389cacb569e9aa7149c0cb1a5fcbcf"
+    },
+    "warmup_pairs": 1,
+    "region_hash_scope": "All region bytes except the timestamp sector. Each run independently decoded all 513 records.",
+    "median_paired_reduction_percent": {
+      "0": 4.636721697976942,
+      "1": 4.6997787566278815,
+      "2": 4.372855424546895
+    },
+    "median_elapsed_ms": {
+      "0": {
+        "base": 487.69,
+        "columns": 473.4501
+      },
+      "1": {
+        "base": 451.73865,
+        "columns": 429.96685
+      },
+      "2": {
+        "base": 470.99735,
+        "columns": 430.01675
+      }
+    },
+    "lower_elapsed_pairs": {
+      "0": 7,
+      "1": 7,
+      "2": 9
+    }
+  },
+  "stream_verification": {
+    "authored": {
+      "cases": 128,
+      "sha256": "4ccefbdd6698b7a56866f788e9ecbba4ec92498f609b2e124d5e0cbe14ede9de"
+    },
+    "generated": {
+      "cases": 256,
+      "sha256": "a182d79820136b8ff739f36847459657f0180df2ef5c0b2881d5950deadac73f"
+    },
+    "boundaries": {
+      "cases": 4320,
+      "sha256": "cedbc3bce896220f0ebcd7ae0bf2f4098e19e832430903ba2b7e426ac5f199c5"
+    },
+    "settled": {
+      "cases": 423,
+      "sha256": "dd43fb5edf8c1c0d8aeb85f6923927d6600c4fbd3879d9aec23749e0629ef642"
+    }
+  },
+  "checksum_controls_passed": 14257
+}

@@ -1,0 +1,3780 @@
+{
+  "baseline_commit": "43e46f9ecdea68ad816534232c786a00ae9b1407",
+  "platform": "Windows x86-64, Intel Core i9-10900F, strict MSVC Release",
+  "native_layout": {
+    "parent_bytes": 554608,
+    "ordinary_prefix_bytes": 2064,
+    "eight_camera_errors": 24448,
+    "four_held_errors": 528096,
+    "deferred_bytes": 552544
+  },
+  "method": {
+    "pair_groups": 6,
+    "fixed": "4096 actual hand admissions reaching the missing Display and checked retirement per sample; eight samples, first two warmups.",
+    "offscreen": "128 actual completed first-person calls and retirements per sample. Prepared full hand and dry overlay, and the same dry overlay with the GUI hidden. Eight samples per mode, first two warmups.",
+    "semantics": "Every offscreen process still verifies all 64 original outer matrices, full RA states, arm geometry and visible authored pixels before and after the private timing addition. Thread cycles measure CPU work around the native entry and retirement."
+  },
+  "sources": {
+    "src/client/world/entity_renderer/first_person_hand.c": "11c4b683cafd2e7732b67eebca7970bb31a8d7838634784a7945f57af102b16b",
+    "src/client/world/entity_renderer/held_item_draw.c": "bf20116497dc9bbbc523cf68334c042a07be5c1bf0ec70575e645b2e548c5c2b",
+    "src/client/world/entity_renderer/held_item_draw_internal.h": "20bbe5ac87db5f53a6686daf5eab8f72850da5b5548320106862ad97679b3e4a",
+    "tests/client/world/test_first_person_hand.c": "08a2282faa139707c25f9a716da6916093516a9632cbc1254dd6d9bae77df15d"
+  },
+  "prefix_trials": {
+    "build": {
+      "arms": {
+        "baseline": {
+          "executable_sha256": "f9ba38abb3cb83631d584224a375bc01de0618e76f6b53e27f9149a02383e93d",
+          "object_sha256": "9ea2032b7fca1b00444cbbb78c0deaf125913df95e8ea1361771d8d68d821fe5",
+          "source_sha256": "dc8aa119904e2a3128113ff2c3fcb90e73322d7171062ae03db34760e8d59d70",
+          "response_sha256": "51962ae9f7a2f806266c80e062dd5fac5671b7d7a21a554b171d939a9695ca8f",
+          "map_owners": {
+            "entity_renderer_first_person_hand_entered": "quad.obj",
+            "main": "quad.obj"
+          }
+        },
+        "tail": {
+          "executable_sha256": "4b3c964fccf0d7460eb0dc96223b7e925d70a63e3f56d9c69bcc458d0cf9d585",
+          "object_sha256": "fe8eb4ceef97f6b5a6935a2db97eee27c615dc371ee5f7040c300a95c3849093",
+          "source_sha256": "37e947ce6a73bf3c3bbb3b87af6a19c46d0a9a52b482b82759a3a2a433a7843b",
+          "response_sha256": "6898e46ac42a61d2614a6c15cc993493960726a173e835c3686c16d89de57e15",
+          "map_owners": {
+            "entity_renderer_first_person_hand_entered": "quad.obj",
+            "main": "quad.obj"
+          }
+        },
+        "quiet": {
+          "executable_sha256": "1f587e4f2d0d7fff50ebc51e493f5721d93682c901bf86d44c63442da5ca8866",
+          "object_sha256": "d04b6b67140882a3a3db623e0080376a96d86d02494cfb20ff717c9c2b1eed26",
+          "source_sha256": "acae68c91b170f0d7e79debb13cb56f572b222cdbea8c3608cd7c0cb0623a66c",
+          "response_sha256": "0b712ca296f579b29fe665536a8d97183f0b1fe4a667af7dc827bda38527243d",
+          "map_owners": {
+            "entity_renderer_first_person_hand_entered": "quad.obj",
+            "main": "quad.obj"
+          }
+        }
+      },
+      "probe": "f390d5095250035f9e3bb197e89e5cb704addd478a3f0823fe47523ee5c46a95",
+      "archives": {
+        "mc_client_runtime.lib": "8621f29cc452410c713ae8fdca1aca1dc36c4c47a883231b74fa65188e594925",
+        "mc_client_saves.lib": "3a2ec9d699c31d0c617fa57f3d2ca0e31c0bc836c194e9054bf58eeda9268379",
+        "mc_client_source_screen_drawing.lib": "01c3d5aeec4590de2554e587eb39b04bb14eb4eb2f67798ed18473fe49dc50c1",
+        "mc_client_gui_main_menu.lib": "fc27f8ddbafd6da939988e21b5b98eec23e64b51e891a4181be8b391cdde7b5a",
+        "mc_client_assets.lib": "96a422d9b682165a81307f02a2badb8d80fa35b90781f1d2aef74f0a3676819c",
+        "mc_client_source_screen_events.lib": "fc166fcd9882ce63c272859a93664837a84518e7d5d9cc4281e5762d2c3572f1",
+        "mc_client_screen_transitions.lib": "79c465bcfb408ecde52650cba6a4d64fe6d976ff03b80ca44f476b2e64347c76",
+        "mc_client_world_load.lib": "20b57164bf329968ff5ee3aed4890a474dd37c956e547774459aeb777665cb65",
+        "mc_client_application_startup.lib": "8fc6e1285527552aac6b1ccf34a6e683e8b7555f10554a37de0b00745030c780",
+        "mc_client_application_constructor.lib": "d6ac139f9d68945132743052e3a11806fcf2e8937646376b31c7eebb05fa3b95",
+        "mc_client_timer_construction.lib": "975de70e172e4785ad2cb18547c79af949a6b96e57a2470dea112031d1824782",
+        "mc_client_timer.lib": "f0fb34eee453444412dbf3c7a258e4ca4e5846ddc4c54d624145a18455a206b4",
+        "mc_client_directory_inputs.lib": "a3dceafbeae04045b10b8e5c8f155dae73ea09e62610d9daea215cebcedb926b",
+        "mc_client_render_manager_hands.lib": "f7a114f48900bbc3032d93248170e04a6e54312a63915b98ba9de91b02b28071",
+        "mc_client_gl_diagnostics.lib": "aafa73df6925c0364c1c2a41afcbc9c55d817d9549648136189163b28458d530",
+        "mc_client_entity_renderer.lib": "30b8debc7cf734bab5acbdcb7ef4d092f277cb8340734b0c9c3b0bed393be19b",
+        "mc_client_render_global.lib": "9bb8ac81781159bce079725e60c565925215eb6edb5cbf3230dd635c05b2cd1f",
+        "mc_client_tile_renderer_draw.lib": "6bf51f5ee8310dd43c8beeb04b1b5d25aa2401bd2b09795e0b9b835cf2720de2",
+        "mc_client_particles_draw.lib": "18d283b0a2f0d6b53334599176e44662de7b09d5d3dbdecf4957cb4639074b48",
+        "mc_client_cx.lib": "cc74af27e6b0a04db9c48f49af466c2a7a2fd7b5043bf607664ba827da928812",
+        "mc_client_render_manager_cpu.lib": "fb8b82bca6b671ab9ad0d1f13c05212ec70730a32b1cce80cc8c2b7259c22dd4",
+        "mc_client_source_screens.lib": "444f53732129f317806d25f3af2c35ed06f79d6cdcf9da26d88a8cb9857ab3ff",
+        "mc_client_startup_input.lib": "46293459996a91695511b224d26b0a57bbe8347e0edeae7e2f37856c01937852",
+        "mc_platform_date_format.lib": "74401d1aa20b4cc91ae336bcc03aadc0732e1b2f7fe78152121cbd5810df0adc",
+        "mc_client_resource_download.lib": "61a69c0f96cb6c7e9f617c5efb4f323da06a973c657f51e48f0ac18efc886c49",
+        "mc_client_application_owner.lib": "c99cee5f5d52fabf5f9e49a1dcbdcf3ff34dfacfe1ede906b614578247bb454b",
+        "mc_client_cx_cpu.lib": "c233accfa09f2f03a32b800e5116fccb3a2b5e3165e70651a607cd169e79e9d9",
+        "mc_client_screen_classes.lib": "ee7e96a72938d435bc8c366180febb626b626a307c7fd63eca81a2c726f62c4e",
+        "mc_java_xml_documents.lib": "096cc12bcbc51100bc9d774bab67812e91f15403aa613b5f9756aa9b58d1dec7",
+        "_deps\\mc_resource_expat-build\\libexpatMD.lib": "7db19de9e0105393ac5a9ce666a6e79da020ed98214c2840c29851b580103b93",
+        "mc_client_singleplayer_controller.lib": "129323157bca6acd836771b9ccb61e3fb4e133120725baaf7671662643495972",
+        "mc_item_use.lib": "fff36d9026457537b6baea722adc0ff970ac6a08c2891d10521a879230ca70ca",
+        "mc_client_texture_effects.lib": "1c98d049e11a938b24e3d081097784912f5708d8fb377604152300c9e1759521",
+        "mc_sound_backend.lib": "57c716cba17d794285d8017a9272ebe732ef4d3b1aa801d1b4c677b318d7c840",
+        "mc_sound_decoder.lib": "2cb3f5fd114b9d81c59228193a80ba9bcc5958256ecb70d7f3719eaf018c1cc5",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbisfile.lib": "9bf742c06111fd23d0bc5875dc7e957b0606df6436f8c0f3474ee489357d165c",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbis.lib": "b2e7259f99e9184d74f12f42e7a87e7c69c6e04914ffda1a8dd0090cbe6e6d0e",
+        "_deps\\mc_ogg-build\\build\\ogg.lib": "d0c59470e111c252cc1af8f8d285ac4cb002a5c2d680ba15ed741eb762ef2fbc",
+        "mc_sound_wav.lib": "9752b60799bc27a0b8e259692982f64ba4a72fe2fddfef9da505f11baccebdf9",
+        "_deps\\mc_openal-build\\build\\OpenAL32.lib": "d8dfef5a0679fdcfabcd171d2cb3317e879ee3fd97b4febb239abbafd6f539dd",
+        "mc_client_tile_renderer_cpu.lib": "5fcae248f44edf16f9ee3864976318f4ef0bbd81a21a96c40ae11ad27163c3ef",
+        "mc_client_source_resources.lib": "9627c184d69c2468d6687b2219bfa512ac2f52a0af778e6e4f87e8bf19206d2b",
+        "mc_client_gui_ingame.lib": "af2cf57a516b1c481c71cda7f11b9763e1ab462ce8ddc548cadbe8a840fc4f99",
+        "mc_client_gui.lib": "c823d161a22b587d4e872fca7249c731f4f5b7566e8e039d8456511cdb289bbd",
+        "mc_client_image_downloads.lib": "e09cefeb3e0cbe5fea6d06804655cac910fefbca13c673db097077aee66c2ed6",
+        "mc_client_render_textures.lib": "d546a74d48b18cbfcdab22786cb523fc386f869336a396b2f9d416a9fc7c8282",
+        "mc_client_display.lib": "bed70d2d364b49078dfba9d3b56da5a1acc55d1f2dbd3fd29a9d1ac02f6d947a",
+        "mc_image.lib": "a0ed31a1773478cd6fabb5ac6efe99612603f9e28b38ceebcc959834d6815383",
+        "_deps\\mc_libpng-build\\libpng16_static.lib": "3f2b0a431f7f587a61db9a80115cddbfc6d43c7caa5838fee1cc12156dea415b",
+        "mc_client_sdk_runtime.lib": "869ba3915cecf050fdfaad17e6c3388c52dfe2664e34e655e5a97c13fe8e83f7",
+        "mc_client_canvas.lib": "3a4766f4b0ebd6a6d27789f345c094745936e726b9d3332dfca5d55d329b8052",
+        "mc_client_event_transport.lib": "b654849a094066ef73642256fd40b4119bf8849b0559e36f14c27384c16c699f",
+        "_deps\\mc_sdl3-build\\SDL3-static.lib": "470d9395ad6f392312a6a43c18c842b05c77a50156116939b9d4ed2d3fd053f6",
+        "mc_client_sdk_queue.lib": "7dd626c2ec2a147324c94aa1ad3f4ed6901d09e1bd1cf10c0f3c256473e68ebd",
+        "mc_client_sdk_icons.lib": "733f6ca030e26efb659731caf0d8b3e8308e252dd4b156cd08c65a377b29feb7",
+        "mc_client_texture_packs.lib": "595542540447674b970a1f826dbe3546601f30c480a3f16f0ff8396d69c8ca8d",
+        "mc_client_image_io.lib": "90b39be6d9582acd4c6fb5ebe6af05525dc476b6f8da912cfa8d6c10d62b8368",
+        "mc_resources.lib": "9cf8fac076e4fa8d74aa70e41f214b2d2014613b2dcbbd67a9be5723ee049aec",
+        "mc_client_render_engine.lib": "02a10902195753d53761bd5731ef8bb53154d5947f83c55d71877040bfacb610",
+        "mc_client_default_font.lib": "f91666bd1454ab4f26e1e1a58e200289feb41d36ff80b1dffb4916e8bbde90e5",
+        "_deps\\mc_freetype-build\\freetype.lib": "ffe4724b19b4b80a87db59dba9efa5678fefaf18fef00952cac74404e01c71a0",
+        "mc_simulation.lib": "53adc656c981f006b9a59d116e7949eb1a6d747f7a57a3318b52725e8bbcb655",
+        "mc_math_classes.lib": "75306b10115aeaa76a2a8c2e9eba19609e4f9891cc02ffe58b9332fd78786bb9",
+        "mc_client_notice.lib": "f43fee5eb0eac563c346eceabf77a7d57716e541818d56f5b955ea9a5072a8d9",
+        "mc_inventory.lib": "d0fd3668c1fefd7a9ed43fe55a1e68f51edc90bc0debe85888fb318cb87ffd5c",
+        "mc_registry.lib": "31f31078b6dc85da045447fd6d2b3d0698fc872203a519b111bd9cf44785916e",
+        "mc_block.lib": "4a86ead785947f4cb92495106892d5dafd0ea168ddcca7dbb1479891e305ceac",
+        "mc_client_game_directory.lib": "3840c3f36ed048c6494cad3e892c54ec44bf96c392aedd07c8312c61960cd4c5",
+        "mc_client_directory_native.lib": "d5ee9d897209731029c2ccd4d87a17eb13b85f2b0ce633b79365f79b5194bb26",
+        "mc_world_saved_data.lib": "3b6735f28be132614b35974b8a0844cfcd151dfede5efb7f3f86126c9553c96b",
+        "mc_persistence.lib": "52ec858b443ff250d9d51fbb0718955ff84662033a66dac8937726fb4c8512e4",
+        "mc_gzip_input.lib": "222f5555428a27bdffd0db0856913ad6f94cf70b35e5b5155799ddc4ba5f43d4",
+        "mc_world.lib": "536849e2a0051534b9328c6029572a1d3e2b037cfe20ac1a01031199bacb487e",
+        "mc_entity_classes.lib": "aa358bbb89ab39ef7e0b66857f67d378fab1a4ddac691fbf3fc2799f325b1e9a",
+        "mc_compressed_output.lib": "8ac3f8612da05c728b2cc6800be4e4012ea1620978b640b05b20495b286ada4e",
+        "mc_item.lib": "0571178b579fe5d96b7103fb736d2ed44aa1fce0f24c31b633b49b3eda2208e0",
+        "mc_movement_input.lib": "32e17a7b042bf04418e99d6bab38e5b0502de0c4a3f25f0e443f441a481c2e8b",
+        "mc_game_settings.lib": "637a36b9df3482324ad82ead4f6ae7bed050f19acd69d265e31b6f955c2af99b",
+        "mc_client_sound_pool.lib": "2b0940e7d6cc6a69c48779949b42535da2b3ea2081bb1420b43cdbecbe38f079",
+        "mc_client_sound_files.lib": "205eaee1c1f69099923ca8fd63936cc3389fce294565e7b19597f1474443deec",
+        "mc_java_file_writers.lib": "c7e589ce5ee6c87a3bbb3e7ee22711e3d3031dede5300f89c9d8f0787f03bf58",
+        "mc_java_outputs.lib": "5095d2a2ce3d6055d14c4c53f988ae96e3b9929b9750034f165567ad43759365",
+        "mc_java_http_inputs.lib": "752347776b76505e2062dcf78516e27237eb526b599b6cee2678d71a7e5b16b2",
+        "mc_java_file_urls.lib": "f16520443e73e68d2f741d04e3eff5c26c823ed37b8ad2b551a8ecdf9a26af9c",
+        "mc_java_files.lib": "24372338e3d64c65b9cdbe16f656fa5f54a8544f9580a0999219ef42aec03828",
+        "mc_world_info.lib": "ac9b09e4c61fed165922a3a55f17aaa422a40cb9b4df7b2828ce81f2ae3abcb2",
+        "mc_storage.lib": "70cbbc6d2ba98a49540d688d0d529a9b812f1264666462cc002990c83390242e",
+        "_deps\\mc_zlib-build\\zs.lib": "ea399848d91cc066c98f9d69e4decf77286d52f3a84ea45778fc6c8c67a4e632",
+        "mc_core.lib": "0b77a00ad4496a9ae107248353632e6aba6b5bb780fbd78443348d6e423bc466",
+        "mc_platform_time.lib": "dd45a69cd8f94bb111ee4f8598785bd9d99743529a7292fdb1a982fb9fb1a0f1",
+        "mc_platform_text.lib": "f69267fb67b06aa794a4b6b6e37abb91c249ad06026e2efc150642c8ff4c723e",
+        "mc_platform_files.lib": "03e82ad997bffc744f1913dc56f008cbf5ccc367d238a8840434e7ead319dffb",
+        "_deps\\mc_resource_curl-build\\lib\\libcurl.lib": "8260459dd1c274f682a02b8cfe19532dd274d238213fff82bd685577e5143aa9"
+      }
+    },
+    "summary": {
+      "tail": {
+        "median_cycles": 24069.737365722656,
+        "baseline_median": 72423.99755859375,
+        "paired_reduction_percent": 66.76755779909115,
+        "pairs": [
+          66.2560403140328,
+          63.65644067078363,
+          66.05084095663356,
+          68.86159238793076,
+          67.901953478182,
+          67.27907528414949
+        ]
+      },
+      "quiet": {
+        "median_cycles": 1090.15478515625,
+        "baseline_median": 72423.99755859375,
+        "paired_reduction_percent": 98.49554853203323,
+        "pairs": [
+          97.73461968158652,
+          97.92467333429143,
+          98.63403464648685,
+          98.52060698453644,
+          98.47049007953001,
+          98.64024263335975
+        ]
+      },
+      "control": {
+        "median_cycles": 73537.17962646484,
+        "baseline_median": 72423.99755859375,
+        "paired_reduction_percent": -1.973695639228834,
+        "pairs": [
+          -15.301004580993126,
+          -5.909114449889641,
+          -0.2718592306885981,
+          4.465847506757347,
+          -3.67553204776907,
+          -0.25994896306800186
+        ]
+      }
+    },
+    "processes": [
+      {
+        "pair": 0,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            292196587,
+            1046723
+          ],
+          [
+            305091026,
+            1094141
+          ],
+          [
+            290447979,
+            1039287
+          ],
+          [
+            284712008,
+            1047793
+          ],
+          [
+            311322294,
+            1115799
+          ],
+          [
+            305210414,
+            1089342
+          ],
+          [
+            286889881,
+            1025343
+          ],
+          [
+            311893352,
+            1121349
+          ]
+        ],
+        "median_cycles": 72712.20617675781
+      },
+      {
+        "pair": 0,
+        "arm": "tail",
+        "cpu": 19,
+        "timings": [
+          [
+            93943463,
+            336384
+          ],
+          [
+            94232008,
+            338354
+          ],
+          [
+            89579125,
+            319776
+          ],
+          [
+            91010039,
+            324709
+          ],
+          [
+            97317558,
+            347201
+          ],
+          [
+            103681170,
+            375379
+          ],
+          [
+            108755743,
+            402407
+          ],
+          [
+            114999967,
+            503824
+          ]
+        ],
+        "median_cycles": 24535.9775390625
+      },
+      {
+        "pair": 0,
+        "arm": "quiet",
+        "cpu": 19,
+        "timings": [
+          [
+            7172372,
+            25582
+          ],
+          [
+            7135733,
+            25479
+          ],
+          [
+            6300423,
+            24034
+          ],
+          [
+            6455681,
+            26761
+          ],
+          [
+            6947978,
+            33663
+          ],
+          [
+            6584549,
+            23517
+          ],
+          [
+            7813628,
+            27847
+          ],
+          [
+            6909379,
+            24836
+          ]
+        ],
+        "median_cycles": 1647.2080078125
+      },
+      {
+        "pair": 0,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            369761492,
+            1644367
+          ],
+          [
+            354490538,
+            1341188
+          ],
+          [
+            345663233,
+            1406215
+          ],
+          [
+            326528503,
+            1188063
+          ],
+          [
+            346282872,
+            1422595
+          ],
+          [
+            347026642,
+            1459385
+          ],
+          [
+            341136878,
+            1348536
+          ],
+          [
+            339060117,
+            1346409
+          ]
+        ],
+        "median_cycles": 83837.90417480469
+      },
+      {
+        "pair": 1,
+        "arm": "tail",
+        "cpu": 19,
+        "timings": [
+          [
+            104415647,
+            385792
+          ],
+          [
+            110418567,
+            421595
+          ],
+          [
+            107016997,
+            416829
+          ],
+          [
+            110121535,
+            412787
+          ],
+          [
+            102799653,
+            395241
+          ],
+          [
+            101204281,
+            372365
+          ],
+          [
+            104252423,
+            448720
+          ],
+          [
+            109288526,
+            546504
+          ]
+        ],
+        "median_cycles": 25789.72412109375
+      },
+      {
+        "pair": 1,
+        "arm": "quiet",
+        "cpu": 19,
+        "timings": [
+          [
+            6424788,
+            22978
+          ],
+          [
+            6481657,
+            23117
+          ],
+          [
+            6808283,
+            24286
+          ],
+          [
+            5340469,
+            19052
+          ],
+          [
+            6076551,
+            21680
+          ],
+          [
+            6348276,
+            22650
+          ],
+          [
+            5987569,
+            21825
+          ],
+          [
+            4308024,
+            15366
+          ]
+        ],
+        "median_cycles": 1472.6708984375
+      },
+      {
+        "pair": 1,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            336725018,
+            1288017
+          ],
+          [
+            336197678,
+            1248109
+          ],
+          [
+            319513898,
+            1181792
+          ],
+          [
+            297754392,
+            1069881
+          ],
+          [
+            309064178,
+            1111273
+          ],
+          [
+            299532969,
+            1082503
+          ],
+          [
+            320103368,
+            1203692
+          ],
+          [
+            306598063,
+            1096357
+          ]
+        ],
+        "median_cycles": 75154.08215332031
+      },
+      {
+        "pair": 1,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            307736387,
+            1105994
+          ],
+          [
+            292408308,
+            1050744
+          ],
+          [
+            287179814,
+            1035324
+          ],
+          [
+            290006875,
+            1037640
+          ],
+          [
+            292545447,
+            1046553
+          ],
+          [
+            308651073,
+            1134157
+          ],
+          [
+            291304983,
+            1054997
+          ],
+          [
+            288597504,
+            1032805
+          ]
+        ],
+        "median_cycles": 70960.92016601562
+      },
+      {
+        "pair": 2,
+        "arm": "quiet",
+        "cpu": 19,
+        "timings": [
+          [
+            4541628,
+            16206
+          ],
+          [
+            6016786,
+            22076
+          ],
+          [
+            5654193,
+            20168
+          ],
+          [
+            3985529,
+            14200
+          ],
+          [
+            3986116,
+            14202
+          ],
+          [
+            4151897,
+            14799
+          ],
+          [
+            4064799,
+            14482
+          ],
+          [
+            4127675,
+            14706
+          ]
+        ],
+        "median_cycles": 1000.057861328125
+      },
+      {
+        "pair": 2,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            305580764,
+            1103427
+          ],
+          [
+            305489795,
+            1097777
+          ],
+          [
+            319272513,
+            1139510
+          ],
+          [
+            338437496,
+            1214154
+          ],
+          [
+            291061789,
+            1046833
+          ],
+          [
+            295212978,
+            1061330
+          ],
+          [
+            296216112,
+            1070660
+          ],
+          [
+            305171469,
+            1102438
+          ]
+        ],
+        "median_cycles": 73411.56994628906
+      },
+      {
+        "pair": 2,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            306543586,
+            1108080
+          ],
+          [
+            312612402,
+            1115187
+          ],
+          [
+            351022712,
+            1254592
+          ],
+          [
+            285830697,
+            1020242
+          ],
+          [
+            304026990,
+            1085628
+          ],
+          [
+            295730096,
+            1055469
+          ],
+          [
+            323442714,
+            1154189
+          ],
+          [
+            285617602,
+            1024903
+          ]
+        ],
+        "median_cycles": 73212.53491210938
+      },
+      {
+        "pair": 2,
+        "arm": "tail",
+        "cpu": 19,
+        "timings": [
+          [
+            92464691,
+            343337
+          ],
+          [
+            99437525,
+            356287
+          ],
+          [
+            94704852,
+            341427
+          ],
+          [
+            108907635,
+            388561
+          ],
+          [
+            87891113,
+            313485
+          ],
+          [
+            108940713,
+            388716
+          ],
+          [
+            109130715,
+            392019
+          ],
+          [
+            90930929,
+            324659
+          ]
+        ],
+        "median_cycles": 24855.039916992188
+      },
+      {
+        "pair": 3,
+        "arm": "quiet",
+        "cpu": 19,
+        "timings": [
+          [
+            4879138,
+            17412
+          ],
+          [
+            4912233,
+            17515
+          ],
+          [
+            4865743,
+            17348
+          ],
+          [
+            4442906,
+            15831
+          ],
+          [
+            4546323,
+            16378
+          ],
+          [
+            4515646,
+            16091
+          ],
+          [
+            4165903,
+            14850
+          ],
+          [
+            4299160,
+            15317
+          ]
+        ],
+        "median_cycles": 1093.5732421875
+      },
+      {
+        "pair": 3,
+        "arm": "tail",
+        "cpu": 19,
+        "timings": [
+          [
+            94039700,
+            338350
+          ],
+          [
+            96680510,
+            347865
+          ],
+          [
+            88461887,
+            316897
+          ],
+          [
+            91428374,
+            326302
+          ],
+          [
+            92755162,
+            331102
+          ],
+          [
+            98490851,
+            380944
+          ],
+          [
+            99040342,
+            378289
+          ],
+          [
+            95805309,
+            341907
+          ]
+        ],
+        "median_cycles": 23017.635620117188
+      },
+      {
+        "pair": 3,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            276327750,
+            991487
+          ],
+          [
+            287861087,
+            1029292
+          ],
+          [
+            280180833,
+            1000765
+          ],
+          [
+            282809585,
+            1012844
+          ],
+          [
+            287089735,
+            1027435
+          ],
+          [
+            318466186,
+            1137513
+          ],
+          [
+            337339913,
+            1224696
+          ],
+          [
+            320862403,
+            1146984
+          ]
+        ],
+        "median_cycles": 73920.40051269531
+      },
+      {
+        "pair": 3,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            330595223,
+            1193780
+          ],
+          [
+            284963489,
+            1022841
+          ],
+          [
+            295758754,
+            1064484
+          ],
+          [
+            284894445,
+            1038244
+          ],
+          [
+            270439756,
+            967242
+          ],
+          [
+            293618272,
+            1050166
+          ],
+          [
+            297155262,
+            1061936
+          ],
+          [
+            284844560,
+            1018856
+          ]
+        ],
+        "median_cycles": 70619.22814941406
+      },
+      {
+        "pair": 4,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            330581451,
+            1186497
+          ],
+          [
+            307258788,
+            1099583
+          ],
+          [
+            306949779,
+            1095265
+          ],
+          [
+            298443550,
+            1083712
+          ],
+          [
+            305002020,
+            1117034
+          ],
+          [
+            314841290,
+            1154451
+          ],
+          [
+            291563411,
+            1054643
+          ],
+          [
+            292257242,
+            1050581
+          ]
+        ],
+        "median_cycles": 73662.78930664062
+      },
+      {
+        "pair": 4,
+        "arm": "quiet",
+        "cpu": 19,
+        "timings": [
+          [
+            6128378,
+            21872
+          ],
+          [
+            4945225,
+            17624
+          ],
+          [
+            4349832,
+            15500
+          ],
+          [
+            4539439,
+            16415
+          ],
+          [
+            4055763,
+            14453
+          ],
+          [
+            4363105,
+            15561
+          ],
+          [
+            5618011,
+            26835
+          ],
+          [
+            4680242,
+            16734
+          ]
+        ],
+        "median_cycles": 1086.736328125
+      },
+      {
+        "pair": 4,
+        "arm": "tail",
+        "cpu": 19,
+        "timings": [
+          [
+            91929207,
+            331872
+          ],
+          [
+            86849501,
+            310886
+          ],
+          [
+            96989271,
+            348752
+          ],
+          [
+            90527776,
+            323116
+          ],
+          [
+            93246219,
+            332815
+          ],
+          [
+            97658267,
+            366630
+          ],
+          [
+            92838350,
+            331792
+          ],
+          [
+            93581122,
+            334020
+          ]
+        ],
+        "median_cycles": 22806.071899414062
+      },
+      {
+        "pair": 4,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            293511300,
+            1055145
+          ],
+          [
+            316000915,
+            1128526
+          ],
+          [
+            296169857,
+            1059320
+          ],
+          [
+            286984121,
+            1026906
+          ],
+          [
+            287893375,
+            1033237
+          ],
+          [
+            288145709,
+            1052827
+          ],
+          [
+            295565283,
+            1056341
+          ],
+          [
+            293906351,
+            1056706
+          ]
+        ],
+        "median_cycles": 71051.27685546875
+      },
+      {
+        "pair": 5,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            351540158,
+            1286134
+          ],
+          [
+            321443899,
+            1150069
+          ],
+          [
+            294349117,
+            1052637
+          ],
+          [
+            293238126,
+            1084502
+          ],
+          [
+            296587266,
+            1070058
+          ],
+          [
+            315842999,
+            1137266
+          ],
+          [
+            300701359,
+            1094013
+          ],
+          [
+            289770522,
+            1035971
+          ]
+        ],
+        "median_cycles": 72135.78894042969
+      },
+      {
+        "pair": 5,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            289126822,
+            1040887
+          ],
+          [
+            288999103,
+            1036441
+          ],
+          [
+            287216964,
+            1038124
+          ],
+          [
+            298822423,
+            1067100
+          ],
+          [
+            288671705,
+            1031545
+          ],
+          [
+            293650093,
+            1049301
+          ],
+          [
+            300391574,
+            1076233
+          ],
+          [
+            309609360,
+            1109972
+          ]
+        ],
+        "median_cycles": 72323.30517578125
+      },
+      {
+        "pair": 5,
+        "arm": "quiet",
+        "cpu": 19,
+        "timings": [
+          [
+            5004677,
+            18131
+          ],
+          [
+            4778007,
+            17089
+          ],
+          [
+            3979718,
+            14181
+          ],
+          [
+            4003954,
+            14270
+          ],
+          [
+            3986398,
+            14203
+          ],
+          [
+            4117263,
+            14681
+          ],
+          [
+            4050310,
+            14434
+          ],
+          [
+            4031347,
+            14365
+          ]
+        ],
+        "median_cycles": 980.8717041015625
+      },
+      {
+        "pair": 5,
+        "arm": "tail",
+        "cpu": 19,
+        "timings": [
+          [
+            104363235,
+            378387
+          ],
+          [
+            91993685,
+            328719
+          ],
+          [
+            95673786,
+            346224
+          ],
+          [
+            92698604,
+            334352
+          ],
+          [
+            97686063,
+            350185
+          ],
+          [
+            91898991,
+            327691
+          ],
+          [
+            104581380,
+            383341
+          ],
+          [
+            98574408,
+            388648
+          ]
+        ],
+        "median_cycles": 23603.497192382812
+      }
+    ]
+  },
+  "production_prefix": {
+    "build": {
+      "arms": {
+        "baseline": {
+          "executable_sha256": "aae211749e942e989045d75ab68c591cb7e025dda444667edcbd4654ddae42c1",
+          "object_sha256": "35a836a0260bcdfdba32c187815d68bcfdca75a4bb304dc0038a048546724b33",
+          "source_sha256": "dc8aa119904e2a3128113ff2c3fcb90e73322d7171062ae03db34760e8d59d70",
+          "response_sha256": "28418b7532b2377b74ea21ce4526848d5fec9ef9748c0b1176c25c6da95fc0d2",
+          "map_owners": {
+            "entity_renderer_first_person_hand_entered": "quad.obj",
+            "main": "quad.obj"
+          }
+        },
+        "candidate": {
+          "executable_sha256": "858395dcee6a0214b6e4523adb61c37a92833b131cb6a5921477152adf6cdd7e",
+          "object_sha256": "78fe8c8612e668b7a1a17eb5cc14e99ab1807bf165998bb67eb4c993ba223423",
+          "source_sha256": "11c4b683cafd2e7732b67eebca7970bb31a8d7838634784a7945f57af102b16b",
+          "response_sha256": "455623c1dc0d16406c2a4535bea41484eeb92e0233d35df519f4c8c14de101bb",
+          "map_owners": {
+            "entity_renderer_first_person_hand_entered": "quad.obj",
+            "main": "quad.obj"
+          }
+        }
+      },
+      "probe": "f390d5095250035f9e3bb197e89e5cb704addd478a3f0823fe47523ee5c46a95",
+      "archives": {
+        "mc_client_runtime.lib": "8621f29cc452410c713ae8fdca1aca1dc36c4c47a883231b74fa65188e594925",
+        "mc_client_saves.lib": "3a2ec9d699c31d0c617fa57f3d2ca0e31c0bc836c194e9054bf58eeda9268379",
+        "mc_client_source_screen_drawing.lib": "01c3d5aeec4590de2554e587eb39b04bb14eb4eb2f67798ed18473fe49dc50c1",
+        "mc_client_gui_main_menu.lib": "fc27f8ddbafd6da939988e21b5b98eec23e64b51e891a4181be8b391cdde7b5a",
+        "mc_client_assets.lib": "96a422d9b682165a81307f02a2badb8d80fa35b90781f1d2aef74f0a3676819c",
+        "mc_client_source_screen_events.lib": "fc166fcd9882ce63c272859a93664837a84518e7d5d9cc4281e5762d2c3572f1",
+        "mc_client_screen_transitions.lib": "79c465bcfb408ecde52650cba6a4d64fe6d976ff03b80ca44f476b2e64347c76",
+        "mc_client_world_load.lib": "20b57164bf329968ff5ee3aed4890a474dd37c956e547774459aeb777665cb65",
+        "mc_client_application_startup.lib": "8fc6e1285527552aac6b1ccf34a6e683e8b7555f10554a37de0b00745030c780",
+        "mc_client_application_constructor.lib": "d6ac139f9d68945132743052e3a11806fcf2e8937646376b31c7eebb05fa3b95",
+        "mc_client_timer_construction.lib": "975de70e172e4785ad2cb18547c79af949a6b96e57a2470dea112031d1824782",
+        "mc_client_timer.lib": "f0fb34eee453444412dbf3c7a258e4ca4e5846ddc4c54d624145a18455a206b4",
+        "mc_client_directory_inputs.lib": "a3dceafbeae04045b10b8e5c8f155dae73ea09e62610d9daea215cebcedb926b",
+        "mc_client_render_manager_hands.lib": "f7a114f48900bbc3032d93248170e04a6e54312a63915b98ba9de91b02b28071",
+        "mc_client_gl_diagnostics.lib": "aafa73df6925c0364c1c2a41afcbc9c55d817d9549648136189163b28458d530",
+        "mc_client_entity_renderer.lib": "30b8debc7cf734bab5acbdcb7ef4d092f277cb8340734b0c9c3b0bed393be19b",
+        "mc_client_render_global.lib": "9bb8ac81781159bce079725e60c565925215eb6edb5cbf3230dd635c05b2cd1f",
+        "mc_client_tile_renderer_draw.lib": "6bf51f5ee8310dd43c8beeb04b1b5d25aa2401bd2b09795e0b9b835cf2720de2",
+        "mc_client_particles_draw.lib": "18d283b0a2f0d6b53334599176e44662de7b09d5d3dbdecf4957cb4639074b48",
+        "mc_client_cx.lib": "cc74af27e6b0a04db9c48f49af466c2a7a2fd7b5043bf607664ba827da928812",
+        "mc_client_render_manager_cpu.lib": "fb8b82bca6b671ab9ad0d1f13c05212ec70730a32b1cce80cc8c2b7259c22dd4",
+        "mc_client_source_screens.lib": "444f53732129f317806d25f3af2c35ed06f79d6cdcf9da26d88a8cb9857ab3ff",
+        "mc_client_startup_input.lib": "46293459996a91695511b224d26b0a57bbe8347e0edeae7e2f37856c01937852",
+        "mc_platform_date_format.lib": "74401d1aa20b4cc91ae336bcc03aadc0732e1b2f7fe78152121cbd5810df0adc",
+        "mc_client_resource_download.lib": "61a69c0f96cb6c7e9f617c5efb4f323da06a973c657f51e48f0ac18efc886c49",
+        "mc_client_application_owner.lib": "c99cee5f5d52fabf5f9e49a1dcbdcf3ff34dfacfe1ede906b614578247bb454b",
+        "mc_client_cx_cpu.lib": "c233accfa09f2f03a32b800e5116fccb3a2b5e3165e70651a607cd169e79e9d9",
+        "mc_client_screen_classes.lib": "ee7e96a72938d435bc8c366180febb626b626a307c7fd63eca81a2c726f62c4e",
+        "mc_java_xml_documents.lib": "096cc12bcbc51100bc9d774bab67812e91f15403aa613b5f9756aa9b58d1dec7",
+        "_deps\\mc_resource_expat-build\\libexpatMD.lib": "7db19de9e0105393ac5a9ce666a6e79da020ed98214c2840c29851b580103b93",
+        "mc_client_singleplayer_controller.lib": "129323157bca6acd836771b9ccb61e3fb4e133120725baaf7671662643495972",
+        "mc_item_use.lib": "fff36d9026457537b6baea722adc0ff970ac6a08c2891d10521a879230ca70ca",
+        "mc_client_texture_effects.lib": "1c98d049e11a938b24e3d081097784912f5708d8fb377604152300c9e1759521",
+        "mc_sound_backend.lib": "57c716cba17d794285d8017a9272ebe732ef4d3b1aa801d1b4c677b318d7c840",
+        "mc_sound_decoder.lib": "2cb3f5fd114b9d81c59228193a80ba9bcc5958256ecb70d7f3719eaf018c1cc5",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbisfile.lib": "9bf742c06111fd23d0bc5875dc7e957b0606df6436f8c0f3474ee489357d165c",
+        "_deps\\mc_vorbis-build\\build\\lib\\vorbis.lib": "b2e7259f99e9184d74f12f42e7a87e7c69c6e04914ffda1a8dd0090cbe6e6d0e",
+        "_deps\\mc_ogg-build\\build\\ogg.lib": "d0c59470e111c252cc1af8f8d285ac4cb002a5c2d680ba15ed741eb762ef2fbc",
+        "mc_sound_wav.lib": "9752b60799bc27a0b8e259692982f64ba4a72fe2fddfef9da505f11baccebdf9",
+        "_deps\\mc_openal-build\\build\\OpenAL32.lib": "d8dfef5a0679fdcfabcd171d2cb3317e879ee3fd97b4febb239abbafd6f539dd",
+        "mc_client_tile_renderer_cpu.lib": "5fcae248f44edf16f9ee3864976318f4ef0bbd81a21a96c40ae11ad27163c3ef",
+        "mc_client_source_resources.lib": "9627c184d69c2468d6687b2219bfa512ac2f52a0af778e6e4f87e8bf19206d2b",
+        "mc_client_gui_ingame.lib": "af2cf57a516b1c481c71cda7f11b9763e1ab462ce8ddc548cadbe8a840fc4f99",
+        "mc_client_gui.lib": "c823d161a22b587d4e872fca7249c731f4f5b7566e8e039d8456511cdb289bbd",
+        "mc_client_image_downloads.lib": "e09cefeb3e0cbe5fea6d06804655cac910fefbca13c673db097077aee66c2ed6",
+        "mc_client_render_textures.lib": "d546a74d48b18cbfcdab22786cb523fc386f869336a396b2f9d416a9fc7c8282",
+        "mc_client_display.lib": "bed70d2d364b49078dfba9d3b56da5a1acc55d1f2dbd3fd29a9d1ac02f6d947a",
+        "mc_image.lib": "a0ed31a1773478cd6fabb5ac6efe99612603f9e28b38ceebcc959834d6815383",
+        "_deps\\mc_libpng-build\\libpng16_static.lib": "3f2b0a431f7f587a61db9a80115cddbfc6d43c7caa5838fee1cc12156dea415b",
+        "mc_client_sdk_runtime.lib": "869ba3915cecf050fdfaad17e6c3388c52dfe2664e34e655e5a97c13fe8e83f7",
+        "mc_client_canvas.lib": "3a4766f4b0ebd6a6d27789f345c094745936e726b9d3332dfca5d55d329b8052",
+        "mc_client_event_transport.lib": "b654849a094066ef73642256fd40b4119bf8849b0559e36f14c27384c16c699f",
+        "_deps\\mc_sdl3-build\\SDL3-static.lib": "470d9395ad6f392312a6a43c18c842b05c77a50156116939b9d4ed2d3fd053f6",
+        "mc_client_sdk_queue.lib": "7dd626c2ec2a147324c94aa1ad3f4ed6901d09e1bd1cf10c0f3c256473e68ebd",
+        "mc_client_sdk_icons.lib": "733f6ca030e26efb659731caf0d8b3e8308e252dd4b156cd08c65a377b29feb7",
+        "mc_client_texture_packs.lib": "595542540447674b970a1f826dbe3546601f30c480a3f16f0ff8396d69c8ca8d",
+        "mc_client_image_io.lib": "90b39be6d9582acd4c6fb5ebe6af05525dc476b6f8da912cfa8d6c10d62b8368",
+        "mc_resources.lib": "9cf8fac076e4fa8d74aa70e41f214b2d2014613b2dcbbd67a9be5723ee049aec",
+        "mc_client_render_engine.lib": "02a10902195753d53761bd5731ef8bb53154d5947f83c55d71877040bfacb610",
+        "mc_client_default_font.lib": "f91666bd1454ab4f26e1e1a58e200289feb41d36ff80b1dffb4916e8bbde90e5",
+        "_deps\\mc_freetype-build\\freetype.lib": "ffe4724b19b4b80a87db59dba9efa5678fefaf18fef00952cac74404e01c71a0",
+        "mc_simulation.lib": "53adc656c981f006b9a59d116e7949eb1a6d747f7a57a3318b52725e8bbcb655",
+        "mc_math_classes.lib": "75306b10115aeaa76a2a8c2e9eba19609e4f9891cc02ffe58b9332fd78786bb9",
+        "mc_client_notice.lib": "f43fee5eb0eac563c346eceabf77a7d57716e541818d56f5b955ea9a5072a8d9",
+        "mc_inventory.lib": "d0fd3668c1fefd7a9ed43fe55a1e68f51edc90bc0debe85888fb318cb87ffd5c",
+        "mc_registry.lib": "31f31078b6dc85da045447fd6d2b3d0698fc872203a519b111bd9cf44785916e",
+        "mc_block.lib": "4a86ead785947f4cb92495106892d5dafd0ea168ddcca7dbb1479891e305ceac",
+        "mc_client_game_directory.lib": "3840c3f36ed048c6494cad3e892c54ec44bf96c392aedd07c8312c61960cd4c5",
+        "mc_client_directory_native.lib": "d5ee9d897209731029c2ccd4d87a17eb13b85f2b0ce633b79365f79b5194bb26",
+        "mc_world_saved_data.lib": "3b6735f28be132614b35974b8a0844cfcd151dfede5efb7f3f86126c9553c96b",
+        "mc_persistence.lib": "52ec858b443ff250d9d51fbb0718955ff84662033a66dac8937726fb4c8512e4",
+        "mc_gzip_input.lib": "222f5555428a27bdffd0db0856913ad6f94cf70b35e5b5155799ddc4ba5f43d4",
+        "mc_world.lib": "536849e2a0051534b9328c6029572a1d3e2b037cfe20ac1a01031199bacb487e",
+        "mc_entity_classes.lib": "aa358bbb89ab39ef7e0b66857f67d378fab1a4ddac691fbf3fc2799f325b1e9a",
+        "mc_compressed_output.lib": "8ac3f8612da05c728b2cc6800be4e4012ea1620978b640b05b20495b286ada4e",
+        "mc_item.lib": "0571178b579fe5d96b7103fb736d2ed44aa1fce0f24c31b633b49b3eda2208e0",
+        "mc_movement_input.lib": "32e17a7b042bf04418e99d6bab38e5b0502de0c4a3f25f0e443f441a481c2e8b",
+        "mc_game_settings.lib": "637a36b9df3482324ad82ead4f6ae7bed050f19acd69d265e31b6f955c2af99b",
+        "mc_client_sound_pool.lib": "2b0940e7d6cc6a69c48779949b42535da2b3ea2081bb1420b43cdbecbe38f079",
+        "mc_client_sound_files.lib": "205eaee1c1f69099923ca8fd63936cc3389fce294565e7b19597f1474443deec",
+        "mc_java_file_writers.lib": "c7e589ce5ee6c87a3bbb3e7ee22711e3d3031dede5300f89c9d8f0787f03bf58",
+        "mc_java_outputs.lib": "5095d2a2ce3d6055d14c4c53f988ae96e3b9929b9750034f165567ad43759365",
+        "mc_java_http_inputs.lib": "752347776b76505e2062dcf78516e27237eb526b599b6cee2678d71a7e5b16b2",
+        "mc_java_file_urls.lib": "f16520443e73e68d2f741d04e3eff5c26c823ed37b8ad2b551a8ecdf9a26af9c",
+        "mc_java_files.lib": "24372338e3d64c65b9cdbe16f656fa5f54a8544f9580a0999219ef42aec03828",
+        "mc_world_info.lib": "ac9b09e4c61fed165922a3a55f17aaa422a40cb9b4df7b2828ce81f2ae3abcb2",
+        "mc_storage.lib": "70cbbc6d2ba98a49540d688d0d529a9b812f1264666462cc002990c83390242e",
+        "_deps\\mc_zlib-build\\zs.lib": "ea399848d91cc066c98f9d69e4decf77286d52f3a84ea45778fc6c8c67a4e632",
+        "mc_core.lib": "0b77a00ad4496a9ae107248353632e6aba6b5bb780fbd78443348d6e423bc466",
+        "mc_platform_time.lib": "dd45a69cd8f94bb111ee4f8598785bd9d99743529a7292fdb1a982fb9fb1a0f1",
+        "mc_platform_text.lib": "f69267fb67b06aa794a4b6b6e37abb91c249ad06026e2efc150642c8ff4c723e",
+        "mc_platform_files.lib": "03e82ad997bffc744f1913dc56f008cbf5ccc367d238a8840434e7ead319dffb",
+        "_deps\\mc_resource_curl-build\\lib\\libcurl.lib": "8260459dd1c274f682a02b8cfe19532dd274d238213fff82bd685577e5143aa9"
+      }
+    },
+    "summary": {
+      "candidate": {
+        "median_cycles": 1086.343505859375,
+        "baseline_median": 81563.0033569336,
+        "paired_reduction_percent": 98.66077506746451,
+        "pairs": [
+          98.65796224091865,
+          98.454361223896,
+          98.70316611463844,
+          98.52540923950328,
+          98.7076801117513,
+          98.66358789401038
+        ]
+      },
+      "control": {
+        "median_cycles": 83180.77215576172,
+        "baseline_median": 81563.0033569336,
+        "paired_reduction_percent": 0.3714735870471719,
+        "pairs": [
+          -2.8118264255892145,
+          2.42336010959171,
+          3.72968243245162,
+          -1.6804129354973663,
+          5.770258309996034,
+          -6.153942887578512
+        ]
+      }
+    },
+    "processes": [
+      {
+        "pair": 0,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            317749835,
+            1196640
+          ],
+          [
+            376102075,
+            1454320
+          ],
+          [
+            359570567,
+            1369611
+          ],
+          [
+            326705790,
+            1206494
+          ],
+          [
+            323392487,
+            1168491
+          ],
+          [
+            352963958,
+            1318490
+          ],
+          [
+            336918459,
+            1216358
+          ],
+          [
+            314743137,
+            1239970
+          ]
+        ],
+        "median_cycles": 81008.81945800781
+      },
+      {
+        "pair": 0,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            3983760,
+            14220
+          ],
+          [
+            4173098,
+            14878
+          ],
+          [
+            4436294,
+            15815
+          ],
+          [
+            4908516,
+            17496
+          ],
+          [
+            4469794,
+            16123
+          ],
+          [
+            4511406,
+            16077
+          ],
+          [
+            4256839,
+            15174
+          ],
+          [
+            4060004,
+            14468
+          ]
+        ],
+        "median_cycles": 1087.1689453125
+      },
+      {
+        "pair": 0,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            325028137,
+            1176328
+          ],
+          [
+            346272529,
+            1261970
+          ],
+          [
+            351158647,
+            1359697
+          ],
+          [
+            335136643,
+            1226213
+          ],
+          [
+            338820920,
+            1211126
+          ],
+          [
+            344322780,
+            1245072
+          ],
+          [
+            304153397,
+            1107546
+          ],
+          [
+            343463291,
+            1229657
+          ]
+        ],
+        "median_cycles": 83286.64685058594
+      },
+      {
+        "pair": 1,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            5049378,
+            18019
+          ],
+          [
+            5533343,
+            24630
+          ],
+          [
+            6509905,
+            23224
+          ],
+          [
+            5618935,
+            22064
+          ],
+          [
+            5550487,
+            19791
+          ],
+          [
+            5229591,
+            18652
+          ],
+          [
+            5172758,
+            18441
+          ],
+          [
+            4587678,
+            16359
+          ]
+        ],
+        "median_cycles": 1315.927490234375
+      },
+      {
+        "pair": 1,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            371639954,
+            1503629
+          ],
+          [
+            338582097,
+            1306946
+          ],
+          [
+            327046961,
+            1175365
+          ],
+          [
+            324918138,
+            1167188
+          ],
+          [
+            344354211,
+            1267775
+          ],
+          [
+            350311328,
+            1265048
+          ],
+          [
+            350657065,
+            1265915
+          ],
+          [
+            336195349,
+            1203281
+          ]
+        ],
+        "median_cycles": 83074.8974609375
+      },
+      {
+        "pair": 1,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            347568028,
+            1282054
+          ],
+          [
+            346437024,
+            1264254
+          ],
+          [
+            327682312,
+            1175135
+          ],
+          [
+            349011623,
+            1276896
+          ],
+          [
+            341068472,
+            1309527
+          ],
+          [
+            378577223,
+            1545690
+          ],
+          [
+            348439694,
+            1262701
+          ],
+          [
+            362390444,
+            1456280
+          ]
+        ],
+        "median_cycles": 85138.10021972656
+      },
+      {
+        "pair": 2,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            349048902,
+            1354558
+          ],
+          [
+            362659767,
+            1314821
+          ],
+          [
+            310559276,
+            1126678
+          ],
+          [
+            333208657,
+            1236010
+          ],
+          [
+            360820046,
+            1295974
+          ],
+          [
+            326929831,
+            1179634
+          ],
+          [
+            336313820,
+            1202298
+          ],
+          [
+            320560931,
+            1272450
+          ]
+        ],
+        "median_cycles": 80583.3115234375
+      },
+      {
+        "pair": 2,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            317412292,
+            1180403
+          ],
+          [
+            335845474,
+            1206798
+          ],
+          [
+            356646633,
+            1277278
+          ],
+          [
+            318819052,
+            1235614
+          ],
+          [
+            340041629,
+            1226193
+          ],
+          [
+            345671792,
+            1524701
+          ],
+          [
+            338701152,
+            1416454
+          ],
+          [
+            366103915,
+            1309757
+          ]
+        ],
+        "median_cycles": 83705.25158691406
+      },
+      {
+        "pair": 2,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            4518664,
+            16123
+          ],
+          [
+            4484460,
+            40354
+          ],
+          [
+            5067157,
+            18070
+          ],
+          [
+            4657371,
+            16596
+          ],
+          [
+            4444636,
+            15838
+          ],
+          [
+            4431525,
+            15798
+          ],
+          [
+            4432285,
+            15794
+          ],
+          [
+            4447928,
+            16028
+          ]
+        ],
+        "median_cycles": 1085.51806640625
+      },
+      {
+        "pair": 3,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            309059097,
+            1205921
+          ],
+          [
+            306260159,
+            1114119
+          ],
+          [
+            365540704,
+            1309590
+          ],
+          [
+            333182462,
+            1240102
+          ],
+          [
+            345469880,
+            1244912
+          ],
+          [
+            357574343,
+            1278427
+          ],
+          [
+            338538323,
+            1261363
+          ],
+          [
+            319685132,
+            1184624
+          ]
+        ],
+        "median_cycles": 83497.09509277344
+      },
+      {
+        "pair": 3,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            4445834,
+            15871
+          ],
+          [
+            6546049,
+            23374
+          ],
+          [
+            5914680,
+            21116
+          ],
+          [
+            5638775,
+            20126
+          ],
+          [
+            5169849,
+            18475
+          ],
+          [
+            4732042,
+            16866
+          ],
+          [
+            4749782,
+            17460
+          ],
+          [
+            4532320,
+            16155
+          ]
+        ],
+        "median_cycles": 1210.8924560546875
+      },
+      {
+        "pair": 3,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            331238328,
+            1201815
+          ],
+          [
+            326310163,
+            1176844
+          ],
+          [
+            334773754,
+            1262709
+          ],
+          [
+            334325536,
+            1244147
+          ],
+          [
+            356217735,
+            1431931
+          ],
+          [
+            337930244,
+            1233209
+          ],
+          [
+            339850240,
+            1226133
+          ],
+          [
+            326583568,
+            1243271
+          ]
+        ],
+        "median_cycles": 82117.18725585938
+      },
+      {
+        "pair": 4,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            329503068,
+            1186983
+          ],
+          [
+            302182223,
+            1079703
+          ],
+          [
+            327600346,
+            1174155
+          ],
+          [
+            327928444,
+            1169957
+          ],
+          [
+            394087186,
+            1514878
+          ],
+          [
+            341158771,
+            1220486
+          ],
+          [
+            312546655,
+            1140789
+          ],
+          [
+            335202649,
+            1217218
+          ]
+        ],
+        "median_cycles": 80948.61975097656
+      },
+      {
+        "pair": 4,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            305422329,
+            1115423
+          ],
+          [
+            341166245,
+            1229723
+          ],
+          [
+            352330522,
+            1274165
+          ],
+          [
+            304593815,
+            1089529
+          ],
+          [
+            356231509,
+            1281993
+          ],
+          [
+            312783086,
+            1137953
+          ],
+          [
+            312083630,
+            1117918
+          ],
+          [
+            304549316,
+            1094215
+          ]
+        ],
+        "median_cycles": 76277.67529296875
+      },
+      {
+        "pair": 4,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            4173187,
+            14889
+          ],
+          [
+            5006261,
+            17848
+          ],
+          [
+            4353558,
+            15512
+          ],
+          [
+            4386116,
+            15631
+          ],
+          [
+            4118440,
+            14673
+          ],
+          [
+            4100941,
+            14612
+          ],
+          [
+            4228934,
+            15067
+          ],
+          [
+            4340841,
+            15475
+          ]
+        ],
+        "median_cycles": 1046.1151123046875
+      },
+      {
+        "pair": 5,
+        "arm": "candidate",
+        "cpu": 19,
+        "timings": [
+          [
+            4284027,
+            15292
+          ],
+          [
+            5470243,
+            21108
+          ],
+          [
+            4755993,
+            16961
+          ],
+          [
+            4752548,
+            16936
+          ],
+          [
+            4260475,
+            15191
+          ],
+          [
+            4033615,
+            14371
+          ],
+          [
+            4030799,
+            14362
+          ],
+          [
+            4412813,
+            15724
+          ]
+        ],
+        "median_cycles": 1058.7509765625
+      },
+      {
+        "pair": 5,
+        "arm": "baseline",
+        "cpu": 19,
+        "timings": [
+          [
+            304606270,
+            1092688
+          ],
+          [
+            296492700,
+            1060891
+          ],
+          [
+            329099590,
+            1198074
+          ],
+          [
+            319898422,
+            1149955
+          ],
+          [
+            293092790,
+            1048706
+          ],
+          [
+            340548409,
+            1223296
+          ],
+          [
+            329445937,
+            1180253
+          ],
+          [
+            311945619,
+            1228653
+          ]
+        ],
+        "median_cycles": 79223.39013671875
+      },
+      {
+        "pair": 5,
+        "arm": "control",
+        "cpu": 19,
+        "timings": [
+          [
+            300403393,
+            1082866
+          ],
+          [
+            317020771,
+            1151858
+          ],
+          [
+            365789727,
+            1308905
+          ],
+          [
+            299693883,
+            1079757
+          ],
+          [
+            333120235,
+            1323230
+          ],
+          [
+            354678183,
+            1343319
+          ],
+          [
+            334258796,
+            1247537
+          ],
+          [
+            373728854,
+            1398318
+          ]
+        ],
+        "median_cycles": 84098.75231933594
+      }
+    ]
+  },
+  "offscreen": {
+    "build": {
+      "object": "d5409d6fd26b471f742bab9cf9dd3edae2a9f4643e72295bf132f478858fd9a5",
+      "source": "d934cf463e0543bccae183864f71f3ff6f4abc51b6de142283185cc9b7bc8351",
+      "arms": {
+        "baseline": {
+          "executable_sha256": "b7108cdd47cf1a7038ab68f633492000435c9d8a67a095257d1c9ac34b57fe99",
+          "rsp_sha256": "d9842a2509056627430c6803877b073cc5acee06174599743ce200b11f5dcbb4",
+          "owners": {
+            "entity_renderer_first_person_hand_entered": "mc_client_entity_renderer:first_person_hand.c.obj",
+            "main": "cloud.obj"
+          }
+        },
+        "candidate": {
+          "executable_sha256": "ab8bf61aa96159fc34b919cac102b4398518a8744e3cff6e39b439810fc931d9",
+          "rsp_sha256": "d7e27a882ea8f27aa05cb4a76a2e86d8b6e88a0867c85fb5831544b5b2b5be11",
+          "owners": {
+            "entity_renderer_first_person_hand_entered": "mc_client_entity_renderer:first_person_hand.c.obj",
+            "main": "cloud.obj"
+          }
+        }
+      }
+    },
+    "summary": {
+      "full": {
+        "candidate": {
+          "baseline_cycles": 682828.337890625,
+          "median_cycles": 531037.599609375,
+          "paired_reduction_percent": 20.51922505670086,
+          "pairs": [
+            19.419793297148978,
+            22.761265037636324,
+            21.18453268066709,
+            19.853917432734637,
+            29.04178524226858,
+            18.809645518155726
+          ]
+        },
+        "control": {
+          "baseline_cycles": 682828.337890625,
+          "median_cycles": 685486.90625,
+          "paired_reduction_percent": -0.5739400472290768,
+          "pairs": [
+            -2.6025510927239592,
+            3.545900658038781,
+            4.0778726422301625,
+            -5.807189998092355,
+            -1.72075290302518,
+            0.5728728085670265
+          ]
+        }
+      },
+      "overlays_only": {
+        "candidate": {
+          "baseline_cycles": 165898.294921875,
+          "median_cycles": 64647.912109375,
+          "paired_reduction_percent": 60.799659472475064,
+          "pairs": [
+            59.60775387234174,
+            69.13728205657826,
+            62.75639334438075,
+            59.931860508848466,
+            61.66745843610166,
+            43.702095838945475
+          ]
+        },
+        "control": {
+          "baseline_cycles": 165898.294921875,
+          "median_cycles": 167363.4140625,
+          "paired_reduction_percent": -3.936566312630574,
+          "pairs": [
+            -3.048789526819906,
+            20.263484653264875,
+            9.689947688357758,
+            -13.925972142723486,
+            -4.824343098441242,
+            -11.560979443151176
+          ]
+        }
+      }
+    },
+    "runs": [
+      {
+        "group": 0,
+        "arm": "baseline",
+        "cycles": {
+          "full": 667324.9453125,
+          "overlays_only": 156524.2109375
+        },
+        "rows": [
+          [
+            0,
+            0,
+            84491974
+          ],
+          [
+            0,
+            1,
+            84947892
+          ],
+          [
+            0,
+            2,
+            88279655
+          ],
+          [
+            0,
+            3,
+            85237682
+          ],
+          [
+            0,
+            4,
+            85597504
+          ],
+          [
+            0,
+            5,
+            81348304
+          ],
+          [
+            0,
+            6,
+            90127300
+          ],
+          [
+            0,
+            7,
+            85140875
+          ],
+          [
+            1,
+            0,
+            26694199
+          ],
+          [
+            1,
+            1,
+            26829183
+          ],
+          [
+            1,
+            2,
+            25814137
+          ],
+          [
+            1,
+            3,
+            18540461
+          ],
+          [
+            1,
+            4,
+            21151127
+          ],
+          [
+            1,
+            5,
+            19698780
+          ],
+          [
+            1,
+            6,
+            20114072
+          ],
+          [
+            1,
+            7,
+            19956126
+          ]
+        ],
+        "receipt": "1d1fec4b3eab0faeb77eed034578a0b253577b2d6260f2d801b666af5d6b7f9b"
+      },
+      {
+        "group": 0,
+        "arm": "candidate",
+        "cycles": {
+          "full": 537731.8203125,
+          "overlays_only": 63223.64453125
+        },
+        "rows": [
+          [
+            0,
+            0,
+            70823783
+          ],
+          [
+            0,
+            1,
+            68343924
+          ],
+          [
+            0,
+            2,
+            71820756
+          ],
+          [
+            0,
+            3,
+            69003773
+          ],
+          [
+            0,
+            4,
+            63263823
+          ],
+          [
+            0,
+            5,
+            69455097
+          ],
+          [
+            0,
+            6,
+            68655573
+          ],
+          [
+            0,
+            7,
+            66063702
+          ],
+          [
+            1,
+            0,
+            7540940
+          ],
+          [
+            1,
+            1,
+            7356772
+          ],
+          [
+            1,
+            2,
+            8440048
+          ],
+          [
+            1,
+            3,
+            8398813
+          ],
+          [
+            1,
+            4,
+            7786440
+          ],
+          [
+            1,
+            5,
+            7696644
+          ],
+          [
+            1,
+            6,
+            7659279
+          ],
+          [
+            1,
+            7,
+            9440130
+          ]
+        ],
+        "receipt": "6969a4c2c1f4ff1d72e3895de00c9b624e03f4608bd3dfa1384228f0da0bdadf"
+      },
+      {
+        "group": 0,
+        "arm": "control",
+        "cycles": {
+          "full": 684692.41796875,
+          "overlays_only": 161296.3046875
+        },
+        "rows": [
+          [
+            0,
+            0,
+            102173968
+          ],
+          [
+            0,
+            1,
+            107346516
+          ],
+          [
+            0,
+            2,
+            84503295
+          ],
+          [
+            0,
+            3,
+            81421685
+          ],
+          [
+            0,
+            4,
+            90265924
+          ],
+          [
+            0,
+            5,
+            100207541
+          ],
+          [
+            0,
+            6,
+            89403149
+          ],
+          [
+            0,
+            7,
+            85878110
+          ],
+          [
+            1,
+            0,
+            21389779
+          ],
+          [
+            1,
+            1,
+            19545545
+          ],
+          [
+            1,
+            2,
+            21102696
+          ],
+          [
+            1,
+            3,
+            20389166
+          ],
+          [
+            1,
+            4,
+            21886131
+          ],
+          [
+            1,
+            5,
+            20902688
+          ],
+          [
+            1,
+            6,
+            19955350
+          ],
+          [
+            1,
+            7,
+            19974246
+          ]
+        ],
+        "receipt": "84ec60a756e5c850c9a9151c4d9189c943fe894f4e37dc8b4f5e43e0b04e81c5"
+      },
+      {
+        "group": 1,
+        "arm": "candidate",
+        "cycles": {
+          "full": 523597.12109375,
+          "overlays_only": 64133.18359375
+        },
+        "rows": [
+          [
+            0,
+            0,
+            74072918
+          ],
+          [
+            0,
+            1,
+            68046696
+          ],
+          [
+            0,
+            2,
+            61963416
+          ],
+          [
+            0,
+            3,
+            67455230
+          ],
+          [
+            0,
+            4,
+            66585633
+          ],
+          [
+            0,
+            5,
+            73781814
+          ],
+          [
+            0,
+            6,
+            62834066
+          ],
+          [
+            0,
+            7,
+            67995358
+          ],
+          [
+            1,
+            0,
+            8442052
+          ],
+          [
+            1,
+            1,
+            8941483
+          ],
+          [
+            1,
+            2,
+            7745998
+          ],
+          [
+            1,
+            3,
+            7653256
+          ],
+          [
+            1,
+            4,
+            7760465
+          ],
+          [
+            1,
+            5,
+            8657630
+          ],
+          [
+            1,
+            6,
+            10564001
+          ],
+          [
+            1,
+            7,
+            11316818
+          ]
+        ],
+        "receipt": "35f25eee928751dc502c93eeb80a6c79aaae632ef7a42c3a2ac0c239028badb0"
+      },
+      {
+        "group": 1,
+        "arm": "control",
+        "cycles": {
+          "full": 653857.015625,
+          "overlays_only": 165693.65625
+        },
+        "rows": [
+          [
+            0,
+            0,
+            80170304
+          ],
+          [
+            0,
+            1,
+            82267918
+          ],
+          [
+            0,
+            2,
+            81400652
+          ],
+          [
+            0,
+            3,
+            81912936
+          ],
+          [
+            0,
+            4,
+            85836580
+          ],
+          [
+            0,
+            5,
+            88591636
+          ],
+          [
+            0,
+            6,
+            85474460
+          ],
+          [
+            0,
+            7,
+            81490014
+          ],
+          [
+            1,
+            0,
+            21171591
+          ],
+          [
+            1,
+            1,
+            23215796
+          ],
+          [
+            1,
+            2,
+            20301450
+          ],
+          [
+            1,
+            3,
+            20656751
+          ],
+          [
+            1,
+            4,
+            19760609
+          ],
+          [
+            1,
+            5,
+            21760825
+          ],
+          [
+            1,
+            6,
+            27182972
+          ],
+          [
+            1,
+            7,
+            27296708
+          ]
+        ],
+        "receipt": "ba9adc4f1d52ae5d451f07a708321a32283c7ffbc09bab73290db3a879e2f3e3"
+      },
+      {
+        "group": 1,
+        "arm": "baseline",
+        "cycles": {
+          "full": 677894.48046875,
+          "overlays_only": 207801.4765625
+        },
+        "rows": [
+          [
+            0,
+            0,
+            92609609
+          ],
+          [
+            0,
+            1,
+            101179058
+          ],
+          [
+            0,
+            2,
+            90230984
+          ],
+          [
+            0,
+            3,
+            87343050
+          ],
+          [
+            0,
+            4,
+            86197937
+          ],
+          [
+            0,
+            5,
+            86021053
+          ],
+          [
+            0,
+            6,
+            81903225
+          ],
+          [
+            0,
+            7,
+            87960740
+          ],
+          [
+            1,
+            0,
+            20134705
+          ],
+          [
+            1,
+            1,
+            22457646
+          ],
+          [
+            1,
+            2,
+            19617257
+          ],
+          [
+            1,
+            3,
+            25577246
+          ],
+          [
+            1,
+            4,
+            21804040
+          ],
+          [
+            1,
+            5,
+            27619932
+          ],
+          [
+            1,
+            6,
+            28639746
+          ],
+          [
+            1,
+            7,
+            28519224
+          ]
+        ],
+        "receipt": "5bcff507313aede0f178932786004b8f2f0d5b7ada4038791e875d9a858c85be"
+      },
+      {
+        "group": 2,
+        "arm": "control",
+        "cycles": {
+          "full": 659716.12890625,
+          "overlays_only": 158009.44140625
+        },
+        "rows": [
+          [
+            0,
+            0,
+            86470682
+          ],
+          [
+            0,
+            1,
+            83071387
+          ],
+          [
+            0,
+            2,
+            82772042
+          ],
+          [
+            0,
+            3,
+            93460215
+          ],
+          [
+            0,
+            4,
+            75871212
+          ],
+          [
+            0,
+            5,
+            85397328
+          ],
+          [
+            0,
+            6,
+            83490001
+          ],
+          [
+            0,
+            7,
+            91574293
+          ],
+          [
+            1,
+            0,
+            20367683
+          ],
+          [
+            1,
+            1,
+            21217673
+          ],
+          [
+            1,
+            2,
+            21966927
+          ],
+          [
+            1,
+            3,
+            19166730
+          ],
+          [
+            1,
+            4,
+            22063057
+          ],
+          [
+            1,
+            5,
+            19490083
+          ],
+          [
+            1,
+            6,
+            20960334
+          ],
+          [
+            1,
+            7,
+            19008125
+          ]
+        ],
+        "receipt": "e2b3f80b42f47f7cbdd435abc806d0bd621c41d782e043d4f437040c8f69e0ca"
+      },
+      {
+        "group": 2,
+        "arm": "baseline",
+        "cycles": {
+          "full": 687762.1953125,
+          "overlays_only": 174963.29296875
+        },
+        "rows": [
+          [
+            0,
+            0,
+            88689016
+          ],
+          [
+            0,
+            1,
+            80200570
+          ],
+          [
+            0,
+            2,
+            77818530
+          ],
+          [
+            0,
+            3,
+            81376894
+          ],
+          [
+            0,
+            4,
+            97479324
+          ],
+          [
+            0,
+            5,
+            94315500
+          ],
+          [
+            0,
+            6,
+            88716987
+          ],
+          [
+            0,
+            7,
+            87350135
+          ],
+          [
+            1,
+            0,
+            22634091
+          ],
+          [
+            1,
+            1,
+            21175197
+          ],
+          [
+            1,
+            2,
+            20452199
+          ],
+          [
+            1,
+            3,
+            27633417
+          ],
+          [
+            1,
+            4,
+            25499956
+          ],
+          [
+            1,
+            5,
+            20763672
+          ],
+          [
+            1,
+            6,
+            21220711
+          ],
+          [
+            1,
+            7,
+            23569892
+          ]
+        ],
+        "receipt": "c31dd0daec9769a8ca436aba207eef847d4d3ca9842bd41d5f2b252ced5bf655"
+      },
+      {
+        "group": 2,
+        "arm": "candidate",
+        "cycles": {
+          "full": 542062.98828125,
+          "overlays_only": 65162.640625
+        },
+        "rows": [
+          [
+            0,
+            0,
+            75072428
+          ],
+          [
+            0,
+            1,
+            78319513
+          ],
+          [
+            0,
+            2,
+            68197970
+          ],
+          [
+            0,
+            3,
+            70570155
+          ],
+          [
+            0,
+            4,
+            74873173
+          ],
+          [
+            0,
+            5,
+            75947514
+          ],
+          [
+            0,
+            6,
+            64945759
+          ],
+          [
+            0,
+            7,
+            67200974
+          ],
+          [
+            1,
+            0,
+            7782929
+          ],
+          [
+            1,
+            1,
+            7679441
+          ],
+          [
+            1,
+            2,
+            9622724
+          ],
+          [
+            1,
+            3,
+            8935790
+          ],
+          [
+            1,
+            4,
+            7678519
+          ],
+          [
+            1,
+            5,
+            7745846
+          ],
+          [
+            1,
+            6,
+            7712021
+          ],
+          [
+            1,
+            7,
+            10157003
+          ]
+        ],
+        "receipt": "89200a671914f6341d8592614a3f959873c5db3234e56e0d4a7cc0f79cf8f49d"
+      },
+      {
+        "group": 3,
+        "arm": "control",
+        "cycles": {
+          "full": 692227.21484375,
+          "overlays_only": 194292.6015625
+        },
+        "rows": [
+          [
+            0,
+            0,
+            82319560
+          ],
+          [
+            0,
+            1,
+            82674674
+          ],
+          [
+            0,
+            2,
+            81785746
+          ],
+          [
+            0,
+            3,
+            90336091
+          ],
+          [
+            0,
+            4,
+            79289822
+          ],
+          [
+            0,
+            5,
+            86874076
+          ],
+          [
+            0,
+            6,
+            95386045
+          ],
+          [
+            0,
+            7,
+            104789012
+          ],
+          [
+            1,
+            0,
+            20195931
+          ],
+          [
+            1,
+            1,
+            22710551
+          ],
+          [
+            1,
+            2,
+            22770313
+          ],
+          [
+            1,
+            3,
+            24681534
+          ],
+          [
+            1,
+            4,
+            27910487
+          ],
+          [
+            1,
+            5,
+            29115380
+          ],
+          [
+            1,
+            6,
+            24658328
+          ],
+          [
+            1,
+            7,
+            25057372
+          ]
+        ],
+        "receipt": "6c8cbd0c9bf24b2572981a96ca440c66cfbe7fb6a7019809b4b6afe136ea8790"
+      },
+      {
+        "group": 3,
+        "arm": "candidate",
+        "cycles": {
+          "full": 524343.37890625,
+          "overlays_only": 68333.34765625
+        },
+        "rows": [
+          [
+            0,
+            0,
+            74084269
+          ],
+          [
+            0,
+            1,
+            68213674
+          ],
+          [
+            0,
+            2,
+            65211020
+          ],
+          [
+            0,
+            3,
+            67387270
+          ],
+          [
+            0,
+            4,
+            76424768
+          ],
+          [
+            0,
+            5,
+            66773327
+          ],
+          [
+            0,
+            6,
+            66844635
+          ],
+          [
+            0,
+            7,
+            72617553
+          ],
+          [
+            1,
+            0,
+            7841334
+          ],
+          [
+            1,
+            1,
+            8267665
+          ],
+          [
+            1,
+            2,
+            8324105
+          ],
+          [
+            1,
+            3,
+            10331975
+          ],
+          [
+            1,
+            4,
+            11678954
+          ],
+          [
+            1,
+            5,
+            9110605
+          ],
+          [
+            1,
+            6,
+            8110965
+          ],
+          [
+            1,
+            7,
+            8382732
+          ]
+        ],
+        "receipt": "9cf15ed36065aded471909107e21e6eb5640db882ac941519e000cf5d76775a0"
+      },
+      {
+        "group": 3,
+        "arm": "baseline",
+        "cycles": {
+          "full": 654234.5703125,
+          "overlays_only": 170542.8515625
+        },
+        "rows": [
+          [
+            0,
+            0,
+            85918431
+          ],
+          [
+            0,
+            1,
+            83772089
+          ],
+          [
+            0,
+            2,
+            82998419
+          ],
+          [
+            0,
+            3,
+            84451122
+          ],
+          [
+            0,
+            4,
+            83032928
+          ],
+          [
+            0,
+            5,
+            82551297
+          ],
+          [
+            0,
+            6,
+            87716817
+          ],
+          [
+            0,
+            7,
+            86604503
+          ],
+          [
+            1,
+            0,
+            19882978
+          ],
+          [
+            1,
+            1,
+            19856620
+          ],
+          [
+            1,
+            2,
+            22496381
+          ],
+          [
+            1,
+            3,
+            27269290
+          ],
+          [
+            1,
+            4,
+            24651923
+          ],
+          [
+            1,
+            5,
+            21162589
+          ],
+          [
+            1,
+            6,
+            20751010
+          ],
+          [
+            1,
+            7,
+            19760112
+          ]
+        ],
+        "receipt": "fdac90010139f6fb11ed953b53e2b4cd0a26eaf472b8e87673af42ad7c6219e5"
+      },
+      {
+        "group": 4,
+        "arm": "baseline",
+        "cycles": {
+          "full": 731260.34375,
+          "overlays_only": 161253.73828125
+        },
+        "rows": [
+          [
+            0,
+            0,
+            97503321
+          ],
+          [
+            0,
+            1,
+            100618964
+          ],
+          [
+            0,
+            2,
+            98701820
+          ],
+          [
+            0,
+            3,
+            88500828
+          ],
+          [
+            0,
+            4,
+            81779621
+          ],
+          [
+            0,
+            5,
+            86922074
+          ],
+          [
+            0,
+            6,
+            110388461
+          ],
+          [
+            0,
+            7,
+            105140683
+          ],
+          [
+            1,
+            0,
+            21187417
+          ],
+          [
+            1,
+            1,
+            21749425
+          ],
+          [
+            1,
+            2,
+            22553738
+          ],
+          [
+            1,
+            3,
+            20032806
+          ],
+          [
+            1,
+            4,
+            21248151
+          ],
+          [
+            1,
+            5,
+            19740155
+          ],
+          [
+            1,
+            6,
+            19397926
+          ],
+          [
+            1,
+            7,
+            22031253
+          ]
+        ],
+        "receipt": "82a1cd00323272f78cac8bf3f9271c397bb03f1c03b783c09ea0466e83a822b6"
+      },
+      {
+        "group": 4,
+        "arm": "control",
+        "cycles": {
+          "full": 743843.52734375,
+          "overlays_only": 169033.171875
+        },
+        "rows": [
+          [
+            0,
+            0,
+            94606264
+          ],
+          [
+            0,
+            1,
+            89781180
+          ],
+          [
+            0,
+            2,
+            98139012
+          ],
+          [
+            0,
+            3,
+            97788007
+          ],
+          [
+            0,
+            4,
+            89390945
+          ],
+          [
+            0,
+            5,
+            95049042
+          ],
+          [
+            0,
+            6,
+            90120982
+          ],
+          [
+            0,
+            7,
+            95374901
+          ],
+          [
+            1,
+            0,
+            20546405
+          ],
+          [
+            1,
+            1,
+            24192887
+          ],
+          [
+            1,
+            2,
+            22199444
+          ],
+          [
+            1,
+            3,
+            20611456
+          ],
+          [
+            1,
+            4,
+            20562740
+          ],
+          [
+            1,
+            5,
+            21073048
+          ],
+          [
+            1,
+            6,
+            22315387
+          ],
+          [
+            1,
+            7,
+            28010560
+          ]
+        ],
+        "receipt": "c47992c35831f6a6edadc836531e89d3e8976610092720c31b3974e5579b8ba5"
+      },
+      {
+        "group": 4,
+        "arm": "candidate",
+        "cycles": {
+          "full": 518889.28515625,
+          "overlays_only": 61812.65625
+        },
+        "rows": [
+          [
+            0,
+            0,
+            80417650
+          ],
+          [
+            0,
+            1,
+            73089452
+          ],
+          [
+            0,
+            2,
+            70208351
+          ],
+          [
+            0,
+            3,
+            64558096
+          ],
+          [
+            0,
+            4,
+            67209439
+          ],
+          [
+            0,
+            5,
+            74759143
+          ],
+          [
+            0,
+            6,
+            65626218
+          ],
+          [
+            0,
+            7,
+            61693435
+          ],
+          [
+            1,
+            0,
+            8180511
+          ],
+          [
+            1,
+            1,
+            7429784
+          ],
+          [
+            1,
+            2,
+            7521674
+          ],
+          [
+            1,
+            3,
+            8010569
+          ],
+          [
+            1,
+            4,
+            7813471
+          ],
+          [
+            1,
+            5,
+            9364134
+          ],
+          [
+            1,
+            6,
+            8338260
+          ],
+          [
+            1,
+            7,
+            7527861
+          ]
+        ],
+        "receipt": "1f2cdf2ca34d0efd22253d47a7b1b1bd50e57d16c08d5fb6c5522735b7cba711"
+      },
+      {
+        "group": 5,
+        "arm": "candidate",
+        "cycles": {
+          "full": 560404.703125,
+          "overlays_only": 85743.96875
+        },
+        "rows": [
+          [
+            0,
+            0,
+            75707243
+          ],
+          [
+            0,
+            1,
+            71869905
+          ],
+          [
+            0,
+            2,
+            73682240
+          ],
+          [
+            0,
+            3,
+            82483430
+          ],
+          [
+            0,
+            4,
+            71372629
+          ],
+          [
+            0,
+            5,
+            70859304
+          ],
+          [
+            0,
+            6,
+            65365463
+          ],
+          [
+            0,
+            7,
+            72090975
+          ],
+          [
+            1,
+            0,
+            7971578
+          ],
+          [
+            1,
+            1,
+            8310211
+          ],
+          [
+            1,
+            2,
+            8567338
+          ],
+          [
+            1,
+            3,
+            12036757
+          ],
+          [
+            1,
+            4,
+            11275899
+          ],
+          [
+            1,
+            5,
+            11308563
+          ],
+          [
+            1,
+            6,
+            10674557
+          ],
+          [
+            1,
+            7,
+            8520602
+          ]
+        ],
+        "receipt": "ba12637c71e0f230b6bc96c682b0c5520766c2ec1408ddac464089c2742c19ef"
+      },
+      {
+        "group": 5,
+        "arm": "baseline",
+        "cycles": {
+          "full": 690235.56640625,
+          "overlays_only": 152304.015625
+        },
+        "rows": [
+          [
+            0,
+            0,
+            136424501
+          ],
+          [
+            0,
+            1,
+            142008320
+          ],
+          [
+            0,
+            2,
+            104181867
+          ],
+          [
+            0,
+            3,
+            93737174
+          ],
+          [
+            0,
+            4,
+            81956969
+          ],
+          [
+            0,
+            5,
+            81411388
+          ],
+          [
+            0,
+            6,
+            88000997
+          ],
+          [
+            0,
+            7,
+            88699308
+          ],
+          [
+            1,
+            0,
+            21834279
+          ],
+          [
+            1,
+            1,
+            19286844
+          ],
+          [
+            1,
+            2,
+            19230528
+          ],
+          [
+            1,
+            3,
+            19053998
+          ],
+          [
+            1,
+            4,
+            20946887
+          ],
+          [
+            1,
+            5,
+            18391501
+          ],
+          [
+            1,
+            6,
+            19759300
+          ],
+          [
+            1,
+            7,
+            27479914
+          ]
+        ],
+        "receipt": "79452b6c7a2c161b229b7855befcdb2bac7f5a98677f106947125ac5b53242b0"
+      },
+      {
+        "group": 5,
+        "arm": "control",
+        "cycles": {
+          "full": 686281.39453125,
+          "overlays_only": 169911.8515625
+        },
+        "rows": [
+          [
+            0,
+            0,
+            88267522
+          ],
+          [
+            0,
+            1,
+            84850042
+          ],
+          [
+            0,
+            2,
+            92990420
+          ],
+          [
+            0,
+            3,
+            93731152
+          ],
+          [
+            0,
+            4,
+            81764125
+          ],
+          [
+            0,
+            5,
+            80800163
+          ],
+          [
+            0,
+            6,
+            87611935
+          ],
+          [
+            0,
+            7,
+            88076102
+          ],
+          [
+            1,
+            0,
+            20193683
+          ],
+          [
+            1,
+            1,
+            19122869
+          ],
+          [
+            1,
+            2,
+            19970224
+          ],
+          [
+            1,
+            3,
+            19762090
+          ],
+          [
+            1,
+            4,
+            19517375
+          ],
+          [
+            1,
+            5,
+            23605146
+          ],
+          [
+            1,
+            6,
+            23527210
+          ],
+          [
+            1,
+            7,
+            24031661
+          ]
+        ],
+        "receipt": "6321148ae99a1912a98e12ca02479f6fc0f7ad594591a836dee4e500c707981a"
+      }
+    ]
+  },
+  "frame_observer": {
+    "executable_sha256": "d6915c4c77b0b44cec86bc18a0cafad52cf07f5288515581bc85eebe696cac43",
+    "baseline_executable_sha256": "14a01adb61c379c02ca994e1765326bfc993acc9252f254d7d150ee760ae0679",
+    "response_sha256": "1fe6cd31b92e452f5e13c06c9292dd385fa44e2158e9c9be3449d27d15a2f735",
+    "baseline_archive_sha256": "30b8debc7cf734bab5acbdcb7ef4d092f277cb8340734b0c9c3b0bed393be19b",
+    "candidate_archive_sha256": "26daa867b40d0050f9d8693965957f6d08094d5293b4472576a5b6694235a7eb",
+    "same_libraries": 92,
+    "bindings": {
+      "entity_renderer_first_person_hand_entered": "mc_client_entity_renderer:first_person_hand.c.obj",
+      "entity_renderer_held_draw_begin_reporting_failure": "mc_client_entity_renderer:held_item_draw.c.obj"
+    },
+    "recompiled_archives": {
+      "mc_client_entity_renderer.lib": {
+        "before": 54,
+        "after": 54,
+        "replaced": 2
+      }
+    }
+  },
+  "focused_tests": {
+    "inventory": [
+      "client.first_person_hand",
+      "client.source_world_frame"
+    ],
+    "windows": "59bb8b50a119a748100c6bb6dfc54127036a68e421dc210614237fa9e8d6854b",
+    "windows_hand_report": "209102c214b5462694c3411471dfc2e420b3bb21d4eb42aa63674391e691db89",
+    "wsl_sanitizers": "29411db451ad602a73e80d1814a93d0e0118411796d30e3126fbfa323f509b9b"
+  }
+}

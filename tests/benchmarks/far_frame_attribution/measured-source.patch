@@ -1,0 +1,307 @@
+--- a/include/mc/item/use/use.h
++++ b/include/mc/item/use/use.h
+@@ -153,11 +153,6 @@
+     const mc_item *item;
+     const mc_block *captured_block;
+     const mc_item_use_error *error;
+-    /* The actual IZ virtual invocation, captured before its child. An
+-     * interrupted child leaves its inner error intact; late IZ failures use
+-     * their own current site and leave wrapper_interrupted false. */
+-    mc_item_use_site wrapper_invocation;
+-    bool wrapper_interrupted;
+     int32_t x, y, z, face;
+     int32_t target_x, target_y, target_z, target_face;
+     int32_t id, block_id, damage, metadata, count_before, count_after;
+--- a/src/item/use/use.c
++++ b/src/item/use/use.c
+@@ -76,7 +76,6 @@
+     size_t receipt_count, extra_capacity, query_count, source_epoch;
+     bool dye_query_initialized;
+     bool registry_held, stack_held, world_held, player_held, result_held, math_held;
+-    bool wrapper_child_pending;
+ };
+ 
+ static const char *const use_block_descriptor = "(Liz;Lgs;Lfd;IIII)Z";
+@@ -366,7 +365,6 @@
+     c->state.item_resolved = true;
+     c->error.child = (mc_item_use_site){0};
+     at(c, "iz", d, c->state.in_air ? 7u : 14u);
+-    c->state.wrapper_invocation = c->error.site;
+     if (c->state.item == NULL)
+         return source_null(c, "IZ actual null Item invocation");
+     if (c->state.item->classes != c->state.registry ||
+@@ -1078,11 +1076,9 @@
+     if (!resolve_item(c))
+         return false;
+     const mc_item_kind k = c->state.item->kind;
+-    c->wrapper_child_pending = true;
+     if (c->state.in_air) {
+         if (!use_in_air(c, k))
+             return false;
+-        c->wrapper_child_pending = false;
+         at(c, "iz", "(Lfd;Lgs;)Liz;", 10);
+         return true;
+     }
+@@ -1120,7 +1116,6 @@
+         /* Every other known receiver inherits GM's literal false body. */
+         c->state.result = false;
+     }
+-    c->wrapper_child_pending = false;
+     if (c->state.result && !used_statistic(c))
+         return false;
+     at(c, "iz", wrapper_block_descriptor, 39);
+@@ -1211,7 +1206,6 @@
+                                                        : flint_and_steel(c);
+     } else
+         c->state.returned = execute(c);
+-    c->state.wrapper_interrupted = c->wrapper_child_pending;
+     c->state.active = false;
+     if (error != NULL)
+         *error = c->error;
+--- a/src/world/runtime/mutation/door/neighbor.c
++++ b/src/world/runtime/mutation/door/neighbor.c
+@@ -73,7 +73,6 @@
+     const mc_entity_tick_execution_site site = reached(f, pc);
+     if (f->world == NULL) {
+         f->error->door_source_null = true;
+-        mc_world_mutation_execution_note_door_null(f->owned, site);
+         return mc_world_mutation_fail(NULL, f->error, MC_WORLD_STORAGE_UNSUPPORTED_STATE,
+                                       "Door null World at block lookup");
+     }
+@@ -181,15 +180,13 @@
+     if (mc_registry_block_m_at(&table, id, &source, &registry) != MC_REGISTRY_OK)
+         return mc_world_mutation_registry_fail_in(f->world, f->block->classes, f->error, &registry,
+                                                   "Door neighbor Block index");
+-    const mc_entity_tick_execution_site invocation = reached(f, pc);
++    reached(f, pc);
+     if (!workspace(f))
+         return false;
+     mc_world_power_error *child = &f->scratch->power;
+     if (mc_world_block_power_capability_held(source, out, child) == MC_WORLD_STORAGE_OK)
+         return true;
+     f->error->door_source_null = source == NULL;
+-    if (source == NULL)
+-        mc_world_mutation_execution_note_door_null(f->owned, invocation);
+     return power_error(f, child);
+ }
+ 
+--- a/src/world/runtime/mutation/world.c
++++ b/src/world/runtime/mutation/world.c
+@@ -63,8 +63,6 @@
+     bool tile_removed_completed, tile_removed_source_null;
+     bool explicit_tile_bindings;
+     bool scalar_provider_null; /* Actual same-read FD.c6 witness, never a World reread. */
+-    bool door_source_null;
+-    mc_entity_tick_execution_site door_null_site;
+ };
+ 
+ static const mc_entity_tick_execution_site metadata_site = {"fd", "d", "(IIII)V", 0};
+@@ -1326,14 +1324,6 @@
+             mc_world_mutation_chunk_execution_owns_world(call->chunk, world));
+ }
+ 
+-void mc_world_mutation_execution_note_door_null(mc_world_mutation_execution_call *call,
+-                                                mc_entity_tick_execution_site site) {
+-    if (call != NULL && !call->door_source_null) {
+-        call->door_source_null = true;
+-        call->door_null_site = site;
+-    }
+-}
+-
+ bool mc_world_mutation_execution_source_null(const mc_world_mutation_execution_call *call,
+                                              mc_entity_tick_execution_site *site) {
+     if (call == NULL || call->active || site == NULL)
+@@ -1351,10 +1341,6 @@
+             *site = call->chunk->source_null_site;
+             return true;
+         }
+-    }
+-    if (call->door_source_null) {
+-        *site = call->door_null_site;
+-        return true;
+     }
+     if (call->tile_added_source_null) {
+         *site = (mc_entity_tick_execution_site){"rw", "c", "(Lfd;III)V", 18};
+--- a/src/world/runtime/mutation/world_execution_internal.h
++++ b/src/world/runtime/mutation/world_execution_internal.h
+@@ -43,11 +43,6 @@
+ mc_world_storage_status mc_world_mutation_execution_retire(mc_world_mutation_execution_call **);
+ bool mc_world_mutation_execution_source_null(const mc_world_mutation_execution_call *,
+                                              mc_entity_tick_execution_site *);
+-/* Called only at an actual LE null invocation, before recursive caller-site
+- * projection unwinds. Preserve the first concrete failed invocation by value;
+- * this records no new Source operation or native ownership occurrence. */
+-void mc_world_mutation_execution_note_door_null(mc_world_mutation_execution_call *,
+-                                                mc_entity_tick_execution_site);
+ const mc_world_notification_execution *
+ mc_world_mutation_execution_failure_observer(const mc_world_mutation_execution_call *);
+ 
+--- a/src/world/runtime/world_tick_scheduled.c
++++ b/src/world/runtime/world_tick_scheduled.c
+@@ -89,24 +89,6 @@
+         w, registry.status, &registry, "World scheduled drain Block.m access", &e->call.cause);
+     e->call.operation = e->call.cause.operation;
+     return false;
+-}
+-
+-void mc_world_scheduled_drain_classify_source(mc_world_scheduled_drain_error *e) {
+-    if (e->call.tick.fire_source_null || e->call.tick.stairs_source_null ||
+-        e->call.tick.redstone_ore_source_null || e->call.tick.fire_array_index ||
+-        e->call.tick.door_source_null ||
+-        e->call.tick.world_access_source_fault != MC_WORLD_ACCESS_SOURCE_FAULT_NONE) {
+-        e->native_policy = false;
+-        e->exception_class = e->call.tick.fire_array_index
+-                                 ? "java/lang/ArrayIndexOutOfBoundsException"
+-                                 : "java/lang/NullPointerException";
+-    }
+-    /* A null-sound failure can have no concrete producer occurrence. */
+-    const char *exception = NULL;
+-    if (mc_world_access_failure_source_exception(&e->call.tick.world_access_failure, &exception)) {
+-        e->native_policy = false;
+-        e->exception_class = exception;
+-    }
+ }
+ 
+ static bool tick(mc_world_runtime *w, mc_scheduled_tick *record,
+@@ -146,7 +128,20 @@
+         return true;
+     e->call.registry = e->call.tick.registry;
+     (void)cause(w, e, e->call.tick.cause);
+-    mc_world_scheduled_drain_classify_source(e);
++    if (e->call.tick.fire_source_null || e->call.tick.stairs_source_null ||
++        e->call.tick.redstone_ore_source_null || e->call.tick.fire_array_index ||
++        e->call.tick.world_access_source_fault != MC_WORLD_ACCESS_SOURCE_FAULT_NONE) {
++        e->native_policy = false;
++        e->exception_class = e->call.tick.fire_array_index
++                                 ? "java/lang/ArrayIndexOutOfBoundsException"
++                                 : "java/lang/NullPointerException";
++    }
++    /* A null-sound failure can have no concrete producer occurrence. */
++    const char *exception = NULL;
++    if (mc_world_access_failure_source_exception(&e->call.tick.world_access_failure, &exception)) {
++        e->native_policy = false;
++        e->exception_class = exception;
++    }
+     return false;
+ }
+ 
+--- a/src/world/runtime/world_tick_scheduled_internal.h
++++ b/src/world/runtime/world_tick_scheduled_internal.h
+@@ -9,8 +9,4 @@
+                                                               bool *pending,
+                                                               mc_world_scheduled_drain_error *);
+ 
+-/* Classify the actual reached tick failure, with its borrowed producer graph
+- * still live. This value projection performs no Source or ownership operation. */
+-void mc_world_scheduled_drain_classify_source(mc_world_scheduled_drain_error *);
+-
+ #endif
+--- a/tests/item/use/door/reference.c
++++ b/tests/item/use/door/reference.c
+@@ -339,7 +339,6 @@
+                                      &error) == MC_ITEM_USE_WORLD &&
+               mc_item_use_inspect(d->call, &state) && !state.returned &&
+               state.source_pc == (fault == 4 ? 401u : 424u) && error.source_exception &&
+-              !state.wrapper_interrupted && state.wrapper_invocation.class_name == NULL &&
+               !error.native_policy && error.exception_class != NULL &&
+               strcmp(error.exception_class, "java/lang/IllegalStateException") == 0 &&
+               d->receipt != NULL && state.door.suppression_set && !state.door.suppression_cleared &&
+@@ -347,40 +346,13 @@
+               door_cell_is(d, 65, fault == 4 ? 0 : 64, fault == 4 ? 0 : 9) && door_close_call(d) &&
+               d->f->world->fields.o);
+     }
+-    for (int fault = 4; fault <= 5; ++fault) {
+-        CHECK(door_reset(d, 0, 1, 0));
+-        d->fault = fault;
+-        CHECK(mc_item_use_on_block_with_context_begin(d->f->app.registry, d->stack, d->f->player,
+-                                                      d->f->world, 8, 63, 8, 1, &context, &d->call,
+-                                                      &error) == MC_ITEM_USE_WORLD &&
+-              mc_item_use_inspect(d->call, &state) && !state.returned &&
+-              state.wrapper_interrupted && state.wrapper_invocation.class_name != NULL &&
+-              strcmp(state.wrapper_invocation.class_name, "iz") == 0 &&
+-              state.wrapper_invocation.pc == 14 && error.site.class_name != NULL &&
+-              strcmp(error.site.class_name, "hu") == 0 &&
+-              error.site.pc == (fault == 4 ? 401u : 424u) && error.mutation != NULL &&
+-              door_close_call(d));
+-    }
+     CHECK(door_reset(d, 0, 2, 0));
+     CHECK(mc_item_use_on_block_with_context_begin(d->f->app.registry, d->stack, d->f->player,
+                                                   d->f->world, 8, 63, 8, 1, &context, &d->call,
+                                                   &error) == MC_ITEM_USE_OK &&
+           mc_item_use_inspect(d->call, &state) && state.returned && state.result &&
+           state.statistic_entered && state.statistic_returned && state.count_after == 1 &&
+-          !state.wrapper_interrupted && state.wrapper_invocation.pc == 14 && door_close_call(d));
+-    CHECK(door_reset(d, 0, 2, 0));
+-    mc_client_stats_writer *const writer = d->f->app.stats_writer;
+-    CHECK(writer != NULL);
+-    d->f->app.stats_writer = NULL;
+-    const mc_item_use_status late = mc_item_use_on_block_with_context_begin(
+-        d->f->app.registry, d->stack, d->f->player, d->f->world, 8, 63, 8, 1, &context, &d->call,
+-        &error);
+-    d->f->app.stats_writer = writer;
+-    CHECK(late == MC_ITEM_USE_PLAYER && mc_item_use_inspect(d->call, &state) && !state.returned &&
+-          state.count_stored && state.count_after == 1 && state.statistic_entered &&
+-          !state.statistic_returned && error.source_exception && !state.wrapper_interrupted &&
+-          state.wrapper_invocation.pc == 14 && error.site.class_name != NULL &&
+-          strcmp(error.site.class_name, "iz") == 0 && error.site.pc == 34 && door_close_call(d));
++          door_close_call(d));
+     return true;
+ }
+ 
+@@ -519,8 +491,7 @@
+                returned                 ? "NONE"
+                : error.source_exception ? error.exception_class
+                                         : "NATIVE",
+-               state.wrapper_interrupted ? state.wrapper_invocation.pc : error.site.pc,
+-               before->bytes, after->bytes);
++               error.site.pc, before->bytes, after->bytes);
+         CHECK(fflush(stdout) == 0 && door_close_call(d));
+         ++*calls;
+     }
+--- a/tests/item/use/door/retained_cases.inc
++++ b/tests/item/use/door/retained_cases.inc
+@@ -1,6 +1,5 @@
+ #include "../../../../src/entity/tick/execution_internal.h"
+ #include "../../../../src/world/runtime/mutation/world_execution_internal.h"
+-#include "../../../../src/world/runtime/world_tick_scheduled_internal.h"
+ 
+ typedef struct door_retained_fixture {
+     mc_entity_tick_execution execution;
+@@ -65,13 +64,6 @@
+         CHECK(cell[0] == 64 && cell[1] == 1);
+         door_read_cell(d, 15, 65, 8, cell);
+         CHECK(cell[0] == 64 && cell[1] == 9);
+-        mc_entity_tick_execution_site null_site = {"untouched", "run", "()V", -777};
+-        const bool source_null = mc_world_mutation_execution_source_null(s->call, &null_site);
+-        mc_world_scheduled_drain_error *scheduled = calloc(1, sizeof(*scheduled));
+-        CHECK(scheduled != NULL);
+-        scheduled->native_policy = true;
+-        scheduled->call.tick = s->error; /* Actual reached error, still held by s->call. */
+-        mc_world_scheduled_drain_classify_source(scheduled);
+         if (mode == 0) {
+             CHECK(s->raw == MC_WORLD_STORAGE_OK && !s->error.door_source_null &&
+                   s->error.hook_bytecode == 214 &&
+@@ -81,21 +73,12 @@
+                          "Door indirect power requires retained descendants") == 0 &&
+                   s->result.ownership_error.site.class_name != NULL &&
+                   strcmp(s->result.ownership_error.site.class_name, "le") == 0 &&
+-                  s->result.ownership_error.site.pc == 214 && !source_null &&
+-                  null_site.pc == -777 && strcmp(null_site.class_name, "untouched") == 0 &&
+-                  scheduled->native_policy && scheduled->exception_class == NULL);
++                  s->result.ownership_error.site.pc == 214);
+         } else {
+             CHECK(s->raw == MC_WORLD_STORAGE_UNSUPPORTED_STATE && s->error.door_source_null &&
+                   s->error.hook_bytecode == 203 &&
+-                  s->result.ownership_status == MC_WORLD_STORAGE_OK && source_null &&
+-                  null_site.class_name != NULL && strcmp(null_site.class_name, "le") == 0 &&
+-                  null_site.method != NULL && strcmp(null_site.method, "b") == 0 &&
+-                  null_site.descriptor != NULL &&
+-                  strcmp(null_site.descriptor, "(Lfd;IIII)V") == 0 && null_site.pc == 203 &&
+-                  !scheduled->native_policy && scheduled->exception_class != NULL &&
+-                  strcmp(scheduled->exception_class, "java/lang/NullPointerException") == 0);
++                  s->result.ownership_status == MC_WORLD_STORAGE_OK);
+         }
+-        free(scheduled); /* Its copied tick projection owns no separate occurrence. */
+         CHECK(mc_world_mutation_execution_native_close(s->call) == MC_WORLD_STORAGE_OK &&
+               mc_world_mutation_execution_retire(&s->call) == MC_WORLD_STORAGE_OK &&
+               s->call == NULL &&

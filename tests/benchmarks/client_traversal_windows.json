@@ -1,0 +1,247 @@
+{
+  "client_source_commit": "43ae834a26262967f69f06aeb3f72e5e6a7a29b0",
+  "environment": "Windows x64 MSVC Release, 854 by 480, Far, authored assets",
+  "observer_source_sha256": "947960c85e454cf7f88e3eb582044781f0301e88b6f051fea1ac2c3bc19afac9",
+  "observer_executable_sha256": "6866e6b072a68dbe7d7612a896a0c586c8588c4286235c1c5aa48d843b097d1f",
+  "runner_sha256": "839ff40a1d613912670cc9984aef1303a75656d1d79968687a3c2516e1a2465a",
+  "observations": [
+    {
+      "run": "25-second water crossing",
+      "status": "PASS",
+      "context": {
+        "major": "3",
+        "minor": "3",
+        "profile": "1",
+        "swap-zero": "1",
+        "width": "854",
+        "height": "480",
+        "view-distance": "0",
+        "performance-mode": "1",
+        "input-policy": "authored-forward"
+      },
+      "graphics": {
+        "vendor": "NVIDIA Corporation",
+        "renderer": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+        "version": "3.3.0 NVIDIA 581.42"
+      },
+      "world_work": {
+        "display-samples": 500000,
+        "random-samples": 14440000,
+        "main-ticks": 500,
+        "world-draws": 1437,
+        "display-random": 3000000,
+        "display-calls": 500,
+        "random-calls": 500,
+        "world-ticks": 500
+      },
+      "endpoints": {
+        "timed-entry": {
+          "x": 0.5,
+          "y": 65.62000000476837,
+          "z": -0.5
+        },
+        "timed-returned": {
+          "x": 0.499999999999994,
+          "y": 65.62000000476837,
+          "z": -99.71391140619994
+        }
+      },
+      "generated_chunks_added": 298,
+      "host_busy_percent": 7.372524559488536,
+      "measured_fps": 57.35869393367787,
+      "frame_interval": {
+        "count": 1437,
+        "mean_ms": 17.434148712595686,
+        "p50_ms": 16.529,
+        "p95_ms": 24.974,
+        "p99_ms": 31.5341,
+        "max_ms": 81.5419
+      },
+      "intervals_over_33_333_ms": 10,
+      "slowest_frame": {
+        "frame": 1622,
+        "interval_ms": 81.5419,
+        "host_ms": 81.539,
+        "between_frames_ms": 0.0029,
+        "returned_ticks": 2,
+        "source_tick_batch_ms": 18.511401,
+        "source_pre_HUD_prefix_ms": 62.795199,
+        "source_HUD_and_active_check_ms": 0.173001
+      },
+      "slowest_zero_tick_frame": {
+        "frame": 1620,
+        "interval_ms": 47.3101,
+        "host_ms": 47.3073,
+        "between_frames_ms": 0.0028,
+        "returned_ticks": 0,
+        "source_tick_batch_ms": 0.0,
+        "source_pre_HUD_prefix_ms": 47.0481,
+        "source_HUD_and_active_check_ms": 0.202199
+      },
+      "warmup_seconds": 2,
+      "input_and_asset_checks": true,
+      "raw_report_sha256": "9e0c6d61adba8974cc95a0ffe69cbfa68563fe3451fa70f6c847f33fe31f749b",
+      "raw_native_stdout_sha256": "89e2052383b502d7df76c27eea7a1675d3b6286f997934691dbfdf3a90acbfa4",
+      "water_and_direction": {
+        "seconds": 25,
+        "negative_z_distance": 99.21391140619994,
+        "started_dry": true,
+        "forward_key_released": true,
+        "water_frames": 195,
+        "water_entries": 1,
+        "first_water_world_tick": 172,
+        "water_exits": 1,
+        "first_dry_world_tick": 244
+      },
+      "authored_pool": {
+        "min_x": -2,
+        "max_x": 2,
+        "min_z": -44,
+        "max_z": -37,
+        "water_y": 63,
+        "water_block": 9,
+        "exit_slab_z": -45
+      }
+    },
+    {
+      "run": "75-second water crossing",
+      "status": "FAIL",
+      "seconds_requested": 75,
+      "elapsed_seconds": 28.1634708,
+      "stop": null,
+      "frontier": [
+        "PERF_FRONTIER net/minecraft/client/Minecraft.k:1216 World actual Entity active tick child (stage=timed)",
+        "PERF_FRONTIER_DETAIL Entity gz.w_()V world-pc=121 status=10 child=0 loaded-index=20 Creature actual concrete attack child",
+        "PERF_FRONTIER_DETAIL Mob site ii.f_:97",
+        "PERF_FRONTIER_DETAIL Mob child cn.a(Lsn;F)V:0"
+      ],
+      "world_ticks": 563,
+      "returned_frame_rows": 1527,
+      "water_entries": 1,
+      "water_exits": 1,
+      "first_wet_tick": 173,
+      "first_dry_tick": 245,
+      "forward_key_released": true,
+      "cleanup": true,
+      "input_and_asset_checks": true,
+      "raw_report_sha256": "2f095446973f23f82d7c4156e24d0e80119ab041e0a920bf1133503877690094",
+      "raw_native_stdout_sha256": "aa08b45097612588d9aa57795f6fb9d452f8546d3ea27a3c8b2baf3d66c8691f",
+      "raw_native_stderr_sha256": "a230fc80af371c7e7779829b86fec5f8093b886e63f5aad0453068124a84e6dd"
+    },
+    {
+      "run": "stationary Far control",
+      "status": "PASS",
+      "context": {
+        "major": "3",
+        "minor": "3",
+        "profile": "1",
+        "swap-zero": "1",
+        "width": "854",
+        "height": "480",
+        "view-distance": "0",
+        "performance-mode": "1",
+        "input-policy": "fixed-input"
+      },
+      "graphics": {
+        "vendor": "NVIDIA Corporation",
+        "renderer": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+        "version": "3.3.0 NVIDIA 581.42"
+      },
+      "world_work": {
+        "display-calls": 200,
+        "random-samples": 5776000,
+        "random-calls": 200,
+        "display-random": 1200000,
+        "main-ticks": 200,
+        "world-ticks": 200,
+        "world-draws": 6743,
+        "display-samples": 200000
+      },
+      "endpoints": {
+        "timed-entry": {
+          "x": 0.5,
+          "y": 65.62000000476837,
+          "z": -0.5
+        },
+        "timed-returned": {
+          "x": 0.5,
+          "y": 65.62000000476837,
+          "z": -0.5
+        }
+      },
+      "generated_chunks_added": null,
+      "host_busy_percent": 7.606403748535728,
+      "measured_fps": 674.2645404278189,
+      "frame_interval": {
+        "count": 6743,
+        "mean_ms": 1.4830974195461961,
+        "p50_ms": 1.3733,
+        "p95_ms": 1.7987,
+        "p99_ms": 3.9698,
+        "max_ms": 6.3498
+      },
+      "intervals_over_33_333_ms": 0,
+      "slowest_frame": {
+        "frame": 12406,
+        "interval_ms": 6.3498,
+        "host_ms": 6.3478,
+        "between_frames_ms": 0.002,
+        "returned_ticks": 1,
+        "source_tick_batch_ms": 4.686699,
+        "source_pre_HUD_prefix_ms": 1.498901,
+        "source_HUD_and_active_check_ms": 0.1451
+      },
+      "slowest_zero_tick_frame": {
+        "frame": 15444,
+        "interval_ms": 3.9331,
+        "host_ms": 3.9273,
+        "between_frames_ms": 0.0058,
+        "returned_ticks": 0,
+        "source_tick_batch_ms": 9.9e-05,
+        "source_pre_HUD_prefix_ms": 3.606401,
+        "source_HUD_and_active_check_ms": 0.2805
+      },
+      "warmup_seconds": 30,
+      "input_and_asset_checks": true,
+      "raw_report_sha256": "25c3aaea5e0ebedd2fc8a98ba23d2866eb42eeb5869d99f12d8d136035d0bbf3",
+      "raw_native_stdout_sha256": "0523ccc36bd0ff049c3f77009e0bcf79735e4f59354ad64f525dc6cd68e4cd55",
+      "settled_resident_chunks": 784,
+      "timed_terrain_work": {
+        "map-count": 0,
+        "insertion-count": 0,
+        "misses": 0,
+        "loads": 0,
+        "generations": 0
+      }
+    }
+  ],
+  "earlier_death_screen": {
+    "world_tick": 709,
+    "screen": 7,
+    "raw_native_stdout_sha256": "3d64970ec38191ae80631d69d33616a9ff6d6fbb860380c39cc7507854b7031b"
+  },
+  "earlier_attack_interruption": {
+    "run": "earlier 75-second attempt",
+    "status": "FAIL",
+    "seconds_requested": 75,
+    "elapsed_seconds": 29.1815939,
+    "stop": null,
+    "frontier": [
+      "PERF_FRONTIER net/minecraft/client/Minecraft.k:1216 World actual Entity active tick child (stage=timed)",
+      "PERF_FRONTIER_DETAIL Entity gz.w_()V world-pc=121 status=10 child=0 loaded-index=43 Creature actual concrete attack child",
+      "PERF_FRONTIER_DETAIL Mob site ii.f_:97"
+    ],
+    "world_ticks": 584,
+    "returned_frame_rows": 1492,
+    "water_entries": 1,
+    "water_exits": 1,
+    "first_wet_tick": 173,
+    "first_dry_tick": 252,
+    "forward_key_released": true,
+    "cleanup": true,
+    "input_and_asset_checks": true,
+    "raw_report_sha256": "629cdfdace899df279e44413e7ecf9d736ffc994f4219a5f3038061b94558817",
+    "raw_native_stdout_sha256": "2bd606891adc39f41f0df2eedc8853cce512c72d81e5429090cbaf4065d89d54",
+    "raw_native_stderr_sha256": "c65fcdcd8edc5935f2686f7096dbbff2b860cb8da994cebb8e04ed91a4956d9b"
+  }
+}
