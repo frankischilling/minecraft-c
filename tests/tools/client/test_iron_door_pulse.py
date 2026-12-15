@@ -25,6 +25,7 @@ import display_scene
 import test_zombie_damage as zombie
 
 require = bed.require
+FRAME_TOOLS = bed.ROOT / 'scripts/benchmarks/client_frames_run.py'
 CELLS = (
     (8, 63, 8, 1, 0),
     (8, 64, 8, 71, 1),
@@ -370,6 +371,33 @@ def readback(nbt, helper, saves, evidence):
     return dict(first_save=first, second_save=second, reloaded_Player_matches=True)
 
 
+def frame_measurements(stdout):
+    tools = bed.module('client_frames_run', FRAME_TOOLS)
+    rows = [line for line in stdout.splitlines() if line.startswith('PULSE_')]
+    require(len(rows) == 3, 'Two selections and one timed sample')
+    selections = {}
+    for stage, row in zip(('first', 'reload'), rows):
+        match = re.fullmatch(r'PULSE_SELECT ' + stage + r'=([1-9][0-9]*)', row)
+        require(match is not None, 'Complete menu selection duration')
+        selections[stage] = int(match[1]) / 1e6
+    match = re.fullmatch(
+        r'PULSE_SAMPLE ticks=(\d+) world=(\d+) time=(-?\d+) misses=(\d+) '
+        r'chunks=(\d+),(\d+) intervals=([0-9,]+)', rows[2]
+    )
+    require(match is not None, 'Frame sample work counters')
+    ticks, world, delta, misses, first, last = map(int, match.groups()[:6])
+    ns = [int(value) for value in match[7].split(',')]
+    require(len(ns) == 180 and min(ns) > 0, 'Every measured frame must have a positive duration')
+    work = dict(main_ticks=ticks, world_coordinator_returns=world, world_time_delta=delta,
+                simulation_advanced=ticks > 0 and world == delta and 0 < world <= ticks)
+    rate = tools.real_time_simulation(sum(ns), 1_000_000_000, work)
+    return dict(selection_ms=selections, warmup_frames=120, interval_ns=ns,
+                fps=len(ns) * 1e9 / sum(ns), intervals=tools.distribution([v / 1e6 for v in ns]),
+                over_50_ms=sum(v > 50_000_000 for v in ns), real_time_simulation=rate,
+                cache_misses=misses, resident_chunks=[first, last],
+                comparison_qualified=rate['qualified'] and misses == 0 and first == last > 0)
+
+
 def self_test():
     world, nbt, helper = bed.modules()
     rejected = 0
@@ -511,6 +539,17 @@ def self_test():
         refuses(lambda row=row: receipts(good.replace(row + '\n', '', 1), monitor))
     refuses(lambda: receipts(good + rows[4] + '\n', monitor))
     refuses(lambda: receipts(good + 'IRON_PULSE_FAILURE retained=1\n', monitor))
+    measured = ('PULSE_SELECT first=12\nPULSE_SELECT reload=10\n'
+                'PULSE_SAMPLE ticks=36 world=36 time=36 misses=0 chunks=289,289 intervals='
+                + ','.join(['10000000'] * 180))
+    sample = frame_measurements(measured)
+    require(sample['fps'] == 100 and sample['comparison_qualified'], 'Full real-time sample')
+    for invalid in ('misses=1', 'chunks=289,290', 'time=1', 'ticks=1'):
+        old = next(field for field in measured.split() if field.split('=')[0] == invalid.split('=')[0])
+        require(not frame_measurements(measured.replace(old, invalid))['comparison_qualified'],
+                'Reduced work or changing residency cannot qualify')
+    refuses(lambda: frame_measurements(measured.rsplit(',', 1)[0]))
+    refuses(lambda: frame_measurements(measured.replace('10000000', '0', 1)))
     print(
         f'Iron Door pulse inputs: {CHUNK_COUNT} Chunks; {rejected} corrupt input/outcome/save controls rejected; no native process'
     )
@@ -542,15 +581,32 @@ def run_scene(args):
         )
         (directory / 'level.dat').write_bytes(gzip.compress(raw, mtime=0))
         (directory / 'preserve-chunk.dat').write_bytes(b'unrelated pulse fixture bytes\0\xff')
+    expected_errors = []
+    if args.check_save_recovery:
+        # The two menu visits must reach the playable save, preserve the
+        # unrelated files and report each rejected candidate exactly once.
+        (saves / 'bravo/level.dat').rename(saves / 'bravo/level.dat_old')
+        for name in ('bravo/level.dat', 'older/level.dat', 'older/level.dat_old'):
+            (saves / name).write_bytes(b'invalid gzip header')
+            expected_errors.extend([f'Could not read saves/{name} (GZIP magic)'] * 2)
     regions = saves / 'alpha/region'
     regions.mkdir()
     bed.author_regions(world, regions, arrays_for, chunk_radius=CHUNK_RADIUS)
     inputs = input_check(nbt, helper, saves / 'alpha/level.dat', regions)
     before_files = world.save_title_files(saves, evidence / 'before')
-    source, resources = bed.fingerprints(display_scene.products(executable)), world.snapshot(assets)
+    def products():
+        paths = display_scene.products(executable)
+        if args.measure_frames:
+            paths.add(FRAME_TOOLS)
+        return bed.fingerprints(paths)
+
+    source, resources = products(), world.snapshot(assets)
     snapshots = evidence / 'native-snapshots'
     snapshots.mkdir()
     environment = os.environ.copy()
+    environment.pop('MC_PULSE_MEASURE_FRAMES', None)
+    if args.measure_frames:
+        environment['MC_PULSE_MEASURE_FRAMES'] = '1'
     environment.update(
         APPDATA=str(appdata),
         LOCALAPPDATA=str(appdata),
@@ -584,18 +640,20 @@ def run_scene(args):
         print(result.stdout, end='')
         print(result.stderr, end='', file=sys.stderr)
         require(
-            result.returncode == 0 and result.stderr == '',
+            result.returncode == 0 and sorted(result.stderr.splitlines()) == sorted(expected_errors),
             'Actual native pulse failed; retain this opportunity',
         )
         report['native'] = receipts(result.stdout, monitor)
+        if args.check_save_recovery:
+            report['metadata_diagnostics'] = result.stderr.splitlines()
+        if args.measure_frames:
+            report['frames'] = frame_measurements(result.stdout)
         report['readback'] = readback(nbt, helper, saves, evidence)
         after = world.save_title_files(saves, evidence / 'after-verified')
         require(
-            all(
-                after.get(name) == value
-                for name, value in before_files.items()
-                if not name.startswith('alpha/') or name.endswith('/preserve-chunk.dat')
-            ),
+            {k: v for k, v in after.items() if not k.startswith('alpha/')} ==
+            {k: v for k, v in before_files.items() if not k.startswith('alpha/')}
+            and after.get('alpha/preserve-chunk.dat') == before_files['alpha/preserve-chunk.dat'],
             'Unrelated Worlds and files preserved',
         )
         report['screenshots'] = {}
@@ -613,7 +671,7 @@ def run_scene(args):
         report['error'] = dict(type=type(error).__name__, message=str(error))
         raise
     finally:
-        report['source_product_after'] = bed.fingerprints(display_scene.products(executable))
+        report['source_product_after'] = products()
         report['assets_after'] = world.snapshot(assets)
         unchanged = source == report['source_product_after'] and resources == report['assets_after']
         if not unchanged:
@@ -631,6 +689,10 @@ def main():
     parser.add_argument('--assets', type=Path)
     parser.add_argument('--work-dir', type=Path)
     parser.add_argument('--self-test', action='store_true')
+    parser.add_argument('--measure-frames', action='store_true',
+                        help='Time menu selections and 180 ordinary frames after reload')
+    parser.add_argument('--check-save-recovery', action='store_true',
+                        help='Include corrupt metadata in two unrelated save folders')
     args = parser.parse_args()
     if args.self_test:
         self_test()

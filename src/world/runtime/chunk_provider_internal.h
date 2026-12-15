@@ -175,8 +175,9 @@ bool mc_chunk_provider_cache_current(const mc_chunk_provider *);
 void mc_chunk_provider_cache_export(mc_chunk_provider *);
 void mc_chunk_provider_cache_mutation_begin(mc_chunk_provider *);
 void mc_chunk_provider_cache_mutation_end(mc_chunk_provider *);
-/* A completed hit can satisfy a combined presence check and GET. */
-bool mc_chunk_provider_cache_recent_get(mc_world_runtime *, int32_t, int32_t, mc_chunk_state **);
+/* Check the last entry, then a bounded index probe. A validated hit satisfies
+ * presence and GET together. A miss leaves both operations to the caller. */
+bool mc_chunk_provider_cache_resident_get(mc_world_runtime *, int32_t, int32_t, mc_chunk_state **);
 /* Account for repeated successful GETs of the exact validated recent entry.
  * The caller still holds the World and has executed no callbacks or cache work. */
 void mc_chunk_provider_cache_count_repeated_gets(mc_chunk_provider *, size_t count);

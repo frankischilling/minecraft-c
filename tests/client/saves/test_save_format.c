@@ -459,6 +459,195 @@ static void metadata(mc_client_save_format *format, mc_java_file *meta,
 #endif
 }
 
+typedef struct recovery_diagnostics {
+    mc_client_save_formats *classes;
+    mc_client_save_format *format;
+    size_t calls, primary, backup;
+    bool accept;
+    mc_client_save_error last;
+} recovery_diagnostics;
+
+static bool report_metadata(void *owner, mc_world_info_name *folder, bool backup,
+                            const mc_client_save_error *error) {
+    recovery_diagnostics *diagnostics = owner;
+    REQUIRE(folder != NULL && error != NULL && error->caught_exception &&
+            error->status == MC_CLIENT_SAVE_UNIMPLEMENTED_DEPENDENCY && error->frame_count == 1 &&
+            error->frames[0].pc == (backup ? 133 : 76) && error->cause_frame_count != 0);
+    ++diagnostics->calls;
+    if (backup)
+        ++diagnostics->backup;
+    else
+        ++diagnostics->primary;
+    diagnostics->last = *error;
+    mc_client_save_error nested;
+    mc_world_info *info = NULL;
+    REQUIRE(mc_client_save_format_read_info(diagnostics->format, folder, &info, &nested) ==
+                MC_CLIENT_SAVE_BUSY &&
+            info == NULL);
+    mc_client_save_formats *alias = diagnostics->classes;
+    REQUIRE(mc_client_save_formats_release(&alias, &nested) == MC_CLIENT_SAVE_BUSY &&
+            alias == diagnostics->classes);
+    REQUIRE(mc_client_save_formats_bind_diagnostics(diagnostics->classes, diagnostics,
+                                                    report_metadata,
+                                                    &nested) == MC_CLIENT_SAVE_BUSY);
+    return diagnostics->accept;
+}
+
+static void metadata_recovery(mc_java_files *files, mc_math_classes *math, mc_java_file *root,
+                              mc_java_file *world, mc_java_file *meta, mc_world_info_name *folder) {
+    mc_client_save_error e;
+    mc_java_file_error fe;
+    recovery_diagnostics diagnostics = {.accept = true};
+    REQUIRE(mc_client_save_formats_create(files, math, NULL, &diagnostics.classes, &e) ==
+            MC_CLIENT_SAVE_OK);
+    REQUIRE(mc_client_save_formats_bind_diagnostics(diagnostics.classes, &diagnostics, NULL, &e) ==
+            MC_CLIENT_SAVE_INVALID_ARGUMENT);
+    REQUIRE(mc_client_save_formats_bind_diagnostics(diagnostics.classes, &diagnostics,
+                                                    report_metadata, &e) == MC_CLIENT_SAVE_OK);
+    REQUIRE(mc_client_save_formats_bind_diagnostics(diagnostics.classes, &diagnostics,
+                                                    report_metadata,
+                                                    &e) == MC_CLIENT_SAVE_STATE_ERROR);
+    REQUIRE(mc_client_save_format_allocate(diagnostics.classes, &diagnostics.format, &e) ==
+            MC_CLIENT_SAVE_OK);
+    REQUIRE(mc_client_save_format_construct(diagnostics.format, root, &e) == MC_CLIENT_SAVE_OK);
+    const uint8_t valid[] = {10,  0,   0,   10,  0,   4,   'D', 'a', 't', 'a', 8,   0, 9, 'L',
+                             'e', 'v', 'e', 'l', 'N', 'a', 'm', 'e', 0,   1,   'B', 0, 0};
+    mc_world_info_name *backup_name = name("level.dat_old");
+    mc_java_file *backup = file(files, world, backup_name, true);
+    authored_gzip(backup, valid, sizeof(valid), false);
+    mc_world_info *info = NULL;
+    /* A malformed header leaves an open source descriptor. Recovery reports
+     * its actual cause and retires it before opening the valid backup. */
+    authored_file(meta);
+    REQUIRE(mc_client_save_format_read_info(diagnostics.format, folder, &info, &e) ==
+                MC_CLIENT_SAVE_OK &&
+            info != NULL && diagnostics.calls == 1 && diagnostics.primary == 1 &&
+            diagnostics.backup == 0 && diagnostics.last.gzip.status == MC_GZIP_SOURCE_FORMAT);
+    mc_world_info_name *label = NULL;
+    REQUIRE(mc_world_info_name_get(info, &label) == MC_WORLD_INFO_OK &&
+            mc_world_info_name_text(label).units[0] == 'B');
+    mc_world_info_release(info);
+    info = NULL;
+    /* A rejected Info constructor also owns a failed Info object. It must be
+     * released before the nullable result decides whether to try the backup. */
+    const uint8_t wrong_name[] = {10,  0,   0,   10,  0,   4,   'D', 'a', 't', 'a', 1, 0, 9,
+                                  'L', 'e', 'v', 'e', 'l', 'N', 'a', 'm', 'e', 1,   0, 0};
+    authored_gzip(meta, wrong_name, sizeof(wrong_name), false);
+    REQUIRE(mc_client_save_format_read_info(diagnostics.format, folder, &info, NULL) ==
+                MC_CLIENT_SAVE_OK &&
+            info != NULL && diagnostics.calls == 2 && diagnostics.last.cause_frames[0].pc == 68);
+    mc_world_info_release(info);
+    info = NULL;
+    const uint8_t partial[] = {10, 0, 0, 3, 0, 1, 'x', 0};
+    authored_gzip(meta, partial, sizeof(partial), false);
+    REQUIRE(mc_client_save_format_read_info(diagnostics.format, folder, &info, &e) ==
+                MC_CLIENT_SAVE_OK &&
+            info != NULL && diagnostics.calls == 3 &&
+            diagnostics.last.stream.source_fault == MC_NBT_SOURCE_EOF);
+    mc_world_info_release(info);
+    info = NULL;
+    authored_gzip(meta, wrong_name, sizeof(wrong_name), false);
+    diagnostics.accept = false;
+    REQUIRE(mc_client_save_format_read_info(diagnostics.format, folder, &info, &e) ==
+                MC_CLIENT_SAVE_UNIMPLEMENTED_DEPENDENCY &&
+            info == NULL && e.caught_exception && e.cause_frames[0].pc == 68 &&
+            diagnostics.calls == 4 && diagnostics.format->state.pending_info != NULL);
+    REQUIRE(mc_client_save_format_clear_failure(diagnostics.format, &e) == MC_CLIENT_SAVE_OK);
+    diagnostics.accept = true;
+    const size_t saved_limit = diagnostics.classes->options.max_owner_bytes;
+    diagnostics.classes->options.max_owner_bytes = 0;
+    REQUIRE(mc_client_save_format_read_info(diagnostics.format, folder, &info, &e) ==
+                MC_CLIENT_SAVE_LIMIT &&
+            info == NULL && !e.caught_exception && diagnostics.calls == 4);
+    diagnostics.classes->options.max_owner_bytes = saved_limit;
+    REQUIRE(mc_client_save_format_clear_failure(diagnostics.format, &e) == MC_CLIENT_SAVE_OK);
+#ifdef MC_SAVE_FILE_CLOSE_CONTROL
+    authored_file(meta);
+    watched = &diagnostics.format;
+    fail_close = true;
+    const size_t before = actual_closes;
+    REQUIRE(mc_client_save_format_read_info(diagnostics.format, folder, &info, &e) ==
+                MC_CLIENT_SAVE_FILE_ERROR &&
+            info == NULL && diagnostics.calls == 5 && actual_closes == before + 1);
+    REQUIRE(mc_client_save_format_clear_failure(diagnostics.format, &e) == MC_CLIENT_SAVE_OK &&
+            actual_closes == before + 1);
+    watched = NULL;
+#endif
+    /* The fresh List also encounters a corrupt backup-only world and a
+     * directory where primary metadata should be. Both are diagnosed and
+     * skipped while the readable backup supplies the sole row. */
+    authored_file(meta);
+    mc_client_save_list *list = NULL;
+    const size_t before_calls = diagnostics.calls;
+    REQUIRE(mc_client_save_format_list(diagnostics.format, &list, &e) == MC_CLIENT_SAVE_OK &&
+            list != NULL && mc_client_save_list_size(list) == 1 &&
+            diagnostics.calls == before_calls + 3 && diagnostics.backup == 1);
+    mc_client_save_selection_fields row;
+    REQUIRE(mc_client_save_selection_read(mc_client_save_list_at(list, 0), &row, &e) ==
+                MC_CLIENT_SAVE_OK &&
+            mc_world_info_name_text(row.display_name).units[0] == 'B');
+    equal_text(row.filename, folder);
+    REQUIRE(mc_client_save_list_release(&list, &e) == MC_CLIENT_SAVE_OK);
+    mc_client_save_format_state state;
+    REQUIRE(mc_client_save_format_read_state(diagnostics.format, &state, &e) == MC_CLIENT_SAVE_OK &&
+            state.pending_stream == NULL && state.pending_gzip == NULL &&
+            state.pending_reader == NULL && state.pending_info == NULL &&
+            state.pending_world == NULL && state.pending_files == NULL);
+    authored_gzip(meta, valid, sizeof(valid), false);
+    const size_t after_calls = diagnostics.calls;
+    REQUIRE(mc_client_save_format_read_info(diagnostics.format, folder, &info, &e) ==
+                MC_CLIENT_SAVE_OK &&
+            info != NULL && diagnostics.calls == after_calls);
+    mc_world_info_release(info);
+    info = NULL;
+    const char *const rejected_folders[] = {"bad-primary", "bad-backup", "bad-pair"};
+    mc_world_info_name *primary_name = name("level.dat");
+    for (size_t i = 0; i < sizeof(rejected_folders) / sizeof(*rejected_folders); ++i) {
+        mc_world_info_name *rejected_folder = name(rejected_folders[i]);
+        mc_java_file *directory = file(files, root, rejected_folder, true);
+        bool made = false;
+        REQUIRE(mc_java_file_mkdirs(directory, &made, &fe) == MC_JAVA_FILE_OK && made);
+        mc_java_file *primary = file(files, directory, primary_name, true);
+        mc_java_file *old = file(files, directory, backup_name, true);
+        if (i != 1)
+            authored_file(primary);
+        if (i != 0)
+            authored_file(old);
+        REQUIRE(mc_client_save_format_read_info(diagnostics.format, rejected_folder, &info, &e) ==
+                    MC_CLIENT_SAVE_INFO_ERROR &&
+                info == NULL && e.caught_exception && e.cause_frame_count != 0 &&
+                strcmp(e.operation, "existing World has no readable metadata") == 0);
+        bool conversion = true;
+        REQUIRE(mc_client_save_format_needs_conversion(diagnostics.format, rejected_folder,
+                                                       &conversion,
+                                                       &e) == MC_CLIENT_SAVE_INFO_ERROR &&
+                conversion && e.caught_exception);
+        REQUIRE(mc_client_save_format_read_state(diagnostics.format, &state, &e) ==
+                    MC_CLIENT_SAVE_OK &&
+                state.pending_world == NULL && state.pending_stream == NULL &&
+                state.pending_info == NULL);
+        REQUIRE(mc_java_file_release(&old, &fe) == MC_JAVA_FILE_OK);
+        REQUIRE(mc_java_file_release(&primary, &fe) == MC_JAVA_FILE_OK);
+        REQUIRE(mc_java_file_release(&directory, &fe) == MC_JAVA_FILE_OK);
+        mc_world_info_name_release(rejected_folder);
+    }
+    const size_t before_rejected_list = diagnostics.calls;
+    REQUIRE(mc_client_save_format_list(diagnostics.format, &list, &e) == MC_CLIENT_SAVE_OK &&
+            list != NULL && mc_client_save_list_size(list) == 1 &&
+            diagnostics.calls == before_rejected_list + 6);
+    REQUIRE(mc_client_save_list_release(&list, &e) == MC_CLIENT_SAVE_OK);
+    mc_world_info_name *absent_folder = name("absent-world");
+    REQUIRE(mc_client_save_format_read_info(diagnostics.format, absent_folder, &info, &e) ==
+                MC_CLIENT_SAVE_OK &&
+            info == NULL);
+    mc_world_info_name_release(absent_folder);
+    mc_world_info_name_release(primary_name);
+    REQUIRE(mc_client_save_format_release(&diagnostics.format, &e) == MC_CLIENT_SAVE_OK);
+    REQUIRE(mc_client_save_formats_release(&diagnostics.classes, &e) == MC_CLIENT_SAVE_OK);
+    REQUIRE(mc_java_file_release(&backup, &fe) == MC_JAVA_FILE_OK);
+    mc_world_info_name_release(backup_name);
+}
+
 static void fixture(mc_nbt_string root_path) {
     mc_java_files *files = NULL;
     mc_java_file_error fe;
@@ -654,6 +843,7 @@ static void fixture(mc_nbt_string root_path) {
 #else
     REQUIRE(mc_client_save_format_clear_failure(format, &e) == MC_CLIENT_SAVE_OK);
 #endif
+    metadata_recovery(files, math, root, world, meta, world_name);
     mc_java_file *lock = file(files, world, lock_name, true);
     exists = true;
     REQUIRE(mc_java_file_exists(lock, &exists, &fe) == MC_JAVA_FILE_OK && !exists);

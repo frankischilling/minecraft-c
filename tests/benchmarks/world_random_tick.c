@@ -73,11 +73,10 @@ static bool random_once(random_fixture *f, unsigned int ordinal, bool timed, FIL
     int64_t frequency, start, stop, retirement_start, retired;
     CHECK(bench_frequency(&frequency));
     mc_world_random_tick_error admission;
-    const bool clock_started = bench_sample(&start);
+    CHECK(bench_sample(&start));
     const mc_world_storage_status status =
         mc_world_runtime_random_tick_begin(w, f->math, &f->call, &admission);
-    const bool clock_stopped = bench_sample(&stop);
-    CHECK(clock_started && clock_stopped && stop >= start);
+    CHECK(bench_sample(&stop) && stop >= start);
     mc_world_random_tick_state state;
     CHECK(mc_world_runtime_random_tick_inspect(f->call, &state));
     CHECK(status == MC_WORLD_STORAGE_OK && state.returned && !state.active &&

@@ -295,8 +295,39 @@ static mc_client_save_status candidate(mc_client_save_format *f, bool old,
     return decode_info(f, old, e);
 }
 
+static mc_client_save_status read_candidate(mc_client_save_format *f, mc_world_info_name *folder,
+                                            bool old, mc_client_save_error *rejected,
+                                            mc_client_save_error *e) {
+    mc_client_save_error caught = {0};
+    const mc_client_save_status status = candidate(f, old, &caught);
+    if (e != NULL)
+        *e = caught;
+    if (status != MC_CLIENT_SAVE_UNIMPLEMENTED_DEPENDENCY || !caught.caught_exception ||
+        f->classes->diagnostic == NULL || f->classes->active)
+        return status;
+    /* Only the reached source catch may continue. Native allocation, budget,
+     * provider and ownership failures keep their retained operation prefix. */
+    f->classes->active = true;
+    const bool reported =
+        f->classes->diagnostic(f->classes->diagnostic_owner, folder, old, &caught);
+    f->classes->active = false;
+    if (!reported)
+        return status;
+    const mc_client_save_status cleared = save_clear_decode(f, e);
+    if (cleared != MC_CLIENT_SAVE_OK)
+        return cleared;
+    /* A rejected Info constructor may already have published its native owner.
+     * It must not make the caller treat this failed candidate as a valid save. */
+    mc_world_info_release(f->state.pending_info);
+    f->state.pending_info = NULL;
+    *rejected = caught;
+    return save_result(e, MC_CLIENT_SAVE_OK, NULL, NULL, NULL, -1);
+}
+
 mc_client_save_status save_read_info(mc_client_save_format *f, mc_world_info_name *folder,
-                                     mc_world_info **out, mc_client_save_error *e) {
+                                     bool skip_rejected, mc_world_info **out,
+                                     mc_client_save_error *e) {
+    mc_client_save_error rejected = {0};
     mc_java_file_error fe;
     mc_java_file_status fs =
         mc_java_file_allocate(f->classes->files, &f->state.pending_candidate, &fe);
@@ -312,11 +343,11 @@ mc_client_save_status save_read_info(mc_client_save_format *f, mc_world_info_nam
     if (fs != MC_JAVA_FILE_OK)
         return save_file_error(e, fs, fe, "tq", "b(Ljava/lang/String;)Lei;", 14);
     if (exists) {
-        mc_client_save_status s = candidate(f, false, e);
+        mc_client_save_status s = read_candidate(f, folder, false, &rejected, e);
         if (s != MC_CLIENT_SAVE_OK)
             return s;
         if (f->state.pending_info == NULL) {
-            s = candidate(f, true, e);
+            s = read_candidate(f, folder, true, &rejected, e);
             if (s != MC_CLIENT_SAVE_OK)
                 return s;
         }
@@ -324,6 +355,15 @@ mc_client_save_status save_read_info(mc_client_save_format *f, mc_world_info_nam
     mc_client_save_status s = save_clear_read(f, e);
     if (s != MC_CLIENT_SAVE_OK)
         return s;
+    if (!skip_rejected && f->state.pending_info == NULL && rejected.status != MC_CLIENT_SAVE_OK) {
+        /* Creation uses null Info to identify an available folder. A caught
+         * unreadable file must not turn an existing save into that result. */
+        rejected.status = MC_CLIENT_SAVE_INFO_ERROR;
+        rejected.operation = "existing World has no readable metadata";
+        if (e != NULL)
+            *e = rejected;
+        return MC_CLIENT_SAVE_INFO_ERROR;
+    }
     if (out != &f->state.pending_info) {
         *out = f->state.pending_info;
         f->state.pending_info = NULL;
@@ -342,7 +382,7 @@ mc_client_save_status mc_client_save_format_read_info(mc_client_save_format *f,
     if (s != MC_CLIENT_SAVE_OK)
         return s;
     f->state.active = true;
-    s = save_read_info(f, folder, out, e);
+    s = save_read_info(f, folder, false, out, e);
     f->state.active = false;
     return s;
 }
@@ -358,7 +398,7 @@ mc_client_save_status mc_client_save_format_needs_conversion(mc_client_save_form
         return s;
     f->state.active = true;
     mc_world_info *info = NULL;
-    s = save_read_info(f, folder, &info, e);
+    s = save_read_info(f, folder, false, &info, e);
     if (s != MC_CLIENT_SAVE_OK) {
         save_push(e, "hi", "a(Ljava/lang/String;)Z", 2);
         f->state.active = false;

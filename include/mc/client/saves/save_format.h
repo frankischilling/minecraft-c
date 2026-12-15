@@ -49,6 +49,12 @@ typedef struct mc_client_save_error {
     const mc_world_source_error *handler; /* Borrowed complete native prefix from format. */
 } mc_client_save_error;
 
+/* Arguments are borrowed for this synchronous call. Return true only after
+ * reporting the caught metadata error. False preserves the retained failure
+ * for inspection. The callback must not reenter this SaveFormat namespace. */
+typedef bool (*mc_client_save_diagnostic_fn)(void *owner, mc_world_info_name *folder, bool backup,
+                                             const mc_client_save_error *error);
+
 typedef enum mc_client_save_phase {
     MC_CLIENT_SAVE_RAW,
     MC_CLIENT_SAVE_CONSTRUCTING,
@@ -127,6 +133,16 @@ mc_client_save_status mc_client_save_formats_create(mc_java_files *files, mc_mat
 mc_client_save_status mc_client_save_formats_bind_handlers(mc_client_save_formats *,
                                                            mc_world_store_source_classes *,
                                                            mc_client_save_error *);
+/* Bind once to complete caught read-only metadata diagnostics. A reported
+ * primary error permits level.dat_old fallback. Listing skips a World whose
+ * reported errors leave no readable metadata. Direct reads and conversion
+ * queries return INFO_ERROR for that World to protect creation's vacancy
+ * check. Native policy/provider failures
+ * and cleanup failures remain errors. Unbound namespaces retain the diagnostic
+ * frontier. The owner must outlive the namespace. No save writes change. */
+mc_client_save_status mc_client_save_formats_bind_diagnostics(mc_client_save_formats *, void *,
+                                                              mc_client_save_diagnostic_fn,
+                                                              mc_client_save_error *);
 mc_client_save_status mc_client_save_formats_retain(mc_client_save_formats *classes,
                                                     mc_client_save_error *error);
 mc_client_save_status mc_client_save_formats_release(mc_client_save_formats **occurrence,
@@ -159,7 +175,8 @@ mc_client_save_status mc_client_save_format_name(mc_client_save_format *format,
  * prefix and use native retirement instead. Normal parse closes22, then actual
  * decoded Data is adopted and the canonical ei constructor runs. Missing
  * world/primary/old returns nullable Info. No whole-file decoder or clone is
- * substituted, and print/old-on-exception remains an explicit next body. */
+ * substituted. Bound diagnostics allow backup lookup after a caught source
+ * exception. Without a binding, printing remains the explicit next body. */
 mc_client_save_status mc_client_save_format_read_info(mc_client_save_format *format,
                                                       mc_world_info_name *folder,
                                                       mc_world_info **nullable_info,

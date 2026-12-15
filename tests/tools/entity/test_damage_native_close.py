@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 MODES = ('sound-pop', 'sound-capture', 'ally-success', 'ally-unreached')
 TIMEOUT = 180
 LIMIT = 4 * 1024 ** 2
-BUNDLE_SHA = 'a12c034b7dfa6ecfbbf82c040aade87d6ad91dc8450d4214c8c83cb812cdd5bc'
+BUNDLE_SHA = 'a0dff14256f0fa80310b22f7df0a2aef0ab086af61874bd8194c4561a13939c7'
 OPEN_LINE = (b'DAMAGE_CLOSE_OPEN ally-pop-fault/ally-capture-fault/consumed-nonOK/'
              b'full-damage741/Source-parity/FPS')
 

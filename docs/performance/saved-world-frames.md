@@ -172,3 +172,45 @@ fog were both disabled. The two settled triplets ran at 85.93 FPS with
 the trial, 88.29 FPS with the baseline and 88.33 FPS with the unchanged
 repeat. Both settled pairs slowed down. The trial was dropped.
 [HUD cutoff and per-process rectangle timings](../../tests/benchmarks/hud_replay_wsl.json)
+
+## Iron Door reload
+
+The [resident Chunk changes](light-callbacks.md#reusing-resident-chunks)
+reduced lighting time. The settled scene showed no repeatable FPS or p99
+improvement. It tests a stationary player after a save and reload. It says
+little about exploration, hardware rendering or sustained play.
+
+Each row reports the median of six fresh processes. The first series
+alternated the two builds. The second used all six orders of three runs.
+The repeat used a byte-identical copy of the baseline executable.
+
+| Series | Build | FPS | p95 ms | p99 ms | First selection ms | Reselect ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Pairs | Before | 86.64 | 13.54 | 14.66 | 674.75 | 329.14 |
+| Pairs | After | 86.00 | 13.68 | 15.29 | 659.68 | 335.87 |
+| Triplets | Before | 87.72 | 13.30 | 14.34 | 644.20 | 351.87 |
+| Triplets | After | 88.02 | 13.16 | 13.79 | 617.07 | 352.08 |
+| Triplets | Repeat | 88.43 | 13.21 | 14.22 | 617.03 | 341.88 |
+
+No frame exceeded 50 ms in 5,400 intervals. All runs advanced the simulation
+at 20 ticks per second within two ticks and recorded zero Chunk misses in
+the timed window. Two baseline runs in the triplets held 362 Chunks. All
+others held 361. Restricting the triplets to four sets with identical counts
+gives 88.27, 87.66 and 88.45 FPS respectively, with p99 of 14.42, 14.02 and
+14.36 ms. The first-selection difference also varied between unchanged runs.
+
+Both Release builds used the same observer on Ubuntu under WSL2 with GCC
+15.2, Xvfb and software rendering on a Core i9-10900F. Each run starts with
+441 authored Chunks, Tiny view distance, Peaceful difficulty and an 854×480
+window. The test times each menu selection separately. After pressing the
+Button, waiting for release, saving and reloading, it warms up for 120 frames
+and records 180 consecutive World and HUD frames. It saves again and checks
+the Player and circuit in both copies.
+
+```sh
+LP_NUM_THREADS=2 taskset -c 0-5 python3 -B tests/tools/client/test_iron_door_pulse.py \
+  --executable build/mc_test_client_iron_door_pulse --assets "$ASSETS" \
+  --work-dir "$PRIVATE_DIR" --measure-frames
+```
+
+[Process results and executable hashes](../../tests/benchmarks/resident_light_frames.json)

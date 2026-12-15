@@ -125,7 +125,7 @@ mc_client_save_status mc_client_save_format_list(mc_client_save_format *f,
             s = save_file_error(e, fs, child, "hi", "b()Ljava/util/List;", 51);
             goto failed;
         }
-        s = save_read_info(f, f->state.pending_name, &f->state.pending_info, e);
+        s = save_read_info(f, f->state.pending_name, true, &f->state.pending_info, e);
         if (s != MC_CLIENT_SAVE_OK) {
             save_push(e, "hi", "b()Ljava/util/List;", 59);
             goto failed;

@@ -1,5 +1,5 @@
 {
-  "status": "SOURCE_ONLY_UNQUALIFIED_NO_NATIVE_ORIGINAL_EXECUTION",
+  "status": "NATIVE_CONTROLS_AND_STREAM_COMPARISON",
   "scope": "CLIENT hi/tq/nl/File/vb/List and real streaming metadata source; explicit nine-method frontiers",
   "client_jar": {
     "bytes": 1465375,
@@ -17,8 +17,8 @@
   },
   "native_sources": {
     "include/mc/client/saves/save_format.h": {
-      "bytes": 12348,
-      "sha256": "e0208525d40c27ab925eb24e5fce4787275af0ed3fdfde4fd02e3b3e0d1bbd4d"
+      "bytes": 13612,
+      "sha256": "67ebb1465dd25d326291904a31bf3f7494a68d4a6090c349d6af0810fb6d273d"
     },
     "include/mc/core/math/classes.h": {
       "bytes": 2851,
@@ -37,8 +37,8 @@
       "sha256": "c396fcce30ebf0ed9ca85f4108cd0cf6af6c04ed1a1371d85721fe69d006fd22"
     },
     "include/mc/world/info/info.h": {
-      "bytes": 16610,
-      "sha256": "ce3f532dadb59f3e856b7eed079b7bbad0501a990278ef289429d32828739647"
+      "bytes": 16842,
+      "sha256": "ec115154183f451392f49efceab31f5fda2574646ed67388072ecd437c663e22"
     },
     "include/mc/world/storage/gzip_input.h": {
       "bytes": 4092,
@@ -49,20 +49,20 @@
       "sha256": "7055aeb260c1ad7d7547f057feab23c7b8141eefa7a10771854a45bf1f55add6"
     },
     "src/client/saves/internal.h": {
-      "bytes": 2629,
-      "sha256": "daab90eb8789fcfc3a9549d9dfc8704a517c3d4bad4c78098d95ee5bcbdb2728"
+      "bytes": 2759,
+      "sha256": "8cae3521438b6b39d13999d013f33024568c2e2321ff336088c0c841858bbea0"
     },
     "src/client/saves/list.c": {
-      "bytes": 10467,
-      "sha256": "51c6f1db26800de1ed1908a1d7f8c1fc273f8152abb8578595e3effc70772533"
+      "bytes": 10473,
+      "sha256": "752921c05096ef1dfd4c9d5a8c904440372cdc24f9816af993faf2657c0ca48a"
     },
     "src/client/saves/metadata.c": {
-      "bytes": 22270,
-      "sha256": "4f705c417da74ade42edd7a9a396e26b5745cec49f9c94a8dbb1027230bd57f9"
+      "bytes": 24329,
+      "sha256": "bf54d3eaa96d7c2e58028088c457f628babdf5b69c15af4d8a50d2c7e5ca7acf"
     },
     "src/client/saves/owner.c": {
-      "bytes": 21836,
-      "sha256": "7d4ca47fc5580a669d9a471d30b78af5d22e1fe2cbc7b66ed71360e9c2e08052"
+      "bytes": 22838,
+      "sha256": "4fb5c0af7a2999528ab8604d5f54a37631a8ce601357d547d67ad0abcb1178a1"
     },
     "src/client/saves/selection.c": {
       "bytes": 11917,
@@ -97,20 +97,20 @@
       "sha256": "dfc409411976db13b1fa8f647ea5c4ce68db8b8bae7db78d82759d68af2d6e22"
     },
     "src/core/text/mutf8.c": {
-      "bytes": 6360,
-      "sha256": "6bab1dff3040916cc9f80ae00a5c94f94c4d1408d522896a1af05336b1883a17"
+      "bytes": 6606,
+      "sha256": "a2ef0caa3a00e25b0c98d03a6717add003c0857303bdff3fd8f43aba492ab4f6"
     },
     "src/core/text/mutf8_input.h": {
       "bytes": 827,
       "sha256": "4b359c0853772300305bb9237cea7dd059cdd44bb5604410a467864d946bc8f5"
     },
     "src/platform/files/directory.c": {
-      "bytes": 27879,
-      "sha256": "7be5b166458f90a632589d562f7888451e46d47ac144e60ece7ef768bb03083a"
+      "bytes": 30134,
+      "sha256": "7815ee586c137e5cb52916b9b453bff7baf0e00fb715775403a84c26cf98e11d"
     },
     "src/platform/files/directory.h": {
-      "bytes": 3480,
-      "sha256": "c4b2ac47d2b953964e0decb4723296fd53a08bde767658431c1b3a00222133a3"
+      "bytes": 3820,
+      "sha256": "699dd2f636e505d43b10e4d8094aefc081c141da588b9bf80c2e81bcdd9a9233"
     },
     "src/platform/files/normalize.inc": {
       "bytes": 1339,
@@ -133,8 +133,8 @@
       "sha256": "f84b45f91fe249fecbfcf0b76961db25af2f635a82e13f02496789d1b2425a96"
     },
     "src/storage/nbt/nbt.c": {
-      "bytes": 45341,
-      "sha256": "e415065e121a5503074c1a0f06f17f681e5c86b1efa2926cb8e7d7e795cced7b"
+      "bytes": 48878,
+      "sha256": "d0d3b1232e2c1b79238e87f767de6c19005d6827718483f0c0d4473017b3cb18"
     },
     "src/storage/nbt/stream_internal.h": {
       "bytes": 1461,
@@ -149,8 +149,8 @@
       "sha256": "20cd1c54661ff2083e60326f4b4c0df23a12c25bb2f6c934d22ca5296dba0103"
     },
     "src/world/info/info.c": {
-      "bytes": 45788,
-      "sha256": "d214fa1b563d7b39668ac812814605e7f316925926ad092043c0997e8ec88444"
+      "bytes": 46726,
+      "sha256": "16409d65ac5107f8148965f2fe37bfa1cf8998819633f4a6e259c8ee59d8211f"
     },
     "src/world/storage/gzip_input.c": {
       "bytes": 36657,
@@ -161,12 +161,12 @@
       "sha256": "bec82cfd39129fc7fa23bbd509c254e0d8dc6256ab374d3d2d2d96a8d3919b7d"
     },
     "src/world/storage/java_file_internal.h": {
-      "bytes": 3051,
-      "sha256": "ea45f4fb9f5c22f8a176f15d5dcdb05aeb8f3df6e4225e2bb418958a68145001"
+      "bytes": 3540,
+      "sha256": "af1571864c355c8c4a7385469f40c2ad6b978cb3d9c9231f92bb5993b67a2a6d"
     },
     "src/world/storage/java_file_io.c": {
-      "bytes": 27046,
-      "sha256": "397dd2b8d4a22eb9039d229ddbe126e81d6991faaa08c80680a3cfb582b64f4c"
+      "bytes": 30123,
+      "sha256": "2cdbd83f7d91081b078428e6665214c19d2d51c0568a6ecf3ffb62d5c6614a22"
     },
     "src/world/storage/java_file_list.c": {
       "bytes": 12266,
@@ -185,8 +185,8 @@
       "sha256": "1ed39c057fd5d5c99583f628a6cf216d154f3494e28f2ef41c297ea9312f5a0d"
     },
     "include/mc/core/java/int_set.h": {
-      "bytes": 5032,
-      "sha256": "cc09767e77dcf687d0ebb819b1d2809fba7e94fc251557354262c5e2a245be5d"
+      "bytes": 5038,
+      "sha256": "5c13bd87cda0eb37314359e13331e43e759f58c604f79055a143bd06ef426681"
     },
     "include/mc/core/java/java.h": {
       "bytes": 3573,
@@ -265,12 +265,12 @@
       "sha256": "3a1b750e2d969a44d15d263dbc33b7d0ed9417ecb223843297b7d104cccd2054"
     },
     "include/mc/world/storage/store.h": {
-      "bytes": 20327,
-      "sha256": "21d205621c786a5e10a127b1ca4f2ecc16e492c336c5bbe2412152011d1a3a4d"
+      "bytes": 20798,
+      "sha256": "2d9c412277d545ea6d04e1297890d94e03912f3577ae964e9e16335c05eb2ab1"
     },
     "src/core/java/java.c": {
-      "bytes": 8217,
-      "sha256": "efa5f6b0c997ed9a160184785f699ab822d2ba2dd501a1b2228d63a5360fa2db"
+      "bytes": 7384,
+      "sha256": "b4cb837c4be0dce0420158137afaa46f610d29becbf9ac7eed97ef18e911be22"
     },
     "src/core/math/math.c": {
       "bytes": 1203,
@@ -303,8 +303,8 @@
   },
   "authored_reference": {
     "README.md": {
-      "bytes": 4506,
-      "sha256": "4cf01251529029e8dc604fc7981ea797c9a392c58edf0ad1a326b9ae8c6da4ad"
+      "bytes": 1498,
+      "sha256": "72c8187728ce1185e67695801614b3948afbf4ccfe4176289f40247e353051db"
     },
     "StreamObservation.java": {
       "bytes": 4719,
@@ -316,7 +316,7 @@
     },
     "compare_stream.py": {
       "bytes": 12428,
-      "sha256": "87b1fbdc0a607315dd8c66218384cb97a378f10209388d5959dc0da9b855eff0"
+      "sha256": "f2c2f27b09de2a8d04aa4b37c3034d990f6a98071eaf894d6a0db39649729fe4"
     },
     "jdk-stream-code-pins.json": {
       "bytes": 14719,
@@ -327,16 +327,16 @@
       "sha256": "6cd22ac737dbdc7e96cb4eb90fd32d57a5ae9164ffbeafdf83fc50b0f69ec51d"
     },
     "stream-provenance.json": {
-      "bytes": 13168,
-      "sha256": "c13bae340b2143dcdb49cd6d5cfb241601f135502850b72f259f606e9e8c0ed2"
+      "bytes": 13038,
+      "sha256": "027da3f5cca389e4a8d3c6b557c4b75377be8432407a3b168167e393f4b13068"
     },
     "stream_cases.py": {
       "bytes": 3276,
       "sha256": "76fcfae65e0a6d9ca51107a76197c40400ddf79acb7d058c3942a062c530c6d4"
     },
     "test_stream_driver.py": {
-      "bytes": 2998,
-      "sha256": "7ecb8d7cdd396f82f31ee49e4eedbda26c00d1705e62f4becad52d420fc6e447"
+      "bytes": 3002,
+      "sha256": "3b94d4661a674f10f6e1a89a50e1c129994164492a2f7b13dbecd8cc071d1755"
     }
   },
   "helper_inputs": {
@@ -355,12 +355,12 @@
   },
   "qualified_products": [],
   "executions": {
-    "native": false,
-    "JVM": false,
-    "javac": false,
-    "compiler": false,
-    "configure": false,
-    "formatter": false,
-    "fixtures": false
+    "native": true,
+    "JVM": true,
+    "javac": true,
+    "compiler": true,
+    "configure": true,
+    "formatter": true,
+    "fixtures": true
   }
 }

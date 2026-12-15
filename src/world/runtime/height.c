@@ -39,7 +39,7 @@ static mc_world_storage_status height_get(mc_world_runtime *runtime, int32_t x, 
     const int32_t chunk_z = mc_java_i32_shr(z, 4);
     mc_chunk_state *chunk = NULL;
     if (execution != NULL ||
-        !mc_chunk_provider_cache_recent_get(runtime, chunk_x, chunk_z, &chunk)) {
+        !mc_chunk_provider_cache_resident_get(runtime, chunk_x, chunk_z, &chunk)) {
         bytecode = 33;
         provider_bytecode = 6;
         /* The source presence receiver is loaded separately from the later getter.

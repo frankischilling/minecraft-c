@@ -102,6 +102,24 @@ mc_client_save_status mc_client_save_formats_retain(mc_client_save_formats *c,
     return save_result(e, MC_CLIENT_SAVE_OK, NULL, NULL, NULL, -1);
 }
 
+mc_client_save_status mc_client_save_formats_bind_diagnostics(mc_client_save_formats *c,
+                                                              void *owner,
+                                                              mc_client_save_diagnostic_fn report,
+                                                              mc_client_save_error *e) {
+    if (c == NULL || report == NULL)
+        return save_result(e, MC_CLIENT_SAVE_INVALID_ARGUMENT, "SaveFormat diagnostic binding",
+                           NULL, NULL, -1);
+    if (c->active || c->retiring)
+        return save_result(e, MC_CLIENT_SAVE_BUSY, "SaveFormat active diagnostic binding", NULL,
+                           NULL, -1);
+    if (c->diagnostic != NULL)
+        return save_result(e, MC_CLIENT_SAVE_STATE_ERROR, "SaveFormat diagnostic already bound",
+                           NULL, NULL, -1);
+    c->diagnostic_owner = owner;
+    c->diagnostic = report;
+    return save_result(e, MC_CLIENT_SAVE_OK, NULL, NULL, NULL, -1);
+}
+
 mc_client_save_status mc_client_save_formats_release(mc_client_save_formats **slot,
                                                      mc_client_save_error *e) {
     if (slot == NULL)

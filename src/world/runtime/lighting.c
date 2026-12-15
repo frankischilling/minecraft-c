@@ -417,7 +417,7 @@ light_submit(mc_world_runtime *runtime, const mc_world_light_type *type,
     bool present = false;
     mc_chunk_state *chunk = NULL;
     if (execution != NULL ||
-        !mc_chunk_provider_cache_recent_get(runtime, chunk_x, chunk_z, &chunk)) {
+        !mc_chunk_provider_cache_resident_get(runtime, chunk_x, chunk_z, &chunk)) {
         bytecode = 67;
         provider_bytecode = 6;
         status =

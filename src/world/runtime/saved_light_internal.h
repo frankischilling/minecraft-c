@@ -23,7 +23,7 @@ mc_world_storage_status mc_world_runtime_saved_light_canonical(mc_world_runtime 
                                                                int32_t *out,
                                                                mc_world_query_error *error);
 
-/* A callback-free recent hit can return the resolved Chunk and the plane
+/* A callback-free resident hit can return the resolved Chunk and the plane
  * read for this sample. Initialize the view to zero. The caller holds its
  * World call and uses the view before another provider operation or callback. */
 mc_world_storage_status

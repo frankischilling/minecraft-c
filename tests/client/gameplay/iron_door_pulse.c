@@ -380,12 +380,61 @@ static int pulse_save(fixture *f, bool reloaded) {
     return 0;
 }
 
+/* Keep timing opt-in. The normal gameplay test still saves immediately.
+ * No file writes, readbacks or diagnostic prints occur inside the sample. */
+static int pulse_measure_frames(fixture *f) {
+    enum { warmup = 120, samples = 180 };
+
+    uint64_t starts[samples + 1];
+    CHECK(bed_native_focus(f) == 0);
+    for (int i = 0; i < warmup; ++i)
+        CHECK(bed_frame(f) == 0 && f->app->r == NULL && !atomic_load(&f->app->o));
+    const mc_client_menu_loop_state before = f->state;
+    int64_t start_time, end_time;
+    mc_chunk_provider_cache_observation first, last;
+    CHECK(pulse_time(f, &start_time) == 0 &&
+          mc_chunk_provider_cache_observe(f->app->active_world->fields.v, &first));
+    for (int i = 0; i < samples; ++i) {
+        starts[i] = SDL_GetTicksNS();
+        CHECK(bed_frame(f) == 0 && f->app->r == NULL && !atomic_load(&f->app->o));
+    }
+    starts[samples] = SDL_GetTicksNS();
+    CHECK(pulse_time(f, &end_time) == 0 &&
+          mc_chunk_provider_cache_observe(f->app->active_world->fields.v, &last) &&
+          bed_native_focus(f) == 0 && f->state.frames - before.frames == samples &&
+          f->state.world_draws - before.world_draws == samples &&
+          f->state.hud_draws - before.hud_draws == samples &&
+          f->state.random_chunk_samples > before.random_chunk_samples &&
+          f->state.random_display_samples > before.random_display_samples &&
+          last.misses >= first.misses && first.owned && last.owned);
+    printf("PULSE_SAMPLE ticks=%" PRIu64 " world=%" PRIu64 " time=%" PRId64 " misses=%" PRIu64
+           " chunks=%zu,%zu intervals=",
+           f->state.ticks - before.ticks, f->state.world_tick_returns - before.world_tick_returns,
+           mc_java_i64_sub(end_time, start_time), last.misses - first.misses, first.map_count,
+           last.map_count);
+    for (int i = 0; i < samples; ++i) {
+        CHECK(starts[i + 1] > starts[i]);
+        printf("%s%" PRIu64, i == 0 ? "" : ",", starts[i + 1] - starts[i]);
+    }
+    putchar('\n');
+    return 0;
+}
+
+static int pulse_choose(fixture *f, bool measure, const char *stage) {
+    const uint64_t start = measure ? SDL_GetTicksNS() : 0;
+    CHECK(bed_choose(f) == 0);
+    if (measure)
+        printf("PULSE_SELECT %s=%" PRIu64 "\n", stage, SDL_GetTicksNS() - start);
+    return 0;
+}
+
 static int pulse_run(fixture *f) {
+    const bool measure = SDL_getenv("MC_PULSE_MEASURE_FRAMES") != NULL;
     bed_scene->phase = "loading";
     CHECK(pulse_monitor(f) == 0 && repeat_statistics_controls(f, true) == 0 &&
           mc_client_menu_loop_create(f->bootstrap, &f->loop) &&
           mc_client_menu_loop_inspect(f->loop, &f->state) && ticks(f, 2) == 0 &&
-          bed_choose(f) == 0);
+          pulse_choose(f, measure, "first") == 0);
     iron_pulse->world = f->app->active_world;
     iron_pulse->player = f->app->h;
     mc_entity_snapshot pose;
@@ -399,7 +448,7 @@ static int pulse_run(fixture *f) {
     CHECK(pulse_draw(f, "before", false) == 0 && pulse_press(f) == 0 && pulse_release(f) == 0);
     reload_epoch first, current;
     CHECK(reload_capture_epoch(f, &first) == 0 && pulse_save(f, false) == 0 &&
-          reload_snapshot("iron-pulse-saved") == 0 && bed_choose(f) == 0 &&
+          reload_snapshot("iron-pulse-saved") == 0 && pulse_choose(f, measure, "reload") == 0 &&
           reload_capture_epoch(f, &current) == 0 && current.call != first.call &&
           current.world != first.world && current.player != first.player &&
           current.handler != first.handler && current.input != first.input &&
@@ -421,6 +470,8 @@ static int pulse_run(fixture *f) {
     puts("IRON_PULSE_RELOAD SDK-reselect=1 distinct-load=1 distinct-world=1 distinct-player=1 "
          "distinct-handler=1 distinct-input=1 distinct-controller=1 Player-read=1 "
          "renderer-rebuilt=1 button=1 lower=1 upper=9 inventory=empty E=0 F=0");
+    if (measure)
+        CHECK(pulse_measure_frames(f) == 0);
     CHECK(pulse_save(f, true) == 0 && reload_snapshot("iron-pulse-resaved") == 0);
     return 0;
 }

@@ -54,13 +54,31 @@ live Info.Time, paused state and random-Chunk/display counters outside the
 timed window. The parser checks their raw-row baselines and deltas, including
 Java-long World-time wrapping. Comparison admission requires an unpaused World
 at both boundaries, advancing World time, positive main/World work and positive
-random/display work. Individual zero-tick frames remain included. A World
-coordinator return alone does not establish that simulation advanced.
+random/display work. New captures also check main ticks, World coordinator
+returns and World-time steps against 20 ticks per second of the actual host
+interval. Each count may differ from that rate by at most two ticks. This
+100 ms allowance covers boundary sampling and timer quantization. It does not
+scale with the interval length. Runs that fall outside the range retain their
+timings and work ledger as diagnostics and fail comparison admission. This
+includes runs whose long stalls cause the Timer to discard elapsed ticks.
+Individual zero-tick frames remain included. A World coordinator return alone
+does not establish that simulation advanced.
 
 Every declared profile must pass this admission. All profiles must also share
 the starting save, assets, timed-entry pose, GL version/profile, swap setting,
-window size, Tiny/performance mode and GPU strings. Natural work totals can
-differ between processes. No FPS threshold determines success.
+window size, Tiny/performance mode and GPU strings. Main and World counts can
+differ within the allowed range. Random Block samples, spawning, section
+compiles and other variable work do not need identical totals. No FPS threshold
+determines success.
+
+The parser's `require_real_time_simulation=True` mode supplies the admission
+used by new captures. It records the expected range and all three observed
+counts under `real_time_simulation`. Cohorts require every member to pass and
+use the same admission mode. The default parser mode reproduces retained
+historical summaries, whose admission required positive simulation work.
+Historical PASS labels establish that earlier admission only. They do not
+establish that a capture meets the current real-time check. Retained capture
+bytes, measurements and rejection records remain unchanged.
 
 Use a current observer with `--expect-settled-terrain` to compare a settled
 saved or generated scene. At timed entry and return it records the resident
@@ -140,6 +158,11 @@ returns accompany 189 World-time steps and 189 calls each to random-Chunk
 and random-display work. The whole cohort is FAIL. Exact source, product and
 asset guards pass, but that does not qualify the failed interval. No retry or
 aggregate/subset gain estimate is claimed.
+
+Those seven PASS labels use the historical positive-work admission. All eight
+attempts fall below the current real-time range of 199 to 202 ticks for their
+actual host intervals. Their raw FPS and work totals remain useful diagnostics.
+They receive no comparison credit under the current admission.
 
 The following are unpooled raw observations. Round numbers are zero-based;
 the failed row remains in the table and in the receipt.

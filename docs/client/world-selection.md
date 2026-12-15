@@ -10,7 +10,13 @@ Display, Font and imported-resource graph as the main menu.
 
 The screen obtains its List from the App's real SaveFormat manager. Metadata
 uses the existing File/GZIP/NBT/WorldInfo path, including `level.dat_old`
-fallback. The SaveFormat namespace now borrows the same shared MathHelper class
+fallback. A bound diagnostic callback reports caught metadata errors before
+trying the backup. If both candidates fail, listing skips that world and
+continues. Direct reads fail when existing metadata is unreadable, which keeps
+world creation from treating a damaged save folder as available. Allocation,
+budget, provider and cleanup errors still stop the
+operation. See [save metadata](save-metadata.md) for the callback contract and
+test coverage. The SaveFormat namespace borrows the same shared MathHelper class
 owner for the reached String helper; it does not bypass class initialization
 when a name is empty. The returned List is published before its stable sort and
 the selection index resets to `-1` afterward. Rows use the actual save metadata,

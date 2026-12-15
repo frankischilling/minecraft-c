@@ -1,23 +1,16 @@
 # minecraft-c
 
-A C17 implementation of Minecraft Beta 1.7.3 for x86-64 Windows and Linux.
-The target is a graphical single-player/multiplayer client and a dedicated
-headless server, reproducing the original behavior with locally selected
-usernames and no account authentication.
+A C17 client and server project for Minecraft Beta 1.7.3 on x86-64 Windows
+and Linux. Development focuses on single-player. You can create a world,
+load a save and try the [tested gameplay paths](docs/status.md). Unrestricted
+play is still in development.
 
-Development currently focuses on the single-player client. Menus, world creation,
-existing-save loading, player input and selected gameplay/save paths run.
-Unrestricted play remains unfinished. See [current status](docs/status.md) for progress and limitations,
-and the [parity matrix](docs/parity.md) for verified behavior.
+## Build and test
 
-## Build
-
-Use a C17 compiler, CMake 3.24+, Ninja, and Python 3.10+. On Windows, run from a
-Visual Studio developer shell. Initial configuration downloads pinned zlib,
-SDL3, libpng, FreeType, libogg, libvorbis, OpenAL Soft, curl and Expat. Client audio
-needs a C++20 compiler for OpenAL Soft; project-owned runtime code remains C17.
-Linux builds need the platform
-development packages listed in [build setup](docs/building.md).
+Install CMake 3.24 or newer, Ninja, Python 3.10 or newer and a C17 compiler.
+OpenAL Soft also needs a C++20 compiler. Use a Visual Studio developer shell
+on Windows. On Linux, install the [development packages](docs/building.md)
+first. CMake downloads pinned dependencies during setup.
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
@@ -25,18 +18,15 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-See [build setup](docs/building.md) for platform details, offline dependencies,
-formatting, resource import, and optional reference checks.
+Follow the [build and resource guide](docs/building.md) to import your own
+resources, configure offline builds or run optional reference checks.
 
-## Documentation
+## Project guide
 
-- [Architecture and subsystem folders](docs/architecture.md)
-- [Testing and original-reference evidence](docs/testing.md)
-- [Feature inventory](docs/inventory.md) and [roadmap](docs/roadmap.md)
-- [Current development status](docs/status.md)
+- [Gameplay coverage](docs/parity.md) and [roadmap](docs/roadmap.md)
+- [Subsystems](docs/architecture.md) and [tests](docs/testing.md)
 - [Project wiki](https://github.com/frankischilling/minecraft-c/wiki)
 
-New code and original project documentation use [MIT](LICENSE); dependencies
-retain their [own licenses](docs/dependencies.md). Minecraft binaries, assets,
-decompiled source, launcher data, and worlds are excluded from this repository
-and releases. Supply original resources locally when using the importer.
+Original code and documentation in this project use the [MIT license](LICENSE).
+[Dependencies](docs/dependencies.md) retain their own licenses. Releases exclude
+Minecraft binaries, assets, decompiled source, launcher data and worlds.

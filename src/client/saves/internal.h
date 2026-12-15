@@ -9,6 +9,8 @@ struct mc_client_save_formats {
     mc_math_classes *math;
     mc_world_store_source_classes *handlers;
     mc_world_source_error handler_cleanup;
+    void *diagnostic_owner;
+    mc_client_save_diagnostic_fn diagnostic;
     mc_world_info_name *label, *current_name, *old_name;
     mc_client_save_options options;
 };
@@ -48,7 +50,8 @@ mc_client_save_status save_literal(mc_client_save_formats *c, const char *ascii,
 mc_client_save_status save_clear_decode(mc_client_save_format *format, mc_client_save_error *error);
 mc_client_save_status save_clear_read(mc_client_save_format *f, mc_client_save_error *e);
 mc_client_save_status save_read_info(mc_client_save_format *f, mc_world_info_name *folder,
-                                     mc_world_info **out, mc_client_save_error *e);
+                                     bool skip_rejected, mc_world_info **out,
+                                     mc_client_save_error *e);
 mc_client_save_status save_list_allocate(mc_client_save_format *f, mc_client_save_error *e);
 mc_client_save_status save_list_append(mc_client_save_list *list, mc_client_save_selection *s,
                                        mc_client_save_error *e);

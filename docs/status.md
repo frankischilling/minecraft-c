@@ -7,6 +7,13 @@ the [inventory](inventory.md) and [roadmap](roadmap.md) preserve the remaining w
 
 ## Current client work
 
+The world list can [recover metadata from a backup](client/save-metadata.md)
+and skip damaged entries. The separate WorldStore loader still has its own
+error handling. [Lighting updates](performance/light-callbacks.md#reusing-resident-chunks)
+took 25–26% less time at Chunk boundaries on Windows and WSL2. The
+[settled scene](performance/saved-world-frames.md#iron-door-reload) showed no
+consistent frame rate change.
+
 Wooden and iron Doors now place from the hotbar. The Windows and Linux clients each placed a
 wooden Door, opened and closed it, saved it and reopened it after reselecting
 the World. A blocked upper cell kept the Door item in the hotbar. Forty original-client profiles cover

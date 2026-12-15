@@ -94,6 +94,39 @@ def work_receipt(wire=None):
     return wire
 
 
+def real_time_receipt(main_ticks=200, world_ticks=None, world_time_ticks=None, duration_ms=10000):
+    world_ticks = main_ticks if world_ticks is None else world_ticks
+    world_time_ticks = world_ticks if world_time_ticks is None else world_time_ticks
+    start, end = 999, 999 + duration_ms
+    lines = [line for line in work_receipt().splitlines()
+             if not line.startswith(('PERF_ROW ', 'PERF_WORK '))]
+    count = max(2, (main_ticks + 9) // 10)
+    lines[0] = lines[0].replace('end=11000 frames=2 world-ticks=1',
+                              f'end={end} frames={count} world-ticks={world_ticks}')
+    main, world = 17, 5
+    remaining_main, remaining_world = main_ticks, world_ticks
+    for index in range(count):
+        ticks = min(10, remaining_main)
+        returned = min(ticks, remaining_world)
+        main, world = main + ticks, world + returned
+        remaining_main, remaining_world = remaining_main - ticks, remaining_world - returned
+        begin = start + index * duration_ms // count
+        finish = start + (index + 1) * duration_ms // count
+        clock = begin * 1000000
+        row = [7 + index, begin, finish, clock, clock + 1000, clock + 3000,
+               ticks, ticks, 7, 0, 1, -1, 1, main, world, 2 + index, clock + 2000, 1, 1]
+        lines.append('PERF_ROW ' + ','.join(map(str, row)))
+    for stage, main, world, draws, time, calls in (
+            ('timed-entry', 17, 5, 1, 6000, 1),
+            ('timed-returned', main, world, 1 + count, 6000 + world_time_ticks,
+             1 + world_time_ticks)):
+        lines.append(f'PERF_WORK stage={stage} present=1 main-ticks={main} world-ticks={world} '
+                     f'world-draws={draws} world-time={time} paused=0 random-calls={calls} '
+                     f'random-samples={calls * 28880} display-calls={calls} '
+                     f'display-samples={calls * 1000} display-random={calls * 6000}')
+    return '\n'.join(lines)
+
+
 class ExecutableArguments(unittest.TestCase):
     def test_observer_executable_requires_file(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -121,6 +154,92 @@ class ExecutableArguments(unittest.TestCase):
 
 
 class FrameWorkObservations(unittest.TestCase):
+    def test_current_admission_rejects_positive_but_slow_simulation(self):
+        for wire in (work_receipt(), real_time_receipt(main_ticks=100),
+                     real_time_receipt(world_ticks=100),
+                     real_time_receipt(world_time_ticks=100)):
+            with self.subTest(wire=wire.splitlines()[0]):
+                historical = FRAMES.summarize(wire)
+                current = FRAMES.summarize(wire, require_real_time_simulation=True)
+                self.assertTrue(historical['comparison_qualified'])
+                self.assertTrue(current['work_ledger']['simulation_advanced'])
+                self.assertFalse(current['real_time_simulation']['qualified'])
+                self.assertFalse(current['comparison_qualified'])
+                self.assertEqual(current['work_ledger'], historical['work_ledger'])
+
+    def test_current_admission_bounds_all_tick_counts_against_elapsed_time(self):
+        for ticks, qualified in ((197, False), (198, True), (200, True), (202, True),
+                                 (203, False), (400, False)):
+            with self.subTest(ticks=ticks):
+                summary = FRAMES.summarize(real_time_receipt(main_ticks=ticks),
+                                           require_real_time_simulation=True)
+                self.assertEqual(summary['comparison_qualified'], qualified)
+                rate = summary['real_time_simulation']
+                self.assertEqual((rate['minimum_ticks'], rate['maximum_ticks']), (198, 202))
+                self.assertEqual(rate['observed_ticks'], {
+                    'main_ticks': ticks, 'world_coordinator_returns': ticks,
+                    'world_time_delta': ticks})
+        summary = FRAMES.summarize(real_time_receipt(main_ticks=1200, duration_ms=60000),
+                                   require_real_time_simulation=True)
+        self.assertTrue(summary['comparison_qualified'])
+        self.assertEqual(summary['real_time_simulation']['minimum_ticks'], 1198)
+        slow = FRAMES.summarize(real_time_receipt(duration_ms=60000),
+                                require_real_time_simulation=True)
+        self.assertFalse(slow['comparison_qualified'])
+
+    def test_current_admission_allows_tick_boundary_and_variable_chunk_work(self):
+        wire = real_time_receipt(main_ticks=201, world_ticks=200, world_time_ticks=199)
+        wire = wire.replace('random-samples=5776000', 'random-samples=12345678')
+        summary = FRAMES.summarize(wire, require_real_time_simulation=True)
+        self.assertTrue(summary['comparison_qualified'])
+        self.assertEqual(summary['real_time_simulation']['observed_ticks'], {
+            'main_ticks': 201, 'world_coordinator_returns': 200, 'world_time_delta': 199})
+
+    def test_current_admission_keeps_world_time_wrapping_and_traversal(self):
+        wrapped = real_time_receipt().replace('world-time=6000',
+                                              f'world-time={(1 << 63) - 101}')
+        wrapped = wrapped.replace('world-time=6200', f'world-time={-(1 << 63) + 99}')
+        summary = FRAMES.summarize(wrapped, require_real_time_simulation=True)
+        self.assertTrue(summary['comparison_qualified'])
+        self.assertEqual(summary['work_ledger']['world_time_delta'], 200)
+        route = (real_time_receipt()
+                 .replace('view-distance=3', 'view-distance=0')
+                 .replace('performance-mode=1', 'performance-mode=1 input-policy=authored-forward')
+                 .replace('focus-invalid=0', 'focus-invalid=0 pose-invalid=0')
+                 .replace('PERF_POSE stage=timed-returned x=3fe0000000000000 '
+                          'y=405067ae147ae148 z=3fe0000000000000',
+                          'PERF_POSE stage=timed-returned x=3fe0000000000000 '
+                          'y=405067ae147ae148 z=c045400000000000'))
+        route += ('\nPERF_TRAVERSAL seconds=10 initially-wet=0 key-released=1 '
+                  'water-frames=1 water-entries=1 first-water-tick=1 '
+                  'water-exits=1 first-exit-tick=2')
+        summary = FRAMES.summarize(route, expected_view_distance=0, expected_forward_seconds=10,
+                                   require_water_crossing=True, require_real_time_simulation=True)
+        self.assertTrue(summary['comparison_qualified'])
+
+    def test_retained_cohort_preserves_historical_admission_only(self):
+        document = json.loads(WORK.RECEIPT.read_text(encoding='utf8'))
+        historical = [FRAMES.summarize(attempt['stdout_text']) for attempt in document['attempts']]
+        current = [FRAMES.summarize(attempt['stdout_text'], require_real_time_simulation=True)
+                   for attempt in document['attempts']]
+        self.assertEqual(sum(summary['comparison_qualified'] for summary in historical), 7)
+        self.assertFalse(any(summary['comparison_qualified'] for summary in current))
+        for attempt, before, after in zip(document['attempts'], historical, current):
+            self.assertEqual(before, attempt['observation']['summary'])
+            self.assertEqual(before['work_ledger'], after['work_ledger'])
+            self.assertEqual(before['measured_fps'], after['measured_fps'])
+
+    def test_current_cohort_requires_rate_admission_for_every_member(self):
+        summary = FRAMES.summarize(real_time_receipt(), require_real_time_simulation=True)
+        observation = {'status': 'PASS', 'summary': summary,
+                       'save_before': {'world': 'same'}, 'assets_before': {'assets': 'same'}}
+        profiles = [{'driver_exit': 0, 'observation': copy.deepcopy(observation)} for _ in range(2)]
+        self.assertEqual(FRAMES.qualify_cohort(profiles)['status'], 'PASS')
+        profiles[1]['observation']['summary']['real_time_simulation']['qualified'] = False
+        self.assertFalse(FRAMES.qualify_cohort(profiles)['all_intervals_qualified'])
+        profiles[1]['observation']['summary'] = FRAMES.summarize(real_time_receipt())
+        self.assertFalse(FRAMES.qualify_cohort(profiles)['authored_scene_and_camera_matched'])
+
     def test_stationary_camera_rejects_excursion_between_matching_endpoints(self):
         wire = work_receipt().replace('performance-mode=1',
                                       'performance-mode=1 input-policy=fixed-input')

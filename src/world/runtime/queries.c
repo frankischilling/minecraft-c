@@ -335,7 +335,7 @@ static mc_world_storage_status saved_light(mc_world_runtime *world, const mc_wor
         return frame->status;
     query_chunk chunk = {0};
     int32_t value = 0;
-    bool recent = false;
+    bool resident = false;
     const mc_world_chunk_nibble *plane = NULL;
     const int32_t requested_y = y;
     y = y < 0 ? 0 : y >= 128 ? 127 : y;
@@ -357,8 +357,8 @@ static mc_world_storage_status saved_light(mc_world_runtime *world, const mc_wor
      * nonnegative shift even for negative block coordinates. */
     const int32_t chunk_x = (int32_t)((uint32_t)(x + border) >> 4u) - border / 16;
     const int32_t chunk_z = (int32_t)((uint32_t)(z + border) >> 4u) - border / 16;
-    recent = mc_chunk_provider_cache_recent_get(world, chunk_x, chunk_z, &chunk.state);
-    if (recent) {
+    resident = mc_chunk_provider_cache_resident_get(world, chunk_x, chunk_z, &chunk.state);
+    if (resident) {
         frame->bytecode = 87;
         if (!acquired_object(world, &chunk, frame, false))
             goto done;
@@ -406,8 +406,8 @@ done:
     if (frame->status == MC_WORLD_STORAGE_OK) {
         *out = value;
         /* A nonnull admitted Light type already had initialized statics.
-         * The recent path then reaches only the Store borrow and Nibble read. */
-        if (view != NULL && recent && type != NULL && requested_y == y)
+         * The resident path then reaches only the Store borrow and Nibble read. */
+        if (view != NULL && resident && type != NULL && requested_y == y)
             *view = (mc_saved_light_view){chunk.state, plane, chunk.object};
     }
     return finish(world, &chunk, frame, NULL);

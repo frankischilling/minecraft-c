@@ -74,6 +74,32 @@ static const char *text(const char *value) {
     return value == NULL ? "unknown" : value;
 }
 
+static bool report_save_metadata(void *owner, mc_world_info_name *folder, bool backup,
+                                 const mc_client_save_error *error) {
+    (void)owner;
+    /* A directory name can contain control characters. Keep one line per failure. */
+    const mc_nbt_string name = mc_world_info_name_text(folder);
+    char label[256];
+    size_t length = 0;
+    for (size_t i = 0; i < name.length && length < sizeof(label) - 1; ++i) {
+        const uint16_t unit = name.units[i];
+        label[length++] = unit >= 32 && unit < 127 ? (char)unit : '?';
+    }
+    label[length] = '\0';
+    const char *reason = error->file.operation;
+    if (error->gzip_close.operation != NULL)
+        reason = error->gzip_close.operation;
+    else if (error->gzip.source_exception)
+        reason = error->gzip.operation;
+    else if (error->stream.parse.status != MC_NBT_OK)
+        reason = mc_nbt_status_string(error->stream.parse.status);
+    else if (error->info.status != MC_WORLD_INFO_OK)
+        reason = error->info.field != NULL ? error->info.field : "invalid WorldInfo";
+    return fprintf(stderr, "Could not read saves/%s%s/%s (%s)\n", label,
+                   name.length > length ? "..." : "", backup ? "level.dat_old" : "level.dat",
+                   text(reason)) >= 0;
+}
+
 static mc_client_bootstrap_status owner_failure(const char *operation, int status) {
     fprintf(stderr, "Client bootstrap: %s (status%d)\n", operation, status);
     return MC_CLIENT_BOOTSTRAP_OWNER_FAILED;
@@ -229,6 +255,9 @@ static mc_client_bootstrap_status open_startup_services(mc_client_bootstrap *con
     OPEN_OWNER(mc_client_save_formats_create(services->files, context->math, NULL,
                                              &services->save_formats, &error->save),
                MC_CLIENT_SAVE_OK, "SaveFormat namespace");
+    OPEN_OWNER(mc_client_save_formats_bind_diagnostics(services->save_formats, NULL,
+                                                       report_save_metadata, &error->save),
+               MC_CLIENT_SAVE_OK, "SaveFormat metadata diagnostics");
     OPEN_OWNER(mc_game_settings_classes_create(services->files, NULL, NULL,
                                                &services->settings_classes, &error->settings),
                MC_GAME_SETTINGS_OK, "GameSettings namespace");

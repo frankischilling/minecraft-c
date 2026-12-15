@@ -121,3 +121,40 @@ Configure with `-DMC_BUILD_BENCHMARKS=ON`, build
 artifact directory to `tests/tools/world/benchmark_light_callbacks.py`.
 The runner prepares all nine Chunks, verifies seven samples and keeps the
 native output alongside the save.
+
+## Reusing resident Chunks
+
+On a mixed boundary, lighting repeatedly switches between neighboring Chunks.
+After a miss on the last Chunk, the provider now checks its existing index.
+It validates the live key and payload before combining the presence check and
+GET. A stale or missing entry falls back to the ordinary lookup. Within one
+column, propagation can reuse a validated light plane while the cells stay
+unchanged. It drops that reference before any call that could replace it.
+
+The table gives milliseconds per drain. Each value is the median of eight
+process medians, with seven samples per process. Each pair alternated which
+build ran first. Both builds used Release settings on the same Core i9-10900F.
+
+| Workload | Windows before | Windows after | WSL2 before | WSL2 after |
+| --- | ---: | ---: | ---: | ---: |
+| X boundary | 1.972 | 1.483 | 1.664 | 1.237 |
+| Z boundary | 1.751 | 1.291 | 1.463 | 1.080 |
+| Mixed boundaries | 1.941 | 1.440 | 1.622 | 1.195 |
+| Sky, unchanged | 0.369 | 0.311 | 0.323 | 0.272 |
+| Block, unchanged | 0.389 | 0.335 | 0.347 | 0.289 |
+
+All 672 changed-light samples matched their workload's plane hashes, callback
+order (1,536 calls), GET count and remaining work. The unchanged controls
+drained 499 regions covering 3,992 cells. Each workload ran faster in all
+eight pairs per platform. Callgrind counted 154.0 million instructions before
+and 118.1 million after across seven mixed drains. These measurements isolate
+lighting. [Settled frames](saved-world-frames.md#iron-door-reload) showed
+no consistent speedup.
+
+```sh
+python -B tests/tools/world/benchmark_light_callbacks.py \
+  build/mc_benchmark_light_callbacks "$PRIVATE_DIR" \
+  --baseline "$BASELINE" --scenario all --rounds 8
+```
+
+[Per-process medians, hashes and frame summaries](../../tests/benchmarks/resident_light_frames.json)

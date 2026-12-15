@@ -23,6 +23,8 @@ VIEW_DISTANCES = {'tiny': (3, 8), 'far': (0, 18)}  # Settings value and saved Ch
 DEFAULT_WARMUP_SECONDS = 2
 MAX_WARMUP_SECONDS = 90
 MAX_FORWARD_SECONDS = 90
+SIMULATION_TICKS_PER_SECOND = 20
+SIMULATION_TICK_TOLERANCE = 2
 
 
 def observer_executable(value):
@@ -115,6 +117,24 @@ def unsigned(value, label):
     return value
 
 
+def real_time_simulation(elapsed, hz, ledger):
+    """Allow two ticks of boundary jitter, independent of the sample duration."""
+    if elapsed <= 0 or hz <= 0:
+        raise ValueError('Expected a positive frame interval and clock frequency')
+    expected = elapsed * SIMULATION_TICKS_PER_SECOND
+    minimum = max(0, (expected + hz - 1) // hz - SIMULATION_TICK_TOLERANCE)
+    maximum = expected // hz + SIMULATION_TICK_TOLERANCE
+    counts = {name: ledger.get(name) for name in
+              ('main_ticks', 'world_coordinator_returns', 'world_time_delta')}
+    return {'ticks_per_second': SIMULATION_TICKS_PER_SECOND,
+            'tick_tolerance': SIMULATION_TICK_TOLERANCE,
+            'minimum_ticks': minimum, 'maximum_ticks': maximum,
+            'observed_ticks': counts,
+            'qualified': (ledger['simulation_advanced'] and
+                          all(value is not None and minimum <= value <= maximum
+                              for value in counts.values()))}
+
+
 def work_ledger(raw, result, version, checkpoints):
     """Audit completed frames; failed prefixes remain observable but unqualified."""
     complete = result['healthy'] == '1' and all(row[12] == 1 for row in raw)
@@ -189,6 +209,8 @@ def qualify_cohort(profiles):
     complete = bool(profiles) and all(
         p['driver_exit'] == 0 and p['observation']['status'] == 'PASS' and
         p['observation']['summary'].get('comparison_qualified', False) and
+        ('real_time_simulation' not in p['observation']['summary'] or
+         p['observation']['summary']['real_time_simulation']['qualified']) and
         (not p['observation'].get('expect_settled_terrain', False) or
          (p['observation'].get('settled_terrain', {}).get('stable', False) and
           p['observation']['settled_terrain'].get('resident_keys'))) for p in profiles)
@@ -210,6 +232,8 @@ def qualify_cohort(profiles):
             first['summary'].get('requested_warmup_seconds', DEFAULT_WARMUP_SECONDS) and
             p['observation'].get('forward_seconds', 0) == first.get('forward_seconds', 0) and
             p['observation'].get('require_water_crossing', False) == first.get('require_water_crossing', False) and
+            ('real_time_simulation' in p['observation']['summary']) ==
+            ('real_time_simulation' in first['summary']) and
             pose(p['observation']['summary']['camera_receipts'][1]) ==
             pose(first['summary']['camera_receipts'][1]) for p in profiles)
     return {'status': 'PASS' if complete and matched else 'FAIL',
@@ -217,7 +241,8 @@ def qualify_cohort(profiles):
 
 
 def summarize(stdout, expected_view_distance=3, expected_warmup_seconds=DEFAULT_WARMUP_SECONDS,
-              *, include_frame_cadence=False, expected_forward_seconds=0, require_water_crossing=False):
+              *, include_frame_cadence=False, expected_forward_seconds=0, require_water_crossing=False,
+              require_real_time_simulation=False):
     """Summarize an observation. Retained reports replay the original summary schema."""
     lines = stdout.splitlines()
     result = [fields(s) for s in lines if s.startswith('PERF_RESULT ')]
@@ -398,6 +423,10 @@ def summarize(stdout, expected_view_distance=3, expected_warmup_seconds=DEFAULT_
             expected_warmup_seconds != DEFAULT_WARMUP_SECONDS):
         summary['requested_warmup_seconds'] = expected_warmup_seconds
         summary['warmup_qualified'] = warmup_complete
+    if require_real_time_simulation:
+        rate = real_time_simulation(end - start, hz, ledger)
+        summary['real_time_simulation'] = rate
+        summary['comparison_qualified'] = summary['comparison_qualified'] and rate['qualified']
     if include_frame_cadence:
         # Account for every clock tick in the FPS denominator.
         intervals, gaps = [], []
@@ -715,6 +744,7 @@ def main():
         report['summary'] = summarize(stdout, expected_view_distance=view_distance,
                                       expected_warmup_seconds=args.warmup_seconds,
                                       include_frame_cadence=True,
+                                      require_real_time_simulation=True,
                                       expected_forward_seconds=args.forward_seconds,
                                       require_water_crossing=args.require_water_crossing)
         report['host_cpu_load'] = host_cpu_load(stdout)

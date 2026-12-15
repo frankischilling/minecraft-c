@@ -495,21 +495,22 @@ static int oc_propagation_pair(mc_world_runtime *world, mc_chunk_state *expected
     uint8_t zero[MC_CHUNK_NIBBLE_BYTES] = {0};
     mc_world_chunk_nibble plane = {.a = zero, .length = sizeof(zero)};
     mc_world_chunk_nibble *const original_plane = object->g;
-    const mc_light_bounds point = {8, 110, 8, 8, 110, 8};
+    const mc_light_bounds column = {8, 110, 8, 8, 112, 8};
     const size_t cell = (8u * 16u + 8u) * 128u + 110u;
-    const uint8_t original_id = chunk->data->blocks[cell];
+    uint8_t original_ids[3];
+    memcpy(original_ids, chunk->data->blocks + cell, sizeof(original_ids));
     const size_t capacity = chunk->data->blocks_capacity;
     const mc_world_storage_error original_error = world->last_error;
     mc_chunk_provider *const provider = world->fields.v;
 
-    /* Every sample is in one Chunk. Its Block-light plane is quiet and the
-     * current voxel is AIR. The failed cases remove a single reached read. */
+    /* Three air cells span two packed bytes. With a shortened plane, use
+     * opaque stone so no neighbor read precedes the missing third cell. */
     for (unsigned int scope = 0; scope <= (owned ? 1u : 0u); ++scope) {
         if (scope != 0)
             mc_chunk_provider_cache_mutation_begin(provider);
-        for (unsigned int failure = 0; failure < 3; ++failure) {
+        for (unsigned int failure = 0; failure < 4; ++failure) {
             mc_light_submit_result submitted;
-            VERIFY(mc_world_runtime_light_submit(world, block, &point, false, &submitted, NULL) ==
+            VERIFY(mc_world_runtime_light_submit(world, block, &column, false, &submitted, NULL) ==
                        MC_WORLD_STORAGE_OK &&
                    submitted == MC_LIGHT_SUBMIT_APPENDED);
             mc_chunk_provider_cache_observation before, after;
@@ -519,18 +520,20 @@ static int oc_propagation_pair(mc_world_runtime *world, mc_chunk_state *expected
                                                      "retained last World error", 19};
             world->last_error = sentinel;
             object->g = failure == 2 ? NULL : &plane;
-            chunk->data->blocks[cell] = 0;
-            if (failure != 0)
+            plane.length = failure == 3 ? (cell >> 1u) + 1u : sizeof(zero);
+            memset(chunk->data->blocks + cell, failure == 3 ? 1 : 0, sizeof(original_ids));
+            if (failure == 1 || failure == 2)
                 chunk->data->blocks_capacity = MC_CHUNK_BLOCKS - 1u;
             bool more = true;
             mc_world_light_operation_error error;
             const mc_world_storage_status result =
                 mc_world_runtime_light_drain(world, SIZE_MAX, &more, &error);
             chunk->data->blocks_capacity = capacity;
-            chunk->data->blocks[cell] = original_id;
+            memcpy(chunk->data->blocks + cell, original_ids, sizeof(original_ids));
             object->g = original_plane;
 
-            const uint64_t gets = failure == 0 ? 9u : failure == 1 ? 3u : 2u;
+            static const uint64_t expected_gets[] = {25, 3, 2, 6};
+            const uint64_t gets = expected_gets[failure];
             VERIFY(oc_observe(world, &after) == 0 && after.owned == owned &&
                    after.mutation_depth == before.mutation_depth &&
                    after.hits == before.hits + (owned && scope == 0 ? gets : 0u) &&
@@ -560,7 +563,9 @@ static int oc_propagation_pair(mc_world_runtime *world, mc_chunk_state *expected
                 VERIFY(result == MC_WORLD_STORAGE_UNSUPPORTED_STATE && more &&
                        error.drain_bytecode == 82 && error.region_bytecode == 257 &&
                        error.query.bytecode == 105 && error.query.chunk_bytecode == 34 &&
-                       strcmp(error.cause.operation, "Chunk query Nibble backing") == 0);
+                       strcmp(error.cause.operation, failure == 2
+                                                         ? "Chunk query Nibble backing"
+                                                         : "Chunk query Nibble index") == 0);
         }
         if (scope != 0)
             mc_chunk_provider_cache_mutation_end(provider);
@@ -1313,6 +1318,23 @@ static int oc_scope_presence(source_save_fixture *s) {
     mc_chunk_provider_cache_mutation_end(provider);
     VERIFY(oc_observe(world, &before) == 0 && before.owned && before.map_count == 10);
 
+    /* A packed alias of a different resident key must count exactly one hit.
+     * Neither an absent key nor an invalid live payload may publish a result. */
+    VERIFY(mc_world_runtime_call_enter(world, NULL) == MC_WORLD_STORAGE_OK);
+    mc_chunk_state *probe = &world->fallback;
+    VERIFY(mc_chunk_provider_cache_resident_get(world, 32777, 0, &probe) && probe == resident &&
+           oc_observe(world, &after) == 0 && after.hits == before.hits + 1 &&
+           after.generic_gets == before.generic_gets && after.misses == before.misses);
+    probe = &world->fallback;
+    cache->entries[0].chunk = NULL;
+    const bool invalid = mc_chunk_provider_cache_resident_get(world, 0, 0, &probe);
+    cache->entries[0].chunk = resident;
+    VERIFY(!invalid && probe == &world->fallback &&
+           !mc_chunk_provider_cache_resident_get(world, 10, 0, &probe) &&
+           probe == &world->fallback && oc_observe(world, &before) == 0 &&
+           oc_same_observation(&before, &after));
+    mc_world_runtime_call_leave(world);
+
     mc_chunk_provider_cache_mutation_begin(provider);
     mc_chunk_provider_cache_mutation_begin(provider);
     VERIFY(oc_presence_read(world, 32768, 0, true) == 0 &&
@@ -1324,9 +1346,10 @@ static int oc_scope_presence(source_save_fixture *s) {
     mc_chunk_provider_cache_observation warm, hit, refused;
     VERIFY(oc_observe(world, &warm) == 0);
     mc_chunk_state *selected = NULL;
-    VERIFY(mc_chunk_provider_cache_recent_get(world, 32768, 0, &selected) && selected == resident &&
-           oc_observe(world, &hit) == 0 && hit.generic_gets == warm.generic_gets + 1 &&
-           hit.hits == warm.hits && hit.rebuilds == warm.rebuilds);
+    VERIFY(mc_chunk_provider_cache_resident_get(world, 32768, 0, &selected) &&
+           selected == resident && oc_observe(world, &hit) == 0 &&
+           hit.generic_gets == warm.generic_gets + 1 && hit.hits == warm.hits &&
+           hit.rebuilds == warm.rebuilds);
     const size_t held = world->active_calls;
     const mc_world_storage_error sentinel = {MC_WORLD_STORAGE_LIMIT, "prior scoped cause", 37};
     mc_world_storage_error cause = sentinel;
@@ -1340,7 +1363,7 @@ static int oc_scope_presence(source_save_fixture *s) {
            after.mutation_depth == hit.mutation_depth && after.rebuilds == hit.rebuilds);
     const size_t pending_count = fields.pending->count;
     fields.pending->count = fields.pending->capacity + 1;
-    const bool invalid_get = mc_chunk_provider_cache_recent_get(world, 0, 0, &selected);
+    const bool invalid_get = mc_chunk_provider_cache_resident_get(world, 0, 0, &selected);
     const bool refused_unchanged = selected == resident && oc_observe(world, &refused) == 0 &&
                                    oc_same_observation(&after, &refused);
     selected = &world->fallback;
@@ -1363,6 +1386,18 @@ static int oc_scope_presence(source_save_fixture *s) {
 
     memmove(cache->entries, cache->entries + 1, 9 * sizeof(*cache->entries));
     --cache->count;
+    /* The old slot for x=2 now names x=3. A stale positive hint cannot
+     * return that entry or certify absence. The ordinary GET finds x=2. */
+    VERIFY(mc_world_runtime_call_enter(world, NULL) == MC_WORLD_STORAGE_OK);
+    probe = &world->fallback;
+    VERIFY(oc_observe(world, &warm) == 0 &&
+           !mc_chunk_provider_cache_resident_get(world, 2, 0, &probe) &&
+           probe == &world->fallback && oc_observe(world, &refused) == 0 &&
+           oc_same_observation(&warm, &refused) && oc_scoped_read(world, 2, 0, resident) == 0 &&
+           mc_chunk_provider_cache_resident_get(world, 2, 0, &probe) && probe == resident &&
+           oc_observe(world, &hit) == 0 && hit.generic_gets == warm.generic_gets + 2 &&
+           hit.hits == warm.hits);
+    mc_world_runtime_call_leave(world);
     VERIFY(oc_presence_read(world, 0, 0, false) == 0 && oc_presence_read(world, 1, 0, true) == 0 &&
            mc_chunk_cache_publish(cache, 10, 0, resident) &&
            oc_presence_read(world, 10, 0, true) == 0 && oc_presence_read(world, 0, 0, false) == 0);

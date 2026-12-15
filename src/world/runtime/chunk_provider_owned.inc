@@ -127,8 +127,8 @@ void mc_chunk_provider_cache_mutation_end(mc_chunk_provider *provider) {
  * Compaction or replacement may have changed every stored ordinal: accept one
  * only after checking the CURRENT live entry's key. Empty/stale/exhausted hints
  * prove nothing about absence and always leave the live linear path available. */
-static bool owned_cache_scoped_hint(mc_source_owned_cache *owner, const mc_chunk_cache *cache,
-                                    int32_t key, size_t *out) {
+static bool owned_cache_positive_hint(mc_source_owned_cache *owner, const mc_chunk_cache *cache,
+                                      int32_t key, size_t *out) {
     const uint32_t *const slots = owned_cache_slots(owner);
     const size_t mask = owner->slots_count - 1;
     size_t slot = owned_cache_hash(key, mask);
@@ -200,7 +200,7 @@ bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
     }
     if (mutating) {
         size_t hinted;
-        if (owned_cache_scoped_hint(owner, cache, key, &hinted)) {
+        if (owned_cache_positive_hint(owner, cache, key, &hinted)) {
             owner->recent_index = (uint32_t)hinted;
             owned_cache_return_get(provider, &cache->entries[hinted], true, out, status);
             return true;
@@ -252,27 +252,27 @@ bool mc_chunk_provider_cache_get(mc_chunk_provider *provider,
     return false;
 }
 
-/* A successful recent hit proves both presence and callback-free GET.
+/* A successful resident hit proves both presence and callback-free GET.
  * A refused probe leaves provider state, counters and outputs untouched. */
-bool mc_chunk_provider_cache_recent_get(mc_world_runtime *world, int32_t x, int32_t z,
-                                        mc_chunk_state **out) {
+bool mc_chunk_provider_cache_resident_get(mc_world_runtime *world, int32_t x, int32_t z,
+                                          mc_chunk_state **out) {
     mc_chunk_provider *const provider = world->fields.v;
     const mc_chunk_acquire_context *const context = &world->acquisition;
     /* The caller already holds a World call. Match the separate GET's live
      * bindings and admission before completing a callback-free hit. */
     if (provider == NULL || provider->world != world || &provider->cache != context->cache ||
         &provider->pending != context->pending || provider->store != world->options.store ||
-        !world->construction.contexts_bound || world->active_calls == SIZE_MAX)
+        context->world != world || !world->construction.contexts_bound ||
+        world->active_calls == SIZE_MAX)
         return false;
     mc_source_owned_cache *const owner = provider->owned_cache;
     if (owner == NULL)
         return false;
     const bool mutating = owner->mutation_depth != 0;
     const mc_chunk_cache *const cache = &provider->cache;
-    /* A live key at the recent ordinal also proves presence in a scope.
-     * The scoped GET counts a generic dispatch and leaves the index alone. */
-    const size_t recent = owner->recent_index;
-    if (recent >= cache->count || cache->entries == NULL || cache->entries != owner->entries ||
+    /* During mutation the index is only a hint. Validate the live key and
+     * count a generic dispatch just as the ordinary scoped GET does. */
+    if (cache->entries == NULL || cache->entries != owner->entries ||
         cache->insertions != owner->insertions || cache->capacity != owner->capacity ||
         cache->insertion_capacity != owner->insertion_capacity ||
         (!mutating &&
@@ -280,13 +280,18 @@ bool mc_chunk_provider_cache_recent_get(mc_world_runtime *world, int32_t x, int3
         cache->count > cache->capacity || cache->insertion_count > cache->insertion_capacity ||
         (cache->insertion_capacity != 0 && cache->insertions == NULL))
         return false;
-    const mc_chunk_cache_entry *const entry = &cache->entries[recent];
-    if (entry->key != mc_chunk_cache_key(x, z) || !mc_chunk_acquire_validate_without_cache(context))
+    const int32_t key = mc_chunk_cache_key(x, z);
+    size_t index = owner->recent_index;
+    if ((index >= cache->count || cache->entries[index].key != key) &&
+        !owned_cache_positive_hint(owner, cache, key, &index))
+        return false;
+    if (!mc_chunk_acquire_validate_without_cache(context))
         return false;
     mc_chunk_acquire_status status;
-    owned_cache_return_get(provider, entry, mutating, out, &status);
+    owned_cache_return_get(provider, &cache->entries[index], mutating, out, &status);
     if (status != MC_CHUNK_ACQUIRE_OK)
         return false;
+    owner->recent_index = (uint32_t)index;
     if (mutating)
         ++provider->cache_generic_gets;
     return true;
@@ -324,7 +329,7 @@ static bool owned_cache_contains(const mc_chunk_provider *provider, int32_t x, i
     }
     if (mutating) {
         size_t hinted;
-        if (!owned_cache_scoped_hint(owner, cache, key, &hinted))
+        if (!owned_cache_positive_hint(owner, cache, key, &hinted))
             return false;
         *out = true;
         return true;

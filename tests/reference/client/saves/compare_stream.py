@@ -1,4 +1,4 @@
-"""UNRUN source controller: real ij/as and descriptor/GZIP/native projection.
+"""Compare client NBT and JDK GZIP observations with the native stream probe.
 No old capture is an input. Every run requires a new owned work subdirectory.
 """
 import argparse

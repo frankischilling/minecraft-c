@@ -99,11 +99,10 @@ static bool rd_once(display_fixture *f, unsigned int ordinal, bool timed, FILE *
     int64_t frequency, start, stop;
     CHECK(rd_frequency(&frequency));
     mc_world_random_display_error admission;
-    const bool started = rd_clock(&start);
+    CHECK(rd_clock(&start));
     const mc_world_storage_status status =
         rd_selected->begin(w, f->input.x, f->input.y, f->input.z, &f->sampler, &admission);
-    const bool stopped = rd_clock(&stop);
-    CHECK(started && stopped && stop >= start);
+    CHECK(rd_clock(&stop) && stop >= start);
     mc_world_random_display_state state;
     CHECK(rd_selected->inspect(f->sampler, &state));
     CHECK(status == MC_WORLD_STORAGE_OK && admission.status == MC_WORLD_STORAGE_OK &&

@@ -1,4 +1,4 @@
-"""Authored JAR/JDK-free protocol controls; source package is UNRUN."""
+"""Check the stream comparison protocol without a client archive or JDK."""
 import unittest
 from pathlib import Path
 from unittest import mock
